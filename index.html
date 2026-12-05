@@ -59,7 +59,7 @@ html.hc .tvg .cur small,html.hc .tvg .cur b,html.hc .tvg .cur i{color:#000!impor
 html.hc :focus{outline:4px solid #ffd400!important;outline-offset:3px!important}
 html.hc img.bug{opacity:1!important}html.hc .logo img{content:url(logo-bug.png);object-fit:contain}
 /* Navigazione semplificata */
-html.simple .orig,html.simple #community,html.simple #lavora,html.simple #segui,html.simple .odbar,html.simple .tvhint,html.simple .ann,html.simple .pbg{display:none!important}
+html.simple .orig,html.simple #community,html.simple #lavora,html.simple #proponi,html.simple #segui,html.simple .odbar,html.simple .tvhint,html.simple .ann,html.simple .pbg{display:none!important}
 html.simple body{font-size:19px}html.simple button,html.simple a{min-height:52px}
 html.simple .tv .pctl{opacity:1!important;transform:none!important;pointer-events:auto!important}
 html.simple .pbtn{width:56px;height:56px;font-size:20px}
@@ -123,7 +123,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 </style>
 <header class="band" id="top" style="padding-bottom:0"><nav class="wrap">
   <a class="logo" href="#top" aria-label="JH TV, torna alla diretta"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
-  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#originals">Originals</a><a href="#ondemand">On Demand</a><a href="#community">Community</a><a href="#lavora">Lavora con noi</a></div>
+  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#originals">Originals</a><a href="#ondemand">On Demand</a><a href="#community">Community</a><a href="#proponi">Proponi</a><a href="#lavora">Lavora con noi</a></div>
   <div class="hr"><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass a11yb" id="a11yb" aria-label="Accessibilità" aria-haspopup="dialog"><span aria-hidden="true">Aa</span><span class="a11yl">&nbsp;Accessibilità</span></button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
 
@@ -486,6 +486,44 @@ footer b{color:var(--ink)}
 .jside details summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:40px;display:flex;align-items:center}
 @media(max-width:760px){.jwrap{grid-template-columns:1fr}.jform .two{grid-template-columns:1fr}}
 </style>
+<style>
+.prop{background:linear-gradient(180deg,transparent,rgba(253,111,1,.08))}
+.prop h2{font-size:clamp(28px,3.4vw,40px)}.prop .lead{color:var(--mute);max-width:64ch;margin:10px 0 22px}
+.psteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 24px}
+.pstep{border-radius:18px;padding:16px}.pstep .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#0b0b0b;color:#fd6f01;font:800 15px Sora,sans-serif}
+.pstep b{display:block;margin:8px 0 4px}.pstep small{color:var(--mute);font-size:13.5px;line-height:1.45}
+.preq{border-radius:20px;padding:18px;font-size:14px}.preq h3{font-size:17px;margin:0 0 8px}.preq ul{padding-left:20px;margin:0 0 10px;line-height:1.65;color:var(--mute)}
+</style>
+<section class="band prop" id="proponi"><div class="wrap">
+  <h2>Proponi il tuo programma</h2>
+  <p class="lead">JH TV è aperta agli autori indipendenti. Hai un format, una docuserie, un podcast video o un cortometraggio? Proponilo: i programmi selezionati vanno in onda nel palinsesto di JH TV e nell'On Demand, con il tuo nome e il link al tuo canale.</p>
+  <div class="psteps">
+    <div class="pstep glass"><span class="n">1</span><b>Invia la proposta</b><small>Titolo, descrizione e il link a una puntata o a un trailer su YouTube.</small></div>
+    <div class="pstep glass"><span class="n">2</span><b>La redazione la guarda</b><small>Valutiamo qualità, durata e la fascia del palinsesto più adatta.</small></div>
+    <div class="pstep glass"><span class="n">3</span><b>Vai in onda</b><small>Se è approvata, il programma entra nella rotazione e nell'On Demand, con i tuoi crediti.</small></div>
+  </div>
+  <div class="jwrap">
+    <form class="jform glass" id="pform" novalidate>
+      <div class="two"><label>Titolo del programma<input id="ptit" maxlength="80" required></label><label>Genere<select id="pgen"><option>Documentario o reportage</option><option>Inchiesta o approfondimento</option><option>Ragazzi e giovani</option><option>Nerd, gaming e tecnologia</option><option>Fantasy e animazione</option><option>Fede e spiritualità</option><option>Intrattenimento e comicità</option><option>Cortometraggio o film</option><option>Musica</option><option>Altro</option></select></label></div>
+      <div class="two"><label>Autore o nome d'arte<input id="paut" maxlength="60" autocomplete="name" required></label><label>Email<input id="pmail" type="email" maxlength="80" autocomplete="email" required></label></div>
+      <label>Link a una puntata o al trailer (YouTube)<input id="plink" type="url" maxlength="200" placeholder="https://youtu.be/…" required></label>
+      <div class="two"><label>Canale YouTube (facoltativo)<input id="pcan" maxlength="100" placeholder="@iltuocanale"></label><label>Durata media e numero di puntate<input id="pdur" maxlength="60" placeholder="Es. 25 minuti, 6 puntate"></label></div>
+      <label>Di cosa parla<textarea id="pdesc" maxlength="1200" required placeholder="L'idea, il pubblico a cui si rivolge, perché dovrebbe andare in onda su JH TV…"></textarea></label>
+      <label class="ck"><input type="checkbox" id="prights"><span>Dichiaro di essere l'autore o di avere tutti i diritti del materiale (video, musica, immagini) e il consenso delle persone che compaiono.</span></label>
+      <label class="ck"><input type="checkbox" id="page"><span>Ho almeno 18 anni.</span></label>
+      <label class="ck"><input type="checkbox" id="pok"><span>Acconsento al trattamento dei miei dati per essere ricontattato da JH STUDIOS (vedi l'informativa nella sezione Lavora con noi).</span></label>
+      <input id="php" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <button type="submit" id="psend">Proponi il programma</button>
+      <div class="jnote" id="pnote" role="status"></div>
+    </form>
+    <aside class="preq glass">
+      <h3>Cosa cerchiamo</h3>
+      <ul><li>Programmi originali, realizzati da te o dal tuo gruppo.</li><li>Video orizzontali (16:9) pubblicati su YouTube.</li><li>Durata tra 10 minuti e 2 ore a puntata.</li><li>Niente contenuti di altri senza permesso, niente musica protetta non autorizzata.</li><li>Rispetto delle persone: niente offese, odio o contenuti per soli adulti.</li></ul>
+      <h3>Cosa ti offre JH TV</h3>
+      <ul><li>Spazio nel palinsesto, nella fascia adatta al tuo programma.</li><li>Una pagina nell'On Demand con i tuoi crediti e il link al tuo canale.</li><li>Le visualizzazioni restano tue: JH TV usa il player di YouTube.</li></ul>
+    </aside>
+  </div>
+</div></section>
 <section class="band jobs" id="lavora"><div class="wrap">
   <h2>Lavora con noi</h2>
   <p class="lead">JH STUDIOS cerca persone creative per far crescere JH TV e i format di JH NETWORK. Puoi candidarti, proporre una collaborazione o portarci un'idea di format.</p>
@@ -536,7 +574,7 @@ footer b{color:var(--ink)}
 </div></div>
 
 <nav class="tabbar" aria-label="Navigazione"><button class="on" data-tab="top"><span>📺</span>Diretta</button><button data-tab="jhtv"><span>🗓️</span>Palinsesto</button><button data-tab="ondemand"><span>▶︎</span>On Demand</button><button data-tab="community"><span>💬</span>Community</button><button data-tab="share"><span>↗</span>Condividi</button></nav>
-<footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#lavora">Lavora con noi</a></p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
+<footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#proponi">Proponi il tuo programma</a> · <a href="#lavora">Lavora con noi</a></p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
 <script>
 // ================= ACCESSIBILITÀ =================
@@ -733,9 +771,9 @@ async function loadSettings(){try{const r=await fetch("https://docs.google.com/s
 try{const sv=localStorage.getItem("jh_list");if(sv)JH_LIST=sv}catch(e){}
 loadSettings();setInterval(loadSettings,300000);loadLib();setInterval(loadLib,300000);
 // ================= ON DEMAND =================
-const OD_CATS=[["","Tutti"],["originals","JH Originals"],["documentari e report","Documentari e report"],["film","Film"],["film fantasy","Film fantasy"],["ragazzi e giovani","Ragazzi e giovani"],["nerd","Nerd"],["fede","Fede"],["natale","🎄 Natale"]];
+const OD_CATS=[["","Tutti"],["originals","JH Originals"],["autori","Autori indipendenti"],["documentari e report","Documentari e report"],["film","Film"],["film fantasy","Film fantasy"],["ragazzi e giovani","Ragazzi e giovani"],["nerd","Nerd"],["fede","Fede"],["natale","🎄 Natale"]];
 let odCat="",odPl=null,odCur=null,odT=null,odWasLive=false;
-const odCatOf=it=>it.tipo==="originals"?"originals":it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":({mattina:"documentari e report",pomeriggio:"film","prima serata":"film","seconda serata":"film"}[it.f]||it.f||"film");
+const odCatOf=it=>it.tipo==="originals"?"originals":it.tipo==="autori"?"autori":it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":({mattina:"documentari e report",pomeriggio:"film","prima serata":"film","seconda serata":"film"}[it.f]||it.f||"film");
 const odLabel=c=>(OD_CATS.find(x=>x[0]===c)||[0,"JH TV"])[1].replace("🎄 ","");
 const odProg=()=>{try{return JSON.parse(localStorage.getItem("jh_od")||"{}")}catch(e){return{}}};
 const odSave=(id,t,d)=>{try{const p=odProg();if(d&&t/d>0.95)delete p[id];else p[id]={t:Math.floor(t),d:Math.floor(d||0),at:Date.now()};localStorage.setItem("jh_od",JSON.stringify(p))}catch(e){}};
@@ -871,6 +909,32 @@ const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:
   const fd=new URLSearchParams();for(const k in v)if(CAND[k])fd.append(CAND[k],v[k]);
   try{await fetch("https://docs.google.com/forms/d/e/"+CAND.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
    try{localStorage.setItem("jh_job_last",Date.now())}catch(err){}f.reset();note("Grazie! La tua richiesta è arrivata a JH STUDIOS. Se il tuo profilo è in linea ti ricontatteremo via email.",true)}
+  catch(err){note("Invio non riuscito: controlla la connessione e riprova.")}
+  btn.disabled=false;btn.textContent=old});
+})();
+// ================= PROPONI IL TUO PROGRAMMA (usa lo stesso modulo di Lavora con noi) =================
+(function(){const f=document.getElementById("pform"),btn=document.getElementById("psend"),$=id=>document.getElementById(id);
+ const note=(t,ok)=>{const n=$("pnote");n.textContent=t;n.className="jnote on "+(ok?"ok":"err")};
+ if(!CAND.form){btn.disabled=true;btn.textContent="Proposte in apertura a breve"}
+ f.addEventListener("submit",async e=>{e.preventDefault();if($("php").value)return;
+  if(!CAND.form)return note("Le proposte aprono a breve. Torna a trovarci!");
+  const v={tit:$("ptit").value.trim(),gen:$("pgen").value,aut:$("paut").value.trim(),mail:$("pmail").value.trim(),link:$("plink").value.trim(),can:$("pcan").value.trim(),dur:$("pdur").value.trim(),desc:$("pdesc").value.trim()};
+  if(v.tit.length<2)return note("Scrivi il titolo del programma.");
+  if(v.aut.length<2)return note("Scrivi il tuo nome o nome d'arte.");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail))return note("Controlla l'indirizzo email.");
+  if(!/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(v.link))return note("Il link deve essere un video di YouTube (youtube.com o youtu.be).");
+  if(v.desc.length<30)return note("Raccontaci qualcosa in più del programma.");
+  if(!$("prights").checked)return note("Per proporre un programma devi dichiarare di averne i diritti.");
+  if(!$("page").checked)return note("Per proporre un programma devi avere almeno 18 anni.");
+  if(!$("pok").checked)return note("Per inviare devi accettare il trattamento dei dati.");
+  let last=0;try{last=+localStorage.getItem("jh_prop_last")||0}catch(err){}
+  if(Date.now()-last<300000)return note("Hai appena inviato una proposta: aspetta qualche minuto prima della prossima.");
+  btn.disabled=true;const old=btn.textContent;btn.textContent="Invio in corso…";
+  const msg="PROGRAMMA: "+v.tit+"\nGenere: "+v.gen+"\nCanale: "+(v.can||"-")+"\nDurata e puntate: "+(v.dur||"-")+"\nDiritti dichiarati: sì\n\n"+v.desc;
+  const map={tipo:"Proposta di programma (autore indipendente)",nome:v.aut,mail:v.mail,area:v.gen,link:v.link,msg};
+  const fd=new URLSearchParams();for(const k in map)if(CAND[k])fd.append(CAND[k],map[k]);
+  try{await fetch("https://docs.google.com/forms/d/e/"+CAND.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
+   try{localStorage.setItem("jh_prop_last",Date.now())}catch(err){}f.reset();note("Grazie! La proposta è arrivata alla redazione di JH TV. Ti risponderemo via email dopo averla guardata.",true)}
   catch(err){note("Invio non riuscito: controlla la connessione e riprova.")}
   btn.disabled=false;btn.textContent=old});
 })();
