@@ -613,7 +613,7 @@ function promoHTML(p){const sub=String(p[2]||"");return`<div class="pp" aria-liv
 function promoDue(){const p=tonight();if(!p)return null;const s=slot();if(s.p===p||isPrime(s.p))return null;return Date.now()-promoAt>45*60000?p:null}
 function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();chain(isEvent(s0.p)&&s0.off<300?[["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]]:[[sigla(),"Salta sigla ›"]],prog)}else prog()}
 async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler();return}mode="prog";label(s);
- tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><img class="bug" src="logo.png" alt="">
+ tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><img class="bug" src="logo-bug.png" alt="">
  <div class="pctl"><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div>
  <button class="pbtn" data-vm="1" aria-label="Audio">${muted?"🔇":"🔊"}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume" data-vol="1">
@@ -649,7 +649,7 @@ function goLive(){if(!player)return;const s=slot();try{if(s.p[3]&&s.key===curKey
 tv.addEventListener("pointermove",()=>{if(mode==="prog")showUI()});
 tv.addEventListener("input",e=>{if(e.target.matches("[data-vol]")&&player){const v=+e.target.value;try{player.setVolume(v);if(v>0&&muted)setMute(false);if(v===0)setMute(true)}catch(err){}}});
 function filler(){if(mode!=="prog")return;killPlayer();mode="filler";const s=slot();curKey=s.key;
- tv.innerHTML=`<video class="intro" src="${s.gapMin!=null&&s.gapMin<=10?"tra_poco.mp4":"stacco_a_seguire.mp4"}" autoplay loop muted playsinline></video><div class="nextcard"><small>${s.gapMin!=null&&s.gapMin<=10?"Tra poco":"A seguire"} alle ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div><img class="bug" src="logo.png" alt="">${mini}${sndBtn()}`;drawBrk();updNow();
+ tv.innerHTML=`<video class="intro" src="${s.gapMin!=null&&s.gapMin<=10?"tra_poco.mp4":"stacco_a_seguire.mp4"}" autoplay loop muted playsinline></video><div class="nextcard"><small>${s.gapMin!=null&&s.gapMin<=10?"Tra poco":"A seguire"} alle ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div><img class="bug" src="logo-bug.png" alt="">${mini}${sndBtn()}`;drawBrk();updNow();
  now.textContent="A seguire alle "+s.nextAt+" · "+s.next[1]}
 function transition(){const s=slot();
  if(brkPending){brkPending=false;chain([["breaking_news_apertura.mp4","Salta ›"]],prog);return}
