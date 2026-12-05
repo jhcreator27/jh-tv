@@ -688,7 +688,7 @@ footer b{color:var(--ink)}
     <div class="lg glass"><b>Come vengono trasmessi</b><p>I video esterni sono riprodotti solo tramite il player ufficiale di YouTube, nel rispetto dei <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termini di servizio di YouTube</a> e delle <a href="https://developers.google.com/youtube/terms/api-services-terms-of-service" target="_blank" rel="noopener">regole per gli sviluppatori</a>. Non li scarichiamo, non li modifichiamo e non mettiamo nulla sopra il player: visualizzazioni e guadagni restano all'autore.</p></div>
     <div class="lg glass"><b>Autorizzazioni</b><p>JH TV chiede ai titolari un consenso scritto per la trasmissione in palinsesto. I contenuti senza autorizzazione possono essere tolti in qualsiasi momento, e lo sono subito se il titolare lo chiede.</p></div>
     <div class="lg glass"><b>Sei titolare di un video?</b><p>Se un tuo contenuto è su JH TV e vuoi che venga rimosso o vuoi cambiare come viene presentato, scrivici indicando il titolo e il link: lo togliamo entro 48 ore. <a href="https://t.me/jh_television" target="_blank" rel="noopener">Contattaci su Telegram</a>.</p></div>
-    <div class="lg glass"><b>Privacy e cookie</b><p>Il player usa la modalità a privacy avanzata di YouTube (youtube-nocookie.com). Guardando un video, YouTube e Google possono comunque trattare alcuni dati secondo la <a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener">loro informativa</a>. Le tue preferenze (volume, accessibilità, progressi On Demand) restano solo sul tuo dispositivo.</p></div>
+    <div class="lg glass"><b>Privacy e cookie</b><p>I singoli video usano la modalità a privacy avanzata di YouTube (youtube-nocookie.com); la playlist della notte usa il player YouTube standard. Guardando un video, YouTube e Google possono comunque trattare alcuni dati secondo la <a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener">loro informativa</a>. Le tue preferenze (volume, accessibilità, progressi On Demand) restano solo sul tuo dispositivo.</p></div>
     <div class="lg glass"><b>Nessuna affiliazione</b><p>JH TV non è affiliata, sponsorizzata o approvata da YouTube, da Google o dai canali di cui mostra i video. I marchi citati appartengono ai rispettivi proprietari.</p></div>
   </div>
 </div></section>
@@ -705,7 +705,7 @@ function a11yApply(){const h=document.documentElement;["hc","simple","big","stil
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const JH_YT="UCAQ7OgAP_7bKdudH7Xzt-mQ"; // canale YouTube JH PLAY: va in onda quando una riga non ha un video
 const JH_DEFAULT="PLJVc5Cae7nzY";let JH_LIST=JH_DEFAULT; // playlist JH TV: va in onda nelle fasce senza link e se il foglio non è raggiungibile
-let JH_COUNT=37;const plSlot=()=>Math.floor(Date.now()/(30*60000));const plIndex=()=>plSlot()%JH_COUNT; // il numero esatto lo legge da YouTube
+let JH_COUNT=72;const plSlot=()=>Math.floor(Date.now()/(30*60000));const plIndex=()=>plSlot()%JH_COUNT; // il numero esatto lo legge da YouTube
 const REGIA="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc"; // foglio Google "JH TV Regia"
 const CSV="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Palinsesto";
 const GG=["dom","lun","mar","mer","gio","ven","sab"];
@@ -1169,12 +1169,12 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
  <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();
  await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0};
- const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid)pv.start=s.off;
+ const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid)pv.start=s.off;else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
  const myKey=s.key;let errs=0,started=false;
- player=new YT.Player("ytp",{host:"https://www.youtube-nocookie.com",width:"100%",height:"100%",videoId:vid||undefined,playerVars:pv,events:{
+ player=new YT.Player("ytp",{host:vid?"https://www.youtube-nocookie.com":"https://www.youtube.com",width:"100%",height:"100%",videoId:vid||undefined,playerVars:pv,events:{
   onReady:e=>{if(vid){const d=e.target.getDuration();if(d&&s.off>=d-3){filler();return}try{e.target.playVideo()}catch(err){}}
-   else{try{e.target.loadPlaylist({list:plist,listType:"playlist",index:plSlot()%JH_COUNT,startSeconds:0})}catch(err){}
-    let tries=0;const fix=()=>{try{const pl=e.target.getPlaylist();if(pl&&pl.length){const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
+   else{try{const pl0=e.target.getPlaylist();if(!pl0||!pl0.length)e.target.loadPlaylist({list:plist,listType:"playlist",index:plSlot()%JH_COUNT,startSeconds:0});else e.target.playVideo()}catch(err){}
+    let tries=0;const fix=()=>{try{const pl=e.target.getPlaylist();if(pl&&pl.length){if(plist===JH_LIST)JH_COUNT=pl.length;const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
    watchdog(myKey,plist)},
   onStateChange:e=>{if(e.data===1)started=true;if(e.data===0&&vid)filler();syncPP()},
   onError:()=>{if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}filler()}}})}
