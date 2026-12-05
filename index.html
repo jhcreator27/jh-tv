@@ -126,6 +126,15 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 .ann i{display:block;font:500 clamp(10px,1.1vw,13px) Inter,sans-serif;font-style:normal;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tv.mini .ann{display:none}.tv:fullscreen .ann{max-width:520px}
 @keyframes annIn{from{transform:translateX(-30px);opacity:0}}@keyframes annOut{to{transform:translateX(-30px);opacity:0}}
+.tv{container-type:size}
+.pp{--bw:max(100cqw,177.78cqh);position:absolute;left:50%;top:50%;width:var(--bw);aspect-ratio:16/9;transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+.pp .pbx{position:absolute;left:13.54%;top:37.96%;width:72.92%;height:42.6%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 4%;color:#111;opacity:0;animation:ppIn .7s 1.6s cubic-bezier(.2,.9,.3,1.1) forwards,ppOut .5s 8.9s ease-in forwards}
+.pp small{font:800 calc(var(--bw)*.022) Inter,sans-serif;letter-spacing:.14em;color:#c45200;text-transform:uppercase}
+.pp b{font:800 calc(var(--bw)*.045) Sora,sans-serif;line-height:1.08;margin:.25em 0 .2em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.pp i{font:500 calc(var(--bw)*.019) Inter,sans-serif;font-style:normal;color:#444}
+.pp .pt{margin-top:.8em;font:800 calc(var(--bw)*.017) Inter,sans-serif;background:#0b0b0b;color:var(--or);border-radius:99em;padding:.45em 1.2em;letter-spacing:.06em}
+@keyframes ppIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes ppOut{to{opacity:0}}
+.tonight{display:block;margin:6px 0 0;font-size:14px;opacity:.9}.tonight b{color:var(--or)}
 .nextcard{position:absolute;left:4%;bottom:6%;z-index:3;background:rgba(255,248,242,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#111;border-radius:16px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .nextcard small{display:block;color:#fd6f01;font-weight:700;font-size:13px}.nextcard b{font-size:clamp(16px,2.4vw,24px)}
 .tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2}
@@ -394,12 +403,13 @@ loadComm();setInterval(loadComm,120000);
 
 // --- Annunci del prossimo programma (sopra il video, come in TV) ---
 let annKey="",annT=null;
-function annShow(s,head,ms){const tvx=document.getElementById("tv");tvx.querySelectorAll(".ann").forEach(e=>e.remove());clearTimeout(annT);
- const nx=s.next;tvx.insertAdjacentHTML("beforeend",`<div class="ann" role="status" aria-live="polite"><span class="at">${esc(s.nextAt)}</span><div><small>${esc(head)}</small><b>${esc(nx[1])}</b>${nx[2]?`<i>${esc(nx[2])}</i>`:""}</div></div>`);
+function annShow(s,head,ms,item,at){const tvx=document.getElementById("tv");tvx.querySelectorAll(".ann").forEach(e=>e.remove());clearTimeout(annT);
+ const nx=item||s.next;tvx.insertAdjacentHTML("beforeend",`<div class="ann" role="status" aria-live="polite"><span class="at">${esc(at||s.nextAt)}</span><div><small>${esc(head)}</small><b>${esc(nx[1])}</b>${nx[2]?`<i>${esc(nx[2])}</i>`:""}</div></div>`);
  if(ms)annT=setTimeout(()=>{const a=tvx.querySelector(".ann");if(a){a.classList.add("out");setTimeout(()=>a.remove(),460)}},ms)}
 setInterval(()=>{if(mode!=="prog"||!playing)return;const s=slot();if(s.gap||s.rem==null||s.key!==curKey)return;const m=s.rem;
  const tag=m<=1?"1":m<=2?"2":m<=5?"5":m<=10?"10":"";
- if(!tag){if(annKey.startsWith(s.key+"|"))return;if(s.off>=20&&s.off<60&&m>12){annKey=s.key+"|start";annShow(s,"Più tardi su JH TV",9000)}return}
+ if(!tag){const tp=tonight();if(tp&&s.p!==tp&&!isPrime(s.p)&&s.pct>=45&&s.pct<60&&annKey!==s.key+"|mid"&&m>12){annKey=s.key+"|mid";annShow(s,"Stasera su JH TV",12000,[0,tp[1],String(tp[2]||"")],tp[0]);return}
+  if(annKey.startsWith(s.key+"|"))return;if(s.off>=20&&s.off<60&&m>12){annKey=s.key+"|start";annShow(s,"Più tardi su JH TV",9000)}return}
  const k=s.key+"|"+tag;if(annKey===k){if(tag==="1"){const a=document.querySelector("#tv .ann small");if(a)a.textContent="Tra "+Math.max(0,Math.round(m*60))+" secondi"}return}
  annKey=k;
  if(tag==="1")annShow(s,"Tra "+Math.round(m*60)+" secondi",0);
@@ -436,9 +446,9 @@ function setMute(m){muted=m;muteB.textContent=m?"🔇":"🔊";muteB.setAttribute
  try{if(player&&player.unMute){if(m)player.mute();else{player.unMute();player.setVolume(100)}}}catch(e){}
  const b=tv.querySelector(".snd");if(b&&!m)b.remove();const vm=tv.querySelector("[data-vm]");if(vm)vm.textContent=m?"🔇":"🔊"}
 function poster(){killPlayer();mode="off";playing=false;const s=slot();setMini(false);hint.hidden=true;
- tv.innerHTML=`<video class="pbg" src="logo_animato_3d.mp4" autoplay loop muted playsinline aria-hidden="true"></video><img class="pl" src="logo.png" alt="JH TV"><div class="live">● LIVE</div><small>In onda ora · ${esc(s.p[0])}</small><h2>${esc(s.p[1])}</h2><button class="play" data-go="1">▶ Guarda JH TV</button>`;
+ tv.innerHTML=`<video class="pbg" src="logo_animato_3d.mp4" autoplay loop muted playsinline aria-hidden="true"></video><img class="pl" src="logo.png" alt="JH TV"><div class="live">● LIVE</div><small>In onda ora · ${esc(s.p[0])}</small><h2>${esc(s.p[1])}</h2>${(()=>{const tp=tonight();return tp&&tp!==s.p?`<span class="tonight">Stasera alle <b>${esc(tp[0])}</b> · ${esc(tp[1])}</span>`:""})()}<button class="play" data-go="1">▶ Guarda JH TV</button>`;
  now.textContent="JH TV";updNow();wake(false)}
-function clip(src,after,label2){killPlayer();mode="intro";tv.innerHTML=`<video class="intro" src="${src}" autoplay playsinline${muted?" muted":""}></video><button class="skip" data-skip="1">${label2}</button>${sndBtn()}`;updNow();
+function clip(src,after,label2,extra){killPlayer();mode="intro";tv.innerHTML=`<video class="intro" src="${src}" autoplay playsinline${muted?" muted":""}></video>${extra||""}<button class="skip" data-skip="1">${label2}</button>${sndBtn()}`;updNow();
  const v=tv.querySelector("video");v.muted=muted;v.addEventListener("playing",()=>{autoTry=false},{once:true});let done=false;const go=()=>{if(done||!tv.contains(v))return;done=true;after()};v.addEventListener("ended",go);v.addEventListener("error",go);v.play().catch(()=>{if(!v.muted){setMute(true);v.play().catch(go)}else if(autoTry){autoTry=false;poster()}else go()});skipFn=go}
 let autoTry=false;
 let skipFn=null;
@@ -448,7 +458,12 @@ const isEaster=()=>{const d=new Date(),e=easter(d.getFullYear());const diff=(d-e
 const sigla=()=>isXmas()?"sigla_natale_jh_tv.mp4":isEaster()?"sigla_pasqua.mp4":"sigla_jh_tv.mp4";
 const isEvent=p=>/^\s*(evento|speciale|diretta)\b/i.test(String(p&&p[1]||""))&&!/natale/i.test(p[1]);
 const isPrime=p=>p&&p[5]>=1230&&p[5]<=1305;
-function chain(list,end){const step=k=>k<list.length?clip(list[k][0],()=>step(k+1),list[k][1]):end();step(0)}
+function chain(list,end){const step=k=>k<list.length?clip(list[k][0],()=>step(k+1),list[k][1],list[k][2]):end();step(0)}
+// --- Promo della prima serata ---
+function tonight(){const n=new Date(),m=n.getHours()*60+n.getMinutes();const p=primeTime(PAL.filter(x=>x[5]>=0));return p&&p[5]>m&&p[5]<1440?p:null}
+let promoAt=0;
+function promoHTML(p){const sub=String(p[2]||"");return`<div class="pp" aria-live="polite"><div class="pbx"><small>Stasera alle ${esc(p[0])}</small><b>${esc(p[1])}</b>${sub?`<i>${esc(sub)}</i>`:""}<span class="pt">IN PRIMA SERATA SU JH TV</span></div></div>`}
+function promoDue(){const p=tonight();if(!p)return null;const s=slot();if(s.p===p||isPrime(s.p))return null;return Date.now()-promoAt>45*60000?p:null}
 function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();chain(isEvent(s0.p)&&s0.off<300?[["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]]:[[sigla(),"Salta sigla ›"]],prog)}else prog()}
 async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler();return}mode="prog";label(s);
  tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><img class="bug" src="logo.png" alt="">
@@ -494,7 +509,7 @@ function transition(){const s=slot();
  if(s.gap){prog();return}
  if(isEvent(s.p))chain([["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]],prog);
  else if(isPrime(s.p))chain([["sigla_prima_serata.mp4","Salta sigla ›"]],prog);
- else clip("stacco_a_seguire.mp4",prog,"Salta ›")}
+ else{const pp=promoDue();if(pp){promoAt=Date.now();chain([["promo_prima_serata_base.mp4","Salta ›",promoHTML(pp)],["stacco_a_seguire.mp4","Salta ›"]],prog)}else clip("stacco_a_seguire.mp4",prog,"Salta ›")}}
 setInterval(()=>{refreshPal();renderPal();if(!playing){if(mode==="off")poster();return}if((mode==="prog"||mode==="filler")&&slot().key!==curKey)transition()},15000);
 
 tv.addEventListener("click",e=>{
