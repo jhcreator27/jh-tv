@@ -118,6 +118,14 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 .brkbar{display:none;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:#0b0b0b;color:#fff;font-weight:700}
 .brkbar.on{display:flex}.brkbar b{background:var(--or);color:#0b0b0b;border-radius:8px;padding:3px 9px;font:900 13px Sora,sans-serif;white-space:nowrap}
 .brkbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ann{position:absolute;top:5%;left:3%;z-index:4;display:flex;align-items:center;gap:12px;max-width:min(78%,460px);padding:10px 16px 10px 10px;border-radius:18px;background:rgba(255,248,242,.86);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);color:#111;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 30px rgba(0,0,0,.35);pointer-events:none;animation:annIn .55s cubic-bezier(.2,.9,.3,1.2)}
+.ann.out{animation:annOut .45s ease-in forwards}
+.ann .at{flex:none;min-width:58px;text-align:center;background:#0b0b0b;color:var(--or);border-radius:12px;padding:6px 8px;font:800 clamp(13px,1.6vw,18px) Sora,sans-serif;font-variant-numeric:tabular-nums}
+.ann small{display:block;font:800 clamp(9px,1vw,11px) Inter,sans-serif;letter-spacing:.12em;color:#c45200;text-transform:uppercase}
+.ann b{display:block;font:800 clamp(12px,1.5vw,17px) Sora,sans-serif;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ann i{display:block;font:500 clamp(10px,1.1vw,13px) Inter,sans-serif;font-style:normal;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv.mini .ann{display:none}.tv:fullscreen .ann{max-width:520px}
+@keyframes annIn{from{transform:translateX(-30px);opacity:0}}@keyframes annOut{to{transform:translateX(-30px);opacity:0}}
 .nextcard{position:absolute;left:4%;bottom:6%;z-index:3;background:rgba(255,248,242,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#111;border-radius:16px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .nextcard small{display:block;color:#fd6f01;font-weight:700;font-size:13px}.nextcard b{font-size:clamp(16px,2.4vw,24px)}
 .tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2}
@@ -325,7 +333,7 @@ function slot(){const d=new Date(),n=d.getHours()*60+d.getMinutes()+d.getSeconds
  const end=p[6]?Math.min(st+p[6]/60,nextStart):nextStart;const gap=n>=end&&n<nextStart;
  const base={i,p,off:Math.max(0,Math.floor((n-st)*60)),next:nx,nextAt:hhmm(((nextStart%1440)+1440)%1440),gapMin:nextStart-n};
  if(gap)return Object.assign(base,{gap:true,key:"gap|"+nx.join("|"),pct:100});
- return Object.assign(base,{gap:false,key:p.join("|"),pct:Math.min(100,Math.max(0,(n-st)/(end-st)*100))})}
+ return Object.assign(base,{gap:false,rem:end-n,key:p.join("|"),pct:Math.min(100,Math.max(0,(n-st)/(end-st)*100))})}
 let selDay=0;const GGL=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"],MM=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function renderDays(){const el=document.getElementById("days");const t=new Date();el.innerHTML=[0,1,2,3,4,5,6].map(k=>{const d=new Date(t);d.setDate(t.getDate()+k);
  return `<button role="tab" aria-selected="${k===selDay}" data-day="${k}"><b>${k===0?"Oggi":k===1?"Domani":GGL[d.getDay()]}</b><span>${d.getDate()} ${MM[d.getMonth()]}</span></button>`}).join("")}
@@ -383,6 +391,19 @@ document.getElementById("cform").addEventListener("submit",async e=>{e.preventDe
  btn.disabled=false;btn.textContent="Invia alla redazione"});
 loadComm();setInterval(loadComm,120000);
 
+
+// --- Annunci del prossimo programma (sopra il video, come in TV) ---
+let annKey="",annT=null;
+function annShow(s,head,ms){const tvx=document.getElementById("tv");tvx.querySelectorAll(".ann").forEach(e=>e.remove());clearTimeout(annT);
+ const nx=s.next;tvx.insertAdjacentHTML("beforeend",`<div class="ann" role="status" aria-live="polite"><span class="at">${esc(s.nextAt)}</span><div><small>${esc(head)}</small><b>${esc(nx[1])}</b>${nx[2]?`<i>${esc(nx[2])}</i>`:""}</div></div>`);
+ if(ms)annT=setTimeout(()=>{const a=tvx.querySelector(".ann");if(a){a.classList.add("out");setTimeout(()=>a.remove(),460)}},ms)}
+setInterval(()=>{if(mode!=="prog"||!playing)return;const s=slot();if(s.gap||s.rem==null||s.key!==curKey)return;const m=s.rem;
+ const tag=m<=1?"1":m<=2?"2":m<=5?"5":m<=10?"10":"";
+ if(!tag){if(annKey.startsWith(s.key+"|"))return;if(s.off>=20&&s.off<60&&m>12){annKey=s.key+"|start";annShow(s,"Più tardi su JH TV",9000)}return}
+ const k=s.key+"|"+tag;if(annKey===k){if(tag==="1"){const a=document.querySelector("#tv .ann small");if(a)a.textContent="Tra "+Math.max(0,Math.round(m*60))+" secondi"}return}
+ annKey=k;
+ if(tag==="1")annShow(s,"Tra "+Math.round(m*60)+" secondi",0);
+ else annShow(s,tag==="2"?"Tra poco":"A seguire",14000)},1000);
 // --- Breaking News dalla Regia (scheda "Breaking") ---
 let BRK=null,brkPending=false;
 async function loadBreaking(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Breaking&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
