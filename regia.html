@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Controllo durate · Regia JH TV</title>
+<link rel="icon" href="icon.png">
+<meta name="theme-color" content="#0b0b0b">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f2,#0a0a0a);--ink:light-dark(#111,#f6f1ec);--mute:light-dark(#5e554d,#b8ada3);--card:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06));--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));--or:#fd6f01;--ok:light-dark(#1d7a3a,#6fd68f);--bad:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+.wrap{max-width:980px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;margin:6px 0 18px}header img{width:52px;height:52px}
+h1{font:800 clamp(22px,4vw,30px) Sora,sans-serif;margin:0}header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button,.btn{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{opacity:.5;cursor:default}
+.sum{border-radius:18px;padding:14px 16px;background:var(--card);border:1px solid var(--line);margin:0 0 14px;font-size:15px}
+.sum b{font-family:Sora,sans-serif}.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.f label{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600;min-height:40px}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;border-radius:16px;padding:12px 14px;background:var(--card);border:1px solid var(--line)}
+.row .n{font:800 13px Sora,sans-serif;color:var(--mute);text-align:center}.row .n small{display:block;font:600 11px Inter,sans-serif}
+.row b{display:block;font-size:15px;line-height:1.3}.row .meta{font-size:13px;color:var(--mute)}
+.d{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.d .real{font:800 17px Sora,sans-serif}.tag{display:inline-block;margin-top:4px;border-radius:7px;padding:2px 8px;font:800 11px Inter,sans-serif}
+.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.tag.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}.tag.wait{background:var(--line);color:var(--mute)}
+.row .cp{min-height:38px;padding:0 12px;font-size:13px;margin-top:6px}
+.help{font-size:14px;color:var(--mute);margin:18px 0 0}.help ol{padding-left:20px}
+#yt{position:fixed;width:200px;height:113px;left:-9999px;top:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b0b0b;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media(max-width:600px){.row{grid-template-columns:40px 1fr}.row .d{grid-column:1/-1;text-align:left;display:flex;gap:12px;align-items:center;flex-wrap:wrap}}
+</style>
+</head>
+<body><div class="wrap">
+<header><img src="logo.png" alt=""><div><h1>Controllo durate</h1><p>Pagina riservata alla Regia di JH TV · non è collegata dal sito</p></div></header>
+<div class="bar"><button class="pri" id="go">▶ Controlla le durate</button><button id="cpall" disabled>Copia colonna G</button><button id="cpclaude" disabled>Copia le correzioni</button><a class="btn" href="https://docs.google.com/spreadsheets/d/1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc/edit#gid=0" target="_blank" rel="noopener">Apri il foglio ↗</a></div>
+<div class="sum" id="sum">Tocca <b>Controlla le durate</b>: la pagina legge da YouTube quanto dura davvero ogni video del palinsesto e la confronta con la colonna G del foglio.<div class="prog"><i id="pg"></i></div></div>
+<div class="f"><label><input type="checkbox" id="onlybad"> Mostra solo quelle da correggere</label></div>
+<div class="list" id="list"></div>
+<div class="help"><b>Come correggere il foglio</b><ol>
+<li><b>Una alla volta:</b> tocca «Copia» sulla riga e incolla nella colonna G della stessa riga del foglio.</li>
+<li><b>Tutte insieme:</b> tocca «Copia colonna G», apri il foglio, seleziona la cella <b>G2</b> e incolla: tutte le durate vengono sostituite in un colpo solo.</li>
+<li><b>Oppure lascia fare a Claude:</b> tocca «Copia le correzioni» e incolla il testo in chat.</li></ol>
+Le righe della «Notte su JH TV» non hanno durata: vanno avanti fino al mattino.</div>
+</div>
+<div id="yt"></div><div class="toast" id="toast"></div>
+<script>
+{
+const REGIA="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
+const CSV="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Palinsesto";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function parseCSV(t){const out=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!=="\r")f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
+function vidId(u){u=String(u||"").trim();if(/^[\w-]{11}$/.test(u))return u;if(/\/playlist\?/.test(u))return "";const m=u.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:""}
+function toSec(v){v=String(v||"").trim();if(!v)return null;const p=v.split(":").map(Number);if(p.some(isNaN))return null;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]}
+const fmt=s=>{s=Math.round(s);return Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2000)};
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt)}catch(e){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast(msg||"Copiato")}
+let ROWS=[],DUR={},player=null,ready=null;
+async function load(){const r=await fetch(CSV+"&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw new Error("foglio");
+ ROWS=parseCSV(t).slice(1).map((x,i)=>({n:i+2,day:x[0]||"",at:x[1]||"",title:x[2]||"",vid:vidId(x[4]),list:/list=/.test(x[4]||""),sheet:toSec(x[6]),raw:String(x[6]||"").trim()})).filter(r=>r.title)}
+function status(r){if(r.list&&!r.vid)return{cls:"wait",txt:"Playlist · nessuna durata"};if(!r.vid)return{cls:"bad",txt:"Manca il link"};const d=DUR[r.vid];
+ if(d===undefined)return{cls:"wait",txt:"In attesa…"};if(d===null)return{cls:"bad",txt:"Video non disponibile"};
+ if(r.sheet==null)return{cls:"bad",txt:"Durata mancante"};const diff=Math.round(d-r.sheet);if(Math.abs(diff)<=60)return{cls:"ok",txt:"Giusta"};
+ return{cls:"bad",txt:(diff>0?"+":"−")+fmt(Math.abs(diff)).replace(/^0:/,"")+" da correggere"}}
+function render(){const only=$("onlybad").checked;let bad=0,ok=0,done=0,tot=0;
+ const html=ROWS.map(r=>{const st=status(r);if(r.vid){tot++;if(DUR[r.vid]!==undefined)done++}if(st.cls==="bad")bad++;if(st.cls==="ok")ok++;if(only&&st.cls!=="bad")return"";
+  const d=r.vid?DUR[r.vid]:undefined;return`<div class="row"><div class="n">${r.n}<small>riga</small></div><div><b>${esc(r.title)}</b><div class="meta">${esc(r.day)} · ${esc(r.at)} · nel foglio: ${esc(r.raw||"—")}</div></div>
+  <div class="d">${d?`<div class="real">${fmt(d)}</div>`:""}<span class="tag ${st.cls}">${esc(st.txt)}</span>${d&&st.cls==="bad"?`<br><button class="cp" data-cp="${fmt(d)}">Copia ${fmt(d)}</button>`:""}</div></div>`}).join("");
+ $("list").innerHTML=html||'<div class="sum">Tutte le durate sono giuste 👏</div>';
+ $("pg").style.width=(tot?done/tot*100:0)+"%";
+ if(done>=tot&&tot){$("sum").firstChild.textContent="";$("sum").innerHTML=`<b>${ok}</b> giuste · <b>${bad}</b> da sistemare (durate diverse di oltre un minuto, link mancanti o video non disponibili).<div class="prog"><i id="pg" style="width:100%"></i></div>`;$("cpall").disabled=false;$("cpclaude").disabled=false}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(b)copy(b.dataset.cp,"Durata copiata: incollala nella colonna G")});
+$("onlybad").addEventListener("change",render);
+$("cpall").addEventListener("click",()=>{let last=1;const lines=[];for(const r of ROWS){while(last+1<r.n){lines.push("");last++}const d=r.vid?DUR[r.vid]:null;lines.push(d?fmt(d):r.raw);last=r.n}copy(lines.join("\n"),"Colonna G copiata: incollala nella cella G2")});
+$("cpclaude").addEventListener("click",()=>{const L=ROWS.filter(r=>r.vid&&DUR[r.vid]&&status(r).cls==="bad").map(r=>`Riga ${r.n} · ${r.title}: ${fmt(DUR[r.vid])}`);const miss=ROWS.filter(r=>!r.vid&&!r.list).map(r=>`Riga ${r.n} · ${r.title}: manca il link`);
+ copy(["Durate vere dal controllo JH TV:",...L,...miss].join("\n"),"Testo copiato: incollalo nella chat con Claude")});
+function ytReady(){return ready||(ready=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>{player=new YT.Player("yt",{width:200,height:113,playerVars:{autoplay:0,controls:0,mute:1,playsinline:1},events:{onReady:()=>res()}})};const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}))}
+function measure(id){return new Promise(res=>{let t=0,loaded=false,err=false;const onErr=()=>{err=true};player.addEventListener("onError",onErr);
+ try{player.cueVideoById(id)}catch(e){}
+ const iv=setInterval(()=>{t++;let d=0;try{d=player.getDuration()}catch(e){}
+  if(d>0&&player.getVideoData&&player.getVideoData().video_id===id){clearInterval(iv);try{player.stopVideo()}catch(e){}res(d);return}
+  if(err||t>40){clearInterval(iv);res(null);return}
+  if(t===8&&!loaded){loaded=true;try{player.mute();player.loadVideoById(id)}catch(e){}}},250)})}
+$("go").addEventListener("click",async()=>{const b=$("go");b.disabled=true;b.textContent="Controllo in corso…";
+ try{await load()}catch(e){$("sum").textContent="Non riesco a leggere il foglio della Regia. Controlla la connessione e riprova.";b.disabled=false;b.textContent="▶ Riprova";return}
+ DUR={};render();await ytReady();const ids=[...new Set(ROWS.map(r=>r.vid).filter(Boolean))];
+ for(const id of ids){DUR[id]=await measure(id);render()}
+ b.disabled=false;b.textContent="↻ Controlla di nuovo"});
+}
+</script>
+</body>
+</html>
