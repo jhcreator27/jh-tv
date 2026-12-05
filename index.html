@@ -326,8 +326,8 @@ footer b{color:var(--ink)}
 {
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const JH_YT="UCAQ7OgAP_7bKdudH7Xzt-mQ"; // canale YouTube JH PLAY: va in onda quando una riga non ha un video
-const JH_LIST="PLJVc5Cae7nzY"; // playlist JH TV: va in onda nelle fasce senza link e se il foglio non è raggiungibile
-const JH_COUNT=22;const plSlot=()=>Math.floor(Date.now()/(30*60000));const plIndex=()=>plSlot()%JH_COUNT; // il numero esatto lo legge da YouTube
+const JH_DEFAULT="PLJVc5Cae7nzY";let JH_LIST=JH_DEFAULT; // playlist JH TV: va in onda nelle fasce senza link e se il foglio non è raggiungibile
+let JH_COUNT=37;const plSlot=()=>Math.floor(Date.now()/(30*60000));const plIndex=()=>plSlot()%JH_COUNT; // il numero esatto lo legge da YouTube
 const REGIA="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc"; // foglio Google "JH TV Regia"
 const CSV="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Palinsesto";
 const GG=["dom","lun","mar","mer","gio","ven","sab"];
@@ -444,6 +444,12 @@ document.getElementById("instclose").addEventListener("click",()=>instP.classLis
 instP.addEventListener("click",e=>{if(e.target===instP)instP.classList.remove("on")});
 const offbar=document.createElement("div");offbar.className="offbar";offbar.setAttribute("role","status");offbar.textContent="Sei offline: la diretta riparte quando torna la connessione";document.body.appendChild(offbar);
 const netUpd=()=>offbar.classList.toggle("on",!navigator.onLine);addEventListener("online",()=>{netUpd();if(playing&&mode!=="intro")prog()});addEventListener("offline",netUpd);netUpd();
+// --- Collegamento playlist dalla Regia (scheda "Impostazioni", cella B2) ---
+async function loadSettings(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Impostazioni&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
+ const rows=parseCSV(t);for(const row of rows){if(/playlist/i.test(String(row[0]||""))){const id=listId(String(row[1]||""));if(id&&id!==JH_LIST){const was=JH_LIST;JH_LIST=id;try{localStorage.setItem("jh_list",id)}catch(e){}
+   if(playing&&mode==="prog"){const s=slot();if(!s.p[3]&&(!s.p[4]||s.p[4]===JH_DEFAULT||s.p[4]===was))prog()}}break}}}catch(e){}}
+try{const sv=localStorage.getItem("jh_list");if(sv)JH_LIST=sv}catch(e){}
+loadSettings();setInterval(loadSettings,300000);
 // --- Breaking News dalla Regia (scheda "Breaking") ---
 let BRK=null,brkPending=false;
 async function loadBreaking(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Breaking&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
@@ -503,7 +509,7 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
  <button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();
  await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:0,mute:muted?1:0};
- const plist=vid?"":(s.p[4]||JH_LIST);if(vid)pv.start=s.off;
+ const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid)pv.start=s.off;
  const myKey=s.key;let errs=0,started=false;
  player=new YT.Player("ytp",{width:"100%",height:"100%",videoId:vid||undefined,playerVars:pv,events:{
   onReady:e=>{if(vid){const d=e.target.getDuration();if(d&&s.off>=d-3){filler();return}try{e.target.playVideo()}catch(err){}}
