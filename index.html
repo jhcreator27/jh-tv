@@ -90,7 +90,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 </style>
 <header class="band" id="top" style="padding-bottom:0"><nav class="wrap">
   <a class="logo" href="#top" aria-label="JH TV, torna alla diretta"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
-  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#community">Community</a></div>
+  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#ondemand">On Demand</a><a href="#community">Community</a></div>
   <div class="hr"><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
 
@@ -308,6 +308,45 @@ footer b{color:var(--ink)}
 .more{min-height:46px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-weight:700;cursor:pointer}
 @media(max-width:760px){.comm{grid-template-columns:1fr}}
 </style>
+<style>
+.od h2{font-size:clamp(28px,3.4vw,40px)}.od .lead{color:var(--mute);margin:10px 0 18px;max-width:60ch}
+.odbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.odbar input{flex:1 1 240px;min-height:46px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);padding:0 18px;font:16px Inter,sans-serif}
+.odchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}.odchips::-webkit-scrollbar{display:none}
+.odchips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:700 14px Inter,sans-serif;cursor:pointer}
+.odchips button.on{background:var(--or);color:#0b0b0b;border-color:transparent}
+.odrow h3{font-size:18px;margin:14px 0 10px}
+.odgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}@media(max-width:600px){.odgrid{grid-template-columns:1fr 1fr;gap:10px}.odc b{font-size:13.5px}}
+.tabbar button{white-space:nowrap}
+.odc{display:block;text-align:left;border:0;padding:0;background:none;color:inherit;cursor:pointer;font:inherit;border-radius:16px}
+.odc .th{position:relative;border-radius:16px;overflow:hidden;background:#111;padding-top:56.25%}
+.odc img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.odc:hover img,.odc:focus img{transform:scale(1.05)}
+.odc .du{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.78);color:#fff;border-radius:6px;padding:2px 7px;font:700 12px Inter,sans-serif}
+.odc .cat{position:absolute;left:8px;top:8px;background:var(--or);color:#0b0b0b;border-radius:6px;padding:2px 7px;font:800 11px Inter,sans-serif}
+.odc .pg{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}.odc .pg i{display:block;height:100%;background:var(--or)}
+.odc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:8px 2px 2px;font-size:15px;line-height:1.3}
+.odc small{display:block;margin:0 2px;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.odempty{border-radius:18px;padding:22px;text-align:center;color:var(--mute)}
+.odm{position:fixed;top:0;right:0;bottom:0;left:0;z-index:400;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px 14px}
+.odm.on{display:flex}.odbox{width:min(1100px,100%)}
+.odv{position:relative;padding-top:56.25%;border-radius:16px;overflow:hidden;background:#000}.odv iframe,.odv>div{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.odhd{display:flex;align-items:center;gap:12px;color:#fff;margin:0 0 10px}.odhd div{flex:1;min-width:0}.odhd b{display:block;font:800 18px Sora,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.odhd small{opacity:.75}
+.odhd button,.odft a{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font:700 14px Inter,sans-serif;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.odft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;color:rgba(255,255,255,.7);font-size:12px;flex-wrap:wrap}
+</style>
+<section class="band od" id="ondemand"><div class="wrap">
+  <h2>On Demand</h2>
+  <p class="lead">Rivedi quando vuoi i programmi andati in onda su JH TV: documentari, film, ragazzi, nerd e fede. Riprendi da dove avevi lasciato.</p>
+  <div class="odbar"><input id="odq" type="search" placeholder="Cerca un programma…" aria-label="Cerca nell'On Demand"></div>
+  <div class="odchips" id="odchips" role="tablist" aria-label="Categorie"></div>
+  <div id="odlist"><div class="odempty glass">Caricamento del catalogo…</div></div>
+</div></section>
+<div class="odm" id="odm" role="dialog" aria-modal="true" aria-labelledby="odt"><div class="odbox">
+  <div class="odhd"><div><b id="odt"></b><small id="ods"></small></div><button id="odx" aria-label="Chiudi">✕ Chiudi</button></div>
+  <div class="odv"><div id="odp"></div></div>
+  <div class="odft"><span>I diritti di video e film appartengono ai rispettivi canali.</span><a id="odyt" href="#" target="_blank" rel="noopener">Apri su YouTube ↗</a></div>
+</div></div>
 <section class="band" id="community"><div class="wrap comm">
   <div>
     <h2>Community JH TV</h2>
@@ -357,7 +396,7 @@ footer b{color:var(--ink)}
   <p style="font-size:13px;color:var(--mute);margin:0">Copia il testo e incollalo nel canale WhatsApp. Su Telegram scegli il canale JH Television dall'elenco.</p>
 </div></div>
 
-<nav class="tabbar" aria-label="Navigazione"><button class="on" data-tab="top"><span>📺</span>Diretta</button><button data-tab="jhtv"><span>🗓️</span>Palinsesto</button><button data-tab="community"><span>💬</span>Community</button><button data-tab="share"><span>↗</span>Condividi</button></nav>
+<nav class="tabbar" aria-label="Navigazione"><button class="on" data-tab="top"><span>📺</span>Diretta</button><button data-tab="jhtv"><span>🗓️</span>Palinsesto</button><button data-tab="ondemand"><span>▶︎</span>On Demand</button><button data-tab="community"><span>💬</span>Community</button><button data-tab="share"><span>↗</span>Condividi</button></nav>
 <footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito.</p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
 <script>
@@ -389,7 +428,7 @@ const isEasterDay=d=>{const e=easter(d.getFullYear());const x=(new Date(d.getFul
 function parseLib(rows){return rows.slice(1).map((r,i)=>({id:i,title:String(r[0]||"").trim(),sub:String(r[1]||"").trim(),vid:vidId(r[2]),dur:toSec(r[3]),f:String(r[4]||"").trim().toLowerCase(),tipo:String(r[5]||"Normale").trim().toLowerCase(),on:!/^no$/i.test(String(r[6]||"").trim())}))
  .filter(x=>x.title&&x.vid&&x.on).map(x=>Object.assign(x,{dur:x.dur||3600}))}
 async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const L=parseLib(parseCSV(t));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};if(AUTO)refreshPal()}catch(e){}}
+ const L=parseLib(parseCSV(t));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};if(AUTO)refreshPal();try{renderOD()}catch(e){}}catch(e){}}
 const c5=m=>Math.ceil(m/5)*5;
 // Fasce: 07-12 ragazzi e giovani · 12-15 film fantasy · 15-20 documentari e report · 20-23:30 film · 23:30-07 repliche
 const W_RAG=[420,720],W_FAN=[720,900],W_DOC=[900,1200],W_FILM=[1200,1410],NIGHT_END=1860,ADULT_FROM=1260;
@@ -548,6 +587,45 @@ async function loadSettings(){try{const r=await fetch("https://docs.google.com/s
  if(changed&&typeof refreshPal==="function")refreshPal()}catch(e){}}
 try{const sv=localStorage.getItem("jh_list");if(sv)JH_LIST=sv}catch(e){}
 loadSettings();setInterval(loadSettings,300000);loadLib();setInterval(loadLib,300000);
+// ================= ON DEMAND =================
+const OD_CATS=[["","Tutti"],["documentari e report","Documentari e report"],["film","Film"],["film fantasy","Film fantasy"],["ragazzi e giovani","Ragazzi e giovani"],["nerd","Nerd"],["fede","Fede"],["natale","🎄 Natale"]];
+let odCat="",odPl=null,odCur=null,odT=null,odWasLive=false;
+const odCatOf=it=>it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":({mattina:"documentari e report",pomeriggio:"film","prima serata":"film","seconda serata":"film"}[it.f]||it.f||"film");
+const odLabel=c=>(OD_CATS.find(x=>x[0]===c)||[0,"JH TV"])[1].replace("🎄 ","");
+const odProg=()=>{try{return JSON.parse(localStorage.getItem("jh_od")||"{}")}catch(e){return{}}};
+const odSave=(id,t,d)=>{try{const p=odProg();if(d&&t/d>0.95)delete p[id];else p[id]={t:Math.floor(t),d:Math.floor(d||0),at:Date.now()};localStorage.setItem("jh_od",JSON.stringify(p))}catch(e){}};
+const odFmt=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+" h "+String(m).padStart(2,"0"):m+" min"};
+function odCard(it,p){const pr=p[it.vid];const pct=pr&&pr.d?Math.min(100,pr.t/pr.d*100):0;
+ return`<button class="odc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><span class="cat">${esc(odLabel(odCatOf(it)))}</span><span class="du">${esc(odFmt(it.dur))}</span>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</div><b>${esc(it.title.replace(/^🎄\s*/,""))}</b><small>${esc(it.sub||"JH TV")}</small></button>`}
+function renderOD(){const box=document.getElementById("odlist");if(!LIB){return}
+ const q=document.getElementById("odq").value.trim().toLowerCase(),p=odProg();
+ const all=LIB.filter(it=>!(odCatOf(it)==="natale"&&!isXmasDay(new Date())&&odCat!=="natale"));
+ let L=all.filter(it=>(!odCat||odCatOf(it)===odCat)&&(!q||(it.title+" "+it.sub).toLowerCase().includes(q)));
+ const cont=all.filter(it=>p[it.vid]).sort((a,b)=>p[b.vid].at-p[a.vid].at).slice(0,8);
+ let html="";if(cont.length&&!q&&!odCat)html+=`<div class="odrow"><h3>Continua a guardare</h3><div class="odgrid">${cont.map(it=>odCard(it,p)).join("")}</div></div>`;
+ html+=L.length?`<div class="odrow">${!q&&!odCat&&cont.length?"<h3>Tutto il catalogo</h3>":""}<div class="odgrid">${L.map(it=>odCard(it,p)).join("")}</div></div>`:`<div class="odempty glass">Nessun programma trovato${q?" per «"+esc(q)+"»":""}.</div>`;
+ box.innerHTML=html;
+ document.getElementById("odchips").innerHTML=OD_CATS.filter(c=>!c[0]||all.some(it=>odCatOf(it)===c[0])).map(c=>`<button role="tab" aria-selected="${c[0]===odCat}" class="${c[0]===odCat?"on":""}" data-odc="${c[0]}">${c[1]}</button>`).join("")}
+document.getElementById("odq").addEventListener("input",renderOD);
+document.getElementById("odchips").addEventListener("click",e=>{const b=e.target.closest("[data-odc]");if(b){odCat=b.dataset.odc;renderOD()}});
+document.getElementById("odlist").addEventListener("click",e=>{const b=e.target.closest("[data-od]");if(b)odOpen(b.dataset.od)});
+function odOpen(vid){const it=(LIB||[]).find(x=>x.vid===vid);if(!it)return;odCur=it;
+ odWasLive=playing&&(mode==="prog"||mode==="intro");try{if(player&&player.pauseVideo)player.pauseVideo()}catch(e){}tv.querySelectorAll("video").forEach(v=>{try{v.pause()}catch(e){}});
+ document.getElementById("odt").textContent=it.title.replace(/^🎄\s*/,"");document.getElementById("ods").textContent=it.sub||"";
+ document.getElementById("odyt").href="https://www.youtube.com/watch?v="+vid;
+ const m=document.getElementById("odm");m.classList.add("on");document.body.style.overflow="hidden";
+ const start=(odProg()[vid]||{}).t||0;document.getElementById("odp").outerHTML='<div id="odp"></div>';
+ const mk=()=>{odPl=new YT.Player("odp",{videoId:vid,playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,modestbranding:1,start:Math.max(0,start-3)},
+  events:{onReady:e=>{try{e.target.playVideo()}catch(err){}}}});
+  clearInterval(odT);odT=setInterval(()=>{try{if(odPl&&odPl.getCurrentTime){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(vid,t,d)}}catch(err){}},5000)};
+ if(window.YT&&YT.Player)mk();else{const iv=setInterval(()=>{if(window.YT&&YT.Player){clearInterval(iv);mk()}},300)}
+ setTimeout(()=>document.getElementById("odx").focus(),300)}
+function odClose(){clearInterval(odT);try{if(odPl&&odCur){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(odCur.vid,t,d)}odPl&&odPl.destroy()}catch(e){}odPl=null;
+ document.getElementById("odm").classList.remove("on");document.body.style.overflow="";renderOD();if(odWasLive){if(mode==="intro"){const v=tv.querySelector("video.intro");if(v)v.play().catch(()=>{})}else goLive()}}
+document.getElementById("odx").addEventListener("click",odClose);
+document.getElementById("odm").addEventListener("click",e=>{if(e.target.id==="odm")odClose()});
+document.addEventListener("keydown",e=>{if((e.key==="Escape"||e.keyCode===10009||e.keyCode===461)&&document.getElementById("odm").classList.contains("on")){e.preventDefault();odClose()}});
+setInterval(()=>{if(LIB&&!document.getElementById("odlist").querySelector(".odgrid")&&!document.getElementById("odq").value)renderOD()},1500);
 // --- Breaking News dalla Regia (scheda "Breaking") ---
 let BRK=null,brkPending=false;
 async function loadBreaking(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Breaking&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
@@ -707,8 +785,8 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea")||e
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const t=b.dataset.tab;
  if(t==="share"){document.getElementById("share").click();return}
  document.getElementById(t==="top"?"top":t).scrollIntoView({behavior:"smooth",block:"start"})});
-const tabs=[...document.querySelectorAll(".tabbar [data-tab]")];const tio=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const id=en.target.id==="jhtv"||en.target.id==="community"?en.target.id:"top";tabs.forEach(b=>b.classList.toggle("on",b.dataset.tab===id))}})},{rootMargin:"-45% 0px -45% 0px"});
-tio.observe(document.querySelector(".hero"));tio.observe(document.getElementById("jhtv"));tio.observe(document.getElementById("community"));
+const tabs=[...document.querySelectorAll(".tabbar [data-tab]")];const tio=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const id=["jhtv","community","ondemand"].includes(en.target.id)?en.target.id:"top";tabs.forEach(b=>b.classList.toggle("on",b.dataset.tab===id))}})},{rootMargin:"-45% 0px -45% 0px"});
+tio.observe(document.querySelector(".hero"));tio.observe(document.getElementById("jhtv"));tio.observe(document.getElementById("community"));tio.observe(document.getElementById("ondemand"));
 document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;selDay=+b.dataset.day;renderDays();renderPal();b.scrollIntoView({inline:"nearest",block:"nearest"})});
 renderDays();setInterval(renderDays,600000);
 document.getElementById("pastbtn").addEventListener("click",e=>{const sl=document.getElementById("sl");const on=sl.classList.toggle("showpast");e.currentTarget.textContent=on?"Nascondi i programmi già andati in onda":"Mostra i programmi già andati in onda"});
