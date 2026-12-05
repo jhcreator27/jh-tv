@@ -370,20 +370,31 @@ async function loadLib(){try{const r=await fetch("https://docs.google.com/spread
  const L=parseLib(parseCSV(t));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};if(AUTO)refreshPal()}catch(e){}}
 const c5=m=>Math.ceil(m/5)*5;
 function planDay(d,Q){const out=[],used=new Set(),seasonX=isXmasDay(d),seasonE=isEasterDay(d);
- const take=(qn,t,end)=>{const q=Q[qn];if(!q||!q.length)return null;for(let k=0;k<q.length;k++){const it=q[k];if(used.has(it.id))continue;if(end==null||t+it.dur/60<=end+5){q.splice(k,1);q.push(it);used.add(it.id);return it}}return null};
+ const cur=e=>e.eps?e.eps[e.i%e.eps.length]:e;
+ const take=(qn,t,end)=>{const q=Q[qn];if(!q||!q.length)return null;for(let k=0;k<q.length;k++){const e=q[k],it=cur(e);if(used.has(e.id))continue;if(end==null||t+it.dur/60<=end+5){q.splice(k,1);q.push(e);used.add(e.id);if(e.eps)e.i++;return it}}return null};
  const put=(it,t)=>{out.push({t,title:it.title,sub:it.sub,vid:it.vid,list:"",dur:it.dur});return c5(t+it.dur/60)};
  const fill=(qn,t,end,special)=>{if(special){const s=take(special,t,end);if(s)t=put(s,t)}
   let guard=0;while(end-t>=10&&guard++<40){const it=take(qn,t,end)||(end-t>=20?take("mattina",t,end):null);if(!it)break;t=put(it,t)}
   if(end-t>=10){out.push({t,title:"JH TV · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(end-t)*60});t=end}return t};
+ for(const k in Q){const q=Q[k];if(q.length>1)q.push(q.shift())}
+ const wd=d.getDay();let pr=null,lab="";
+ if(wd===5){pr=take("seconda serata",PRIME,null);if(pr)lab="Venerdì d'azione · "}else if(wd===0){pr=take("pomeriggio",PRIME,null);if(pr)lab="Domenica in famiglia · "}
+ if(!pr)pr=take("prima serata",PRIME,null)||take("pomeriggio",PRIME,null);
  let t=fill("mattina",390,780);
  t=fill("pomeriggio",Math.max(t,780),PRIME,seasonX?"natale":seasonE?"pasqua":null);
- t=Math.max(t,PRIME);let pr=take("prima serata",t,null)||take("pomeriggio",t,null);if(pr)t=put(pr,t);
+ t=Math.max(t,PRIME);
+ // serate a tema, come in TV: venerdì d'azione, domenica in famiglia
+ if(pr)t=put(Object.assign({},pr,{sub:lab+pr.sub}),t);
  t=fill("seconda serata",t,LATE_END);
  out.push({t:Math.max(t,LATE_END-60),title:"Notte su JH TV",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:0});
  return out}
 function autoItems(d){const k=dkey(d);if(AUTO_CACHE[k])return AUTO_CACHE[k];
  const EPOCH=new Date(2026,11,7);let start=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(start>EPOCH)start=new Date(EPOCH);
- const Q={};for(const it of LIB){const qn=it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":(["mattina","pomeriggio","prima serata","seconda serata"].includes(it.f)?it.f:"pomeriggio");(Q[qn]=Q[qn]||[]).push(it)}
+ const Q={},SER={};for(const it of LIB){const qn=it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":(["mattina","pomeriggio","prima serata","seconda serata"].includes(it.f)?it.f:"pomeriggio");
+  const m=it.title.match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?|episodio|puntata)\s*(\d+)/i);
+  if(m){const key=qn+"|"+m[1].trim().toLowerCase();if(!SER[key]){SER[key]={id:"s:"+key,eps:[],i:0};(Q[qn]=Q[qn]||[]).push(SER[key])}SER[key].eps.push(Object.assign({},it,{ep:+m[2]}))}
+  else (Q[qn]=Q[qn]||[]).push(it)}
+ Object.values(SER).forEach(s=>s.eps.sort((a,b)=>a.ep-b.ep||(/seconda/i.test(a.title)?1:-1)));
  const target=new Date(d.getFullYear(),d.getMonth(),d.getDate());let cur=new Date(start),res=null,n=0;
  while(cur<=target&&n++<4000){const kk=dkey(cur);const plan=planDay(cur,Q);if(!AUTO_CACHE[kk])AUTO_CACHE[kk]=plan;res=AUTO_CACHE[kk];cur.setDate(cur.getDate()+1)}
  return res||[]}
