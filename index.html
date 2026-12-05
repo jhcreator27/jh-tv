@@ -90,7 +90,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 </style>
 <header class="band" id="top" style="padding-bottom:0"><nav class="wrap">
   <a class="logo" href="#top" aria-label="JH TV, torna alla diretta"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
-  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#ondemand">On Demand</a><a href="#community">Community</a></div>
+  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#originals">Originals</a><a href="#ondemand">On Demand</a><a href="#community">Community</a></div>
   <div class="hr"><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
 
@@ -355,6 +355,28 @@ footer b{color:var(--ink)}
 .odhd button,.odft a{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font:700 14px Inter,sans-serif;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .odft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;color:rgba(255,255,255,.7);font-size:12px;flex-wrap:wrap}
 </style>
+<style>
+.orig{background:#0b0b0b;color:#f6f1ec;position:relative;overflow:hidden}
+.orig::before{content:"";position:absolute;width:70vw;height:70vw;max-width:900px;max-height:900px;right:-20%;top:-40%;background:radial-gradient(circle,rgba(253,111,1,.35),transparent 60%);pointer-events:none}
+.orig .wrap{position:relative}
+.orig .kick{display:inline-block;font:800 12px Inter,sans-serif;letter-spacing:.16em;color:#fd6f01;text-transform:uppercase}
+.orig h2{font-size:clamp(30px,4vw,48px);margin:6px 0 8px;color:#fff}.orig .lead{color:rgba(246,241,236,.75);max-width:60ch;margin:0 0 22px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.oc{display:flex;flex-direction:column;justify-content:flex-start;align-self:stretch;text-align:left;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:20px;overflow:hidden;color:inherit;font:inherit;cursor:pointer;padding:0;transition:transform .25s,border-color .25s}
+.oc:hover,.oc:focus{transform:translateY(-3px);border-color:#fd6f01}
+.oc .th{position:relative;padding-top:56.25%;background:#111;width:100%;flex:none}.oc .th img,.oc .th video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.oc .bd{position:absolute;left:10px;top:10px;background:#fd6f01;color:#0b0b0b;border-radius:7px;padding:3px 8px;font:800 11px Inter,sans-serif;letter-spacing:.04em}
+.oc .bd.soon{background:rgba(0,0,0,.7);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.oc .tx{padding:14px 16px 16px}.oc b{display:block;font:800 19px Sora,sans-serif;color:#fff}.oc p{margin:6px 0 0;color:rgba(246,241,236,.7);font-size:14px;line-height:1.45}
+.oc .meta{margin-top:10px;font:700 12px Inter,sans-serif;color:#fd6f01}
+@media(max-width:600px){.ogrid{grid-template-columns:1fr}}
+</style>
+<section class="band orig" id="originals"><div class="wrap">
+  <span class="kick">Solo su JH TV</span>
+  <h2>JH Originals</h2>
+  <p class="lead">Le produzioni esclusive di JH STUDIOS: format, inchieste e serie ideati e realizzati a Palermo.</p>
+  <div class="ogrid" id="ogrid"></div>
+</div></section>
 <section class="band od" id="ondemand"><div class="wrap">
   <h2>On Demand</h2>
   <p class="lead">Rivedi quando vuoi i programmi andati in onda su JH TV: documentari, film, ragazzi, nerd e fede. Riprendi da dove avevi lasciato.</p>
@@ -452,7 +474,7 @@ const isEasterDay=d=>{const e=easter(d.getFullYear());const x=(new Date(d.getFul
 function parseLib(rows){return rows.slice(1).map((r,i)=>({id:i,title:String(r[0]||"").trim(),sub:String(r[1]||"").trim(),vid:vidId(r[2]),dur:toSec(r[3]),f:String(r[4]||"").trim().toLowerCase(),tipo:String(r[5]||"Normale").trim().toLowerCase(),gen:String(r[8]||"").trim(),on:!/^no$/i.test(String(r[6]||"").trim())}))
  .filter(x=>x.title&&x.vid&&x.on).map(x=>Object.assign(x,{dur:x.dur||3600}))}
 async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const L=parseLib(parseCSV(t));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};if(AUTO)refreshPal();try{renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}catch(e){}}
+ const L=parseLib(parseCSV(t));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};if(AUTO)refreshPal();try{renderOrig();renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}catch(e){}}
 const c5=m=>Math.ceil(m/5)*5;
 // Fasce: 07-12 ragazzi e giovani · 12-15 film fantasy · 15-20 documentari e report · 20-23:30 film · 23:30-07 repliche
 const W_RAG=[420,720],W_FAN=[720,900],W_DOC=[900,1200],W_FILM=[1200,1410],NIGHT_END=1860,ADULT_FROM=1260;
@@ -612,9 +634,9 @@ async function loadSettings(){try{const r=await fetch("https://docs.google.com/s
 try{const sv=localStorage.getItem("jh_list");if(sv)JH_LIST=sv}catch(e){}
 loadSettings();setInterval(loadSettings,300000);loadLib();setInterval(loadLib,300000);
 // ================= ON DEMAND =================
-const OD_CATS=[["","Tutti"],["documentari e report","Documentari e report"],["film","Film"],["film fantasy","Film fantasy"],["ragazzi e giovani","Ragazzi e giovani"],["nerd","Nerd"],["fede","Fede"],["natale","🎄 Natale"]];
+const OD_CATS=[["","Tutti"],["originals","JH Originals"],["documentari e report","Documentari e report"],["film","Film"],["film fantasy","Film fantasy"],["ragazzi e giovani","Ragazzi e giovani"],["nerd","Nerd"],["fede","Fede"],["natale","🎄 Natale"]];
 let odCat="",odPl=null,odCur=null,odT=null,odWasLive=false;
-const odCatOf=it=>it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":({mattina:"documentari e report",pomeriggio:"film","prima serata":"film","seconda serata":"film"}[it.f]||it.f||"film");
+const odCatOf=it=>it.tipo==="originals"?"originals":it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":({mattina:"documentari e report",pomeriggio:"film","prima serata":"film","seconda serata":"film"}[it.f]||it.f||"film");
 const odLabel=c=>(OD_CATS.find(x=>x[0]===c)||[0,"JH TV"])[1].replace("🎄 ","");
 const odProg=()=>{try{return JSON.parse(localStorage.getItem("jh_od")||"{}")}catch(e){return{}}};
 const odSave=(id,t,d)=>{try{const p=odProg();if(d&&t/d>0.95)delete p[id];else p[id]={t:Math.floor(t),d:Math.floor(d||0),at:Date.now()};localStorage.setItem("jh_od",JSON.stringify(p))}catch(e){}};
@@ -644,7 +666,7 @@ function odOpen(vid,fb){document.getElementById("oeps").hidden=true;const it=(LI
   clearInterval(odT);odT=setInterval(()=>{try{if(odPl&&odPl.getCurrentTime){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(vid,t,d)}}catch(err){}},5000)};
  if(window.YT&&YT.Player)mk();else{const iv=setInterval(()=>{if(window.YT&&YT.Player){clearInterval(iv);mk()}},300)}
  setTimeout(()=>document.getElementById("odx").focus(),300)}
-function odClose(){clearInterval(odT);try{if(odPl&&odCur){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(odCur.vid,t,d)}odPl&&odPl.destroy()}catch(e){}odPl=null;
+function odClose(){clearInterval(odT);try{const v=document.getElementById("odp");if(v&&v.tagName==="VIDEO"){v.pause();v.outerHTML='<div id="odp"></div>'}}catch(e){}try{if(odPl&&odCur){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(odCur.vid,t,d)}odPl&&odPl.destroy()}catch(e){}odPl=null;
  document.getElementById("odm").classList.remove("on");document.body.style.overflow="";renderOD();if(odWasLive){if(mode==="intro"){const v=tv.querySelector("video.intro");if(v)v.play().catch(()=>{})}else goLive()}}
 document.getElementById("odx").addEventListener("click",odClose);
 document.getElementById("odm").addEventListener("click",e=>{if(e.target.id==="odm")odClose()});
@@ -671,6 +693,31 @@ function odOpenSeries(k,vid){const S=SERIES[k];if(!S)return;const p=odProg();
  const ep=vid?S.eps.find(e=>e.vid===vid):(S.eps.find(e=>p[e.vid])||S.eps[0]);odOpen(ep.vid);
  const box=document.getElementById("oeps");box.hidden=false;box.innerHTML=S.eps.map(e=>`<button class="${e.vid===ep.vid?"on":""}" data-sep="${esc(e.vid)}" data-sk="${esc(k)}">Ep. ${e.ep}${p[e.vid]?" ·  in corso":""}</button>`).join("")}
 document.getElementById("oeps").addEventListener("click",e=>{const b=e.target.closest("[data-sep]");if(b){odClose();setTimeout(()=>odOpenSeries(b.dataset.sk,b.dataset.sep),50)}});
+// ================= JH ORIGINALS =================
+const ORIGINALS=[
+ {key:"dentro la creatività",name:"Dentro la creatività",desc:"Le persone e le storie dietro le idee. Ideato e condotto da Julian Haramis.",promo:"orig_dentro_la_creativita"},
+ {key:"captain sicilia",name:"Captain Sicilia",desc:"La serie animata del JH Superheroverse: a Palermo nasce un eroe.",promo:"orig_captain_sicilia"},
+ {key:"officina mente",name:"Officina Mente",desc:"Il format sul lavoro e sulle idee che diventano mestiere. Creiamo lavoro.",promo:"orig_officina_mente"},
+ {key:"cos'è l'amore",name:"Cos'è l'amore?",desc:"Le risposte delle persone alla domanda più semplice e più difficile.",promo:"orig_cose_lamore"},
+ {key:"il vespro",name:"Il Vespro",desc:"Attualità, territorio, cultura e storie delle persone di Palermo.",promo:"orig_il_vespro"}];
+let ORIG={};
+const normT=t=>String(t).toLowerCase().replace(/[’`]/g,"'").replace(/^🎄\s*/,"");
+function origData(){ORIG={};const extra=[];for(const it of (LIB||[])){if(it.tipo!=="originals")continue;const t=normT(it.title);const f=ORIGINALS.find(o=>t.startsWith(o.key.replace(/\?/g,"")));
+  const m=String(it.title).match(/(?:ep\.?|episodio|puntata)\s*(\d+)/i);const e=Object.assign({ep:m?+m[1]:0},it);
+  if(f)(ORIG[f.key]=ORIG[f.key]||[]).push(e);else extra.push(e)}
+ Object.values(ORIG).forEach(a=>a.sort((x,y)=>x.ep-y.ep));return extra}
+function renderOrig(){const extra=origData();const g=document.getElementById("ogrid");
+ g.innerHTML=ORIGINALS.map(o=>{const eps=ORIG[o.key]||[];return`<button class="oc" data-orig="${esc(o.key)}"><div class="th"><img loading="lazy" src="${eps[0]?"https://i.ytimg.com/vi/"+esc(eps[0].vid)+"/hqdefault.jpg":o.promo+".jpg"}" alt=""><span class="bd${eps.length?"":" soon"}">${eps.length?"JH ORIGINALS":"PROSSIMAMENTE"}</span></div><div class="tx"><b>${esc(o.name)}</b><p>${esc(o.desc)}</p><div class="meta">${eps.length?(eps.length===1?"1 episodio":eps.length+" episodi")+" · Guarda ora ›":"Guarda il promo ›"}</div></div></button>`}).join("")
+ +extra.map(it=>`<button class="oc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><span class="bd">JH ORIGINALS</span></div><div class="tx"><b>${esc(it.title)}</b><p>${esc(it.sub||"Una produzione JH STUDIOS")}</p><div class="meta">${esc(odFmt(it.dur))} · Guarda ora ›</div></div></button>`).join("")}
+document.getElementById("ogrid").addEventListener("click",e=>{const d=e.target.closest("[data-od]");if(d){odOpen(d.dataset.od);return}const b=e.target.closest("[data-orig]");if(!b)return;
+ const o=ORIGINALS.find(x=>x.key===b.dataset.orig),eps=ORIG[o.key]||[];
+ if(eps.length){SERIES["orig:"+o.key]={name:o.name,eps};odOpenSeries("orig:"+o.key);return}
+ odOpenPromo(o)});
+function odOpenPromo(o){odCur=null;odWasLive=playing&&(mode==="prog"||mode==="intro");try{player&&player.pauseVideo&&player.pauseVideo()}catch(e){}tv.querySelectorAll("video").forEach(v=>{try{v.pause()}catch(e){}});
+ document.getElementById("oeps").hidden=true;document.getElementById("odt").textContent=o.name+" · Prossimamente";document.getElementById("ods").textContent="Una produzione originale JH STUDIOS";
+ document.getElementById("odyt").href="https://www.youtube.com/@jh_play-p2g";document.getElementById("odp").outerHTML='<video id="odp" src="'+o.promo+'.mp4" autoplay controls playsinline style="position:absolute;top:0;left:0;width:100%;height:100%;background:#000"></video>';
+ document.getElementById("odm").classList.add("on");document.body.style.overflow="hidden";setTimeout(()=>document.getElementById("odx").focus(),300)}
+renderOrig();
 // --- Replay: trasmissioni degli ultimi 7 giorni ---
 let rpDay=0;
 function rpItems(k){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-k);const now=new Date(),nm=now.getHours()*60+now.getMinutes();
