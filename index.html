@@ -123,7 +123,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 </style>
 <header class="band" id="top" style="padding-bottom:0"><nav class="wrap">
   <a class="logo" href="#top" aria-label="JH TV, torna alla diretta"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
-  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#originals">Originals</a><a href="#ondemand">On Demand</a><a href="#community">Community</a><details class="more"><summary>Altro</summary><div><a href="#proponi">Proponi il tuo programma</a><a href="#pubblicita">Pubblicità</a><a href="#lavora">Lavora con noi</a></div></details></div>
+  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#originals">Originals</a><a href="#ondemand">On Demand</a><a href="#community">Community</a><details class="more"><summary>Altro</summary><div><a href="#chisiamo">Chi siamo</a><a href="#proponi">Proponi il tuo programma</a><a href="#pubblicita">Pubblicità</a><a href="#lavora">Lavora con noi</a></div></details></div>
   <div class="hr"><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass a11yb" id="a11yb" aria-label="Accessibilità" aria-haspopup="dialog"><span aria-hidden="true">Aa</span><span class="a11yl">&nbsp;Accessibilità</span></button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
 
@@ -599,6 +599,48 @@ footer b{color:var(--ink)}
     </aside>
   </div>
 </div></section>
+<style>
+.chi h2{font-size:clamp(28px,3.4vw,40px)}.chi .lead{color:var(--mute);max-width:66ch;margin:10px 0 22px;font-size:17px}
+.chigrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(16px,3vw,32px);align-items:start;margin-bottom:24px}
+.chibox{border-radius:22px;padding:clamp(16px,2.4vw,24px)}.chibox h3{font-size:19px;margin:0 0 10px}.chibox p{color:var(--mute);margin:0 0 10px;line-height:1.6}
+.vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:0 0 24px}
+.val{border-radius:18px;padding:14px 16px}.val .ic{font-size:22px}.val b{display:block;margin:6px 0 3px}.val small{color:var(--mute);font-size:13.5px;line-height:1.45}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}@media(max-width:600px){.team{grid-template-columns:1fr}}
+.mem{border-radius:20px;padding:16px;display:flex;gap:14px;align-items:center}
+.mem .av{flex:none;width:56px;height:56px;border-radius:50%;background:#0b0b0b;color:#fd6f01;display:grid;place-items:center;font:800 20px Sora,sans-serif}
+.mem b{display:block}.mem small{color:var(--mute);font-size:13px;line-height:1.4}
+.mem.join{border:2px dashed var(--line);background:none;text-decoration:none;color:inherit}.mem.join .av{background:var(--or);color:#0b0b0b}
+.brands{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.brands span{border-radius:999px;padding:6px 12px;border:1px solid var(--line);font:700 13px Inter,sans-serif}
+@media(max-width:760px){.chigrid{grid-template-columns:1fr}}
+</style>
+<section class="band chi" id="chisiamo"><div class="wrap">
+  <h2>Chi siamo</h2>
+  <p class="lead">JH TV è la televisione web di JH STUDIOS. Nasce a Palermo per raccontare persone, storie e idee, e per portare gratis in ogni casa format originali, documentari, film e programmi da rivedere, su telefono, computer e Smart TV.</p>
+  <div class="chigrid">
+    <div class="chibox glass">
+      <h3>La nostra missione</h3>
+      <p>Costruire una televisione libera, gratuita e vicina alle persone: un canale che dia spazio a chi crea, a chi racconta il territorio e a chi ha qualcosa da dire, con la qualità di una rete professionale e il cuore di una comunità.</p>
+      <p>Mettiamo al centro le storie vere, la cultura, la fede e la curiosità, e rispettiamo il lavoro di tutti: ogni video che trasmettiamo porta il nome del suo autore, e le visualizzazioni restano a chi l'ha realizzato.</p>
+    </div>
+    <div class="chibox glass">
+      <h3>L'identità</h3>
+      <p>JH TV fa parte di JH NETWORK, l'universo creativo di JH STUDIOS. I colori sono l'arancione e il nero, lo stile è il Liquid Glass delle nostre grafiche e delle nostre sigle.</p>
+      <div class="brands"><span>JH STUDIOS</span><span>JH TV</span><span>JH PLAY</span><span>Il Vespro</span><span>JH Superheroverse</span><span>Il Meglio del Web</span></div>
+    </div>
+  </div>
+  <div class="vals">
+    <div class="val glass"><span class="ic">📍</span><b>Territorio</b><small>Palermo e la Sicilia sono il nostro punto di partenza.</small></div>
+    <div class="val glass"><span class="ic">🎨</span><b>Creatività</b><small>Format originali, grafiche e idee nate in casa JH STUDIOS.</small></div>
+    <div class="val glass"><span class="ic">🤝</span><b>Comunità</b><small>Gli spettatori partecipano: messaggi, proposte e programmi.</small></div>
+    <div class="val glass"><span class="ic">⚖️</span><b>Rispetto</b><small>Diritti e crediti di ogni autore, sempre in evidenza.</small></div>
+    <div class="val glass"><span class="ic">♿</span><b>Per tutti</b><small>Gratis, senza abbonamento e accessibile anche a chi ha difficoltà.</small></div>
+  </div>
+  <h3 style="font-size:20px;margin:0 0 12px">La redazione</h3>
+  <div class="team">
+    <div class="mem glass"><span class="av">JH</span><div><b>Julian Haramis</b><small>Fondatore e direttore di JH TV · ideatore e conduttore dei format JH STUDIOS</small></div></div>
+    <a class="mem join" href="#lavora"><span class="av">+</span><div><b>Entra nella redazione</b><small>Cerchiamo videomaker, montatori, grafici, redattori e conduttori.</small></div></a>
+  </div>
+</div></section>
 <section class="band" id="segui" style="padding-top:0"><div class="wrap follow glass">
   <div><h2>Segui JH TV su WhatsApp e Telegram</h2><p>Ogni giorno il palinsesto e il link della prima serata, direttamente sul telefono.</p></div>
   <div class="fbtns">
@@ -615,7 +657,7 @@ footer b{color:var(--ink)}
 </div></div>
 
 <nav class="tabbar" aria-label="Navigazione"><button class="on" data-tab="top"><span>📺</span>Diretta</button><button data-tab="jhtv"><span>🗓️</span>Palinsesto</button><button data-tab="ondemand"><span>▶︎</span>On Demand</button><button data-tab="community"><span>💬</span>Community</button><button data-tab="share"><span>↗</span>Condividi</button></nav>
-<footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#proponi">Proponi il tuo programma</a> · <a href="#pubblicita">Pubblicità</a> · <a href="#lavora">Lavora con noi</a></p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
+<footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#chisiamo">Chi siamo</a> · <a href="#proponi">Proponi il tuo programma</a> · <a href="#pubblicita">Pubblicità</a> · <a href="#lavora">Lavora con noi</a></p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
 <script>
 // ================= ACCESSIBILITÀ =================
