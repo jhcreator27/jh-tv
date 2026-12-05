@@ -36,21 +36,21 @@ button.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{opacity:.
 </head>
 <body><div class="wrap">
 <header><img src="logo.png" alt=""><div><h1>Controllo durate</h1><p>Pagina riservata alla Regia di JH TV · non è collegata dal sito</p></div></header>
-<div class="bar"><button class="pri" id="go">▶ Controlla le durate</button><button id="cpall" disabled>Copia colonna G</button><button id="cpclaude" disabled>Copia le correzioni</button><a class="btn" href="https://docs.google.com/spreadsheets/d/1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc/edit#gid=0" target="_blank" rel="noopener">Apri il foglio ↗</a></div>
-<div class="sum" id="sum">Tocca <b>Controlla le durate</b>: la pagina legge da YouTube quanto dura davvero ogni video del palinsesto e la confronta con la colonna G del foglio.<div class="prog"><i id="pg"></i></div></div>
+<div class="bar"><button class="pri" id="go">▶ Controlla le durate</button><button id="cpall" disabled>Copia colonna D</button><button id="cpclaude" disabled>Copia le correzioni</button><a class="btn" href="https://docs.google.com/spreadsheets/d/1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc/edit#gid=5" target="_blank" rel="noopener">Apri il foglio ↗</a></div>
+<div class="sum" id="sum">Tocca <b>Controlla le durate</b>: la pagina legge da YouTube quanto dura davvero ogni video del palinsesto e la confronta con la colonna Durata (D) della scheda Libreria.<div class="prog"><i id="pg"></i></div></div>
 <div class="f"><label><input type="checkbox" id="onlybad"> Mostra solo quelle da correggere</label></div>
 <div class="list" id="list"></div>
 <div class="help"><b>Come correggere il foglio</b><ol>
-<li><b>Una alla volta:</b> tocca «Copia» sulla riga e incolla nella colonna G della stessa riga del foglio.</li>
-<li><b>Tutte insieme:</b> tocca «Copia colonna G», apri il foglio, seleziona la cella <b>G2</b> e incolla: tutte le durate vengono sostituite in un colpo solo.</li>
+<li><b>Una alla volta:</b> tocca «Copia» sulla riga e incolla nella colonna D (Durata) della stessa riga della scheda Libreria.</li>
+<li><b>Tutte insieme:</b> tocca «Copia colonna D», apri il foglio, apri la scheda <b>Libreria</b>, seleziona la cella <b>D2</b> e incolla: tutte le durate vengono sostituite in un colpo solo.</li>
 <li><b>Oppure lascia fare a Claude:</b> tocca «Copia le correzioni» e incolla il testo in chat.</li></ol>
-Le righe della «Notte su JH TV» non hanno durata: vanno avanti fino al mattino.</div>
+Il palinsesto è automatico: con le durate giuste, ogni giorno gli orari tornano precisi.</div>
 </div>
 <div id="yt"></div><div class="toast" id="toast"></div>
 <script>
 {
 const REGIA="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
-const CSV="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Palinsesto";
+const CSV="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function parseCSV(t){const out=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!=="\r")f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
@@ -61,7 +61,7 @@ const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTi
 async function copy(txt,msg){try{await navigator.clipboard.writeText(txt)}catch(e){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast(msg||"Copiato")}
 let ROWS=[],DUR={},player=null,ready=null;
 async function load(){const r=await fetch(CSV+"&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw new Error("foglio");
- ROWS=parseCSV(t).slice(1).map((x,i)=>({n:i+2,day:x[0]||"",at:x[1]||"",title:x[2]||"",vid:vidId(x[4]),list:/list=/.test(x[4]||""),sheet:toSec(x[6]),raw:String(x[6]||"").trim()})).filter(r=>r.title)}
+ ROWS=parseCSV(t).slice(1).map((x,i)=>({n:i+2,day:x[4]||"",at:/^no$/i.test(String(x[6]||"").trim())?"non attivo":"in rotazione",title:x[0]||"",vid:vidId(x[2]),list:/list=/.test(x[2]||""),sheet:toSec(x[3]),raw:String(x[3]||"").trim()})).filter(r=>r.title)}
 function status(r){if(r.list&&!r.vid)return{cls:"wait",txt:"Playlist · nessuna durata"};if(!r.vid)return{cls:"bad",txt:"Manca il link"};const d=DUR[r.vid];
  if(d===undefined)return{cls:"wait",txt:"In attesa…"};if(d===null)return{cls:"bad",txt:"Video non disponibile"};
  if(r.sheet==null)return{cls:"bad",txt:"Durata mancante"};const diff=Math.round(d-r.sheet);if(Math.abs(diff)<=60)return{cls:"ok",txt:"Giusta"};
@@ -74,9 +74,9 @@ function render(){const only=$("onlybad").checked;let bad=0,ok=0,done=0,tot=0;
  $("pg").style.width=(tot?done/tot*100:0)+"%";
  if(done>=tot&&tot){$("sum").firstChild.textContent="";$("sum").innerHTML=`<b>${ok}</b> giuste · <b>${bad}</b> da sistemare (durate diverse di oltre un minuto, link mancanti o video non disponibili).<div class="prog"><i id="pg" style="width:100%"></i></div>`;$("cpall").disabled=false;$("cpclaude").disabled=false}
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(b)copy(b.dataset.cp,"Durata copiata: incollala nella colonna G")});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(b)copy(b.dataset.cp,"Durata copiata: incollala nella colonna D")});
 $("onlybad").addEventListener("change",render);
-$("cpall").addEventListener("click",()=>{let last=1;const lines=[];for(const r of ROWS){while(last+1<r.n){lines.push("");last++}const d=r.vid?DUR[r.vid]:null;lines.push(d?fmt(d):r.raw);last=r.n}copy(lines.join("\n"),"Colonna G copiata: incollala nella cella G2")});
+$("cpall").addEventListener("click",()=>{let last=1;const lines=[];for(const r of ROWS){while(last+1<r.n){lines.push("");last++}const d=r.vid?DUR[r.vid]:null;lines.push(d?fmt(d):r.raw);last=r.n}copy(lines.join("\n"),"Colonna G copiata: incollala nella cella D2 della Libreria")});
 $("cpclaude").addEventListener("click",()=>{const L=ROWS.filter(r=>r.vid&&DUR[r.vid]&&status(r).cls==="bad").map(r=>`Riga ${r.n} · ${r.title}: ${fmt(DUR[r.vid])}`);const miss=ROWS.filter(r=>!r.vid&&!r.list).map(r=>`Riga ${r.n} · ${r.title}: manca il link`);
  copy(["Durate vere dal controllo JH TV:",...L,...miss].join("\n"),"Testo copiato: incollalo nella chat con Claude")});
 function ytReady(){return ready||(ready=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>{player=new YT.Player("yt",{width:200,height:113,playerVars:{autoplay:0,controls:0,mute:1,playsinline:1},events:{onReady:()=>res()}})};const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}))}

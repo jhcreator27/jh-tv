@@ -358,10 +358,43 @@ function dayMatch(g,d){const w=d.getDay();if(!g||g==="tutti")return true;if(g===
 const toSec=t=>{const m=String(t||"").match(/(\d+):(\d{2})(?::(\d{2}))?/);return m?(+m[1])*3600+(+m[2])*60+(+(m[3]||0)):0};
 const fmtDur=sec=>{const hh=Math.floor(sec/3600),mm=Math.round(sec%3600/60);return sec?(hh?hh+" h ":"")+(mm?mm+" min":""):""};
 let RAW=null;
-function itemsFor(d){if(!RAW)return PAL0.map(p=>({t:toMin(p[0]),title:p[1],sub:p[2],vid:"",list:"",dur:0}));
+// ================= PALINSESTO AUTOMATICO A ROTAZIONE (scheda "Libreria") =================
+let AUTO=false,LIB=null,AUTO_CACHE={},LIBSIG="";
+const FASCE=[["mattina",390,780],["pomeriggio",780,1275]];const PRIME=1275,LATE_END=1590;
+const dkey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const isXmasDay=d=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
+const isEasterDay=d=>{const e=easter(d.getFullYear());const x=(new Date(d.getFullYear(),d.getMonth(),d.getDate())-e)/864e5;return x>=-7&&x<=2};
+function parseLib(rows){return rows.slice(1).map((r,i)=>({id:i,title:String(r[0]||"").trim(),sub:String(r[1]||"").trim(),vid:vidId(r[2]),dur:toSec(r[3]),f:String(r[4]||"").trim().toLowerCase(),tipo:String(r[5]||"Normale").trim().toLowerCase(),on:!/^no$/i.test(String(r[6]||"").trim())}))
+ .filter(x=>x.title&&x.vid&&x.on).map(x=>Object.assign(x,{dur:x.dur||3600}))}
+async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
+ const L=parseLib(parseCSV(t));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};if(AUTO)refreshPal()}catch(e){}}
+const c5=m=>Math.ceil(m/5)*5;
+function planDay(d,Q){const out=[],used=new Set(),seasonX=isXmasDay(d),seasonE=isEasterDay(d);
+ const take=(qn,t,end)=>{const q=Q[qn];if(!q||!q.length)return null;for(let k=0;k<q.length;k++){const it=q[k];if(used.has(it.id))continue;if(end==null||t+it.dur/60<=end+5){q.splice(k,1);q.push(it);used.add(it.id);return it}}return null};
+ const put=(it,t)=>{out.push({t,title:it.title,sub:it.sub,vid:it.vid,list:"",dur:it.dur});return c5(t+it.dur/60)};
+ const fill=(qn,t,end,special)=>{if(special){const s=take(special,t,end);if(s)t=put(s,t)}
+  let guard=0;while(end-t>=10&&guard++<40){const it=take(qn,t,end)||(end-t>=20?take("mattina",t,end):null);if(!it)break;t=put(it,t)}
+  if(end-t>=10){out.push({t,title:"JH TV · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(end-t)*60});t=end}return t};
+ let t=fill("mattina",390,780);
+ t=fill("pomeriggio",Math.max(t,780),PRIME,seasonX?"natale":seasonE?"pasqua":null);
+ t=Math.max(t,PRIME);let pr=take("prima serata",t,null)||take("pomeriggio",t,null);if(pr)t=put(pr,t);
+ t=fill("seconda serata",t,LATE_END);
+ out.push({t:Math.max(t,LATE_END-60),title:"Notte su JH TV",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:0});
+ return out}
+function autoItems(d){const k=dkey(d);if(AUTO_CACHE[k])return AUTO_CACHE[k];
+ const EPOCH=new Date(2026,11,7);let start=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(start>EPOCH)start=new Date(EPOCH);
+ const Q={};for(const it of LIB){const qn=it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":(["mattina","pomeriggio","prima serata","seconda serata"].includes(it.f)?it.f:"pomeriggio");(Q[qn]=Q[qn]||[]).push(it)}
+ const target=new Date(d.getFullYear(),d.getMonth(),d.getDate());let cur=new Date(start),res=null,n=0;
+ while(cur<=target&&n++<4000){const kk=dkey(cur);const plan=planDay(cur,Q);if(!AUTO_CACHE[kk])AUTO_CACHE[kk]=plan;res=AUTO_CACHE[kk];cur.setDate(cur.getDate()+1)}
+ return res||[]}
+function itemsFor(d){if(!RAW&&AUTO&&LIB&&LIB.length)return autoItems(d);if(!RAW)return PAL0.map(p=>({t:toMin(p[0]),title:p[1],sub:p[2],vid:"",list:"",dur:0}));
  const items=RAW.slice(1).map(r=>({g:String(r[0]||"").trim().toLowerCase(),t:toMin(r[1]),title:String(r[2]||"").trim(),sub:String(r[3]||"").trim(),vid:vidId(r[4]),list:listId(r[4]),dur:toSec(r[6])})).filter(x=>x.t!==null&&x.title);
  const isDay=g=>{const m=g.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m&&+m[1]===d.getDate()&&+m[2]===d.getMonth()+1&&+m[3]===d.getFullYear()};
- const dated=items.filter(x=>isDay(x.g));const list=dated.length?dated:items.filter(x=>!/\d/.test(x.g)&&dayMatch(x.g,d));
+ const dated=items.filter(x=>isDay(x.g));
+ if(AUTO&&LIB&&LIB.length){const base=autoItems(d);if(!dated.length)return base;
+  let pv=-1;const ev=dated.map(x=>{let t=x.t;while(t<pv)t+=1440;pv=t;return Object.assign({},x,{t})});
+  const end=x=>x.t+(x.dur?x.dur/60:30);const keep=base.filter(b=>!ev.some(e=>b.t<end(e)&&end(b)>e.t));
+  return keep.concat(ev).sort((p,q)=>p.t-q.t)}const list=dated.length?dated:items.filter(x=>!/\d/.test(x.g)&&dayMatch(x.g,d));
  let prev=-1;return list.map(x=>{let t=x.t;while(t<prev)t+=1440;prev=t;return Object.assign({},x,{t})})}
 function buildToday(dd){const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);
  const yi=itemsFor(y);const carry=yi.filter((x,k)=>x.t>=1440||x.t*60+x.dur>86400||k===yi.length-1).map(x=>Object.assign({},x,{t:x.t-1440}));
@@ -461,10 +494,14 @@ const offbar=document.createElement("div");offbar.className="offbar";offbar.setA
 const netUpd=()=>offbar.classList.toggle("on",!navigator.onLine);addEventListener("online",()=>{netUpd();if(playing&&mode!=="intro")prog()});addEventListener("offline",netUpd);netUpd();
 // --- Collegamento playlist dalla Regia (scheda "Impostazioni", cella B2) ---
 async function loadSettings(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Impostazioni&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const rows=parseCSV(t);for(const row of rows){if(/playlist/i.test(String(row[0]||""))){const id=listId(String(row[1]||""));if(id&&id!==JH_LIST){const was=JH_LIST;JH_LIST=id;try{localStorage.setItem("jh_list",id)}catch(e){}
-   if(playing&&mode==="prog"){const s=slot();if(!s.p[3]&&(!s.p[4]||s.p[4]===JH_DEFAULT||s.p[4]===was))prog()}}break}}}catch(e){}}
+ const rows=parseCSV(t);let auto=false,newList="";for(const row of rows){const k=String(row[0]||""),v=String(row[1]||"").trim();
+  if(/playlist/i.test(k)&&!newList)newList=listId(v);if(/automatico/i.test(k))auto=/^s[iì]/i.test(v)}
+ let changed=false;if(newList&&newList!==JH_LIST){const was=JH_LIST;JH_LIST=newList;AUTO_CACHE={};changed=true;try{localStorage.setItem("jh_list",newList)}catch(e){}
+   if(playing&&mode==="prog"){const s=slot();if(!s.p[3]&&(!s.p[4]||s.p[4]===JH_DEFAULT||s.p[4]===was))prog()}}
+ if(auto!==AUTO){AUTO=auto;changed=true;if(AUTO&&!LIB)await loadLib()}
+ if(changed&&typeof refreshPal==="function")refreshPal()}catch(e){}}
 try{const sv=localStorage.getItem("jh_list");if(sv)JH_LIST=sv}catch(e){}
-loadSettings();setInterval(loadSettings,300000);
+loadSettings();setInterval(loadSettings,300000);loadLib();setInterval(loadLib,300000);
 // --- Breaking News dalla Regia (scheda "Breaking") ---
 let BRK=null,brkPending=false;
 async function loadBreaking(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Breaking&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
