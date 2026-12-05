@@ -123,7 +123,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 </style>
 <header class="band" id="top" style="padding-bottom:0"><nav class="wrap">
   <a class="logo" href="#top" aria-label="JH TV, torna alla diretta"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
-  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#originals">Originals</a><a href="#ondemand">On Demand</a><a href="#community">Community</a><details class="more"><summary>Altro</summary><div><a href="#chisiamo">Chi siamo</a><a href="#proponi">Proponi il tuo programma</a><a href="#pubblicita">Pubblicità</a><a href="#lavora">Lavora con noi</a></div></details></div>
+  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#originals">Originals</a><a href="#ondemand">On Demand</a><a href="#community">Community</a><details class="more"><summary>Altro</summary><div><a href="#chisiamo">Chi siamo</a><a href="#proponi">Proponi il tuo programma</a><a href="#pubblicita">Pubblicità</a><a href="#lavora">Lavora con noi</a><a href="#legale">Note legali e diritti</a></div></details></div>
   <div class="hr"><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass a11yb" id="a11yb" aria-label="Accessibilità" aria-haspopup="dialog"><span aria-hidden="true">Aa</span><span class="a11yl">&nbsp;Accessibilità</span></button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
 
@@ -208,6 +208,27 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 .tvhint{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:rgba(14,14,14,.75);color:#fff;border-radius:999px;padding:8px 14px;font:600 13px Inter,sans-serif;pointer-events:none;animation:tvgIn .35s,ppOut .4s 3.6s forwards;white-space:nowrap}
 .tv.mini .tvg,.tv.mini .tvhint{display:none}
 @keyframes tvgIn{from{transform:translateY(16px);opacity:0}}@keyframes tvgOut{to{transform:translateY(16px);opacity:0}}
+
+/* ===== Conformità YouTube: niente sopra il player ufficiale (Required Minimum Functionality) ===== */
+.tv.yt{--bar:64px;--top:0px;background:#000}.tv.yt:not(.mini){min-height:calc(203px + var(--bar) + var(--top))}
+.tv.yt::before,.tv.yt::after,.tv.yt .shield{display:none!important}
+.tv.yt iframe{top:var(--top)!important;bottom:auto!important;left:0!important;right:auto!important;width:100%!important;height:calc(100% - var(--top) - var(--bar))!important;inset:auto;}
+.tv.yt .pctl{height:var(--bar);padding:0 12px 0 70px!important;background:#0b0b0b!important;opacity:1!important;transform:none!important;pointer-events:auto!important}
+.tv.yt .bug{top:auto!important;bottom:15px!important;left:14px!important;right:auto!important;width:44px!important;opacity:1!important;z-index:6;filter:none}
+.tv.yt.hasbrk{--top:72px}
+.tv.yt .brk{top:0!important;bottom:auto!important;left:0!important;right:0!important;height:72px;border-radius:0!important;box-shadow:none}
+.tv.yt.guide{--bar:200px}.tv.yt.guide .pctl{height:64px}
+.tv.yt .tvg{bottom:calc(64px + 8px)!important;left:8px;right:8px}
+.tv.yt.guide .pctl{height:64px;top:auto;bottom:0}
+.tv.yt .ann{display:none!important}
+.tv.yt .snd{top:auto!important;bottom:8px!important;left:50%!important;transform:translateX(-50%);z-index:8;box-shadow:0 0 0 4px #0b0b0b;animation:none}
+.tv.yt .tvhint{bottom:12px;z-index:8}
+.tv.yt .stuck{z-index:9}
+.tv.yt.mini{--bar:0px;--top:36px;width:356px!important;height:236px!important;aspect-ratio:auto!important;background:#0b0b0b}
+.tv.yt.mini .mbtn{top:3px}
+.tv.yt.mini .bug,.tv.yt.mini .pctl,.tv.yt.mini .ann,.tv.yt.mini .brk,.tv.yt.mini .tvg{display:none!important}
+@media(max-width:380px){.tv.yt.mini{width:calc(100vw - 24px)!important;height:236px!important}}
+@media(max-width:600px){.tv.yt .ann{display:none!important}.tv.yt{--bar:58px}.tv.yt .pctl{padding-left:62px!important}}
 .nextcard{position:absolute;left:4%;bottom:6%;z-index:3;background:rgba(255,248,242,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#111;border-radius:16px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .nextcard small{display:block;color:#fd6f01;font-weight:700;font-size:13px}.nextcard b{font-size:clamp(16px,2.4vw,24px)}
 .tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2}
@@ -537,8 +558,8 @@ footer b{color:var(--ink)}
   <h2>Pubblicità su JH TV</h2>
   <p class="lead">Fai conoscere la tua attività a chi guarda JH TV: da Palermo e da tutta Italia, su telefono, computer e Smart TV. Formati pensati per sponsor, aziende e attività commerciali del territorio.</p>
   <div class="afmt">
-    <div class="af glass"><span class="ic">📺</span><b>Spot nelle pause</b><small>Il tuo spot da 15 o 30 secondi tra un programma e l'altro, introdotto dalla sigla «Pubblicità» di JH TV.</small><span class="tag">SPOT TV</span></div>
-    <div class="af glass"><span class="ic">🎬</span><b>Programma offerto da</b><small>Sponsorizzi un programma o una fascia: il tuo marchio in apertura e chiusura, con la dicitura «offerto da».</small><span class="tag">SPONSORSHIP</span></div>
+    <div class="af glass"><span class="ic">📺</span><b>Spot nelle pause</b><small>Il tuo spot da 15 o 30 secondi nel player di JH TV, tra un programma e l'altro, introdotto dalla sigla «Pubblicità». Mai sopra o dentro i video di altri canali.</small><span class="tag">SPOT TV</span></div>
+    <div class="af glass"><span class="ic">🎬</span><b>Programma offerto da</b><small>Sponsorizzi una produzione JH STUDIOS, come i JH Originals: il tuo marchio in apertura e chiusura, con la dicitura «offerto da».</small><span class="tag">SPONSORSHIP</span></div>
     <div class="af glass"><span class="ic">⭐</span><b>Serata speciale</b><small>Una prima serata o un evento dedicato, per esempio a Natale, a Pasqua o per un'inaugurazione.</small><span class="tag">EVENTI</span></div>
     <div class="af glass"><span class="ic">🎥</span><b>Contenuto su misura</b><small>JH STUDIOS realizza per te un video, un reportage o uno spot in stile JH, poi lo mandiamo in onda.</small><span class="tag">PRODUZIONE</span></div>
     <div class="af glass"><span class="ic">📍</span><b>Attività di Palermo</b><small>Pacchetti semplici per negozi, locali e professionisti della città, anche insieme a Il Vespro.</small><span class="tag">LOCALE</span></div>
@@ -561,7 +582,7 @@ footer b{color:var(--ink)}
       <h3>Come funziona</h3>
       <ul><li>Ci scrivi con il modulo: ti rispondiamo con una proposta e un preventivo su misura.</li><li>Concordiamo insieme formato, periodo, fascia oraria e numero di passaggi.</li><li>Se non hai uno spot pronto, possiamo realizzarlo noi.</li></ul>
       <h3>Regole della pubblicità su JH TV</h3>
-      <ul><li>Ogni spot è sempre riconoscibile come pubblicità, separato dai programmi.</li><li>Niente gioco d'azzardo, scommesse, armi, tabacco o contenuti ingannevoli.</li><li>Nessuna pubblicità durante i programmi per ragazzi.</li><li>JH TV può rifiutare messaggi non in linea con i suoi valori.</li></ul>
+      <ul><li>Ogni spot è sempre riconoscibile come pubblicità, separato dai programmi.</li><li>Niente gioco d'azzardo, scommesse, armi, tabacco o contenuti ingannevoli.</li><li>Nessuna pubblicità durante i programmi per ragazzi.</li><li>JH TV può rifiutare messaggi non in linea con i suoi valori.</li><li>Sponsor e spot riguardano solo le produzioni di JH STUDIOS e gli spazi propri di JH TV: non vendiamo pubblicità su video di altri autori.</li></ul>
     </aside>
   </div>
 </div></section>
@@ -600,6 +621,8 @@ footer b{color:var(--ink)}
   </div>
 </div></section>
 <style>
+.legal h2{font-size:clamp(28px,3.4vw,40px)}.legal .lead{color:var(--mute);max-width:66ch;margin:10px 0 22px;font-size:17px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.lg{padding:18px 20px;border-radius:20px}.lg b{display:block;font:800 17px Sora,sans-serif;margin-bottom:6px}.lg p{margin:0;font-size:15px;line-height:1.55;color:var(--mute)}.lg a{color:var(--or);font-weight:700}
 .chi h2{font-size:clamp(28px,3.4vw,40px)}.chi .lead{color:var(--mute);max-width:66ch;margin:10px 0 22px;font-size:17px}
 .chigrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(16px,3vw,32px);align-items:start;margin-bottom:24px}
 .chibox{border-radius:22px;padding:clamp(16px,2.4vw,24px)}.chibox h3{font-size:19px;margin:0 0 10px}.chibox p{color:var(--mute);margin:0 0 10px;line-height:1.6}
@@ -657,7 +680,19 @@ footer b{color:var(--ink)}
 </div></div>
 
 <nav class="tabbar" aria-label="Navigazione"><button class="on" data-tab="top"><span>📺</span>Diretta</button><button data-tab="jhtv"><span>🗓️</span>Palinsesto</button><button data-tab="ondemand"><span>▶︎</span>On Demand</button><button data-tab="community"><span>💬</span>Community</button><button data-tab="share"><span>↗</span>Condividi</button></nav>
-<footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#chisiamo">Chi siamo</a> · <a href="#proponi">Proponi il tuo programma</a> · <a href="#pubblicita">Pubblicità</a> · <a href="#lavora">Lavora con noi</a></p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
+<section class="band legal" id="legale"><div class="wrap">
+  <h2>Note legali e diritti</h2>
+  <p class="lead">Come JH TV usa i contenuti di altri autori, e cosa fare se sei titolare di un video.</p>
+  <div class="lgrid">
+    <div class="lg glass"><b>Di chi sono i contenuti</b><p>Le produzioni JH STUDIOS (JH Originals, sigle, grafiche, logo) appartengono a JH STUDIOS. Gli altri video appartengono ai rispettivi canali e titolari: JH TV ne indica sempre il nome e il link all'originale.</p></div>
+    <div class="lg glass"><b>Come vengono trasmessi</b><p>I video esterni sono riprodotti solo tramite il player ufficiale di YouTube, nel rispetto dei <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termini di servizio di YouTube</a> e delle <a href="https://developers.google.com/youtube/terms/api-services-terms-of-service" target="_blank" rel="noopener">regole per gli sviluppatori</a>. Non li scarichiamo, non li modifichiamo e non mettiamo nulla sopra il player: visualizzazioni e guadagni restano all'autore.</p></div>
+    <div class="lg glass"><b>Autorizzazioni</b><p>JH TV chiede ai titolari un consenso scritto per la trasmissione in palinsesto. I contenuti senza autorizzazione possono essere tolti in qualsiasi momento, e lo sono subito se il titolare lo chiede.</p></div>
+    <div class="lg glass"><b>Sei titolare di un video?</b><p>Se un tuo contenuto è su JH TV e vuoi che venga rimosso o vuoi cambiare come viene presentato, scrivici indicando il titolo e il link: lo togliamo entro 48 ore. <a href="https://t.me/jh_television" target="_blank" rel="noopener">Contattaci su Telegram</a>.</p></div>
+    <div class="lg glass"><b>Privacy e cookie</b><p>Il player usa la modalità a privacy avanzata di YouTube (youtube-nocookie.com). Guardando un video, YouTube e Google possono comunque trattare alcuni dati secondo la <a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener">loro informativa</a>. Le tue preferenze (volume, accessibilità, progressi On Demand) restano solo sul tuo dispositivo.</p></div>
+    <div class="lg glass"><b>Nessuna affiliazione</b><p>JH TV non è affiliata, sponsorizzata o approvata da YouTube, da Google o dai canali di cui mostra i video. I marchi citati appartengono ai rispettivi proprietari.</p></div>
+  </div>
+</div></section>
+<footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#chisiamo">Chi siamo</a> · <a href="#proponi">Proponi il tuo programma</a> · <a href="#pubblicita">Pubblicità</a> · <a href="#lavora">Lavora con noi</a> · <a href="#legale">Note legali e diritti</a></p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
 <script>
 // ================= ACCESSIBILITÀ =================
@@ -687,11 +722,12 @@ const toSec=t=>{const m=String(t||"").match(/(\d+):(\d{2})(?::(\d{2}))?/);return
 const fmtDur=sec=>{const hh=Math.floor(sec/3600),mm=Math.round(sec%3600/60);return sec?(hh?hh+" h ":"")+(mm?mm+" min":""):""};
 let RAW=null;
 // ================= PALINSESTO AUTOMATICO A ROTAZIONE (scheda "Libreria") =================
-let AUTO=false,LIB=null,AUTO_CACHE={},LIBSIG="";
+let AUTO=false,LIB=null,AUTO_CACHE={},LIBSIG="",ONLYAUTH=false;
+function dirOk(d){d=String(d||"").toLowerCase();if(/non autorizzat|bloccat/.test(d))return false;if(!ONLYAUTH)return true;return /propri|autorizzazione|creative|licenz/.test(d)}
 const dkey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 const isXmasDay=d=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
 const isEasterDay=d=>{const e=easter(d.getFullYear());const x=(new Date(d.getFullYear(),d.getMonth(),d.getDate())-e)/864e5;return x>=-7&&x<=2};
-function parseLib(rows){return rows.slice(1).map((r,i)=>({id:i,title:String(r[0]||"").trim(),sub:String(r[1]||"").trim(),vid:vidId(r[2]),dur:toSec(r[3]),f:String(r[4]||"").trim().toLowerCase(),tipo:String(r[5]||"Normale").trim().toLowerCase(),gen:String(r[8]||"").trim(),on:!/^no$/i.test(String(r[6]||"").trim())}))
+function parseLib(rows){return rows.slice(1).map((r,i)=>({id:i,title:String(r[0]||"").trim(),sub:String(r[1]||"").trim(),vid:vidId(r[2]),dur:toSec(r[3]),f:String(r[4]||"").trim().toLowerCase(),tipo:String(r[5]||"Normale").trim().toLowerCase(),gen:String(r[8]||"").trim(),dir:String(r[9]||"").trim(),on:!/^no$/i.test(String(r[6]||"").trim())&&dirOk(r[9])}))
  .filter(x=>x.title&&x.vid&&x.on).map(x=>Object.assign(x,{dur:x.dur||3600}))}
 async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
  const L=parseLib(parseCSV(t));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};if(AUTO)refreshPal();try{renderOrig();renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}catch(e){}}
@@ -817,7 +853,10 @@ loadComm();setInterval(loadComm,120000);
 
 // --- Annunci del prossimo programma (sopra il video, come in TV) ---
 let annKey="",annT=null;
-function annShow(s,head,ms,item,at){const tvx=document.getElementById("tv");tvx.querySelectorAll(".ann").forEach(e=>e.remove());clearTimeout(annT);
+function annShow(s,head,ms,item,at){
+ if(tv.classList.contains("yt")){const sm=tv.querySelector(".ptxt small");if(!sm)return;const nx=item||s.next;if(!sm.dataset.orig)sm.dataset.orig=sm.textContent;
+  sm.innerHTML='<span style="color:#fd6f01;font-weight:800">'+esc(head)+' · '+esc(at||s.nextAt)+'</span> '+esc(nx[1]);clearTimeout(annT);
+  if(ms)annT=setTimeout(()=>{if(sm.dataset.orig){sm.textContent=sm.dataset.orig;delete sm.dataset.orig}},ms);return}const tvx=document.getElementById("tv");tvx.querySelectorAll(".ann").forEach(e=>e.remove());clearTimeout(annT);
  const nx=item||s.next;tvx.insertAdjacentHTML("beforeend",`<div class="ann" role="status" aria-live="polite"><span class="at">${esc(at||s.nextAt)}</span><div><small>${esc(head)}</small><b>${esc(nx[1])}</b>${nx[2]?`<i>${esc(nx[2])}</i>`:""}</div></div>`);
  if(ms)annT=setTimeout(()=>{const a=tvx.querySelector(".ann");if(a){a.classList.add("out");setTimeout(()=>a.remove(),460)}},ms)}
 setInterval(()=>{if(mode!=="prog"||!playing)return;const s=slot();if(s.gap||s.rem==null||s.key!==curKey)return;const m=s.rem;
@@ -846,7 +885,7 @@ const netUpd=()=>offbar.classList.toggle("on",!navigator.onLine);addEventListene
 // --- Collegamento playlist dalla Regia (scheda "Impostazioni", cella B2) ---
 async function loadSettings(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Impostazioni&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
  const rows=parseCSV(t);let auto=false,newList="";for(const row of rows){const k=String(row[0]||""),v=String(row[1]||"").trim();
-  if(/playlist/i.test(k)&&!newList)newList=listId(v);if(/automatico/i.test(k))auto=/^s[iì]/i.test(v)}
+  if(/playlist/i.test(k)&&!newList)newList=listId(v);if(/automatico/i.test(k))auto=/^s[iì]/i.test(v);if(/autorizzati/i.test(k)){const oa=/^s[iì]/i.test(v);if(oa!==ONLYAUTH){ONLYAUTH=oa;LIBSIG="";AUTO_CACHE={};setTimeout(loadLib,0)}}}
  let changed=false;if(newList&&newList!==JH_LIST){const was=JH_LIST;JH_LIST=newList;AUTO_CACHE={};changed=true;try{localStorage.setItem("jh_list",newList)}catch(e){}
    if(playing&&mode==="prog"){const s=slot();if(!s.p[3]&&(!s.p[4]||s.p[4]===JH_DEFAULT||s.p[4]===was))prog()}}
  if(auto!==AUTO){AUTO=auto;changed=true;if(AUTO&&!LIB)await loadLib()}
@@ -881,7 +920,7 @@ function odOpen(vid,fb){document.getElementById("oeps").hidden=true;const it=(LI
  document.getElementById("odyt").href="https://www.youtube.com/watch?v="+vid;
  const m=document.getElementById("odm");m.classList.add("on");document.body.style.overflow="hidden";
  const start=(odProg()[vid]||{}).t||0;document.getElementById("odp").outerHTML='<div id="odp"></div>';
- const mk=()=>{odPl=new YT.Player("odp",{videoId:vid,playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,modestbranding:1,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",start:Math.max(0,start-3)},
+ const mk=()=>{odPl=new YT.Player("odp",{host:"https://www.youtube-nocookie.com",videoId:vid,playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,modestbranding:1,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",start:Math.max(0,start-3)},
   events:{onReady:e=>{try{e.target.playVideo()}catch(err){}}}});
   clearInterval(odT);odT=setInterval(()=>{try{if(odPl&&odPl.getCurrentTime){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(vid,t,d)}}catch(err){}},5000)};
  if(window.YT&&YT.Player)mk();else{const iv=setInterval(()=>{if(window.YT&&YT.Player){clearInterval(iv);mk()}},300)}
@@ -1054,7 +1093,7 @@ async function loadBreaking(){try{const r=await fetch("https://docs.google.com/s
  if(was===now_)return;const fresh=nb&&(!BRK||BRK.title!==nb.title);BRK=nb;drawBrk();
  if(fresh&&playing&&(mode==="prog"||mode==="filler")){brkPending=true;transition()}}catch(e){}}
 function brkHTML(){if(!BRK)return"";const tk=(BRK.text||BRK.title)+"  ·  JH TV  ·  ";return`<div class="brk on" aria-live="polite"><div class="bt"><span class="tag">ULTIM'ORA</span><span class="ttl">${esc(BRK.title)}</span></div><div class="tk"><span style="--d:${Math.max(14,Math.round(tk.length*0.28))}s">${esc(tk+tk)}</span></div></div>`}
-function drawBrk(){tv.querySelectorAll(".brk").forEach(e=>e.remove());if(BRK&&(mode==="prog"||mode==="filler"))tv.insertAdjacentHTML("beforeend",brkHTML());
+function drawBrk(){tv.querySelectorAll(".brk").forEach(e=>e.remove());const on=!!(BRK&&(mode==="prog"||mode==="filler"));tv.classList.toggle("hasbrk",on&&tv.classList.contains("yt"));if(on)tv.insertAdjacentHTML("beforeend",brkHTML());
  const bar=document.getElementById("brkbar");if(bar){bar.classList.toggle("on",!!BRK);bar.querySelector("span").textContent=BRK?BRK.title:""}}
 setInterval(loadBreaking,30000);loadBreaking();
 async function loadRegia(){try{const r=await fetch(CSV+"&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
@@ -1102,10 +1141,10 @@ function setMute(m){muted=m;muteB.textContent=m?"🔇":"🔊";muteB.setAttribute
  const v=tv.querySelector("video");if(v){v.muted=m;if(!m)v.play().catch(()=>{})}
  try{if(player&&player.unMute){if(m)player.mute();else{player.unMute();player.setVolume(100)}}}catch(e){}
  const b=tv.querySelector(".snd");if(b&&!m)b.remove();const vm=tv.querySelector("[data-vm]");if(vm)vm.textContent=m?"🔇":"🔊"}
-function poster(){killPlayer();mode="off";playing=false;const s=slot();setMini(false);hint.hidden=true;
+function poster(){killPlayer();mode="off";tv.classList.remove("yt","hasbrk");playing=false;const s=slot();setMini(false);hint.hidden=true;
  tv.innerHTML=`<video class="pbg" src="logo_animato_3d.mp4" autoplay loop muted playsinline aria-hidden="true"></video><img class="pl" src="logo.png" alt="JH TV"><div class="live">● LIVE</div><small>In onda ora · ${esc(s.p[0])}</small><h2>${esc(s.p[1])}</h2>${(()=>{const tp=tonight();return tp&&tp!==s.p?`<span class="tonight">Stasera alle <b>${esc(tp[0])}</b> · ${esc(tp[1])}</span>`:""})()}<button class="play" data-go="1">▶ Guarda JH TV</button>`;
  now.textContent="JH TV";updNow();wake(false)}
-function clip(src,after,label2,extra){killPlayer();mode="intro";tv.innerHTML=`<video class="intro" src="${src}" autoplay playsinline${muted?" muted":""}></video>${extra||""}<button class="skip" data-skip="1">${label2}</button>${sndBtn()}`;updNow();
+function clip(src,after,label2,extra){killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");tv.innerHTML=`<video class="intro" src="${src}" autoplay playsinline${muted?" muted":""}></video>${extra||""}<button class="skip" data-skip="1">${label2}</button>${sndBtn()}`;updNow();
  const v=tv.querySelector("video");v.muted=muted;v.addEventListener("playing",()=>{autoTry=false},{once:true});let done=false;const go=()=>{if(done||!tv.contains(v))return;done=true;after()};v.addEventListener("ended",go);v.addEventListener("error",go);v.play().catch(()=>{if(!v.muted){setMute(true);v.play().catch(go)}else if(autoTry){autoTry=false;poster()}else go()});skipFn=go}
 let autoTry=false;
 let skipFn=null;
@@ -1122,7 +1161,7 @@ let promoAt=0;
 function promoHTML(p){const sub=String(p[2]||"");return`<div class="pp" aria-live="polite"><div class="pbx"><small>Stasera alle ${esc(p[0])}</small><b>${esc(p[1])}</b>${sub?`<i>${esc(sub)}</i>`:""}<span class="pt">IN PRIMA SERATA SU JH TV</span></div></div>`}
 function promoDue(){const p=tonight();if(!p)return null;const s=slot();if(s.p===p||isPrime(s.p))return null;return Date.now()-promoAt>45*60000?p:null}
 function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();chain(isEvent(s0.p)&&s0.off<300?[["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]]:[[sigla(),"Salta sigla ›"]],prog)}else prog()}
-async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler();return}mode="prog";label(s);
+async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler();return}mode="prog";tv.classList.add("yt");label(s);
  tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><img class="bug" src="logo-bug.png" alt="">
  <div class="pctl"><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div>
@@ -1132,7 +1171,7 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0};
  const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid)pv.start=s.off;
  const myKey=s.key;let errs=0,started=false;
- player=new YT.Player("ytp",{width:"100%",height:"100%",videoId:vid||undefined,playerVars:pv,events:{
+ player=new YT.Player("ytp",{host:"https://www.youtube-nocookie.com",width:"100%",height:"100%",videoId:vid||undefined,playerVars:pv,events:{
   onReady:e=>{if(vid){const d=e.target.getDuration();if(d&&s.off>=d-3){filler();return}try{e.target.playVideo()}catch(err){}}
    else{try{e.target.loadPlaylist({list:plist,listType:"playlist",index:plSlot()%JH_COUNT,startSeconds:0})}catch(err){}
     let tries=0;const fix=()=>{try{const pl=e.target.getPlaylist();if(pl&&pl.length){const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
@@ -1158,7 +1197,7 @@ setInterval(()=>{if(mode==="prog")liveCheck()},5000);
 function goLive(){if(!player)return;const s=slot();try{if(s.p[3]&&s.key===curKey)player.seekTo(s.off,true);player.playVideo()}catch(e){}setTimeout(liveCheck,800)}
 tv.addEventListener("pointermove",()=>{if(mode==="prog")showUI()});
 tv.addEventListener("input",e=>{if(e.target.matches("[data-vol]")&&player){const v=+e.target.value;try{player.setVolume(v);if(v>0&&muted)setMute(false);if(v===0)setMute(true)}catch(err){}}});
-function filler(){if(mode!=="prog")return;killPlayer();mode="filler";const s=slot();curKey=s.key;
+function filler(){if(mode!=="prog")return;killPlayer();mode="filler";tv.classList.remove("yt");const s=slot();curKey=s.key;
  tv.innerHTML=`<video class="intro" src="${s.gapMin!=null&&s.gapMin<=10?"tra_poco.mp4":"stacco_a_seguire.mp4"}" autoplay loop muted playsinline></video><div class="nextcard"><small>${s.gapMin!=null&&s.gapMin<=10?"Tra poco":"A seguire"} alle ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div><img class="bug" src="logo-bug.png" alt="">${mini}${sndBtn()}`;drawBrk();updNow();
  now.textContent="A seguire alle "+s.nextAt+" · "+s.next[1]}
 function transition(){const s=slot();
