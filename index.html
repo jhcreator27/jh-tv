@@ -59,7 +59,7 @@ html.hc .tvg .cur small,html.hc .tvg .cur b,html.hc .tvg .cur i{color:#000!impor
 html.hc :focus{outline:4px solid #ffd400!important;outline-offset:3px!important}
 html.hc img.bug{opacity:1!important}html.hc .logo img{content:url(logo-bug.png);object-fit:contain}
 /* Navigazione semplificata */
-html.simple .orig,html.simple #community,html.simple #segui,html.simple .odbar,html.simple .tvhint,html.simple .ann,html.simple .pbg{display:none!important}
+html.simple .orig,html.simple #community,html.simple #lavora,html.simple #segui,html.simple .odbar,html.simple .tvhint,html.simple .ann,html.simple .pbg{display:none!important}
 html.simple body{font-size:19px}html.simple button,html.simple a{min-height:52px}
 html.simple .tv .pctl{opacity:1!important;transform:none!important;pointer-events:auto!important}
 html.simple .pbtn{width:56px;height:56px;font-size:20px}
@@ -123,7 +123,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 </style>
 <header class="band" id="top" style="padding-bottom:0"><nav class="wrap">
   <a class="logo" href="#top" aria-label="JH TV, torna alla diretta"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
-  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#originals">Originals</a><a href="#ondemand">On Demand</a><a href="#community">Community</a></div>
+  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#originals">Originals</a><a href="#ondemand">On Demand</a><a href="#community">Community</a><a href="#lavora">Lavora con noi</a></div>
   <div class="hr"><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass a11yb" id="a11yb" aria-label="Accessibilità" aria-haspopup="dialog"><span aria-hidden="true">Aa</span><span class="a11yl">&nbsp;Accessibilità</span></button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
 
@@ -469,6 +469,57 @@ footer b{color:var(--ink)}
   <div class="row"><div><b>Riduci animazioni</b><small>Ferma movimenti, transizioni e scritte che scorrono</small></div><button class="sw" role="switch" aria-checked="false" data-a11y="still" aria-label="Riduci animazioni"></button></div>
   <div class="msgrow"><button class="pri" id="a11yclose">Fatto</button></div>
 </div></div>
+<style>
+.jobs h2{font-size:clamp(28px,3.4vw,40px)}.jobs .lead{color:var(--mute);max-width:62ch;margin:10px 0 20px}
+.jroles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:0 0 26px}
+.jrole{border-radius:18px;padding:14px 16px}.jrole .ic{font-size:22px}.jrole b{display:block;margin:6px 0 2px;font-size:15px}.jrole small{color:var(--mute);font-size:13px;line-height:1.4}
+.jwrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(18px,3vw,36px);align-items:start}
+.jform{border-radius:24px;padding:clamp(16px,2.4vw,24px);display:grid;gap:12px}
+.jform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jform label{display:grid;gap:6px;font-weight:700;font-size:14px}
+.jform input,.jform select,.jform textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.06));color:var(--ink);font:16px Inter,system-ui,sans-serif}
+.jform textarea{min-height:120px;resize:vertical}
+.jform .ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:13.5px}.jform .ck input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--or)}
+.jform button[type=submit]{min-height:52px;border:0;border-radius:999px;background:var(--or);color:#0b0b0b;font-weight:800;font-size:16px;cursor:pointer}.jform button:disabled{opacity:.5;cursor:default}
+.jnote{font-size:14px;border-radius:14px;padding:12px 14px;display:none}.jnote.on{display:block}.jnote.ok{background:#0b0b0b;color:#fff}.jnote.err{background:rgba(220,40,20,.12);color:light-dark(#8a1c0c,#ffb4a6)}
+.jside{border-radius:20px;padding:18px;font-size:14px;color:var(--mute)}.jside h3{color:var(--ink);font-size:17px;margin:0 0 8px}.jside ol{padding-left:20px;margin:0 0 12px;line-height:1.6}
+.jside details summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:40px;display:flex;align-items:center}
+@media(max-width:760px){.jwrap{grid-template-columns:1fr}.jform .two{grid-template-columns:1fr}}
+</style>
+<section class="band jobs" id="lavora"><div class="wrap">
+  <h2>Lavora con noi</h2>
+  <p class="lead">JH STUDIOS cerca persone creative per far crescere JH TV e i format di JH NETWORK. Puoi candidarti, proporre una collaborazione o portarci un'idea di format.</p>
+  <div class="jroles">
+    <div class="jrole glass"><span class="ic">🎥</span><b>Videomaker e riprese</b><small>Riprese per format, reportage e interviste.</small></div>
+    <div class="jrole glass"><span class="ic">✂️</span><b>Montaggio video</b><small>Montaggio di puntate, promo e contenuti per i social.</small></div>
+    <div class="jrole glass"><span class="ic">🎨</span><b>Grafica e motion design</b><small>Grafiche TV, sigle e animazioni in stile JH.</small></div>
+    <div class="jrole glass"><span class="ic">📰</span><b>Redazione · Il Vespro</b><small>Notizie, storie e approfondimenti su Palermo.</small></div>
+    <div class="jrole glass"><span class="ic">🎙️</span><b>Conduzione</b><small>Volti e voci per i programmi di JH TV.</small></div>
+    <div class="jrole glass"><span class="ic">🦸</span><b>Animazione · Captain Sicilia</b><small>Disegno e animazione per il JH Superheroverse.</small></div>
+    <div class="jrole glass"><span class="ic">📱</span><b>Social media</b><small>Contenuti brevi, community e crescita dei canali.</small></div>
+    <div class="jrole glass"><span class="ic">🤝</span><b>Partner e sponsor</b><small>Aziende e realtà che vogliono collaborare con JH TV.</small></div>
+  </div>
+  <div class="jwrap">
+    <form class="jform glass" id="jform" novalidate>
+      <label>Che cosa ci proponi?<select id="jtipo"><option>Candidatura</option><option>Collaborazione</option><option>Proposta di format</option><option>Partnership e sponsor</option></select></label>
+      <div class="two"><label>Nome e cognome<input id="jnome" maxlength="60" autocomplete="name" required></label><label>Email<input id="jmail" type="email" maxlength="80" autocomplete="email" required></label></div>
+      <div class="two"><label>Telefono (facoltativo)<input id="jtel" type="tel" maxlength="20" autocomplete="tel"></label><label>Città<input id="jcitta" maxlength="40" autocomplete="address-level2"></label></div>
+      <label>Area<select id="jarea"><option>Videomaker e riprese</option><option>Montaggio video</option><option>Grafica e motion design</option><option>Redazione · Il Vespro</option><option>Conduzione</option><option>Animazione · Captain Sicilia</option><option>Social media</option><option>Sviluppo web e tecnica</option><option>Partner e sponsor</option><option>Altro</option></select></label>
+      <label>Portfolio, CV o link ai tuoi lavori (facoltativo)<input id="jlink" type="url" maxlength="200" placeholder="https://"></label>
+      <label>Presentati in poche righe<textarea id="jmsg" maxlength="1200" required placeholder="Chi sei, cosa sai fare, cosa vorresti fare con JH TV…"></textarea></label>
+      <label class="ck"><input type="checkbox" id="jage"><span>Ho almeno 18 anni.</span></label>
+      <label class="ck"><input type="checkbox" id="jok"><span>Ho letto l'informativa qui accanto e acconsento al trattamento dei miei dati per essere ricontattato da JH STUDIOS.</span></label>
+      <input id="jhp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <button type="submit" id="jsend">Invia la candidatura</button>
+      <div class="jnote" id="jnote" role="status"></div>
+    </form>
+    <aside class="jside glass">
+      <h3>Come funziona</h3>
+      <ol><li>Compili il modulo: bastano 2 minuti.</li><li>La tua richiesta arriva solo a JH STUDIOS e non viene pubblicata.</li><li>Se il tuo profilo è in linea con quello che cerchiamo, ti ricontattiamo via email.</li></ol>
+      <details><summary>Informativa sulla privacy</summary><p>I dati che inserisci (nome, email, telefono, città, link e messaggio) vengono usati da JH STUDIOS solo per valutare la tua candidatura o proposta e per ricontattarti. Non vengono pubblicati né ceduti ad altri. Sono conservati in un archivio privato per il tempo necessario alla selezione, e comunque non oltre 12 mesi. Puoi chiedere in qualsiasi momento di vederli, correggerli o cancellarli scrivendo a JH STUDIOS.</p></details>
+    </aside>
+  </div>
+</div></section>
 <section class="band" id="segui" style="padding-top:0"><div class="wrap follow glass">
   <div><h2>Segui JH TV su WhatsApp e Telegram</h2><p>Ogni giorno il palinsesto e il link della prima serata, direttamente sul telefono.</p></div>
   <div class="fbtns">
@@ -485,7 +536,7 @@ footer b{color:var(--ink)}
 </div></div>
 
 <nav class="tabbar" aria-label="Navigazione"><button class="on" data-tab="top"><span>📺</span>Diretta</button><button data-tab="jhtv"><span>🗓️</span>Palinsesto</button><button data-tab="ondemand"><span>▶︎</span>On Demand</button><button data-tab="community"><span>💬</span>Community</button><button data-tab="share"><span>↗</span>Condividi</button></nav>
-<footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito.</p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
+<footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#lavora">Lavora con noi</a></p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
 <script>
 // ================= ACCESSIBILITÀ =================
@@ -798,6 +849,31 @@ document.getElementById("a11yclose").addEventListener("click",()=>{a11yP.classLi
 a11yP.addEventListener("click",e=>{if(e.target===a11yP)a11yP.classList.remove("on")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&a11yP.classList.contains("on")){a11yP.classList.remove("on");document.getElementById("a11yb").focus()}
  if((e.key==="c"||e.key==="C")&&!/input|textarea|select/i.test((e.target.tagName||""))&&mode==="prog")setA11y("cc",!A11Y.cc)});
+// ================= LAVORA CON NOI =================
+// Modulo Google collegato al foglio privato "JH TV Candidature e collaborazioni". Compila dopo aver creato il modulo.
+const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:""};
+(function(){const f=document.getElementById("jform"),btn=document.getElementById("jsend"),$=id=>document.getElementById(id);
+ const note=(t,ok)=>{const n=$("jnote");n.textContent=t;n.className="jnote on "+(ok?"ok":"err")};
+ $("jtipo").addEventListener("change",()=>{const v=$("jtipo").value;btn.textContent=v==="Candidatura"?"Invia la candidatura":"Invia la proposta";if(v==="Partnership e sponsor")$("jarea").value="Partner e sponsor"});
+ if(!CAND.form){btn.disabled=true;btn.textContent="Candidature in apertura a breve"}
+ f.addEventListener("submit",async e=>{e.preventDefault();if($("jhp").value)return;
+  if(!CAND.form)return note("Le candidature aprono a breve. Torna a trovarci!");
+  const v={tipo:$("jtipo").value,nome:$("jnome").value.trim(),mail:$("jmail").value.trim(),tel:$("jtel").value.trim(),citta:$("jcitta").value.trim(),area:$("jarea").value,link:$("jlink").value.trim(),msg:$("jmsg").value.trim()};
+  if(v.nome.length<3)return note("Scrivi nome e cognome.");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail))return note("Controlla l'indirizzo email.");
+  if(v.link&&!/^https?:\/\/\S+\.\S+/.test(v.link))return note("Il link al portfolio deve iniziare con https://");
+  if(v.msg.length<20)return note("Raccontaci qualcosa in più di te (almeno un paio di righe).");
+  if(!$("jage").checked)return note("Per candidarti devi avere almeno 18 anni.");
+  if(!$("jok").checked)return note("Per inviare devi accettare l'informativa sulla privacy.");
+  let last=0;try{last=+localStorage.getItem("jh_job_last")||0}catch(err){}
+  if(Date.now()-last<300000)return note("Hai appena inviato una richiesta: aspetta qualche minuto prima della prossima.");
+  btn.disabled=true;const old=btn.textContent;btn.textContent="Invio in corso…";
+  const fd=new URLSearchParams();for(const k in v)if(CAND[k])fd.append(CAND[k],v[k]);
+  try{await fetch("https://docs.google.com/forms/d/e/"+CAND.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
+   try{localStorage.setItem("jh_job_last",Date.now())}catch(err){}f.reset();note("Grazie! La tua richiesta è arrivata a JH STUDIOS. Se il tuo profilo è in linea ti ricontatteremo via email.",true)}
+  catch(err){note("Invio non riuscito: controlla la connessione e riprova.")}
+  btn.disabled=false;btn.textContent=old});
+})();
 // --- Breaking News dalla Regia (scheda "Breaking") ---
 let BRK=null,brkPending=false;
 async function loadBreaking(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Breaking&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
