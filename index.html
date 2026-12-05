@@ -6,6 +6,8 @@
 <title>JH TV</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon512.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="JH TV">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -66,7 +68,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 <header class="band" id="top" style="padding-bottom:0"><nav class="wrap">
   <a class="logo" href="#top" aria-label="JH TV, torna alla diretta"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
   <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#community">Community</a></div>
-  <div class="hr"><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
+  <div class="hr"><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
 
 <style>
@@ -231,6 +233,12 @@ footer b{color:var(--ink)}
 .fb{min-height:52px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:#fff}
 .fb.wa{background:#1fa855}.fb.tg{background:#229ed9}.fb svg{width:22px;height:22px;fill:#fff}
 @media(max-width:760px){.follow{grid-template-columns:1fr}.fb{flex:1;justify-content:center}}
+.inst{background:var(--or)!important;color:#0b0b0b!important;border:0!important;font-weight:800}
+.isteps{margin:0 0 12px;padding-left:22px;line-height:1.7}
+.offbar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:130;background:#0b0b0b;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.offbar.on{display:block}
+@media(display-mode:standalone){.inst{display:none!important}}
+.inst[hidden]{display:none!important}@media(max-width:760px){.hr .share.inst{display:inline-flex;align-items:center;padding:0 14px;font-size:14px}}
 .msgpanel{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 .msgpanel.on{display:flex}
 .msgbox{width:min(640px,100%);max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
@@ -289,6 +297,13 @@ footer b{color:var(--ink)}
     <button class="more" id="cmore" type="button" hidden>Mostra altri messaggi</button>
   </div>
 </div></section>
+<div class="msgpanel" id="instpanel" role="dialog" aria-modal="true" aria-labelledby="insttitle"><div class="msgbox">
+  <h3 id="insttitle">Installa JH TV sul tuo telefono</h3>
+  <div id="instios"><p style="margin:6px 0 10px;color:var(--mute)">Su iPhone e iPad, da <b>Safari</b>:</p>
+  <ol class="isteps"><li>Tocca il pulsante <b>Condividi</b> in basso (il quadrato con la freccia).</li><li>Scorri e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Tocca <b>Aggiungi</b>: l'icona di JH TV comparirà tra le tue app.</li></ol></div>
+  <div id="instother" hidden><p style="margin:6px 0 10px;color:var(--mute)">Apri il menu del browser (⋮ o ⋯) e scegli <b>Installa app</b> oppure <b>Aggiungi alla schermata Home</b>.</p></div>
+  <div class="msgrow"><button class="pri" id="instclose">Ho capito</button></div>
+</div></div>
 <section class="band" id="segui" style="padding-top:0"><div class="wrap follow glass">
   <div><h2>Segui JH TV su WhatsApp e Telegram</h2><p>Ogni giorno il palinsesto e il link della prima serata, direttamente sul telefono.</p></div>
   <div class="fbtns">
@@ -414,6 +429,21 @@ setInterval(()=>{if(mode!=="prog"||!playing)return;const s=slot();if(s.gap||s.re
  annKey=k;
  if(tag==="1")annShow(s,"Tra "+Math.round(m*60)+" secondi",0);
  else annShow(s,tag==="2"?"Tra poco":"A seguire",14000)},1000);
+
+// ================= APP (PWA) =================
+if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+const instB=document.getElementById("inst"),instP=document.getElementById("instpanel");let deferredInst=null;
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInst=e;if(!isStandalone())instB.hidden=false});
+addEventListener("appinstalled",()=>{instB.hidden=true;deferredInst=null;try{toast("JH TV è stata installata!")}catch(err){}});
+if(isIOS&&!isStandalone())instB.hidden=false;
+instB.addEventListener("click",async()=>{if(deferredInst){deferredInst.prompt();const c=await deferredInst.userChoice.catch(()=>null);deferredInst=null;if(c&&c.outcome==="accepted")instB.hidden=true;return}
+ document.getElementById("instios").hidden=!isIOS;document.getElementById("instother").hidden=isIOS;instP.classList.add("on")});
+document.getElementById("instclose").addEventListener("click",()=>instP.classList.remove("on"));
+instP.addEventListener("click",e=>{if(e.target===instP)instP.classList.remove("on")});
+const offbar=document.createElement("div");offbar.className="offbar";offbar.setAttribute("role","status");offbar.textContent="Sei offline: la diretta riparte quando torna la connessione";document.body.appendChild(offbar);
+const netUpd=()=>offbar.classList.toggle("on",!navigator.onLine);addEventListener("online",()=>{netUpd();if(playing&&mode!=="intro")prog()});addEventListener("offline",netUpd);netUpd();
 // --- Breaking News dalla Regia (scheda "Breaking") ---
 let BRK=null,brkPending=false;
 async function loadBreaking(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Breaking&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
