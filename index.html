@@ -282,12 +282,7 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.screen{order:-1;padding:8px;border-radius:22px;margin-inline:calc(-1*max(5vw,16px) + 8px)}.tvbox,.tv{border-radius:16px}.hero h1{font-size:30px}.hero p{margin:10px 0 16px}.tv .num{font-size:34px;top:12px;left:16px}.tv .note{display:none}.tv h2{font-size:24px}.tv .live{top:14px;right:14px}.zap button{min-height:48px;padding:0 16px;border-radius:14px}.zap{margin-inline:-8px;padding-inline:8px;scrollbar-width:none}.zap::-webkit-scrollbar{display:none}}
 @media(max-width:760px) and (orientation:landscape){.screen{margin-inline:0}}
 </style>
-<section class="band"><div class="wrap hero">
-  <div>
-    <h1>JH TV, la televisione di JH STUDIOS</h1>
-    <p>I format, i reportage, i videoclip e le produzioni originali di JH STUDIOS in onda a ciclo continuo, gratis, da qualsiasi dispositivo.</p>
-    <a class="cta" href="#jhtv">Vedi il palinsesto →</a>
-  </div>
+<section class="band herov2"><div class="wrap hero">
   <div class="screen glass">
     <div class="brkbar" id="brkbar" role="status"><b>ULTIM'ORA</b><span></span></div>
     <div class="tvbox" id="tvbox"><div class="tv" id="tv"></div></div>
@@ -299,7 +294,21 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
     <div class="hint" id="hint" hidden></div>
     <div class="credit" id="credit">I diritti di video e film appartengono ai rispettivi canali.</div>
   </div>
+  <aside class="onair" id="onair" aria-labelledby="oaT">
+    <h1 class="brandline">JH TV <span>· la televisione di JH STUDIOS</span></h1>
+    <span class="kick"><i></i>In onda ora</span>
+    <h2 id="oaT">JH TV</h2>
+    <p id="oaS">Canale sempre acceso, gratis, su ogni schermo.</p>
+    <div class="oabar" aria-hidden="true"><i id="oaP"></i></div>
+    <div class="oatime"><span id="oaA"></span><span id="oaR"></span></div>
+    <div class="oabtns"><button class="cta" id="oaWatch" type="button">▶&nbsp; Guarda ora</button><button class="ghost" id="oaGuide" type="button">☰&nbsp; Guida TV</button></div>
+    <h3 class="oah">A seguire</h3>
+    <ol class="oanext" id="oaN"></ol>
+    <a class="oaall" href="#jhtv">Palinsesto completo ›</a>
+  </aside>
 </div></section>
+
+<section class="band homev2" id="home" aria-label="Da guardare su JH TV"><div class="wrap"><div id="rows"><div class="rowsph">Caricamento dei programmi…</div></div></div></section>
 
 <style>
 .pal{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
@@ -1211,6 +1220,46 @@ function fasciaName(){const d=new Date(),g=d.getDay(),n=d.getHours()*60+d.getMin
 setInterval(()=>{if(mode!=="prog"||!tv.classList.contains("yt"))return;const d=new Date();const c=tv.querySelector(".tclk");if(c)c.textContent=hhmm(d.getHours()*60+d.getMinutes());
  const f=tv.querySelector(".tfas");if(f)f.textContent=fasciaName();const s=slot();const pr=tv.querySelector(".pprog i");if(pr&&!s.gap)pr.style.width=s.pct+"%";
  const nx=tv.querySelector(".pnext");if(nx&&s.next){const t=s.next[1],k=s.nextAt+t;if(nx.dataset.k!==k){nx.dataset.k=k;nx.innerHTML="<small>A SEGUIRE · "+esc(s.nextAt)+"</small><b>"+esc(t)+"</b>"}}},1000);
+
+/* ===== Riprogetto 2026: pannello In onda + home a righe ===== */
+function renderOnAir(){try{if(!PAL||!PAL.length)return;const s=slot();const T=document.getElementById("oaT");if(!T)return;
+ const cur=s.gap?s.next:s.p;T.textContent=cur[1];document.getElementById("oaS").textContent=s.gap?("Tra poco, alle "+s.nextAt):(cur[2]||"JH TV");
+ document.querySelector("#onair .kick").lastChild.textContent=s.gap?"Tra poco":"In onda ora";
+ document.getElementById("oaP").style.width=(s.gap?0:s.pct)+"%";
+ const st=((cur[5]%1440)+1440)%1440;document.getElementById("oaA").textContent=hhmm(Math.floor(st))+" – "+s.nextAt;
+ document.getElementById("oaR").textContent=s.gap?"":(s.rem>=1?"ancora "+Math.round(s.rem)+" min":"sta finendo");
+ const out=[];for(let k=1;k<=4&&k<PAL.length;k++){const p=PAL[(s.i+k)%PAL.length];if(s.gap&&k===1)continue;out.push(`<li><time>${hhmm(Math.floor(((p[5]%1440)+1440)%1440))}</time><div><b>${esc(p[1])}</b><small>${esc(p[2]||"")}</small></div></li>`)}
+ document.getElementById("oaN").innerHTML=out.slice(0,3).join("")}catch(e){}}
+setInterval(renderOnAir,15000);setTimeout(renderOnAir,600);setTimeout(renderOnAir,3000);
+document.getElementById("oaWatch").addEventListener("click",()=>{if(!playing&&typeof start==="function")start();const b=document.getElementById("fs");setTimeout(()=>{b&&b.click()},playing?0:400)});
+document.getElementById("oaGuide").addEventListener("click",()=>{if(mode==="prog"||mode==="filler"){document.getElementById("tvbox").scrollIntoView({block:"center",behavior:"smooth"});openGuide()}else document.getElementById("jhtv").scrollIntoView({behavior:"smooth"})});
+const ROWS=[["originals","JH Originals","Le produzioni di JH STUDIOS"],["film","Film","In prima serata dalle 20"],["documentari e report","Documentari e report","Inchieste, storia e attualità"],["ragazzi e giovani","Ragazzi e giovani","Scuola, scienza e animazione"],["film fantasy","Film fantasy",""],["nerd","Nerd","Fumetti, giochi e cultura pop"],["fede","Fede","La domenica di JH TV"],["autori","Autori indipendenti",""]];
+let rowsSig="";
+function railHTML(id,title,sub,cards,cat){if(!cards.length)return"";return`<div class="rail" data-rail="${id}"><div class="rh"><div><h3>${title}</h3>${sub?`<small>${esc(sub)}</small>`:""}</div>${cat!=null?`<button class="rmore" data-cat="${esc(cat)}">Vedi tutti ›</button>`:""}</div><div class="rwrap"><button class="rar l" data-sc="-1" aria-label="Indietro" tabindex="-1">‹</button><div class="rtrack">${cards.join("")}</div><button class="rar r" data-sc="1" aria-label="Avanti" tabindex="-1">›</button></div></div>`}
+function renderRows(){const box=document.getElementById("rows");if(!box||!LIB||!LIB.length)return;const p=odProg();const xmas=isXmasDay(new Date());
+ const s=slot();const today=PAL&&PAL.length?PAL:[];
+ const sig=JSON.stringify([LIB.length,LIBSIG.length,Object.keys(p).length,today.length,s.i,xmas]);if(sig===rowsSig)return;rowsSig=sig;
+ let h="";
+ const cont=LIB.filter(it=>p[it.vid]).sort((a,b)=>p[b.vid].at-p[a.vid].at).slice(0,12);
+ h+=railHTML("cont","Continua a guardare","Riprendi da dove eri rimasto",cont.map(it=>odCard(it,p)),null);
+ const oggi=today.map((q,j)=>({q,j})).filter(o=>o.q[3]&&o.j>=s.i).slice(0,14).map(o=>{const q=o.q;const live=o.j===s.i&&!s.gap;
+  const it={vid:q[3],title:q[1],sub:q[2],dur:q[6]||0};const c=odCard(it,p,live?"● IN ONDA":"Alle "+hhmm(Math.floor(((q[5]%1440)+1440)%1440)));return live?c.replace('class="odc"','class="odc live" data-golive="1"'):c});
+ h+=railHTML("oggi","Oggi su JH TV","Il palinsesto di oggi, da guardare subito",oggi,null);
+ const nov=LIB.slice().reverse().filter(it=>xmas||odCatOf(it)!=="natale").slice(0,14);
+ h+=railHTML("nov","Novità","Gli ultimi arrivati su JH TV",nov.map(it=>odCard(it,p)),"");
+ if(xmas){const n=LIB.filter(it=>odCatOf(it)==="natale");h+=railHTML("natale","🎄 Speciale Natale","Fino al 6 gennaio",n.map(it=>odCard(it,p,"Natale")),"natale")}
+ ROWS.forEach(([c,t,sub])=>{const L=LIB.filter(it=>odCatOf(it)===c).slice().reverse().slice(0,20);h+=railHTML(c,t,sub,L.map(it=>odCard(it,p)),c)});
+ box.innerHTML=h;box.querySelectorAll(".rtrack").forEach(railArrows)}
+function railArrows(t){const w=t.parentElement;const f=()=>{w.classList.toggle("atstart",t.scrollLeft<8);w.classList.toggle("atend",t.scrollLeft+t.clientWidth>=t.scrollWidth-8)};t.addEventListener("scroll",f,{passive:true});f()}
+document.getElementById("rows").addEventListener("click",e=>{
+ const a=e.target.closest("[data-sc]");if(a){const t=a.parentElement.querySelector(".rtrack");t.scrollBy({left:a.dataset.sc*t.clientWidth*.85,behavior:"smooth"});return}
+ const m=e.target.closest("[data-cat]");if(m){odCat=m.dataset.cat;renderOD();document.getElementById("ondemand").scrollIntoView({behavior:"smooth"});return}
+ const g=e.target.closest("[data-golive]");if(g){document.getElementById("top").scrollIntoView({behavior:"smooth"});if(!playing&&typeof start==="function")start();return}
+ const b=e.target.closest("[data-od]");if(b)odOpen(b.dataset.od)});
+setInterval(renderRows,4000);setTimeout(renderRows,1200);
+try{const links=[...document.querySelectorAll("header#top .menu > a")];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const id=e.target.id==="home"?"top":e.target.id;links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+id))}})},{rootMargin:"-45% 0px -50% 0px"});
+ ["home","jhtv","originals","ondemand","community"].forEach(id=>{const el=document.getElementById(id);el&&io.observe(el)});const h=document.querySelector(".herov2");h&&io.observe(Object.assign(h,{id:h.id||""}))}catch(e){}
+
 function watchdog(key,plist){
  setTimeout(()=>{if(mode!=="prog"||curKey!==key||isPlaying())return;
   if(!muted){setMute(true);const b=tv.querySelector(".snd");if(!b)tv.insertAdjacentHTML("beforeend",sndBtn())}
@@ -1329,5 +1378,115 @@ setInterval(updNow,15000);
 }
 
 </script>
+<style id="v2">
+/* ===================== JH TV · Riprogetto 2026 (look streaming scuro) ===================== */
+:root,:root[data-theme=light]{color-scheme:dark;--bg:#07070a;--ink:#f4f1ed;--mute:#a69d95;--glass:rgba(255,255,255,.045);--line:rgba(255,255,255,.09);--card:#121216;--card2:#1a1a20;--or2:#ff8a2a}
+body{background:radial-gradient(1100px 520px at 70% -12%,rgba(253,111,1,.22),transparent 62%),radial-gradient(700px 500px at -8% 18%,rgba(253,111,1,.07),transparent 60%),#07070a;background-attachment:fixed}
+.glass{background:var(--glass);border-color:var(--line);box-shadow:0 20px 60px -30px rgba(0,0,0,.9)}
+h1,h2,h3{letter-spacing:-.02em}
+/* Header fisso */
+header#top{position:sticky;top:0;z-index:65;padding-top:10px;padding-bottom:10px!important;background:linear-gradient(180deg,rgba(7,7,10,.92),rgba(7,7,10,.72));backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.06)}
+header#top nav{display:flex;align-items:center;gap:18px}
+header#top .logo img{height:38px;width:auto;content:url(logo-bug.png)}
+header#top .menu{flex:1;gap:2px}
+header#top .menu a,header#top .more summary{position:relative;min-height:40px;padding:0 12px;font-size:15px;font-weight:600;color:rgba(244,241,237,.78);background:none}
+header#top .menu a:hover,header#top .more summary:hover{color:#fff;background:none}
+header#top .menu a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:var(--or);transform:scaleX(0);transition:transform .2s}
+header#top .menu a:hover::after,header#top .menu a.cur::after{transform:none}header#top .menu a.cur{color:#fff}
+header#top .share,header#top .clock{min-height:38px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);box-shadow:none;font-size:14px}
+header#top .xmas{background:rgba(253,111,1,.14);color:#ffb070;border:1px solid rgba(253,111,1,.3)}
+/* Hero: player grande + pannello In onda */
+.herov2{padding-top:clamp(16px,2.4vw,28px)}
+.herov2 .hero{grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);align-items:stretch;gap:clamp(14px,2vw,24px);max-width:1440px}
+.herov2 .screen{padding:0;border-radius:22px;background:#000;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 80px -30px rgba(253,111,1,.35),0 30px 70px -20px rgba(0,0,0,.9);overflow:visible}
+.herov2 .tvbox{border-radius:22px 22px 0 0}.herov2 .tv:not(.mini){border-radius:22px 22px 0 0;overflow:hidden}
+.herov2 .ctl{display:none}.herov2 .hint{margin:0 14px}.herov2 .credit{padding:0 16px 12px;font-size:12px;opacity:.6}
+.onair{display:flex;flex-direction:column;padding:22px 22px 18px;border-radius:22px;background:linear-gradient(160deg,#17171c,#0e0e12 60%);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
+.onair::before{content:"";position:absolute;inset:-40% -30% auto auto;width:280px;height:280px;background:radial-gradient(circle,rgba(253,111,1,.28),transparent 65%);pointer-events:none}
+.brandline{font:800 14px/1.2 Sora,sans-serif;letter-spacing:.02em;color:#fff;margin:0 0 18px}.brandline span{color:var(--mute);font-weight:600}
+.kick{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:5px 10px;border-radius:7px;background:#e3261b;color:#fff;font:900 11px/1 Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.kick i{width:7px;height:7px;border-radius:50%;background:#fff;animation:tblink 1.4s infinite}
+.onair h2{font-size:clamp(22px,2.2vw,30px);line-height:1.12;margin:14px 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.onair>p{margin:0;color:var(--mute);font-size:15px}
+.oabar{height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin:16px 0 8px;overflow:hidden}.oabar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--or),var(--or2));transition:width 1s}
+.oatime{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.oabtns{display:flex;gap:10px;margin:18px 0 6px;flex-wrap:wrap}
+.oabtns .cta{min-height:46px;padding:0 20px;border:0;cursor:pointer;font-weight:800;box-shadow:0 10px 30px -10px var(--or)}
+.ghost{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font-weight:700;cursor:pointer}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.oah{font:800 12px/1 Sora,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--or);margin:20px 0 8px}
+.oanext{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.oanext li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+.oanext time{font:700 15px Sora,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.oanext b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oanext small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oaall{margin-top:auto;padding-top:12px;color:var(--or);font-weight:700;text-decoration:none;font-size:14px}
+/* Righe stile app TV */
+.homev2{padding-top:8px}
+.homev2 .wrap{max-width:1440px}
+.rowsph{color:var(--mute);padding:20px 0}
+.rail{margin:0 0 clamp(22px,3vw,34px)}
+.rh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.rh h3{font-size:clamp(19px,1.8vw,24px)}.rh small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.rmore{flex:none;border:0;background:none;color:var(--or);font-weight:700;font-size:14px;cursor:pointer;min-height:40px;padding:0 4px}
+.rwrap{position:relative}
+.rtrack{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(200px,22vw,290px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 2px;padding:4px 2px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+.rtrack::-webkit-scrollbar{display:none}
+.rtrack .odc{scroll-snap-align:start;width:auto;margin:0;display:flex;flex-direction:column;justify-content:flex-start;align-self:start}
+.rar{position:absolute;top:calc(50% - 32px);z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(10,10,12,.85);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .2s;backdrop-filter:blur(8px)}
+.rar.l{left:-10px}.rar.r{right:-10px}
+.rwrap:hover .rar{opacity:1}.rwrap.atstart .rar.l,.rwrap.atend .rar.r{opacity:0!important;pointer-events:none}
+@media(hover:none){.rar{display:none}}
+/* Card */
+.odc{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--ink);border-radius:14px}
+.odc .th{position:relative;aspect-ratio:16/9;padding-top:0!important;border-radius:14px;overflow:hidden;background:var(--card2);box-shadow:0 10px 26px -14px rgba(0,0,0,.9);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.odc .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.odc .th::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.65));pointer-events:none}
+.odc:hover .th,.odc:focus-visible .th{transform:translateY(-3px) scale(1.02);box-shadow:0 0 0 2px var(--or),0 18px 40px -14px rgba(253,111,1,.45)}
+.odc:hover .th img{transform:scale(1.05)}
+.odc:focus-visible{outline:none}
+.odc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:10px;font-size:15px;line-height:1.25}
+.odc small{display:block;color:var(--mute);font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.odc .cat{position:absolute;z-index:1;left:8px;top:8px;background:rgba(0,0,0,.72);color:#fff;font:800 10px/1 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border-radius:6px;backdrop-filter:blur(6px)}
+.odc .du{position:absolute;z-index:1;right:8px;bottom:8px;background:rgba(0,0,0,.75);color:#fff;font-size:11px;font-weight:700;padding:3px 6px;border-radius:5px}
+.odc.live .cat{background:#e3261b}
+.odc.live .th{box-shadow:0 0 0 2px #e3261b}
+.odc .pg{position:absolute;z-index:1;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.2)}.odc .pg i{display:block;height:100%;background:var(--or)}
+/* Sezioni */
+.band h2{letter-spacing:-.025em}
+.sl{background:var(--card)!important;border:1px solid var(--line)}
+.sl li.on{background:linear-gradient(90deg,var(--or),var(--or2))}
+.days button{background:var(--card);border-color:var(--line)}
+.days button[aria-selected=true]{background:#fff;color:#0b0b0b}.days button[aria-selected=true] span{color:#c45200}
+footer{border-top:1px solid rgba(255,255,255,.06)}
+/* Tabbar mobile */
+@media(max-width:760px){
+ .tabbar{background:rgba(14,14,18,.92)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 14px 40px rgba(0,0,0,.7)}
+ .tabbar button{color:rgba(244,241,237,.75)}
+ .tabbar button.on{background:none!important;color:var(--or)!important}
+ .tabbar button.on span{transform:translateY(-1px)}
+ header#top{padding-top:max(10px,env(safe-area-inset-top))}
+ header#top .logo img{height:32px}
+ .herov2{padding-left:0;padding-right:0;padding-top:0}
+ .herov2 .hero{grid-template-columns:1fr;gap:0}
+ .herov2 .screen{border-radius:0;border-left:0;border-right:0;box-shadow:none}
+ .herov2 .tvbox,.herov2 .tv:not(.mini){border-radius:0}
+ .onair{border-radius:0;border-left:0;border-right:0;border-top:0;padding:16px max(5vw,16px) 14px;background:linear-gradient(180deg,#121216,#07070a)}
+ .brandline{display:none}.onair h2{font-size:21px;margin-top:10px}
+ .oanext li:nth-child(n+3){display:none}
+ .oabtns .cta,.oabtns .ghost{flex:1;justify-content:center}
+ .rtrack{grid-auto-columns:68vw;gap:10px;margin:0 calc(-1*max(5vw,16px));padding-left:max(5vw,16px);padding-right:max(5vw,16px);scroll-padding:0 max(5vw,16px)}
+ .rh h3{font-size:19px}}
+@media(min-width:761px) and (max-width:1050px){.herov2 .hero{grid-template-columns:1fr}.onair{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.onair>*{grid-column:1}.onair .oah,.onair .oanext,.onair .oaall{grid-column:2}.onair .oah{grid-row:2;margin-top:0}.onair .oanext{grid-row:3/span 5}.brandline{grid-column:1/-1!important}}
+.herov2 h1.brandline{font:800 14px/1.2 Sora,sans-serif;letter-spacing:.02em}.herov2 .onair>p{display:block!important}.herov2 .oabtns .cta{display:inline-flex!important}
+header#top .menu a,header#top .more summary{white-space:nowrap}
+.onair .kick{justify-self:start}
+@media(max-width:1240px){header#top .clock,header#top .xmas{display:none}}
+@media(max-width:1080px){header#top .a11yl{display:none}header#top #share{display:none}header#top .menu a{padding:0 9px;font-size:14px}}
+.jhlogo{content:url(logo-bug.png);width:96px}
+/* Smart TV */
+html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
+html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
+html.hc .onair,html.hc .odc .th{border:2px solid #fff}
+</style>
 </body>
 </html>
