@@ -395,31 +395,37 @@ const c5=m=>Math.ceil(m/5)*5;
 const W_RAG=[420,720],W_FAN=[720,900],W_DOC=[900,1200],W_FILM=[1200,1410],NIGHT_END=1860,ADULT_FROM=1260;
 const QMAP={"ragazzi":"ragazzi","ragazzi e giovani":"ragazzi","giovani":"ragazzi","fantasy":"fantasy","film fantasy":"fantasy","documentari":"documentari","documentari e report":"documentari","report":"documentari","film":"film",
  "mattina":"documentari","pomeriggio":"film","prima serata":"film","seconda serata":"film"};
-function planDay(d,Q){const out=[],used=new Set(),seasonX=isXmasDay(d),seasonE=isEasterDay(d);
- for(const k in Q){const q=Q[k];if(q.length>1&&q.every(e=>Q.__prev&&Q.__prev.has(e.id)))q.push(q.shift())}
+function planDay(d,Q){const out=[],used=new Set(),aired=[],reps=new Map(),wd=d.getDay(),seasonX=isXmasDay(d),seasonE=isEasterDay(d);
  const cur=e=>e.eps?e.eps[e.i%e.eps.length]:e;
- const okSeason=it=>it.tipo==="natale"?seasonX:it.tipo==="pasqua"?seasonE:true;
- const take=(qn,t,end,noAdult)=>{const q=Q[qn];if(!q||!q.length)return null;for(let k=0;k<q.length;k++){const e=q[k],it=cur(e);if(used.has(e.id)||!okSeason(it))continue;
-   if(it.tipo==="adulti"&&(noAdult||t<ADULT_FROM))continue;if(end==null||t+it.dur/60<=end+5){q.splice(k,1);q.push(e);used.add(e.id);if(e.eps)e.i++;return it}}return null};
- const put=(it,t,qn,pre)=>{out.push({t,title:it.title,sub:(pre||"")+it.sub,vid:it.vid,list:"",dur:it.dur,qn});return c5(t+it.dur/60)};
- const filler=(t,end)=>{if(end-t>=10){out.push({t,title:"JH TV · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(end-t)*60,qn:"fill"});return end}return t};
- const fill=(qn,t,end,fb,first,pre)=>{if(first){const s=take(first,t,end);if(s)t=put(s,t,qn,pre)}
-  let g=0;while(end-t>=10&&g++<40){let it=take(qn,t,end),src=qn;if(!it&&fb){it=take(fb,t,end,true);src=fb}if(!it)break;t=put(it,t,src)}
-  return filler(t,end)};
- let t=fill("ragazzi",W_RAG[0],W_RAG[1],null);
- t=fill("fantasy",Math.max(t,W_FAN[0]),W_FAN[1],"film");
- t=fill("documentari",Math.max(t,W_DOC[0]),W_DOC[1],null);
- t=fill("film",Math.max(t,W_FILM[0]),W_FILM[1],"fantasy",seasonX?"natale":seasonE?"pasqua":null,seasonX?"Natale su JH TV · ":"");
- // repliche della giornata: prima i film, poi documentari e fantasy
- t=Math.max(t,W_FILM[1]);const seen=new Set();
- const rep=[].concat(...["film","documentari","fantasy"].map(q=>out.filter(x=>x.qn===q||(q==="film"&&x.qn==="natale"))));
- for(const x of rep){if(seen.has(x.vid))continue;seen.add(x.vid);if(t+x.dur/60>NIGHT_END+5)continue;out.push(Object.assign({},x,{t,sub:"Replica · "+x.sub.replace(/^Replica · /,""),qn:"rep"}));t=c5(t+x.dur/60);if(NIGHT_END-t<10)break}
- Object.defineProperty(Q,"__prev",{value:used,configurable:true,enumerable:false});
- out.push({t:Math.min(t,NIGHT_END-1),title:"Notte su JH TV",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:0,qn:"night"});
+ const take=(qn,t,end)=>{const q=Q[qn];if(!q||!q.length)return null;for(let k=0;k<q.length;k++){const e=q[k],it=cur(e);if(used.has(e.id))continue;if(end==null||t+it.dur/60<=end+5){q.splice(k,1);q.push(e);used.add(e.id);if(e.eps)e.i++;return it}}return null};
+ const put=(it,t,lab)=>{const x={t,title:(lab||"")+it.title,sub:it.sub,vid:it.vid,list:"",dur:it.dur};out.push(x);if(!lab)aired.push(it);return c5(t+it.dur/60)};
+ const filler=(t,end)=>{out.push({t,title:"JH TV · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(end-t)*60});return end};
+ // riempie una fascia con le code indicate (in ordine di preferenza); se avanza tempo rimanda in replica cose della stessa fascia
+ const fill=(qns,t,end,special)=>{const start=t,mine=[];if(special){const s=take(special,t,end);if(s){t=put(s,t);mine.push(s)}}
+  let guard=0;while(end-t>=10&&guard++<60){let it=null;for(const qn of qns){it=take(qn,t,end);if(it)break}if(!it)break;t=put(it,t);mine.push(it)}
+  const pool=mine.concat(aired.filter(a=>qns.includes(a.q)&&!mine.includes(a)));let g2=0;
+  while(end-t>=20&&pool.length&&g2++<20){const k=pool.findIndex(m=>(reps.get(m)||0)<1&&t+m.dur/60<=end+5);if(k<0)break;const rp=pool[k];reps.set(rp,(reps.get(rp)||0)+1);t=put(rp,t,"Replica · ")}
+  if(end-t>=10)t=filler(t,end);return t};
+ const DOC=["documentari e report"],RAG=["ragazzi e giovani","nerd"],FAN=["film fantasy"],FILM=["film"],NERD=["nerd"],FEDE=["fede"];
+ for(const k in Q){const q=Q[k];if(q.length>1)q.push(q.shift())}
+ const xmas=seasonX?"natale":seasonE?"pasqua":null;
+ let t=420;
+ if(wd===6){ // sabato: solo nerd e fantasy
+  t=fill(NERD.concat(FAN),t,720);t=fill(FAN.concat(NERD),Math.max(t,720),900,xmas);t=fill(NERD.concat(FAN),Math.max(t,900),1200);t=fill(FAN.concat(NERD),Math.max(t,1200),1410);
+ }else if(wd===0){ // domenica: solo fede cristiana
+  t=fill(FEDE,t,720);t=fill(FEDE,Math.max(t,720),900);t=fill(FEDE,Math.max(t,900),1200);t=fill(FEDE,Math.max(t,1200),1410);
+ }else{ // da lunedì a venerdì
+  t=fill(RAG,t,720);t=fill(FAN,Math.max(t,720),900,xmas);t=fill(DOC,Math.max(t,900),1200);t=fill(FILM,Math.max(t,1200),1410);
+ }
+ // 23:30 → 07:00: repliche della giornata
+ t=Math.max(t,1410);const day=aired.slice();let g=0;
+ while(1860-t>=20&&day.length&&g++<40){const k=day.findIndex(m=>t+m.dur/60<=1865);if(k<0)break;const r=day.splice(k,1)[0];t=put(r,t,"Replica · ")}
+ if(1860-t>=10)out.push({t,title:"Notte su JH TV",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:0});
  return out}
 function autoItems(d){const k=dkey(d);if(AUTO_CACHE[k])return AUTO_CACHE[k];
  const EPOCH=new Date(2026,11,7);let start=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(start>EPOCH)start=new Date(EPOCH);
- const Q={},SER={};for(const it of LIB){let qn=QMAP[it.f]||"film";if(it.tipo==="natale"&&qn==="film")qn="natale";if(it.tipo==="pasqua"&&qn==="film")qn="pasqua";
+ const Q={},SER={},FN=["ragazzi e giovani","film fantasy","documentari e report","film","nerd","fede"];for(const it of LIB){let f=it.f;if(f==="mattina")f="documentari e report";else if(f==="pomeriggio"||f==="prima serata"||f==="seconda serata")f="film";
+  const qn=it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":(FN.includes(f)?f:"film");it.q=qn;
   const m=it.title.match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?|episodio|puntata)\s*(\d+)/i);
   if(m){const key=qn+"|"+m[1].trim().toLowerCase();if(!SER[key]){SER[key]={id:"s:"+key,eps:[],i:0};(Q[qn]=Q[qn]||[]).push(SER[key])}SER[key].eps.push(Object.assign({},it,{ep:+m[2]}))}
   else (Q[qn]=Q[qn]||[]).push(it)}
@@ -610,7 +616,7 @@ function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=
 const isEaster=()=>{const d=new Date(),e=easter(d.getFullYear());const diff=(d-e)/864e5;return diff>=-7&&diff<=2};
 const sigla=()=>isXmas()?"sigla_natale_jh_tv.mp4":isEaster()?"sigla_pasqua.mp4":"sigla_jh_tv.mp4";
 const isEvent=p=>/^\s*(evento|speciale|diretta)\b/i.test(String(p&&p[1]||""))&&!/natale/i.test(p[1]);
-const isPrime=p=>p&&p[5]>=1230&&p[5]<=1305;
+const isPrime=p=>p&&p[5]>=1200&&p[5]<=1260;
 function chain(list,end){const step=k=>k<list.length?clip(list[k][0],()=>step(k+1),list[k][1],list[k][2]):end();step(0)}
 // --- Promo della prima serata ---
 function tonight(){const n=new Date(),m=n.getHours()*60+n.getMinutes();const p=primeTime(PAL.filter(x=>x[5]>=0));return p&&p[5]>m&&p[5]<1440?p:null}
@@ -709,7 +715,7 @@ document.getElementById("pastbtn").addEventListener("click",e=>{const sl=documen
 setInterval(()=>document.body.classList.toggle("watching",playing&&mode!=="off"),700);
 let lastTap=0;tv.addEventListener("touchend",e=>{if(!e.target.closest("[data-shield]"))return;const t=Date.now();if(t-lastTap<300){fsb.click()}lastTap=t});
 let msgDay=0;
-function primeTime(L){return L.find(p=>p[5]>=1230&&p[5]<=1305)||L.find(p=>p[5]>=1200)||null}
+function primeTime(L){return L.find(p=>p[5]>=1200&&p[5]<=1260&&!/^Replica/.test(p[1]))||L.find(p=>p[5]>=1200)||null}
 function buildMsg(k){const d=new Date();d.setDate(d.getDate()+k);d.setHours(12,0,0,0);const L=buildToday(d).filter(p=>p[5]>=0);
  const giorno=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"][d.getDay()]+" "+d.getDate()+" "+["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"][d.getMonth()];
  const pt=primeTime(L);const url=(location.protocol.startsWith("http")?location.origin+location.pathname:"https://jh-tv-dirette.netlify.app/");
