@@ -65,7 +65,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 </style>
 <header class="band" id="top" style="padding-bottom:0"><nav class="wrap">
   <a class="logo" href="#top" aria-label="JH TV, torna alla diretta"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
-  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a></div>
+  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Palinsesto</a><a href="#community">Community</a></div>
   <div class="hr"><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
 
@@ -221,6 +221,57 @@ footer b{color:var(--ink)}
 .msgrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.msgrow button,.msgrow a{min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .msgrow .pri{background:var(--or);color:#0b0b0b;border:0}.msgrow button[aria-pressed=true]{background:#0b0b0b;color:#fff}
 </style>
+<style>
+.comm{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,44px);align-items:start}
+.comm h2{font-size:clamp(28px,3.4vw,40px)}.comm>div>p{color:var(--mute);margin:12px 0 18px;max-width:48ch}
+.cform{border-radius:24px;padding:clamp(16px,2.4vw,24px);display:grid;gap:12px}
+.cform label{display:grid;gap:6px;font-weight:700;font-size:14px}
+.cform input,.cform select,.cform textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.06));color:var(--ink);font:16px Inter,system-ui,sans-serif}
+.cform textarea{min-height:130px;resize:vertical;line-height:1.5}
+.cform .ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px}.cform .ck input{width:22px;min-height:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--or)}
+.cform .cnt{font-size:12px;color:var(--mute);text-align:right;font-weight:500}
+.cform button{min-height:52px;border:0;border-radius:999px;background:var(--or);color:#0b0b0b;font-weight:800;font-size:16px;cursor:pointer}
+.cform button:disabled{opacity:.5;cursor:default}
+.cnote{font-size:14px;border-radius:14px;padding:12px 14px;display:none}.cnote.on{display:block}.cnote.ok{background:#0b0b0b;color:#fff}.cnote.err{background:rgba(220,40,20,.12);color:light-dark(#8a1c0c,#ffb4a6)}
+.rules{font-size:14px;color:var(--mute)}.rules summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:flex;align-items:center}.rules ul{margin:4px 0 0;padding-left:20px;line-height:1.6}
+.wall{display:grid;gap:12px}.wall h3{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wall h3 select{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);padding:0 12px;font:600 14px Inter,sans-serif}
+.post{border-radius:20px;padding:16px 18px}.post header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.post .av{width:36px;height:36px;border-radius:50%;background:#0b0b0b;color:var(--or);display:grid;place-items:center;font:800 15px Sora,sans-serif;flex:none}
+.post b{font-size:15px}.post small{color:var(--mute);font-size:12px}.post .tp{font-size:11px;font-weight:800;background:var(--or);color:#0b0b0b;border-radius:6px;padding:2px 7px}
+.post p{margin:0;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.post .rep{margin-top:10px;padding:10px 12px;border-radius:14px;background:#0b0b0b;color:#fff;font-size:14px}.post .rep strong{color:var(--or);display:block;font-size:12px;margin-bottom:2px}
+.wall .empty{border-radius:20px;padding:22px;text-align:center;color:var(--mute)}
+.more{min-height:46px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-weight:700;cursor:pointer}
+@media(max-width:760px){.comm{grid-template-columns:1fr}}
+</style>
+<section class="band" id="community"><div class="wrap comm">
+  <div>
+    <h2>Community JH TV</h2>
+    <p>Lo spazio degli spettatori: saluta in diretta, fai una domanda a Julian, proponi un'idea per il canale o racconta cosa ti è piaciuto. La redazione legge ogni messaggio prima di pubblicarlo.</p>
+    <form class="cform glass" id="cform" novalidate>
+      <label>Il tuo nome o nickname<input id="cnome" maxlength="30" autocomplete="nickname" required placeholder="Es. Giulia da Palermo"></label>
+      <label>Che cosa vuoi mandare?<select id="ctipo"><option>Saluto in diretta</option><option>Domanda per Julian</option><option>Proposta per JH TV</option><option>Commento a un programma</option></select></label>
+      <label>Il tuo messaggio<textarea id="cmsg" maxlength="500" required placeholder="Scrivi qui…"></textarea><span class="cnt" id="ccnt">0/500</span></label>
+      <label class="ck"><input type="checkbox" id="cok" required><span>Ho letto il regolamento e accetto che il mio messaggio, se approvato, venga pubblicato su JH TV con il nome che ho scelto.</span></label>
+      <input id="chp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <button type="submit" id="csend">Invia alla redazione</button>
+      <div class="cnote" id="cnote" role="status"></div>
+    </form>
+    <details class="rules"><summary>Regolamento della Community</summary><ul>
+      <li>Ogni messaggio viene letto dalla redazione: compare sul sito solo dopo l'approvazione.</li>
+      <li>Niente insulti, offese, discriminazioni, spam o pubblicità.</li>
+      <li>Niente link e niente dati personali: non scrivere numeri di telefono, indirizzi o email, tuoi o di altri.</li>
+      <li>Usa un nickname se preferisci non mostrare il tuo nome vero.</li>
+      <li>JH TV può non pubblicare un messaggio, accorciarlo o toglierlo in qualsiasi momento.</li>
+    </ul></details>
+  </div>
+  <div class="wall">
+    <h3>Dagli spettatori<select id="cfilt" aria-label="Filtra i messaggi"><option value="">Tutti</option><option>Saluto in diretta</option><option>Domanda per Julian</option><option>Proposta per JH TV</option><option>Commento a un programma</option></select></h3>
+    <div id="cwall" class="wall"><div class="empty glass">Caricamento dei messaggi…</div></div>
+    <button class="more" id="cmore" type="button" hidden>Mostra altri messaggi</button>
+  </div>
+</div></section>
 <section class="band" id="segui" style="padding-top:0"><div class="wrap follow glass">
   <div><h2>Segui JH TV su WhatsApp e Telegram</h2><p>Ogni giorno il palinsesto e il link della prima serata, direttamente sul telefono.</p></div>
   <div class="fbtns">
@@ -236,7 +287,7 @@ footer b{color:var(--ink)}
   <p style="font-size:13px;color:var(--mute);margin:0">Copia il testo e incollalo nel canale WhatsApp. Su Telegram scegli il canale JH Television dall'elenco.</p>
 </div></div>
 
-<nav class="tabbar" aria-label="Navigazione"><button class="on" data-tab="top"><span>📺</span>Diretta</button><button data-tab="jhtv"><span>🗓️</span>Palinsesto</button><button data-tab="share"><span>↗</span>Condividi</button></nav>
+<nav class="tabbar" aria-label="Navigazione"><button class="on" data-tab="top"><span>📺</span>Diretta</button><button data-tab="jhtv"><span>🗓️</span>Palinsesto</button><button data-tab="community"><span>💬</span>Community</button><button data-tab="share"><span>↗</span>Condividi</button></nav>
 <footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito.</p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
 <script>
@@ -286,6 +337,52 @@ function renderPal(){const sl=document.getElementById("sl");
  document.getElementById("pastbtn").hidden=false;
  const s=slot(),i=s.i;sl.innerHTML=PAL.map((p,j)=>`<li class="${j===i&&!s.gap?"on":j<=i?"past":""}"${j===i&&!s.gap?' data-watch="1" title="Guarda ora"':""}><time>${esc(p[0])}</time><div><b>${esc(p[1])}</b><span>${p[5]<0?"Dalla sera prima · ":""}${esc(p[2])}${p[6]?" · "+fmtDur(p[6]):""}</span></div>${j===i&&!s.gap?`<div class="lp"><i style="width:${s.pct.toFixed(1)}%"></i></div>`:""}</li>`).join("");
  document.getElementById("samp").textContent=fromSheet?"Palinsesto di oggi, aggiornato dalla Regia JH TV: ogni programma va in onda dall'inizio alla fine.":"Palinsesto di esempio.";updNow()}
+
+// ================= COMMUNITY =================
+// Modulo Google collegato al foglio privato di moderazione. Compila dopo aver creato il modulo.
+const COMM={form:"",nome:"",tipo:"",msg:"",ok:""};
+const COMM_CSV="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Community";
+let CPOSTS=[],cShow=6;
+const BAD=/\b(cazz\w*|stronz\w*|vaffanc\w*|merd\w*|puttan\w*|troi\w*|coglion\w*|minchi\w*|bastard\w*|froci\w*|negr\w*|fottut\w*|porc[oa] ?d\w*)\b/i;
+const LINKY=/(https?:\/\/|www\.|\.(com|it|net|org|ly|me)\b|@\w+\.\w+)/i,PHONE=/(\+?\d[\s.-]?){8,}/;
+function cDate(t){const m=String(t).match(/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+))?/);if(m){const d=new Date(+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0));return d}
+ const n=String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);if(n)return new Date(+n[3],+n[2]-1,+n[1],+(n[4]||0),+(n[5]||0));return null}
+function cWhen(d){if(!d)return"";const diff=(Date.now()-d)/6e4;if(diff<60)return Math.max(1,Math.round(diff))+" min fa";if(diff<1440)return Math.round(diff/60)+" h fa";return d.getDate()+" "+MM[d.getMonth()]}
+function renderWall(){const w=document.getElementById("cwall"),f=document.getElementById("cfilt").value;const L=CPOSTS.filter(p=>!f||p.tipo===f);
+ w.innerHTML=L.length?L.slice(0,cShow).map(p=>`<article class="post glass"><header><span class="av" aria-hidden="true">${esc((p.nome[0]||"?").toUpperCase())}</span><b>${esc(p.nome)}</b><span class="tp">${esc(p.tipo)}</span><small>${esc(cWhen(p.d))}</small></header><p>${esc(p.msg)}</p>${p.rep?`<div class="rep"><strong>Risposta di JH TV</strong>${esc(p.rep)}</div>`:""}</article>`).join("")
+  :`<div class="empty glass">${CPOSTS.length?"Nessun messaggio di questo tipo, per ora.":"Ancora nessun messaggio pubblicato. Scrivi tu il primo!"}</div>`;
+ document.getElementById("cmore").hidden=L.length<=cShow}
+async function loadComm(){try{const r=await fetch(COMM_CSV+"&t="+Date.now());if(!r.ok)throw 0;const t=await r.text();if(/^\s*</.test(t))throw 0;
+ CPOSTS=parseCSV(t).slice(1).map(x=>({d:cDate(x[0]),nome:String(x[1]||"").trim(),tipo:String(x[2]||"").trim()||"Messaggio",msg:String(x[3]||"").trim(),rep:String(x[4]||"").trim()}))
+  .filter(p=>p.nome&&p.msg&&!/^#/.test(p.nome)).sort((a,b)=>(b.d||0)-(a.d||0));renderWall()}
+ catch(e){if(!CPOSTS.length)document.getElementById("cwall").innerHTML='<div class="empty glass">I messaggi non si caricano in questo momento. Riprova tra poco.</div>'}}
+document.getElementById("cfilt").addEventListener("change",()=>{cShow=6;renderWall()});
+document.getElementById("cmore").addEventListener("click",()=>{cShow+=6;renderWall()});
+const cmsg=document.getElementById("cmsg");cmsg.addEventListener("input",()=>{document.getElementById("ccnt").textContent=cmsg.value.length+"/500"});
+function cNote(txt,ok){const n=document.getElementById("cnote");n.textContent=txt;n.className="cnote on "+(ok?"ok":"err")}
+if(!COMM.form){const b=document.getElementById("csend");b.disabled=true;b.textContent="Invio messaggi in arrivo a breve";}
+document.getElementById("cform").addEventListener("submit",async e=>{e.preventDefault();
+ const nome=document.getElementById("cnome").value.trim(),tipo=document.getElementById("ctipo").value,msg=cmsg.value.trim(),ok=document.getElementById("cok").checked;
+ if(document.getElementById("chp").value)return;
+ if(!COMM.form){cNote("L'invio dei messaggi apre a breve. Torna a trovarci!");return}
+ if(nome.length<2)return cNote("Scrivi un nome o un nickname (almeno 2 lettere).");
+ if(msg.length<5)return cNote("Il messaggio è troppo corto.");
+ if(!ok)return cNote("Per inviare, accetta il regolamento.");
+ if(BAD.test(nome+" "+msg))return cNote("Il messaggio contiene parole non ammesse dal regolamento. Riscrivilo, per favore.");
+ if(LINKY.test(msg)||LINKY.test(nome))return cNote("Niente link o indirizzi email, per favore: la redazione non può pubblicarli.");
+ if(PHONE.test(msg))return cNote("Sembra che ci sia un numero di telefono: toglilo per proteggere la tua privacy.");
+ let last=0;try{last=+localStorage.getItem("jh_comm_last")||0}catch(err){}
+ if(Date.now()-last<120000)return cNote("Hai appena inviato un messaggio: aspetta un paio di minuti prima del prossimo.");
+ const btn=document.getElementById("csend");btn.disabled=true;btn.textContent="Invio in corso…";
+ const fd=new URLSearchParams();fd.append(COMM.nome,nome);fd.append(COMM.tipo,tipo);fd.append(COMM.msg,msg);if(COMM.ok)fd.append(COMM.ok,"Accetto");
+ try{await fetch("https://docs.google.com/forms/d/e/"+COMM.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
+  try{localStorage.setItem("jh_comm_last",Date.now())}catch(err){}
+  e.target.reset();document.getElementById("ccnt").textContent="0/500";
+  cNote("Grazie! Il tuo messaggio è arrivato alla redazione di JH TV. Comparirà qui dopo l'approvazione.",true)}
+ catch(err){cNote("Invio non riuscito: controlla la connessione e riprova.")}
+ btn.disabled=false;btn.textContent="Invia alla redazione"});
+loadComm();setInterval(loadComm,120000);
+
 // --- Breaking News dalla Regia (scheda "Breaking") ---
 let BRK=null,brkPending=false;
 async function loadBreaking(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Breaking&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
@@ -409,9 +506,9 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea")||e
  if(k==="f"){e.preventDefault();fsb.click()}else if(k==="m"){e.preventDefault();muteB.click()}else if(k===" "||k==="k"){e.preventDefault();if(!playing)start();else if(mode==="prog"){try{isPlaying()?player.pauseVideo():player.playVideo()}catch(err){}showUI()}}else if(k==="l"&&mode==="prog"){goLive()}});
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const t=b.dataset.tab;
  if(t==="share"){document.getElementById("share").click();return}
- document.getElementById(t==="top"?"top":"jhtv").scrollIntoView({behavior:"smooth",block:"start"})});
-const tabs=[...document.querySelectorAll(".tabbar [data-tab]")];const tio=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const id=en.target.id==="jhtv"?"jhtv":"top";tabs.forEach(b=>b.classList.toggle("on",b.dataset.tab===id))}})},{rootMargin:"-45% 0px -45% 0px"});
-tio.observe(document.querySelector(".hero"));tio.observe(document.getElementById("jhtv"));
+ document.getElementById(t==="top"?"top":t).scrollIntoView({behavior:"smooth",block:"start"})});
+const tabs=[...document.querySelectorAll(".tabbar [data-tab]")];const tio=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const id=en.target.id==="jhtv"||en.target.id==="community"?en.target.id:"top";tabs.forEach(b=>b.classList.toggle("on",b.dataset.tab===id))}})},{rootMargin:"-45% 0px -45% 0px"});
+tio.observe(document.querySelector(".hero"));tio.observe(document.getElementById("jhtv"));tio.observe(document.getElementById("community"));
 document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;selDay=+b.dataset.day;renderDays();renderPal();b.scrollIntoView({inline:"nearest",block:"nearest"})});
 renderDays();setInterval(renderDays,600000);
 document.getElementById("pastbtn").addEventListener("click",e=>{const sl=document.getElementById("sl");const on=sl.classList.toggle("showpast");e.currentTarget.textContent=on?"Nascondi i programmi già andati in onda":"Mostra i programmi già andati in onda"});
