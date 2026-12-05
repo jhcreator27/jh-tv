@@ -209,6 +209,33 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 .tv.mini .tvg,.tv.mini .tvhint{display:none}
 @keyframes tvgIn{from{transform:translateY(16px);opacity:0}}@keyframes tvgOut{to{transform:translateY(16px);opacity:0}}
 
+/* Look broadcast */
+.tv .tstrip,.tv .pprog,.tv .pnext{display:none}
+.tv.yt .tstrip{display:flex;align-items:center;gap:12px;position:absolute;top:0;left:0;right:0;height:var(--top0,44px);padding:0 120px 0 14px;background:linear-gradient(180deg,#151515,#0b0b0b);border-bottom:2px solid #fd6f01;color:#fff;z-index:5;font:700 12px/1 Sora,system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap;overflow:hidden}
+.tv.yt .tsl{display:flex;align-items:center;gap:7px;background:#e3261b;padding:5px 9px;border-radius:6px;font-weight:900}
+.tv.yt .tsl i{width:7px;height:7px;border-radius:50%;background:#fff;animation:tblink 1.4s infinite}
+@keyframes tblink{50%{opacity:.25}}
+.tv.yt .tclk{font:800 16px/1 Sora,system-ui,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.tv.yt .tfas{color:#fd6f01;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis}
+.tv.yt .pprog{display:block;position:absolute;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.12)}
+.tv.yt .pprog i{display:block;height:100%;background:#fd6f01;transition:width 1s linear}
+.tv.yt .ptxt{border-left:4px solid #fd6f01;padding-left:10px;animation:ptin .7s cubic-bezier(.2,.8,.2,1) both}
+.tv.yt .ptxt b{font:800 16px/1.15 Sora,system-ui,sans-serif}
+@keyframes ptin{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.tv.yt .pnext{display:flex;flex-direction:column;justify-content:center;line-height:1.2;max-width:26%;min-width:0;padding:0 14px;border-left:1px solid rgba(255,255,255,.14);color:#fff}
+.tv.yt .pnext small{font:800 10px/1.2 Sora,system-ui,sans-serif;letter-spacing:.08em;color:#fd6f01}
+.tv.yt .pnext b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+@container (max-width:780px){.tv.yt .pnext{display:none}}
+@media(max-width:600px){.tv.yt .tstrip{--top0:38px;padding-right:90px;gap:8px;font-size:10px}.tv.yt .tclk{font-size:14px}.tv.yt .tsl{padding:4px 7px}}
+@media(max-width:380px){.tv.yt .tfas{display:none}}
+.tv.yt.mini .tstrip,.tv.yt.mini .pprog{display:none}
+html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
+.tv.yt .tsl i{flex:none}.tv.yt .tsl,.tv.yt .tclk{flex:none}
+.tv.yt .ptxt{flex:1 1 0;min-width:120px}
+.tv.yt .pctl .pbtn.main{width:46px;height:46px;flex:none}.tv.yt .pctl .pbtn,.tv.yt .lbadge{flex:none}
+.tv.yt .vol{width:70px;flex:none}
+@container (max-width:900px){.tv.yt .vol{display:none}}
+@container (max-width:520px){.tv.yt .lbadge{padding:6px 8px;font-size:11px}.tv.yt .pctl{gap:6px}.tv.yt .pctl .pbtn{width:38px;height:38px}.tv.yt .pctl .pbtn.main{width:42px;height:42px}.tv.yt .ptxt{min-width:80px}.tv.yt .pctl .pbtn{width:36px;height:36px}}
 /* ===== Conformità YouTube: niente sopra il player ufficiale (Required Minimum Functionality) ===== */
 .tv.yt{--bar:64px;--top:44px;background:#000}.tv.yt:not(.mini){min-height:calc(203px + var(--bar) + var(--top))}
 .tv.yt::before,.tv.yt::after,.tv.yt .shield{display:none!important}
@@ -1162,9 +1189,9 @@ function promoHTML(p){const sub=String(p[2]||"");return`<div class="pp" aria-liv
 function promoDue(){const p=tonight();if(!p)return null;const s=slot();if(s.p===p||isPrime(s.p))return null;return Date.now()-promoAt>45*60000?p:null}
 function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();chain(isEvent(s0.p)&&s0.off<300?[["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]]:[[sigla(),"Salta sigla ›"]],prog)}else prog()}
 async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler();return}mode="prog";tv.classList.add("yt");label(s);
- tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><img class="bug" src="logo-bug.png" alt="">
- <div class="pctl"><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>
- <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div>
+ tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span></div><img class="bug" src="logo-bug.png" alt="">
+ <div class="pctl"><div class="pprog"><i style="width:${s.pct||0}%"></i></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>
+ <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div>
  <button class="pbtn" data-vm="1" aria-label="Audio">${muted?"🔇":"🔊"}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume" data-vol="1">
  <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();
  await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
@@ -1178,6 +1205,12 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
    watchdog(myKey,plist)},
   onStateChange:e=>{if(e.data===1)started=true;if(e.data===0&&vid)filler();syncPP()},
   onError:()=>{if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}filler()}}})}
+function fasciaName(){const d=new Date(),g=d.getDay(),n=d.getHours()*60+d.getMinutes();if(n<420||n>=1410)return"Notte · Repliche";
+ if(g===6)return"Sabato nerd e fantasy";if(g===0)return"Domenica · Fede";
+ return n<720?"Ragazzi e giovani":n<900?"Film fantasy":n<1200?"Documentari e report":"Prima serata · Film"}
+setInterval(()=>{if(mode!=="prog"||!tv.classList.contains("yt"))return;const d=new Date();const c=tv.querySelector(".tclk");if(c)c.textContent=hhmm(d.getHours()*60+d.getMinutes());
+ const f=tv.querySelector(".tfas");if(f)f.textContent=fasciaName();const s=slot();const pr=tv.querySelector(".pprog i");if(pr&&!s.gap)pr.style.width=s.pct+"%";
+ const nx=tv.querySelector(".pnext");if(nx&&s.next){const t=s.next[1],k=s.nextAt+t;if(nx.dataset.k!==k){nx.dataset.k=k;nx.innerHTML="<small>A SEGUIRE · "+esc(s.nextAt)+"</small><b>"+esc(t)+"</b>"}}},1000);
 function watchdog(key,plist){
  setTimeout(()=>{if(mode!=="prog"||curKey!==key||isPlaying())return;
   if(!muted){setMute(true);const b=tv.querySelector(".snd");if(!b)tv.insertAdjacentHTML("beforeend",sndBtn())}
