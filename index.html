@@ -327,6 +327,17 @@ footer b{color:var(--ink)}
 .odc .pg{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}.odc .pg i{display:block;height:100%;background:var(--or)}
 .odc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:8px 2px 2px;font-size:15px;line-height:1.3}
 .odc small{display:block;margin:0 2px;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.odseg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--line);margin:0 0 16px}
+.odseg button{min-height:42px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--ink);font:700 14px Inter,sans-serif;cursor:pointer}
+.odseg button.on{background:#0b0b0b;color:#fff}
+.rplist{display:grid;gap:10px}
+.rpi{display:grid;grid-template-columns:62px 132px 1fr auto;gap:14px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--glass);border-radius:16px;padding:10px 14px 10px 12px;color:inherit;font:inherit;cursor:pointer;width:100%}
+.rpi:hover,.rpi:focus{border-color:var(--or)}
+.rpi .tm{font:800 17px Sora,sans-serif;font-variant-numeric:tabular-nums}
+.rpi .th{position:relative;border-radius:10px;overflow:hidden;background:#111;padding-top:56.25%}.rpi .th img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.rpi b{display:block;font-size:15px;line-height:1.3}.rpi small{color:var(--mute);font-size:12px}
+.rpi .go{font:800 13px Inter,sans-serif;color:var(--or);white-space:nowrap}
+@media(max-width:600px){.rpi{grid-template-columns:46px 96px 1fr;gap:10px}.rpi .go{display:none}.rpi .tm{font-size:14px}.rpi b{font-size:13.5px}}
 .odempty{border-radius:18px;padding:22px;text-align:center;color:var(--mute)}
 .odm{position:fixed;top:0;right:0;bottom:0;left:0;z-index:400;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px 14px}
 .odm.on{display:flex}.odbox{width:min(1100px,100%)}
@@ -338,9 +349,11 @@ footer b{color:var(--ink)}
 <section class="band od" id="ondemand"><div class="wrap">
   <h2>On Demand</h2>
   <p class="lead">Rivedi quando vuoi i programmi andati in onda su JH TV: documentari, film, ragazzi, nerd e fede. Riprendi da dove avevi lasciato.</p>
-  <div class="odbar"><input id="odq" type="search" placeholder="Cerca un programma…" aria-label="Cerca nell'On Demand"></div>
+  <div class="odseg" role="tablist" aria-label="On Demand"><button class="on" data-odv="cat" role="tab" aria-selected="true">Catalogo</button><button data-odv="rep" role="tab" aria-selected="false">Replay · ultimi 7 giorni</button></div>
+  <div id="odcatv"><div class="odbar"><input id="odq" type="search" placeholder="Cerca un programma…" aria-label="Cerca nell'On Demand"></div>
   <div class="odchips" id="odchips" role="tablist" aria-label="Categorie"></div>
-  <div id="odlist"><div class="odempty glass">Caricamento del catalogo…</div></div>
+  <div id="odlist"><div class="odempty glass">Caricamento del catalogo…</div></div></div>
+  <div id="odrepv" hidden><div class="odchips" id="rpdays" role="tablist" aria-label="Giorni"></div><div id="rplist" class="rplist"></div></div>
 </div></section>
 <div class="odm" id="odm" role="dialog" aria-modal="true" aria-labelledby="odt"><div class="odbox">
   <div class="odhd"><div><b id="odt"></b><small id="ods"></small></div><button id="odx" aria-label="Chiudi">✕ Chiudi</button></div>
@@ -609,9 +622,9 @@ function renderOD(){const box=document.getElementById("odlist");if(!LIB){return}
 document.getElementById("odq").addEventListener("input",renderOD);
 document.getElementById("odchips").addEventListener("click",e=>{const b=e.target.closest("[data-odc]");if(b){odCat=b.dataset.odc;renderOD()}});
 document.getElementById("odlist").addEventListener("click",e=>{const b=e.target.closest("[data-od]");if(b)odOpen(b.dataset.od)});
-function odOpen(vid){const it=(LIB||[]).find(x=>x.vid===vid);if(!it)return;odCur=it;
+function odOpen(vid,fb){const it=(LIB||[]).find(x=>x.vid===vid)||(fb?Object.assign({vid},fb):null);if(!it)return;odCur=it;
  odWasLive=playing&&(mode==="prog"||mode==="intro");try{if(player&&player.pauseVideo)player.pauseVideo()}catch(e){}tv.querySelectorAll("video").forEach(v=>{try{v.pause()}catch(e){}});
- document.getElementById("odt").textContent=it.title.replace(/^🎄\s*/,"");document.getElementById("ods").textContent=it.sub||"";
+ document.getElementById("odt").textContent=String(it.title).replace(/^🎄\s*(Natale su JH TV · )?/,"");document.getElementById("ods").textContent=it.sub||"";
  document.getElementById("odyt").href="https://www.youtube.com/watch?v="+vid;
  const m=document.getElementById("odm");m.classList.add("on");document.body.style.overflow="hidden";
  const start=(odProg()[vid]||{}).t||0;document.getElementById("odp").outerHTML='<div id="odp"></div>';
@@ -626,6 +639,22 @@ document.getElementById("odx").addEventListener("click",odClose);
 document.getElementById("odm").addEventListener("click",e=>{if(e.target.id==="odm")odClose()});
 document.addEventListener("keydown",e=>{if((e.key==="Escape"||e.keyCode===10009||e.keyCode===461)&&document.getElementById("odm").classList.contains("on")){e.preventDefault();odClose()}});
 setInterval(()=>{if(LIB&&!document.getElementById("odlist").querySelector(".odgrid")&&!document.getElementById("odq").value)renderOD()},1500);
+
+// --- Replay: trasmissioni degli ultimi 7 giorni ---
+let rpDay=0;
+function rpItems(k){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-k);const now=new Date(),nm=now.getHours()*60+now.getMinutes();
+ const seen=new Set();return buildToday(d).filter(p=>p[3]&&!/^Replica/.test(p[1])&&!(k===0&&p[5]>nm-2)).filter(p=>{if(seen.has(p[3]))return false;seen.add(p[3]);return true}).reverse()}
+function renderRP(){const dd=document.getElementById("rpdays");dd.innerHTML=[0,1,2,3,4,5,6].map(k=>{const d=new Date();d.setDate(d.getDate()-k);
+  return`<button role="tab" aria-selected="${k===rpDay}" class="${k===rpDay?"on":""}" data-rpd="${k}">${k===0?"Oggi":k===1?"Ieri":GGL[d.getDay()]+" "+d.getDate()}</button>`}).join("");
+ let L=[];try{L=rpItems(rpDay)}catch(e){}
+ document.getElementById("rplist").innerHTML=L.length?L.map(p=>`<button class="rpi" data-rpv="${esc(p[3])}" data-rpt="${esc(p[1])}" data-rps="${esc(p[2]||"")}"><span class="tm">${esc(p[0])}</span><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(p[3])}/mqdefault.jpg" alt=""></span><span><b>${esc(String(p[1]).replace(/^🎄\s*(Natale su JH TV · )?/,""))}</b><small>${esc(p[2]||"JH TV")}${p[6]?" · "+odFmt(p[6]):""}</small></span><span class="go">▶ Rivedi</span></button>`).join("")
+  :'<div class="odempty glass">'+(rpDay===0?"Oggi non è ancora andato in onda nessun programma da rivedere.":"Nessuna trasmissione da rivedere per questo giorno.")+'</div>'}
+document.querySelector(".odseg").addEventListener("click",e=>{const b=e.target.closest("[data-odv]");if(!b)return;const rep=b.dataset.odv==="rep";
+ document.querySelectorAll(".odseg button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});
+ document.getElementById("odcatv").hidden=rep;document.getElementById("odrepv").hidden=!rep;if(rep)renderRP()});
+if(location.hash==="#replay")setTimeout(()=>{document.querySelector('[data-odv="rep"]').click();document.getElementById("ondemand").scrollIntoView()},600);
+document.getElementById("rpdays").addEventListener("click",e=>{const b=e.target.closest("[data-rpd]");if(b){rpDay=+b.dataset.rpd;renderRP()}});
+document.getElementById("rplist").addEventListener("click",e=>{const b=e.target.closest("[data-rpv]");if(b)odOpen(b.dataset.rpv,{title:b.dataset.rpt,sub:b.dataset.rps})});
 // --- Breaking News dalla Regia (scheda "Breaking") ---
 let BRK=null,brkPending=false;
 async function loadBreaking(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Breaking&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
