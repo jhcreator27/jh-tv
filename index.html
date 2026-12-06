@@ -576,9 +576,11 @@ footer b{color:var(--ink)}
         <label><input type="radio" name="ctipo" value="Saluto in diretta" checked><span>👋 Saluto in diretta</span></label>
         <label><input type="radio" name="ctipo" value="Proposta per JH TV"><span>💡 Proposta</span></label>
         <label><input type="radio" name="ctipo" value="Commento a un programma"><span>💬 Commento</span></label>
+        <label><input type="radio" name="ctipo" value="Dedica"><span>💝 Dedica</span></label>
         <label id="cqopt" hidden><input type="radio" name="ctipo" value="Risposta alla domanda"><span>❓ Rispondi alla domanda</span></label>
       </div>
       <p class="chelp" id="chelp">I saluti approvati passano anche nella striscia sotto la diretta.</p>
+      <div class="cded" id="cded" hidden><label>Per chi è la dedica<input id="cdper" maxlength="30" placeholder="Es. la mia nonna Rosa"></label><label>Durante quale programma<select id="cdprog"></select></label></div>
       <label>Il tuo nome o nickname<input id="cnome" maxlength="30" autocomplete="nickname" required placeholder="Es. Giulia da Palermo"></label>
       <label>Il tuo messaggio<textarea id="cmsg" maxlength="500" required placeholder="Scrivi qui…"></textarea><span class="cnt" id="ccnt">0/500</span></label>
       <label class="ck"><input type="checkbox" id="cok" required><span>Ho letto il regolamento e accetto che il mio messaggio, se approvato, venga pubblicato su JH TV con il nome che ho scelto.</span></label>
@@ -586,6 +588,8 @@ footer b{color:var(--ink)}
       <button type="submit" id="csend">Invia alla redazione</button>
       <div class="cnote" id="cnote" role="status"></div>
     </form>
+    <div class="cmine" id="cmine" hidden><h3>I miei messaggi</h3><ul id="cminel"></ul><small>Li vedi solo tu, su questo dispositivo.</small></div>
+    <div class="cfans" id="cfans" hidden><h3>🏆 I più attivi del mese</h3><ol id="cfansl"></ol></div>
     <details class="rules"><summary>Regolamento della Community</summary><ul>
       <li>Ogni messaggio viene letto dalla redazione: compare sul sito solo dopo l'approvazione.</li>
       <li>Niente insulti, offese, discriminazioni, spam o pubblicità.</li>
@@ -595,7 +599,7 @@ footer b{color:var(--ink)}
     </ul></details>
     </div>
     <div class="wallcol">
-      <div class="cchips" id="cchips" role="tablist" aria-label="Filtra i messaggi"><button data-cf="" aria-selected="true">Tutti</button><button data-cf="Saluto in diretta">👋 Saluti</button><button data-cf="Proposta per JH TV">💡 Proposte</button><button data-cf="Commento a un programma">💬 Commenti</button><button data-cf="Risposta alla domanda" id="cqchip" hidden>❓ Risposte</button><button data-cf="rep">⭐ Con risposta di JH TV</button></div>
+      <div class="cchips" id="cchips" role="tablist" aria-label="Filtra i messaggi"><button data-cf="" aria-selected="true">Tutti</button><button data-cf="Saluto in diretta">👋 Saluti</button><button data-cf="Proposta per JH TV">💡 Proposte</button><button data-cf="Commento a un programma">💬 Commenti</button><button data-cf="Dedica">💝 Dediche</button><button data-cf="Risposta alla domanda" id="cqchip" hidden>❓ Risposte</button><button data-cf="rep">⭐ Con risposta di JH TV</button></div>
       <div id="cwall" class="wall"><div class="empty glass">Caricamento dei messaggi…</div></div>
       <button class="more" id="cmore" type="button" hidden>Mostra altri messaggi</button>
     </div>
@@ -1030,21 +1034,24 @@ const LINKY=/(https?:\/\/|www\.|\.(com|it|net|org|ly|me)\b|@\w+\.\w+)/i,PHONE=/(
 function cDate(t){const m=String(t).match(/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+))?/);if(m){const d=new Date(+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0));return d}
  const n=String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);if(n)return new Date(+n[3],+n[2]-1,+n[1],+(n[4]||0),+(n[5]||0));return null}
 function cWhen(d){if(!d)return"";const diff=(Date.now()-d)/6e4;if(diff<60)return Math.max(1,Math.round(diff))+" min fa";if(diff<1440)return Math.round(diff/60)+" h fa";return d.getDate()+" "+MM[d.getMonth()]}
-let cFilt="";const CTY={"Saluto in diretta":["👋","sal"],"Proposta per JH TV":["💡","pro"],"Commento a un programma":["💬","com"],"Risposta alla domanda":["❓","ris"]};
+let cFilt="";const CTY={"Dedica":["💝","ded"],"Saluto in diretta":["👋","sal"],"Proposta per JH TV":["💡","pro"],"Commento a un programma":["💬","com"],"Risposta alla domanda":["❓","ris"]};
 function avCol(n){let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 65% 42%)`}
 function renderWall(){const w=document.getElementById("cwall"),f=cFilt;const L=CPOSTS.filter(p=>!f||(f==="rep"?!!p.rep:p.tipo===f));
- w.innerHTML=L.length?L.slice(0,cShow).map(p=>{const ty=CTY[p.tipo]||["✉","com"];return`<article class="post ${ty[1]}${p.rep?" hasrep":""}"><header><span class="av" aria-hidden="true" style="background:${avCol(p.nome)}">${esc((p.nome[0]||"?").toUpperCase())}</span><div class="who"><b>${esc(p.nome)}</b><small>${esc(cWhen(p.d))}</small></div><span class="tp">${ty[0]} ${esc(p.tipo.replace(" per JH TV","").replace(" a un programma",""))}</span></header><p>${esc(p.msg)}</p>${p.rep?`<div class="rep"><img src="logo-bug.png" alt=""><div><strong>Risposta di JH TV</strong>${esc(p.rep)}</div></div>`:""}</article>`}).join("")
+ w.innerHTML=L.length?L.slice(0,cShow).map(p=>{const ty=CTY[p.tipo]||["✉","com"];return`<article class="post ${ty[1]}${p.rep?" hasrep":""}${p.pin?" pin":""}">${p.pin?'<span class="pinl">⭐ In evidenza</span>':""}<header><span class="av" aria-hidden="true" style="background:${avCol(p.nome)}">${esc((p.nome[0]||"?").toUpperCase())}</span><div class="who"><b>${esc(p.nome)}</b><small>${esc(cWhen(p.d))}</small></div><span class="tp">${ty[0]} ${esc(p.tipo.replace(" per JH TV","").replace(" a un programma",""))}</span></header>${p.per?`<div class="dedto">💝 per <b>${esc(p.per)}</b>${p.prog?` · durante «${esc(p.prog.replace(/\s\d{1,2}:\d{2}.*$/,""))}»`:""}</div>`:""}<p>${esc(p.msg)}</p>${p.rep?`<div class="rep"><img src="logo-bug.png" alt=""><div><strong>Risposta di JH TV</strong>${esc(p.rep)}</div></div>`:""}</article>`}).join("")
   :`<div class="empty glass">${CPOSTS.length?"Nessun messaggio di questo tipo, per ora.":"Ancora nessun messaggio pubblicato. Scrivi tu il primo!"}</div>`;
  document.getElementById("cmore").hidden=L.length<=cShow}
 async function loadComm(){try{const r=await fetch(COMM_CSV+"&t="+Date.now());if(!r.ok)throw 0;const t=await r.text();if(/^\s*</.test(t))throw 0;
- CPOSTS=parseCSV(t).slice(1).map(x=>({d:cDate(x[0]),nome:String(x[1]||"").trim(),tipo:String(x[2]||"").trim()||"Messaggio",msg:String(x[3]||"").trim(),rep:String(x[4]||"").trim()}))
-  .filter(p=>p.nome&&p.msg&&!/^#/.test(p.nome)).sort((a,b)=>(b.d||0)-(a.d||0));renderWall();commExtras()}
+ CPOSTS=parseCSV(t).slice(1).map(x=>{const p={d:cDate(x[0]),nome:String(x[1]||"").trim(),tipo:String(x[2]||"").trim()||"Messaggio",msg:String(x[3]||"").trim(),rep:String(x[4]||"").trim(),pin:/^s[iì]/i.test(String(x[5]||"").trim())};
+   const m=p.msg.match(/^\[Dedica per (.+?) · (.+?)\]\s*/);if(m){p.tipo="Dedica";p.per=m[1];p.prog=m[2];p.msg=p.msg.slice(m[0].length)}return p})
+  .filter(p=>p.nome&&p.msg&&!/^#/.test(p.nome)).sort((a,b)=>(b.pin-a.pin)||((b.d||0)-(a.d||0)));renderWall();commExtras()}
  catch(e){if(!CPOSTS.length)document.getElementById("cwall").innerHTML='<div class="empty glass">I messaggi non si caricano in questo momento. Riprova tra poco.</div>'}}
 document.getElementById("cchips").addEventListener("click",e=>{const b=e.target.closest("[data-cf]");if(!b)return;cFilt=b.dataset.cf;cShow=6;document.querySelectorAll("#cchips [data-cf]").forEach(x=>x.setAttribute("aria-selected",x===b));renderWall()});
-function commExtras(){const wk=Date.now()-7*864e5;const sal=CPOSTS.filter(p=>p.tipo==="Saluto in diretta"&&p.d&&p.d>=wk);
+function commExtras(){try{commMine();commFans()}catch(e){}const wk=Date.now()-7*864e5;const sal=CPOSTS.filter(p=>p.tipo==="Saluto in diretta"&&p.d&&p.d>=wk);
  document.getElementById("cst1").textContent=CPOSTS.length;document.getElementById("cst2").textContent=sal.length;
  const tk=document.getElementById("cticker"),tt=document.getElementById("ctt");const S=(sal.length?sal:CPOSTS.filter(p=>p.tipo==="Saluto in diretta")).slice(0,12);
- if(!S.length){tk.hidden=true;return}tk.hidden=false;const h=S.map(p=>`<span><b>${esc(p.nome)}</b> ${esc(p.msg.length>110?p.msg.slice(0,107)+"…":p.msg)}</span>`).join('<i>•</i>');
+ let ded=[];try{const s=slot();const cur=s&&!s.gap?String(s.p[1]).toLowerCase():"";ded=cur?CPOSTS.filter(p=>p.tipo==="Dedica"&&p.prog&&cur.includes(p.prog.replace(/\s\d{1,2}:\d{2}.*$/,"").toLowerCase().slice(0,40))).slice(0,6):[]}catch(e){}
+ if(!S.length&&!ded.length){tk.hidden=true;return}tk.hidden=false;document.querySelector("#cticker .ctl").textContent=ded.length?"💝 Dediche in onda":"👋 Saluti in diretta";
+ const h=ded.map(p=>`<span>💝 <b>${esc(p.nome)}</b> per <b>${esc(p.per)}</b>: ${esc(p.msg.length>100?p.msg.slice(0,97)+"…":p.msg)}</span>`).concat(S.map(p=>`<span><b>${esc(p.nome)}</b> ${esc(p.msg.length>110?p.msg.slice(0,107)+"…":p.msg)}</span>`)).join('<i>•</i>');
  tt.innerHTML=h+'<i>•</i>'+h;tt.style.animationDuration=Math.max(20,S.reduce((a,p)=>a+p.msg.length+p.nome.length,0)/7)+"s"}
 function setCtipo(v){const r=document.querySelector('input[name=ctipo][value="'+v+'"]');if(r){r.checked=true;r.dispatchEvent(new Event("change",{bubbles:true}))}}
 document.getElementById("ctbtn").addEventListener("click",()=>setCtipo("Saluto in diretta"));
@@ -1059,7 +1066,8 @@ const cmsg=document.getElementById("cmsg");cmsg.addEventListener("input",()=>{do
 function cNote(txt,ok){const n=document.getElementById("cnote");n.textContent=txt;n.className="cnote on "+(ok?"ok":"err")}
 if(!COMM.form){const b=document.getElementById("csend");b.disabled=true;b.textContent="Invio messaggi in arrivo a breve";}
 document.getElementById("cform").addEventListener("submit",async e=>{e.preventDefault();
- const nome=document.getElementById("cnome").value.trim(),tipo=document.querySelector('input[name=ctipo]:checked').value,msg=cmsg.value.trim(),ok=document.getElementById("cok").checked;
+ const nome=document.getElementById("cnome").value.trim(),tipo=document.querySelector('input[name=ctipo]:checked').value,ok=document.getElementById("cok").checked;let msg=cmsg.value.trim();const rawMsg=msg;
+ if(tipo==="Dedica"){const per=document.getElementById("cdper").value.trim(),pr=document.getElementById("cdprog").value;if(per.length<2)return cNote("Scrivi per chi è la dedica.");if(!pr)return cNote("Scegli il programma della dedica.");if(BAD.test(per)||LINKY.test(per))return cNote("Controlla il nome della dedica.");msg="[Dedica per "+per+" · "+pr+"] "+msg}
  if(document.getElementById("chp").value)return;
  if(!COMM.form){cNote("L'invio dei messaggi apre a breve. Torna a trovarci!");return}
  if(nome.length<2)return cNote("Scrivi un nome o un nickname (almeno 2 lettere).");
@@ -1073,11 +1081,25 @@ document.getElementById("cform").addEventListener("submit",async e=>{e.preventDe
  const btn=document.getElementById("csend");btn.disabled=true;btn.textContent="Invio in corso…";
  const fd=new URLSearchParams();fd.append(COMM.nome,nome);fd.append(COMM.tipo,tipo);fd.append(COMM.msg,msg);if(COMM.ok)fd.append(COMM.ok,"Accetto");
  try{await fetch("https://docs.google.com/forms/d/e/"+COMM.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
-  try{localStorage.setItem("jh_comm_last",Date.now())}catch(err){}
-  e.target.reset();document.getElementById("ccnt").textContent="0/500";
+  try{localStorage.setItem("jh_comm_last",Date.now());localStorage.setItem("jh_comm_nick",nome);const my=JSON.parse(localStorage.getItem("jh_comm_my")||"[]");my.unshift({nome,tipo,msg:rawMsg,at:Date.now()});localStorage.setItem("jh_comm_my",JSON.stringify(my.slice(0,10)))}catch(err){}
+  e.target.reset();document.getElementById("cnome").value=nome;document.getElementById("cded").hidden=true;commMine();document.getElementById("ccnt").textContent="0/500";
   cNote("Grazie! Il tuo messaggio è arrivato alla redazione di JH TV. Comparirà qui dopo l'approvazione.",true)}
  catch(err){cNote("Invio non riuscito: controlla la connessione e riprova.")}
  btn.disabled=false;btn.textContent="Invia alla redazione"});
+
+/* Community: dediche, i miei messaggi, i più attivi */
+function dedOptions(){const sel=document.getElementById("cdprog");if(!sel)return;const keep=sel.value;const now=new Date(),nm=now.getHours()*60+now.getMinutes();const out=[];
+ try{(PAL||[]).forEach(p=>{if(p[3]&&p[5]+((p[6]||0)/60)>nm&&!/^Replica/.test(p[1]))out.push(["Oggi",p])});const t=new Date();t.setDate(t.getDate()+1);t.setHours(12,0,0,0);buildToday(t).forEach(p=>{if(p[3]&&p[5]>=0&&!/^Replica/.test(p[1]))out.push(["Domani",p])})}catch(e){}
+ sel.innerHTML='<option value="">Scegli un programma…</option>'+out.slice(0,40).map(([d,p])=>{const v=String(p[1]).replace(/^🎄\s*/,"")+" "+p[0]+" "+d.toLowerCase();return`<option value="${esc(v)}">${esc(d+" "+p[0]+" · "+String(p[1]).replace(/^🎄\s*/,""))}</option>`}).join("");if(keep)sel.value=keep}
+document.querySelector(".ctypes").addEventListener("change",()=>{const v=document.querySelector('input[name=ctipo]:checked').value;const d=document.getElementById("cded");d.hidden=v!=="Dedica";if(v==="Dedica"){dedOptions();document.getElementById("chelp").textContent="La tua dedica, se approvata, passa nella striscia sotto la diretta mentre va in onda il programma scelto."}});
+const cnorm=t=>String(t||"").toLowerCase().replace(/\s+/g," ").trim().slice(0,60);
+function commMine(){let my=[];try{my=JSON.parse(localStorage.getItem("jh_comm_my")||"[]")}catch(e){}const box=document.getElementById("cmine");if(!my.length){box.hidden=true;return}box.hidden=false;
+ document.getElementById("cminel").innerHTML=my.slice(0,5).map(m=>{const pub=CPOSTS.some(p=>cnorm(p.nome)===cnorm(m.nome)&&cnorm(p.msg).slice(0,40)===cnorm(m.msg).slice(0,40));const old=Date.now()-m.at>14*864e5;
+  return`<li><span class="pill ${pub?"ok":old?"mute":"warn"}">${pub?"✓ Pubblicato":old?"Non pubblicato":"In attesa di approvazione"}</span><b>${esc((CTY[m.tipo]||["✉"])[0]+" "+m.msg.slice(0,70))}${m.msg.length>70?"…":""}</b></li>`}).join("")}
+function commFans(){const since=Date.now()-30*864e5;const c={};CPOSTS.forEach(p=>{if(p.d&&p.d>=since){const k=p.nome.trim();c[k]=(c[k]||0)+1}});const L=Object.entries(c).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const box=document.getElementById("cfans");box.hidden=L.length<3;document.getElementById("cfansl").innerHTML=L.map(([n,k],i)=>`<li><span class="av" style="background:${avCol(n)}">${esc((n[0]||"?").toUpperCase())}</span><b>${esc(n)}</b><small>${k} ${k===1?"messaggio":"messaggi"}</small>${i===0?" 🥇":i===1?" 🥈":i===2?" 🥉":""}</li>`).join("")}
+try{const nk=localStorage.getItem("jh_comm_nick");if(nk)document.getElementById("cnome").value=nk}catch(e){}
+setInterval(()=>{try{commExtras()}catch(e){}},60000);
 loadComm();setInterval(loadComm,120000);
 
 
@@ -2098,6 +2120,22 @@ html.tvmode .dnav a:focus{outline:3px solid var(--or)}
 #odm .odbox:fullscreen .odv{flex:1;padding-top:0!important;border-radius:0!important}
 #odm .odbox:fullscreen .odctl{border-radius:0;border:0}
 @media(max-width:700px){.odvol input,.odlogo,[data-odsk]{display:none}.odb{min-width:38px;height:38px}.odrow2{gap:4px}.odctl{padding:6px 8px 8px}}
+
+/* Community: dediche, in evidenza, i miei messaggi, classifica */
+.cded[hidden]{display:none!important}.cded{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cded select{width:100%;min-height:46px;border-radius:12px;background:#0b0b0e;border:1px solid var(--line);color:var(--ink);padding:0 10px;font-size:15px}
+@media(max-width:560px){.cded{grid-template-columns:1fr}}
+.commv2 .post.pin{border-color:rgba(255,214,10,.55);background:linear-gradient(160deg,rgba(255,214,10,.08),var(--card) 55%)}
+.pinl{display:inline-block;margin-bottom:8px;font:800 11px Sora,sans-serif;letter-spacing:.06em;color:#ffe27a}
+.commv2 .post.ded .tp{background:rgba(255,105,180,.16);color:#ff9ccf}
+.dedto{margin:-2px 0 8px;font-size:13px;color:#ff9ccf}.dedto b{color:#fff}
+.cmine,.cfans{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.cmine h3,.cfans h3{font-size:15px;margin:0 0 8px}.cmine small{color:var(--mute);font-size:12px}
+.cmine ul{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}.cmine li{display:grid;gap:4px}.cmine li b{font-size:13px;font-weight:600;color:var(--ink)}
+.cmine .pill{justify-self:start;display:inline-block;padding:2px 8px;border-radius:999px;font:800 11px Inter,sans-serif}
+.cmine .pill.ok{background:rgba(95,214,138,.14);color:#5fd68a}.cmine .pill.warn{background:rgba(255,192,77,.14);color:#ffc04d}.cmine .pill.mute{background:rgba(255,255,255,.08);color:var(--mute)}
+.cfans ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cfans li{display:flex;align-items:center;gap:10px}.cfans .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px Sora,sans-serif;color:#fff;flex:none}
+.cfans b{flex:1;font-size:14px}.cfans small{color:var(--mute);font-size:12px}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
