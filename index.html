@@ -668,7 +668,8 @@ footer b{color:var(--ink)}
         <div class="two"><label>Titolo del programma<input id="ptit" maxlength="80" required placeholder="Es. Storie dal Cassaro"></label><label>Genere<select id="pgen"><option>Documentario o reportage</option><option>Inchiesta o approfondimento</option><option>Ragazzi e giovani</option><option>Nerd, gaming e tecnologia</option><option>Fantasy e animazione</option><option>Fede e spiritualità</option><option>Intrattenimento e comicità</option><option>Cortometraggio o film</option><option>Musica</option><option>Altro</option></select></label></div>
         <p class="pfas" id="pfas"></p>
         <label>Link a una puntata o al trailer (YouTube)<input id="plink" type="url" maxlength="200" placeholder="https://youtu.be/…" required></label>
-        <div class="pprev" id="pprev" hidden><img id="pprevimg" alt="Anteprima del video"><div><b>Anteprima del video</b><small>Controlla che sia il video giusto.</small></div></div>
+        <div class="pprev" id="pprev" hidden><img id="pprevimg" alt="Anteprima del video"><div><b>Anteprima del video</b><small>Controlla che sia il video giusto.</small><ul class="pchk" id="pchk"><li class="wait">Controllo del video in corso…</li></ul></div></div>
+        <details class="pmore"><summary>+ Aggiungi altre puntate (facoltativo)</summary><textarea id="pmorel" maxlength="800" placeholder="Un link YouTube per riga, fino a 5 puntate"></textarea></details>
         <label>Durata media e numero di puntate<input id="pdur" maxlength="60" placeholder="Es. 25 minuti, 6 puntate"></label>
         <label>Di cosa parla<textarea id="pdesc" maxlength="1200" required placeholder="L'idea, il pubblico a cui si rivolge, perché dovrebbe andare in onda su JH TV…"></textarea><span class="cnt" id="pcnt">0/1200</span></label>
         <div class="pnavb"><span></span><button type="button" class="pnext" data-go="1">Avanti →</button></div>
@@ -681,6 +682,7 @@ footer b{color:var(--ink)}
       </fieldset>
       <fieldset class="pst" data-st="2"><legend class="vh">Diritti e invio</legend>
         <div class="psum" id="psum"></div>
+        <div class="plook"><small>Così apparirà su JH TV</small><div class="plookc" id="plook"></div></div>
         <label class="ck"><input type="checkbox" id="prights"><span>Dichiaro di essere l'autore o di avere tutti i diritti del materiale (video, musica, immagini) e il consenso delle persone che compaiono.</span></label>
         <label class="ck"><input type="checkbox" id="page"><span>Ho almeno 18 anni.</span></label>
         <label class="ck"><input type="checkbox" id="pok"><span>Acconsento al trattamento dei miei dati per essere ricontattato da JH STUDIOS (vedi l'informativa nella sezione Lavora con noi).</span></label>
@@ -695,6 +697,8 @@ footer b{color:var(--ink)}
       <ul><li>Programmi originali, realizzati da te o dal tuo gruppo.</li><li>Video orizzontali (16:9) pubblicati su YouTube.</li><li>Durata tra 10 minuti e 2 ore a puntata.</li><li>Niente contenuti di altri senza permesso, niente musica protetta non autorizzata.</li><li>Rispetto delle persone: niente offese, odio o contenuti per soli adulti.</li></ul></div>
       <div class="pcard"><h3>Cosa ti offre JH TV</h3>
       <ul><li>Spazio nel palinsesto, nella fascia adatta al tuo programma.</li><li>Una pagina nell'On Demand con i tuoi crediti e il link al tuo canale.</li><li>Le visualizzazioni restano tue: JH TV usa il player di YouTube.</li></ul></div>
+      <div class="pcard pmine" id="pmine" hidden><h3>Le mie proposte</h3><ul id="pminel"></ul><small>Le vedi solo tu, su questo dispositivo. La redazione risponde via email.</small></div>
+      <details class="pcard pspec"><summary><h3>Specifiche tecniche</h3></summary><ul><li><b>Formato:</b> video orizzontale 16:9, almeno 1080p.</li><li><b>Audio:</b> chiaro e costante, senza picchi; volume intorno a −14 LUFS.</li><li><b>Musica:</b> solo tua, libera da diritti o con licenza.</li><li><b>Su YouTube:</b> video pubblico o non in elenco, con l'<b>incorporamento consentito</b> (Studio → Dettagli → Altre opzioni → «Consenti incorporamento»).</li><li><b>Sottotitoli:</b> consigliati, rendono il programma accessibile a tutti.</li><li><b>Copertina:</b> una miniatura curata, senza testo troppo piccolo.</li></ul></details>
       <div class="pcard pfaq"><h3>Domande frequenti</h3>
         <details><summary>Quanto costa?</summary><p>Niente. Proporre un programma e andare in onda su JH TV è gratis.</p></details>
         <details><summary>Devo dare l'esclusiva?</summary><p>No. Il programma resta tuo e puoi pubblicarlo dove vuoi. Puoi chiederci di toglierlo in qualsiasi momento.</p></details>
@@ -1334,7 +1338,19 @@ const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:
  const FAS={"Documentario o reportage":"Pomeriggio, 15–20 · Documentari e report","Inchiesta o approfondimento":"Pomeriggio, 15–20 · Documentari e report","Ragazzi e giovani":"Mattina, 7–12 · Ragazzi e giovani (anche il weekend)","Nerd, gaming e tecnologia":"Sabato · Nerd e fantasy","Fantasy e animazione":"Mezzogiorno, 12–15 · Film fantasy, e il sabato","Fede e spiritualità":"Domenica · Fede","Intrattenimento e comicità":"Mattina o pomeriggio, a seconda del pubblico","Cortometraggio o film":"Sera, dalle 20 · Film","Musica":"Negli spazi tra un programma e l'altro","Altro":"La redazione sceglie la fascia più adatta"};
  const fasUpd=()=>{$("pfas").innerHTML="📺 Potrebbe andare in onda: <b>"+esc(FAS[$("pgen").value]||"")+"</b>"};$("pgen").addEventListener("change",fasUpd);fasUpd();
  const vidOf=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:""};
- $("plink").addEventListener("input",()=>{const v=vidOf($("plink").value);$("pprev").hidden=!v;if(v)$("pprevimg").src="https://i.ytimg.com/vi/"+v+"/mqdefault.jpg"});
+ let chkP=null,chkPl=null,chkV="",chkRes={};const fmtD=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+" h "+m+" min":m+" min"};
+ async function checkVid(v){chkV=v;const ul=$("pchk");ul.innerHTML='<li class="wait">Controllo del video in corso…</li>';
+  try{await ytApi()}catch(e){}if(!window.YT||!YT.Player){ul.innerHTML='<li class="wait">Non riesco a controllare il video adesso: lo farà la redazione.</li>';return}
+  if(!chkP)chkP=new Promise(res=>{const d=document.createElement("div");d.id="pchkp";d.style.cssText="position:fixed;left:-9999px;top:0;width:200px;height:113px";document.body.appendChild(d);chkPl=new YT.Player("pchkp",{width:200,height:113,playerVars:{autoplay:0,controls:0,mute:1,playsinline:1},events:{onReady:()=>res(),onError:e=>{chkPl._err=e.data}}})});
+  await chkP;if(chkV!==v)return;chkPl._err=null;try{chkPl.cueVideoById(v)}catch(e){}let t=0,loaded=false;
+  const iv=setInterval(()=>{if(chkV!==v){clearInterval(iv);return}t++;let d=0;try{d=chkPl.getDuration()}catch(e){}
+   const done=r=>{clearInterval(iv);try{chkPl.stopVideo()}catch(e){}chkRes=r;const L=[];
+    if(r.err==null){L.push(['ok','Il video si può trasmettere su JH TV']);L.push([r.d>=600&&r.d<=7200?'ok':'warn','Durata: '+fmtD(r.d)+(r.d<600?' (sotto i 10 minuti richiesti)':r.d>7200?' (oltre le 2 ore)':'')])}
+    else if(r.err===101||r.err===150)L.push(['bad','Incorporamento disattivato: su YouTube Studio attiva «Consenti incorporamento», altrimenti JH TV non può trasmetterlo']);
+    else if(r.err===100)L.push(['bad','Video privato o rimosso: rendilo pubblico o non in elenco']);else L.push(['warn','Non riesco a controllare il video: lo farà la redazione']);
+    ul.innerHTML=L.map(x=>`<li class="${x[0]}">${x[0]==="ok"?"✓":x[0]==="bad"?"✕":"!"} ${esc(x[1])}</li>`).join("")};
+   if(chkPl._err!=null)return done({err:chkPl._err});if(d>0&&chkPl.getVideoData&&chkPl.getVideoData().video_id===v)return done({d});if(t>40)return done({err:-1});if(t===8&&!loaded){loaded=true;try{chkPl.mute();chkPl.loadVideoById(v)}catch(e){}}},250)}
+ let chkTo=null;$("plink").addEventListener("input",()=>{const v=vidOf($("plink").value);$("pprev").hidden=!v;if(v){$("pprevimg").src="https://i.ytimg.com/vi/"+v+"/mqdefault.jpg";clearTimeout(chkTo);chkTo=setTimeout(()=>checkVid(v),600)}else chkRes={}});
  $("pdesc").addEventListener("input",()=>{$("pcnt").textContent=$("pdesc").value.length+"/1200"});
  const fmt=()=>(document.querySelector("input[name=pfmt]:checked")||{}).value||"Format";
  const DK="jh_prop_draft",FIELDS=["ptit","pgen","plink","pdur","pdesc","paut","pmail","pcan"];
@@ -1342,11 +1358,15 @@ const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:
  try{const o=JSON.parse(localStorage.getItem(DK)||"null");if(o){FIELDS.forEach(k=>{if(o[k])$(k).value=o[k]});const r=document.querySelector('input[name=pfmt][value="'+o.fmt+'"]');if(r)r.checked=true;fasUpd();$("plink").dispatchEvent(new Event("input"));$("pdesc").dispatchEvent(new Event("input"));if(o.ptit)$("pdraft").textContent="Abbiamo ripreso la tua bozza"}}catch(e){}
  f.addEventListener("input",save);document.querySelector(".pfmts").addEventListener("change",save);
  let step=0;const go=n=>{step=n;f.querySelectorAll(".pst").forEach(x=>x.classList.toggle("on",+x.dataset.st===n));$("pnav").querySelectorAll("li").forEach((li,i)=>{li.classList.toggle("on",i===n);li.classList.toggle("done",i<n)});$("ppbar").style.width=((n+1)/3*100)+"%";
+  if(n===2){const v=vidOf($("plink").value);$("plook").innerHTML=`<div class="odc"><div class="th">${v?`<img alt="" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg">`:""}<span class="cat">Autori indipendenti</span>${chkRes.d?`<span class="du">${esc(fmtD(chkRes.d))}</span>`:""}</div><b>${esc($("ptit").value)}</b><small>${esc(fmt())} · di ${esc($("paut").value)}${$("pcan").value?" · "+esc($("pcan").value):""}</small></div>`}
   if(n===2)$("psum").innerHTML=`<div><small>${esc(fmt())} · ${esc($("pgen").value)}</small><b>${esc($("ptit").value)}</b><span>di ${esc($("paut").value)}${$("pcan").value?" · "+esc($("pcan").value):""}</span></div>${vidOf($("plink").value)?`<img alt="" src="https://i.ytimg.com/vi/${vidOf($("plink").value)}/mqdefault.jpg">`:""}`;
   f.scrollIntoView({behavior:"smooth",block:"start"});const first=f.querySelector(".pst.on input,.pst.on select,.pst.on textarea");if(first)setTimeout(()=>first.focus({preventScroll:true}),350)};
  const check=n=>{if(n===0){if($("ptit").value.trim().length<2)return"Scrivi il titolo del programma.";if(!/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test($("plink").value.trim()))return"Il link deve essere un video di YouTube (youtube.com o youtu.be).";if($("pdesc").value.trim().length<30)return"Raccontaci qualcosa in più del programma (almeno 30 caratteri)."}
   if(n===1){if($("paut").value.trim().length<2)return"Scrivi il tuo nome o nome d'arte.";if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("pmail").value.trim()))return"Controlla l'indirizzo email."}return""};
  f.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const n=+b.dataset.go;if(n>step){const err=check(step);if(err)return note(err);}$("pnote").className="jnote";go(n)});
+ function propMine(){let my=[];try{my=JSON.parse(localStorage.getItem("jh_prop_my")||"[]")}catch(e){}const box=$("pmine");if(!my.length){box.hidden=true;return}box.hidden=false;
+  const live=new Set((LIB||[]).map(it=>it.vid));$("pminel").innerHTML=my.map(m=>{const on=m.vid&&live.has(m.vid);const d=new Date(m.at);return`<li><span class="pill ${on?"ok":"warn"}">${on?"✓ In palinsesto":"Inviata il "+d.getDate()+"/"+(d.getMonth()+1)}</span><b>${esc(m.t)}</b><small>${esc(m.f)}</small></li>`}).join("")}
+ setTimeout(propMine,1500);setInterval(propMine,60000);
  function showcase(){try{if(!LIB)return;const A=LIB.filter(it=>odCatOf(it)==="autori");const box=$("pshow");if(!A.length){box.hidden=true;return}box.hidden=false;const p=odProg();$("pshowr").innerHTML=A.slice().reverse().map(it=>odCard(it,p)).join("")}catch(e){}}
  $("pshowr").addEventListener("click",e=>{const b=e.target.closest("[data-od]");if(b)odOpen(b.dataset.od)});setInterval(showcase,5000);setTimeout(showcase,1500);
  if(!CAND.form){btn.disabled=true;btn.textContent="Proposte in apertura a breve"}
@@ -1364,11 +1384,13 @@ const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:
   let last=0;try{last=+localStorage.getItem("jh_prop_last")||0}catch(err){}
   if(Date.now()-last<300000)return note("Hai appena inviato una proposta: aspetta qualche minuto prima della prossima.");
   btn.disabled=true;const old=btn.textContent;btn.textContent="Invio in corso…";
-  const msg="PROGRAMMA: "+v.tit+"\nFormato: "+fmt()+"\nGenere: "+v.gen+"\nCanale: "+(v.can||"-")+"\nDurata e puntate: "+(v.dur||"-")+"\nDiritti dichiarati: sì\n\n"+v.desc;
+  const extra=$("pmorel").value.split(/\s+/).filter(u=>/youtu/.test(u)).slice(0,5);
+  const chk=chkRes.err==null&&chkRes.d?"ok, "+fmtD(chkRes.d):chkRes.err===101||chkRes.err===150?"INCORPORAMENTO DISATTIVATO":chkRes.err===100?"privato o rimosso":"non controllato";
+  const msg="PROGRAMMA: "+v.tit+"\nFormato: "+fmt()+"\nGenere: "+v.gen+"\nCanale: "+(v.can||"-")+"\nDurata e puntate: "+(v.dur||"-")+"\nControllo video: "+chk+(extra.length?"\nAltre puntate: "+extra.join(" "):"")+"\nDiritti dichiarati: sì\n\n"+v.desc;
   const map={tipo:"Proposta di programma (autore indipendente)",nome:v.aut,mail:v.mail,area:v.gen,link:v.link,msg};
   const fd=new URLSearchParams();for(const k in map)if(CAND[k])fd.append(CAND[k],map[k]);
   try{await fetch("https://docs.google.com/forms/d/e/"+CAND.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
-   try{localStorage.setItem("jh_prop_last",Date.now());localStorage.removeItem(DK)}catch(err){}f.reset();$("pprev").hidden=true;$("pdraft").textContent="";go(0);note("Grazie! La proposta è arrivata alla redazione di JH TV. Ti risponderemo via email dopo averla guardata.",true)}
+   try{localStorage.setItem("jh_prop_last",Date.now());localStorage.removeItem(DK);const my=JSON.parse(localStorage.getItem("jh_prop_my")||"[]");my.unshift({t:v.tit,f:fmt(),at:Date.now(),vid:vidOf(v.link)});localStorage.setItem("jh_prop_my",JSON.stringify(my.slice(0,8)))}catch(err){}f.reset();$("pmorel").value="";chkRes={};propMine();$("pprev").hidden=true;$("pdraft").textContent="";go(0);note("Grazie! La proposta è arrivata alla redazione di JH TV. Ti risponderemo via email dopo averla guardata.",true)}
   catch(err){note("Invio non riuscito: controlla la connessione e riprova.")}
   btn.disabled=false;btn.textContent=old});
 })();
@@ -2136,6 +2158,17 @@ html.tvmode .dnav a:focus{outline:3px solid var(--or)}
 .cmine .pill.ok{background:rgba(95,214,138,.14);color:#5fd68a}.cmine .pill.warn{background:rgba(255,192,77,.14);color:#ffc04d}.cmine .pill.mute{background:rgba(255,255,255,.08);color:var(--mute)}
 .cfans ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cfans li{display:flex;align-items:center;gap:10px}.cfans .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px Sora,sans-serif;color:#fff;flex:none}
 .cfans b{flex:1;font-size:14px}.cfans small{color:var(--mute);font-size:12px}
+
+/* Proponi v3 */
+.pchk{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.pchk li{font-size:13px;font-weight:600}.pchk li.ok{color:#5fd68a}.pchk li.bad{color:#ff8a80}.pchk li.warn{color:#ffc04d}.pchk li.wait{color:var(--mute)}
+.pmore{border:1px dashed var(--line);border-radius:12px;padding:8px 12px}.pmore summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--or)}.pmore textarea{margin-top:8px;min-height:90px}
+.plook{display:grid;gap:6px}.plook>small{font:800 11px Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.plookc{max-width:300px}.plookc .odc{cursor:default}.plookc .odc:hover .th{transform:none;box-shadow:none}
+.pmine ul{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}.pmine li{display:grid;gap:2px}.pmine li b{font-size:14px}.pmine li small,.pmine>small{color:var(--mute);font-size:12px}
+.pmine .pill{justify-self:start;padding:2px 8px;border-radius:999px;font:800 11px Inter,sans-serif}.pmine .pill.ok{background:rgba(95,214,138,.14);color:#5fd68a}.pmine .pill.warn{background:rgba(255,192,77,.14);color:#ffc04d}
+.pspec summary{list-style:none;cursor:pointer}.pspec summary::-webkit-details-marker{display:none}.pspec summary h3{display:flex;justify-content:space-between;margin:0}.pspec summary h3::after{content:"＋";color:var(--or)}.pspec[open] summary h3::after{content:"－"}
+.pspec ul{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:14px;line-height:1.6}.pspec b{color:var(--ink)}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
