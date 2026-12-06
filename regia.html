@@ -4,93 +4,267 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Controllo durate · Regia JH TV</title>
+<title>Regia · JH TV</title>
 <link rel="icon" href="icon.png">
-<meta name="theme-color" content="#0b0b0b">
+<meta name="theme-color" content="#07070a">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff8f2,#0a0a0a);--ink:light-dark(#111,#f6f1ec);--mute:light-dark(#5e554d,#b8ada3);--card:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06));--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));--or:#fd6f01;--ok:light-dark(#1d7a3a,#6fd68f);--bad:light-dark(#b3261e,#ff8a80)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
-.wrap{max-width:980px;margin:0 auto}
-header{display:flex;align-items:center;gap:14px;margin:6px 0 18px}header img{width:52px;height:52px}
-h1{font:800 clamp(22px,4vw,30px) Sora,sans-serif;margin:0}header p{margin:2px 0 0;color:var(--mute);font-size:14px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
-button,.btn{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-button.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{opacity:.5;cursor:default}
-.sum{border-radius:18px;padding:14px 16px;background:var(--card);border:1px solid var(--line);margin:0 0 14px;font-size:15px}
-.sum b{font-family:Sora,sans-serif}.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
-.f{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.f label{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600;min-height:40px}
-.list{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;border-radius:16px;padding:12px 14px;background:var(--card);border:1px solid var(--line)}
-.row .n{font:800 13px Sora,sans-serif;color:var(--mute);text-align:center}.row .n small{display:block;font:600 11px Inter,sans-serif}
-.row b{display:block;font-size:15px;line-height:1.3}.row .meta{font-size:13px;color:var(--mute)}
-.d{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
-.d .real{font:800 17px Sora,sans-serif}.tag{display:inline-block;margin-top:4px;border-radius:7px;padding:2px 8px;font:800 11px Inter,sans-serif}
-.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.tag.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}.tag.wait{background:var(--line);color:var(--mute)}
-.row .cp{min-height:38px;padding:0 12px;font-size:13px;margin-top:6px}
-.help{font-size:14px;color:var(--mute);margin:18px 0 0}.help ol{padding-left:20px}
+:root{color-scheme:dark;--bg:#07070a;--ink:#f4f1ed;--mute:#a69d95;--card:#121216;--card2:#1a1a20;--line:rgba(255,255,255,.09);--or:#fd6f01;--red:#e3261b;--ok:#5fd68a;--warn:#ffc04d;--bad:#ff7a6e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 400px at 80% -10%,rgba(253,111,1,.16),transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding:0 0 60px;min-height:100vh}
+a{color:var(--or)}
+.wrap{max-width:1360px;margin:0 auto;padding:0 clamp(12px,3vw,28px)}
+.top{position:sticky;top:0;z-index:20;background:rgba(7,7,10,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+.top img{height:34px}.top h1{font:800 18px Sora,sans-serif;margin:0;letter-spacing:.02em}.top h1 span{color:var(--mute);font-weight:600}
+.tally{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:var(--red);color:#fff;font:900 12px Sora,sans-serif;letter-spacing:.14em}
+.tally i{width:8px;height:8px;border-radius:50%;background:#fff;animation:bl 1.2s infinite}@keyframes bl{50%{opacity:.2}}
+.clock{margin-left:auto;text-align:right}.clock b{display:block;font:800 26px/1 Sora,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}.clock small{color:var(--mute);font-size:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:#0b0b0b;border-color:#fff}
+.tabs button .n{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px}
+.tabs button .n:empty{display:none}
+.pane{display:none;padding-top:8px}.pane.on{display:block}
+h2{font:800 22px Sora,sans-serif;margin:8px 0 12px}h3{font:800 16px Sora,sans-serif;margin:0 0 10px}
+.muted{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+/* multiview */
+.mon{display:grid;gap:12px}
+.mhead{display:flex;align-items:center;gap:10px}.mhead b{font:800 16px Sora,sans-serif}.mhead .ch{padding:3px 8px;border-radius:6px;font:900 10px Sora,sans-serif;letter-spacing:.12em;background:var(--or);color:#0b0b0b}
+.mhead .ch.az{background:var(--red);color:#fff}.mhead a{margin-left:auto;font-weight:700;font-size:13px;text-decoration:none}
+.screen{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:3px solid var(--red);box-shadow:0 0 0 1px rgba(227,38,27,.4),0 18px 40px -20px rgba(227,38,27,.6)}
+.screen img{width:100%;height:100%;object-fit:cover;display:block}.screen img.lg{object-fit:contain;padding:22%;opacity:.5}
+.screen .pgm{position:absolute;left:10px;top:10px;background:var(--red);color:#fff;font:900 11px Sora,sans-serif;letter-spacing:.12em;padding:4px 8px;border-radius:5px}
+.screen .cd{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.75);color:#fff;font:800 13px Sora,sans-serif;font-variant-numeric:tabular-nums;padding:4px 8px;border-radius:6px}
+.screen .lt{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88))}
+.screen .lt small{color:var(--or);font:800 11px Sora,sans-serif;letter-spacing:.06em}.screen .lt b{display:block;font:800 clamp(16px,1.6vw,22px)/1.2 Sora,sans-serif}.screen .lt span{font-size:13px;color:#ddd}
+.screen .pb{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.15)}.screen .pb i{display:block;height:100%;background:var(--or)}
+.screen.gap{border-color:var(--warn);box-shadow:none}.screen.gap .pgm{background:var(--warn);color:#000}
+.pvw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pv{position:relative;border-radius:10px;overflow:hidden;background:var(--card2);border:2px solid #2f8f4e}
+.pv:not(:first-child){border-color:var(--line)}
+.pv img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;opacity:.85}.pv img.lg{object-fit:contain;padding:20%;opacity:.4}
+.pv .t{padding:6px 8px}.pv .t small{font:800 11px Sora,sans-serif;color:var(--mute)}.pv .t b{display:block;font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pv .tag{position:absolute;left:6px;top:6px;background:#2f8f4e;color:#fff;font:900 9px Sora,sans-serif;letter-spacing:.1em;padding:3px 5px;border-radius:4px}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ev{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.ev small{color:var(--mute);font-size:12px}.ev b{display:block;font:800 15px Sora,sans-serif;margin:2px 0}.ev .cd2{font:800 20px Sora,sans-serif;font-variant-numeric:tabular-nums;color:var(--or)}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:800 11px Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font:800 11px Inter,sans-serif;white-space:nowrap}
+.pill.ok{background:rgba(95,214,138,.14);color:var(--ok)}.pill.warn{background:rgba(255,192,77,.14);color:var(--warn)}.pill.bad{background:rgba(255,122,110,.15);color:var(--bad)}.pill.mute{background:rgba(255,255,255,.08);color:var(--mute)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.kpi b{display:block;font:800 28px/1.1 Sora,sans-serif}.kpi small{color:var(--mute);font-size:13px}
+.kpi.bad b{color:var(--bad)}.kpi.warn b{color:var(--warn)}.kpi.ok b{color:var(--ok)}
+.bars{display:grid;gap:8px}.br{display:grid;grid-template-columns:150px 1fr 40px;gap:10px;align-items:center;font-size:13px}
+.br .tr{height:10px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}.br .tr i{display:block;height:100%;background:var(--or)}.br.low .tr i{background:var(--warn)}
+.issues{display:grid;gap:8px}
+.iss{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.iss .n{font:800 13px Sora,sans-serif;color:var(--mute);text-align:center}.iss .n small{display:block;font:600 10px Inter,sans-serif}
+.iss b{display:block;font-size:14px}.iss .why{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+button,.btn{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:700 14px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri,.btn.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{opacity:.5;cursor:default}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.lk{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.lk i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.06);font-style:normal;font-size:19px}
+.lk b{display:block;font-size:15px}.lk small{color:var(--mute);font-size:12px}.lk:hover{border-color:var(--or)}
+.load{padding:30px;text-align:center;color:var(--mute)}
 #yt{position:fixed;width:200px;height:113px;left:-9999px;top:0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b0b0b;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
-@media(max-width:600px){.row{grid-template-columns:40px 1fr}.row .d{grid-column:1/-1;text-align:left;display:flex;gap:12px;align-items:center;flex-wrap:wrap}}
+#eng{position:fixed;width:10px;height:10px;left:-9999px;top:0;border:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#0b0b0b;border-radius:999px;padding:10px 18px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}.toast.on{opacity:1}
+.f{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 10px}.f label{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600;min-height:36px}
+@media(max-width:1000px){.grid2,.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}}
+@media(max-width:700px){.grid2,.grid4{grid-template-columns:1fr}.clock b{font-size:20px}.top h1 span{display:none}.br{grid-template-columns:110px 1fr 32px}.iss{grid-template-columns:40px 1fr}.iss .act{grid-column:1/-1}}
 </style>
 </head>
-<body><div class="wrap">
-<header><img src="logo.png" alt=""><div><h1>Controllo durate</h1><p>Pagina riservata alla Regia di JH TV · non è collegata dal sito</p></div></header>
-<div class="bar"><button class="pri" id="go">▶ Controlla le durate</button><button id="cpall" disabled>Copia colonna D</button><button id="cpclaude" disabled>Copia le correzioni</button><a class="btn" href="https://docs.google.com/spreadsheets/d/1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc/edit#gid=5" target="_blank" rel="noopener">Apri il foglio ↗</a></div>
-<div class="sum" id="sum">Tocca <b>Controlla le durate</b>: la pagina legge da YouTube quanto dura davvero ogni video del palinsesto e la confronta con la colonna Durata (D) della scheda Libreria.<div class="prog"><i id="pg"></i></div></div>
-<div class="f"><label><input type="checkbox" id="onlybad"> Mostra solo quelle da correggere</label></div>
-<div class="list" id="list"></div>
-<div class="help"><b>Come correggere il foglio</b><ol>
-<li><b>Una alla volta:</b> tocca «Copia» sulla riga e incolla nella colonna D (Durata) della stessa riga della scheda Libreria.</li>
-<li><b>Tutte insieme:</b> tocca «Copia colonna D», apri il foglio, apri la scheda <b>Libreria</b>, seleziona la cella <b>D2</b> e incolla: tutte le durate vengono sostituite in un colpo solo.</li>
-<li><b>Oppure lascia fare a Claude:</b> tocca «Copia le correzioni» e incolla il testo in chat.</li></ol>
-Il palinsesto è automatico: con le durate giuste, ogni giorno gli orari tornano precisi.</div>
+<body>
+<div class="top"><div class="wrap">
+  <img src="logo-bug.png" alt="JH TV"><h1>REGIA <span>· JH TV</span></h1><span class="tally"><i></i>ON AIR</span>
+  <div class="clock"><b id="clk">--:--:--</b><small id="day"></small></div>
+</div></div>
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-p="air" aria-selected="true">📺 In onda</button>
+    <button role="tab" data-p="pal">🗓️ Palinsesto<span class="n" id="n_pal"></span></button>
+    <button role="tab" data-p="lib">📚 Libreria<span class="n" id="n_lib"></span></button>
+    <button role="tab" data-p="vid">🎞️ Controllo video<span class="n" id="n_vid"></span></button>
+    <button role="tab" data-p="lnk">🔗 Collegamenti</button>
+  </div>
+
+  <section class="pane on" id="p_air">
+    <div class="grid2" id="multi"><div class="load card">Collegamento al palinsesto in corso…</div></div>
+    <h2 style="margin-top:22px">Prossimi appuntamenti</h2>
+    <div class="events" id="events"></div>
+  </section>
+
+  <section class="pane" id="p_pal">
+    <h2>Controllo palinsesto · prossimi 7 giorni</h2>
+    <p class="muted" style="margin-top:-6px">Minuti di riempitivo = tempo coperto dalla playlist perché mancano programmi adatti. Più sono bassi, meglio è.</p>
+    <div class="tbl"><table id="paltab"><tr><td class="load">Calcolo in corso…</td></tr></table></div>
+    <h2 style="margin-top:22px">Segnalazioni</h2>
+    <div class="issues" id="palwarn"></div>
+  </section>
+
+  <section class="pane" id="p_lib">
+    <div class="grid4" id="libkpi"></div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><h3>Programmi per fascia (attivi, con link)</h3><div class="bars" id="fasce"></div></div>
+      <div class="card"><h3>Diritti</h3><div class="bars" id="diritti"></div><h3 style="margin-top:16px">JH Azione</h3><div class="bars" id="azione"></div></div>
+    </div>
+    <h2 style="margin-top:22px">Da sistemare nella Libreria</h2>
+    <div class="f"><label><input type="checkbox" id="onlylink" > Solo link mancanti</label></div>
+    <div class="issues" id="libiss"></div>
+  </section>
+
+  <section class="pane" id="p_vid">
+    <h2>Controllo video</h2>
+    <p class="muted" style="margin-top:-6px">Apre ogni video della Libreria con il player di YouTube: controlla che si possa vedere su JH TV e quanto dura davvero.</p>
+    <div class="bar"><button class="pri" id="go">▶ Avvia il controllo</button><button id="cpall" disabled>Copia colonna D</button><button id="cpclaude" disabled>Copia i problemi per Claude</button><a class="btn" href="https://docs.google.com/spreadsheets/d/1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc/edit#gid=5" target="_blank" rel="noopener">Apri la Libreria ↗</a></div>
+    <div class="card" id="vsum">Tocca <b>Avvia il controllo</b>. Ci vogliono pochi secondi per ogni video: puoi lasciare la pagina aperta e fare altro.<div class="prog"><i id="pg"></i></div></div>
+    <div class="f" style="margin-top:12px"><label><input type="checkbox" id="onlybad" checked> Mostra solo i problemi</label></div>
+    <div class="tbl"><table id="vtab"></table></div>
+  </section>
+
+  <section class="pane" id="p_lnk">
+    <h2>Collegamenti rapidi</h2>
+    <div class="links">
+      <a class="lk" href="./" target="_blank"><i>📺</i><span><b>JH TV</b><small>Il sito in diretta</small></span></a>
+      <a class="lk" href="./?ch=azione" target="_blank"><i>⚡</i><span><b>JH Azione</b><small>Il secondo canale</small></span></a>
+      <a class="lk" data-gid="5" target="_blank"><i>📚</i><span><b>Libreria</b><small>Programmi, durate, fasce, diritti</small></span></a>
+      <a class="lk" data-gid="0" target="_blank"><i>🗓️</i><span><b>Palinsesto</b><small>Serate speciali con data</small></span></a>
+      <a class="lk" data-gid="2" target="_blank"><i>🔴</i><span><b>Breaking News</b><small>Notizia in sovrimpressione sul sito</small></span></a>
+      <a class="lk" data-gid="3" target="_blank"><i>💬</i><span><b>Community</b><small>Messaggi approvati e pubblicati</small></span></a>
+      <a class="lk" data-gid="4" target="_blank"><i>⚙️</i><span><b>Impostazioni</b><small>Playlist, moduli, domanda della settimana</small></span></a>
+      <a class="lk" data-gid="6" target="_blank"><i>✉️</i><span><b>Richieste diritti</b><small>Permessi ai canali e modello email</small></span></a>
+      <a class="lk" href="https://docs.google.com/spreadsheets/d/11qgIfvU4Lv3m5byfA-a6qNjTHRfzI3-ueGI4cjbJiGI/edit" target="_blank" rel="noopener"><i>🛡</i><span><b>Moderazione Community</b><small>Foglio privato dei messaggi ricevuti</small></span></a>
+      <a class="lk" href="https://docs.google.com/spreadsheets/d/1mtzvdDfceUiuX8MYinV3-Plb4zOQWi_xmrMGEE2Jpbk/edit" target="_blank" rel="noopener"><i>🤝</i><span><b>Candidature e proposte</b><small>Foglio privato</small></span></a>
+      <a class="lk" href="https://www.youtube.com/playlist?list=PLJVc5Cae7nzY" target="_blank" rel="noopener"><i>▶️</i><span><b>Playlist JH TV</b><small>Su YouTube</small></span></a>
+    </div>
+  </section>
 </div>
+<iframe id="eng" src="index.html?regia=1" title="Motore del palinsesto" tabindex="-1" aria-hidden="true"></iframe>
 <div id="yt"></div><div class="toast" id="toast"></div>
 <script>
 {
-const REGIA="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
-const CSV="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria";
+const SHEET="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
+const CSV="https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&sheet=Libreria";
+const EDIT="https://docs.google.com/spreadsheets/d/"+SHEET+"/edit#gid=";
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const hhmm=m=>{m=((Math.floor(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)};
+const fmt=s=>{s=Math.round(s);return Math.floor(s/3600)+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60)};
+const mmss=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return(h?h+":"+pad(m):m)+":"+pad(s)};
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2200)};
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt)}catch(e){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast(msg||"Copiato")}
 function parseCSV(t){const out=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!=="\r")f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
 function vidId(u){u=String(u||"").trim();if(/^[\w-]{11}$/.test(u))return u;if(/\/playlist\?/.test(u))return "";const m=u.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:""}
 function toSec(v){v=String(v||"").trim();if(!v)return null;const p=v.split(":").map(Number);if(p.some(isNaN))return null;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]}
-const fmt=s=>{s=Math.round(s);return Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
-const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2000)};
-async function copy(txt,msg){try{await navigator.clipboard.writeText(txt)}catch(e){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast(msg||"Copiato")}
-let ROWS=[],DUR={},player=null,ready=null;
-async function load(){const r=await fetch(CSV+"&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw new Error("foglio");
- ROWS=parseCSV(t).slice(1).map((x,i)=>({n:i+2,day:x[4]||"",at:/^no$/i.test(String(x[6]||"").trim())?"non attivo":"in rotazione",title:x[0]||"",vid:vidId(x[2]),list:/list=/.test(x[2]||""),sheet:toSec(x[3]),raw:String(x[3]||"").trim()})).filter(r=>r.title)}
-function status(r){if(r.list&&!r.vid)return{cls:"wait",txt:"Playlist · nessuna durata"};if(!r.vid)return{cls:"bad",txt:"Manca il link"};const d=DUR[r.vid];
- if(d===undefined)return{cls:"wait",txt:"In attesa…"};if(d===null)return{cls:"bad",txt:"Video non disponibile"};
- if(r.sheet==null)return{cls:"bad",txt:"Durata mancante"};const diff=Math.round(d-r.sheet);if(Math.abs(diff)<=60)return{cls:"ok",txt:"Giusta"};
- return{cls:"bad",txt:(diff>0?"+":"−")+fmt(Math.abs(diff)).replace(/^0:/,"")+" da correggere"}}
-function render(){const only=$("onlybad").checked;let bad=0,ok=0,done=0,tot=0;
- const html=ROWS.map(r=>{const st=status(r);if(r.vid){tot++;if(DUR[r.vid]!==undefined)done++}if(st.cls==="bad")bad++;if(st.cls==="ok")ok++;if(only&&st.cls!=="bad")return"";
-  const d=r.vid?DUR[r.vid]:undefined;return`<div class="row"><div class="n">${r.n}<small>riga</small></div><div><b>${esc(r.title)}</b><div class="meta">${esc(r.day)} · ${esc(r.at)} · nel foglio: ${esc(r.raw||"—")}</div></div>
-  <div class="d">${d?`<div class="real">${fmt(d)}</div>`:""}<span class="tag ${st.cls}">${esc(st.txt)}</span>${d&&st.cls==="bad"?`<br><button class="cp" data-cp="${fmt(d)}">Copia ${fmt(d)}</button>`:""}</div></div>`}).join("");
- $("list").innerHTML=html||'<div class="sum">Tutte le durate sono giuste 👏</div>';
- $("pg").style.width=(tot?done/tot*100:0)+"%";
- if(done>=tot&&tot){$("sum").firstChild.textContent="";$("sum").innerHTML=`<b>${ok}</b> giuste · <b>${bad}</b> da sistemare (durate diverse di oltre un minuto, link mancanti o video non disponibili).<div class="prog"><i id="pg" style="width:100%"></i></div>`;$("cpall").disabled=false;$("cpclaude").disabled=false}
-}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(b)copy(b.dataset.cp,"Durata copiata: incollala nella colonna D")});
-$("onlybad").addEventListener("change",render);
-$("cpall").addEventListener("click",()=>{let last=1;const lines=[];for(const r of ROWS){while(last+1<r.n){lines.push("");last++}const d=r.vid?DUR[r.vid]:null;lines.push(d?fmt(d):r.raw);last=r.n}copy(lines.join("\n"),"Colonna G copiata: incollala nella cella D2 della Libreria")});
-$("cpclaude").addEventListener("click",()=>{const L=ROWS.filter(r=>r.vid&&DUR[r.vid]&&status(r).cls==="bad").map(r=>`Riga ${r.n} · ${r.title}: ${fmt(DUR[r.vid])}`);const miss=ROWS.filter(r=>!r.vid&&!r.list).map(r=>`Riga ${r.n} · ${r.title}: manca il link`);
- copy(["Durate vere dal controllo JH TV:",...L,...miss].join("\n"),"Testo copiato: incollalo nella chat con Claude")});
-function ytReady(){return ready||(ready=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>{player=new YT.Player("yt",{width:200,height:113,playerVars:{autoplay:0,controls:0,mute:1,playsinline:1},events:{onReady:()=>res()}})};const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}))}
-function measure(id){return new Promise(res=>{let t=0,loaded=false,err=false;const onErr=()=>{err=true};player.addEventListener("onError",onErr);
- try{player.cueVideoById(id)}catch(e){}
+const thumb=v=>v?`<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg">`:`<img class="lg" alt="" src="logo-bug.png">`;
+document.querySelectorAll("[data-gid]").forEach(a=>{a.href=EDIT+a.dataset.gid;a.rel="noopener"});
+/* orologio */
+const GG=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MM=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+setInterval(()=>{const d=new Date();$("clk").textContent=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());$("day").textContent=GG[d.getDay()]+" "+d.getDate()+" "+MM[d.getMonth()]},1000);
+/* schede */
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;document.querySelectorAll(".tabs [data-p]").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p_"+b.dataset.p));history.replaceState(null,"","#"+b.dataset.p)});
+if(location.hash){const b=document.querySelector('.tabs [data-p="'+location.hash.slice(1)+'"]');b&&b.click()}
+
+/* ===== collegamento al motore del palinsesto (stesso codice del sito) ===== */
+let R=null,ROWS=[];const CHN={jhtv:"JH TV",azione:"JH Azione"};
+function ends(L){return L.map((p,j)=>{const nx=j+1<L.length?L[j+1][5]:null;let e=p[6]?p[5]+p[6]/60:(nx!=null?nx:p[5]+90);if(nx!=null)e=Math.min(e,nx);if(nx==null&&!p[6])e=Math.max(e,1440);return e})}
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()+n.getSeconds()/60};
+function libByVid(){const m={};(R.lib()||[]).forEach(it=>{if(it.vid)m[it.vid]=it});return m}
+function waitEngine(){return new Promise(res=>{let n=0;const iv=setInterval(()=>{n++;try{const w=$("eng").contentWindow;const r=w&&w.__regia;if(r&&r.lib()&&r.lib().length&&(r.auto()||n>16)){clearInterval(iv);res(r)}}catch(e){}if(n>80){clearInterval(iv);res(null)}},500)})}
+
+function renderAir(){const box=$("multi");const nm=nowMin();const LB=libByVid();let html="";const evs=[];
+ for(const ch of ["jhtv","azione"]){let L=[];try{L=R.build(null,ch)}catch(e){}if(!L.length)continue;const E=ends(L);let i=-1;L.forEach((p,j)=>{if(p[5]<=nm&&E[j]>nm)i=j});
+  const cur=i>=0?L[i]:null,gap=!cur||!cur[3];const nx=L.slice(i+1).slice(0,3);
+  const rem=cur?(E[i]-nm)*60:0,pct=cur?Math.min(100,(nm-cur[5])/(E[i]-cur[5])*100):0;
+  const vm=cur&&LB[cur[3]]&&LB[cur[3]].tipo==="adulti";
+  html+=`<div class="card mon"><div class="mhead"><span class="ch ${ch==="azione"?"az":""}">${ch==="azione"?"AZIONE":"JH TV"}</span><b>${CHN[ch]}</b><a href="${ch==="azione"?"./?ch=azione":"./"}" target="_blank">Apri ↗</a></div>
+   <div class="screen ${gap?"gap":""}">${cur?thumb(cur[3]):thumb("")}<span class="pgm">${gap?"RIEMPITIVO":"PGM · IN ONDA"}</span>${cur?`<span class="cd">−${mmss(rem)}</span>`:""}
+    <div class="lt"><small>${cur?esc(cur[0])+" – "+hhmm(E[i]):""}${vm?' · VM 14':""}${cur&&cur[7]?' · DIRETTA':""}</small><b>${esc(cur?cur[1]:"Nessun programma")}</b><span>${esc(cur?cur[2]||"":"")}</span></div><div class="pb"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+   <div class="pvw">${nx.map((p,k)=>`<div class="pv">${k===0?'<span class="tag">PVW · A SEGUIRE</span>':""}${thumb(p[3])}<div class="t"><small>${esc(p[0])}</small><b>${esc(p[1])}</b></div></div>`).join("")}</div></div>`;
+  const prime=L.find(p=>p[5]>=(ch==="azione"?1260:1200)&&p[3]);if(prime&&prime[5]>nm)evs.push({w:CHN[ch]+" · Prima serata",t:prime[0],title:prime[1],at:prime[5]});
+  const ss=L.find(p=>/Seconda serata/.test(p[2]||""));if(ss&&ss[5]>nm)evs.push({w:CHN[ch]+" · Seconda serata",t:ss[0],title:ss[1],at:ss[5]});
+  const ang=L.find(p=>p[7]);if(ang&&E[L.indexOf(ang)]>nm)evs.push({w:"JH TV · Diretta",t:ang[0],title:ang[1],at:ang[5]});
+  if(i>=0&&L[i+1])evs.push({w:CHN[ch]+" · Prossimo cambio",t:L[i+1][0],title:L[i+1][1],at:L[i+1][5]})}
+ box.innerHTML=html||'<div class="card load">Palinsesto non disponibile.</div>';
+ evs.sort((a,b)=>a.at-b.at);$("events").innerHTML=evs.map(e=>`<div class="ev"><small>${esc(e.w)}</small><b>${esc(e.title)}</b><span class="muted">alle ${esc(e.t)}</span><div class="cd2" data-at="${e.at}"></div></div>`).join("")||'<div class="muted">Nessun appuntamento per oggi.</div>';tickEv()}
+function tickEv(){const nm=nowMin();document.querySelectorAll("[data-at]").forEach(el=>{el.textContent="tra "+mmss((+el.dataset.at-nm)*60)})}
+setInterval(tickEv,1000);
+
+function renderPal(){const LB=libByVid();let rows="",warns=[];const today=new Date();
+ for(let k=0;k<7;k++){const d=new Date(today);d.setDate(d.getDate()+k);d.setHours(12,0,0,0);const lab=k===0?"Oggi":k===1?"Domani":GG[d.getDay()][0].toUpperCase()+GG[d.getDay()].slice(1,3)+" "+d.getDate();
+  const cells=["jhtv","azione"].map(ch=>{let L=[];try{L=R.build(d,ch).filter(p=>p[5]>=0)}catch(e){}const E=ends(L);let prog=0,fill=0,rep=0,early=0;const seen={};let dup=0;
+   L.forEach((p,j)=>{const len=Math.max(0,Math.min(E[j],1440)-p[5]);if(p[3]){prog++;if(/^Replica/.test(p[1]))rep++;const it=LB[p[3]];if(it&&it.tipo==="adulti"&&p[5]>=420&&p[5]<1350){early++;warns.push({lv:"bad",t:`${lab} · ${CHN[ch]}: «${p[1]}» (Adulti) alle ${p[0]}, prima delle 22:30`})}
+    if(seen[p[3]]!=null&&p[5]-seen[p[3]]<240){dup++}seen[p[3]]=p[5]}else fill+=len});
+   const prime=L.find(p=>p[5]>=(ch==="azione"?1260:1200)&&p[3]);if(!prime)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: nessun programma in prima serata`});
+   if(fill>240)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: ${Math.round(fill/60)} ore di riempitivo con la playlist`});
+   return{prog,fill,rep,prime:prime?prime[0]+" "+prime[1]:"—",dup}});
+  rows+=`<tr><td><b>${lab}</b></td>${cells.map(c=>`<td class="num">${c.prog}</td><td class="num"><span class="pill ${c.fill>240?"bad":c.fill>90?"warn":"ok"}">${Math.round(c.fill)} min</span></td><td class="num">${c.rep}</td><td>${esc(c.prime)}</td>`).join("")}</tr>`}
+ $("paltab").innerHTML=`<tr><th rowspan="2">Giorno</th><th colspan="4">JH TV</th><th colspan="4">JH Azione</th></tr><tr>${"<th>Programmi</th><th>Riempitivo</th><th>Repliche</th><th>Prima serata</th>".repeat(2)}</tr>`+rows;
+ $("palwarn").innerHTML=warns.length?warns.map(w=>`<div class="iss"><div class="n">${w.lv==="bad"?"⛔":"⚠️"}</div><div><b>${esc(w.t)}</b></div></div>`).join(""):'<div class="card">Nessun problema nel palinsesto dei prossimi 7 giorni 👏</div>';
+ $("n_pal").textContent=warns.length||""}
+
+async function loadRows(){const r=await fetch(CSV+"&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw new Error("foglio");
+ ROWS=parseCSV(t).slice(1).map((x,i)=>({n:i+2,title:(x[0]||"").trim(),sub:x[1]||"",link:(x[2]||"").trim(),vid:vidId(x[2]),list:/list=/.test(x[2]||""),raw:String(x[3]||"").trim(),sheet:toSec(x[3]),f:(x[4]||"").trim(),tipo:(x[5]||"Normale").trim(),on:!/^no$/i.test(String(x[6]||"").trim()),note:(x[7]||"").trim(),gen:(x[8]||"").trim(),dir:(x[9]||"").trim()})).filter(r=>r.title)}
+function renderLib(){const act=ROWS.filter(r=>r.on);const nolink=act.filter(r=>!r.vid&&!r.list),est=act.filter(r=>/stimat/i.test(r.note)),tit=act.filter(r=>/titolo da completare|…$/.test(r.note+" "+r.title)),can=act.filter(r=>/indica il canale|canale da verificare/i.test(r.note));
+ const k=(v,l,c)=>`<div class="kpi ${c||""}"><b>${v}</b><small>${l}</small></div>`;
+ $("libkpi").innerHTML=k(act.filter(r=>r.vid).length,"programmi in rotazione","ok")+k(nolink.length,"senza link",nolink.length?"bad":"ok")+k(est.length,"con durata stimata",est.length?"warn":"ok")+k(tit.length+can.length,"titoli o canali da completare",tit.length+can.length?"warn":"ok");
+ const F=["Ragazzi e giovani","Film fantasy","Documentari e report","Film","Nerd","Fede"];const cnt=f=>act.filter(r=>r.vid&&r.f.toLowerCase()===f.toLowerCase()&&!/natale|pasqua/i.test(r.tipo)).length;const mx=Math.max(1,...F.map(cnt));
+ $("fasce").innerHTML=F.map(f=>{const c=cnt(f);return`<div class="br ${c<8?"low":""}"><span>${f}${c<8?" ⚠️":""}</span><div class="tr"><i style="width:${c/mx*100}%"></i></div><b>${c}</b></div>`}).join("")+`<div class="br"><span>🎄 Natale</span><div class="tr"><i style="width:${act.filter(r=>/natale/i.test(r.tipo)).length/mx*100}%"></i></div><b>${act.filter(r=>/natale/i.test(r.tipo)).length}</b></div><p class="muted" style="font-size:12px;margin:6px 0 0">⚠️ = meno di 8 programmi: la fascia si ripete spesso.</p>`;
+ const D={};act.forEach(r=>{const d=r.dir||"Da verificare";D[d]=(D[d]||0)+1});const dm=Math.max(1,...Object.values(D));
+ $("diritti").innerHTML=Object.entries(D).sort((a,b)=>b[1]-a[1]).map(([d,c])=>`<div class="br ${/verificare/i.test(d)?"low":""}"><span>${esc(d)}</span><div class="tr"><i style="width:${c/dm*100}%"></i></div><b>${c}</b></div>`).join("");
+ const ACT=/azione|thriller|fantascienza|guerra|arti marziali|poliziesco|western|avventura/i;const az=act.filter(r=>r.vid&&ACT.test(r.gen)&&(r.sheet||0)>=3000&&!/ragazzi|fede/i.test(r.f)&&!/natale|pasqua/i.test(r.tipo));
+ const azN=az.filter(r=>!/adulti/i.test(r.tipo)).length,azA=az.length-azN;
+ $("azione").innerHTML=`<div class="br ${azN<10?"low":""}"><span>Di giorno e prima serata</span><div class="tr"><i style="width:${Math.min(100,azN/14*100)}%"></i></div><b>${azN}</b></div><div class="br"><span>Adulti · dopo le 22:30</span><div class="tr"><i style="width:${Math.min(100,azA/8*100)}%"></i></div><b>${azA}</b></div><p class="muted" style="font-size:12px;margin:6px 0 0">Per riempire bene la giornata di JH Azione servono almeno 10–12 film «Normale».</p>`;
+ renderIss()}
+function renderIss(){const only=$("onlylink").checked;const L=ROWS.filter(r=>r.on).map(r=>{const w=[];if(!r.vid&&!r.list)w.push(["bad","Manca il link"]);if(r.sheet==null&&r.vid)w.push(["bad","Durata mancante"]);if(/stimat/i.test(r.note))w.push(["warn","Durata stimata"]);
+  if(/titolo da completare/i.test(r.note)||/…$/.test(r.title))w.push(["warn","Titolo da completare"]);if(/indica il canale|canale da verificare/i.test(r.note))w.push(["warn","Canale da indicare"]);if(/Film|fantasy/i.test(r.f)&&!r.gen)w.push(["warn","Genere mancante"]);
+  if(/non autorizzat/i.test(r.dir))w.push(["mute","Non autorizzato: non va in onda"]);return{r,w}}).filter(x=>x.w.length&&(!only||x.w.some(w=>w[1]==="Manca il link")));
+ $("libiss").innerHTML=L.length?L.map(({r,w})=>`<div class="iss"><div class="n">${r.n}<small>riga</small></div><div><b>${esc(r.title)}</b><div class="why">${w.map(x=>`<span class="pill ${x[0]}">${esc(x[1])}</span>`).join("")}</div></div><a class="btn act" href="${EDIT}5&range=A${r.n}" target="_blank" rel="noopener">Apri riga ↗</a></div>`).join(""):'<div class="card">Tutto in ordine 👏</div>';
+ $("n_lib").textContent=ROWS.filter(r=>r.on&&!r.vid&&!r.list).length||""}
+$("onlylink").addEventListener("change",renderIss);
+
+/* ===== controllo video: si può vedere su JH TV? quanto dura? ===== */
+let RES={},player=null,ready=null;const ERRS={2:"Link non valido",5:"Errore del player",100:"Rimosso o privato",101:"Bloccato fuori da YouTube",150:"Bloccato fuori da YouTube"};
+function ytReady(){return ready||(ready=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>{player=new YT.Player("yt",{width:200,height:113,playerVars:{autoplay:0,controls:0,mute:1,playsinline:1},events:{onReady:()=>res(),onError:e=>{player._err=e.data}}})};const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}))}
+function measure(id){return new Promise(res=>{let t=0,loaded=false;player._err=null;try{player.cueVideoById(id)}catch(e){}
  const iv=setInterval(()=>{t++;let d=0;try{d=player.getDuration()}catch(e){}
-  if(d>0&&player.getVideoData&&player.getVideoData().video_id===id){clearInterval(iv);try{player.stopVideo()}catch(e){}res(d);return}
-  if(err||t>40){clearInterval(iv);res(null);return}
+  if(d>0&&player.getVideoData&&player.getVideoData().video_id===id&&player._err==null){if(!loaded||t>10){clearInterval(iv);try{player.stopVideo()}catch(e){}res({d})}return}
+  if(player._err!=null){clearInterval(iv);res({err:player._err});return}
+  if(t>40){clearInterval(iv);res({err:-1});return}
   if(t===8&&!loaded){loaded=true;try{player.mute();player.loadVideoById(id)}catch(e){}}},250)})}
+function vstatus(r){if(r.list&&!r.vid)return["mute","Playlist"];if(!r.vid)return["bad","Manca il link"];const x=RES[r.vid];if(x===undefined)return["mute","In attesa…"];
+ if(x.err!=null)return["bad",x.err===-1?"Non risponde":ERRS[x.err]||"Errore "+x.err];if(r.sheet==null)return["warn","Durata mancante: "+fmt(x.d)];const diff=Math.round(x.d-r.sheet);if(Math.abs(diff)<=60)return["ok","Ok"];return["warn",(diff>0?"+":"−")+fmt(Math.abs(diff)).replace(/^0:/,"")+" rispetto al foglio"]}
+function renderVid(){const only=$("onlybad").checked;let done=0,tot=0,bad=0,warn=0;const rows=ROWS.filter(r=>r.on).map(r=>{const st=vstatus(r);if(r.vid){tot++;if(RES[r.vid]!==undefined)done++}if(st[0]==="bad")bad++;if(st[0]==="warn")warn++;if(only&&(st[0]==="ok"||st[0]==="mute"))return"";const x=r.vid&&RES[r.vid];
+  return`<tr><td class="num">${r.n}</td><td><b>${esc(r.title)}</b><br><span class="muted" style="font-size:12px">${esc(r.f)}</span></td><td class="num">${esc(r.raw||"—")}</td><td class="num">${x&&x.d?fmt(x.d):"—"}</td><td><span class="pill ${st[0]}">${esc(st[1])}</span>${x&&x.d&&st[0]==="warn"?` <button data-cp="${fmt(x.d)}" style="min-height:30px;padding:0 10px;font-size:12px">Copia</button>`:""}</td></tr>`}).join("");
+ $("vtab").innerHTML=`<tr><th>Riga</th><th>Programma</th><th>Nel foglio</th><th>Durata vera</th><th>Stato</th></tr>`+(rows||`<tr><td colspan="5">${done?"Nessun problema 👏":"Avvia il controllo per vedere i risultati."}</td></tr>`);
+ $("pg").style.width=(tot?done/tot*100:0)+"%";if(tot&&done>=tot){$("vsum").innerHTML=`Controllo finito: <b>${bad}</b> da sistemare subito (bloccati, rimossi o senza link) e <b>${warn}</b> con la durata da correggere.<div class="prog"><i id="pg" style="width:100%"></i></div>`;$("cpall").disabled=false;$("cpclaude").disabled=false;$("n_vid").textContent=bad||""}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(b)copy(b.dataset.cp,"Durata copiata: incollala nella colonna D")});
+$("onlybad").addEventListener("change",renderVid);
+$("cpall").addEventListener("click",()=>{let last=1;const lines=[];for(const r of ROWS){while(last+1<r.n){lines.push("");last++}const x=r.vid&&RES[r.vid];lines.push(x&&x.d?fmt(x.d):r.raw);last=r.n}copy(lines.join("\n"),"Colonna D copiata: incollala nella cella D2 della Libreria")});
+$("cpclaude").addEventListener("click",()=>{const L=ROWS.filter(r=>r.on).map(r=>({r,st:vstatus(r)})).filter(x=>x.st[0]==="bad"||x.st[0]==="warn").map(({r,st})=>`Riga ${r.n} · ${r.title}: ${st[1]}${RES[r.vid]&&RES[r.vid].d?" (durata vera "+fmt(RES[r.vid].d)+")":""}`);
+ copy(["Controllo video della Regia JH TV:",...L].join("\n"),"Testo copiato: incollalo nella chat con Claude")});
 $("go").addEventListener("click",async()=>{const b=$("go");b.disabled=true;b.textContent="Controllo in corso…";
- try{await load()}catch(e){$("sum").textContent="Non riesco a leggere il foglio della Regia. Controlla la connessione e riprova.";b.disabled=false;b.textContent="▶ Riprova";return}
- DUR={};render();await ytReady();const ids=[...new Set(ROWS.map(r=>r.vid).filter(Boolean))];
- for(const id of ids){DUR[id]=await measure(id);render()}
+ try{if(!ROWS.length)await loadRows()}catch(e){$("vsum").textContent="Non riesco a leggere il foglio della Regia. Controlla la connessione e riprova.";b.disabled=false;b.textContent="▶ Riprova";return}
+ RES={};renderVid();await ytReady();const ids=[...new Set(ROWS.filter(r=>r.on).map(r=>r.vid).filter(Boolean))];
+ for(const id of ids){RES[id]=await measure(id);renderVid()}
  b.disabled=false;b.textContent="↻ Controlla di nuovo"});
+
+/* avvio */
+(async()=>{try{await loadRows();renderLib();renderVid()}catch(e){$("libkpi").innerHTML='<div class="card">Non riesco a leggere il foglio della Regia.</div>'}
+ R=await waitEngine();if(!R){$("multi").innerHTML='<div class="card load">Non riesco a collegarmi al palinsesto del sito. Ricarica la pagina.</div>';return}
+ renderAir();renderPal();setInterval(renderAir,15000);setInterval(()=>{if(document.querySelector("#p_pal.on"))renderPal()},120000)})();
 }
 </script>
 </body>

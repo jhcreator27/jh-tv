@@ -867,6 +867,8 @@ let AUTO=false,LIB=null,AUTO_CACHE={},LIBSIG="",ONLYAUTH=false;
 const CHS={jhtv:{name:"JH TV",sub:"la televisione di JH STUDIOS",url:"./"},azione:{name:"JH Azione",sub:"il canale d'azione di JH TV",url:"./?ch=azione"}};
 const CH=(()=>{try{return new URLSearchParams(location.search).get("ch")==="azione"?"azione":"jhtv"}catch(e){return"jhtv"}})(),CH2=CH==="azione"?"jhtv":"azione";
 const ACT=/azione|thriller|fantascienza|guerra|arti marziali|poliziesco|western|avventura/i;
+const REGIAM=(()=>{try{return new URLSearchParams(location.search).has("regia")}catch(e){return false}})();
+if(REGIAM)window.__regia={lib:()=>LIB,auto:()=>AUTO,build:(d,ch)=>buildToday(d,ch),act:ACT};
 function dirOk(d){d=String(d||"").toLowerCase();if(/non autorizzat|bloccat/.test(d))return false;if(!ONLYAUTH)return true;return /propri|autorizzazione|creative|licenz/.test(d)}
 const dkey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 const isXmasDay=d=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
@@ -1611,7 +1613,7 @@ if(isXmas())document.getElementById("xmas").hidden=false;
 const clk=document.getElementById("clk");
 const tick=()=>{clk.textContent="In diretta · "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})};
 tick();setInterval(tick,15000);
-PAL=buildToday();renderPal();poster();loadRegia();setInterval(loadRegia,120000);
+PAL=buildToday();renderPal();if(!REGIAM)poster();loadRegia();setInterval(loadRegia,120000);
 if(!matchMedia("(prefers-reduced-motion:reduce)").matches){autoTry=true;start()}
 setInterval(updNow,15000);
 // ================= MODALITÀ TV (Smart TV e telecomando) =================
