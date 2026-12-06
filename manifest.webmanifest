@@ -6,26 +6,109 @@
   "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#0b0b0b",
   "theme_color": "#0b0b0b",
   "lang": "it",
   "dir": "ltr",
-  "categories": ["entertainment", "news"],
+  "categories": [
+    "entertainment",
+    "news"
+  ],
   "icons": [
-    {"src": "icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    {"name": "Guarda la diretta", "short_name": "Diretta", "url": "./?app=1#top", "icons": [{"src": "sc-live.png", "sizes": "96x96", "type": "image/png"}]},
-    {"name": "Palinsesto", "short_name": "Palinsesto", "url": "./?app=1#jhtv", "icons": [{"src": "sc-guida.png", "sizes": "96x96", "type": "image/png"}]},
-    {"name": "Community", "short_name": "Community", "url": "./?app=1#community", "icons": [{"src": "sc-community.png", "sizes": "96x96", "type": "image/png"}]}
+    {
+      "name": "Guarda la diretta",
+      "short_name": "Diretta",
+      "url": "./?app=1#top",
+      "icons": [
+        {
+          "src": "sc-live.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "JH Azione",
+      "short_name": "Azione",
+      "url": "./?app=1&ch=azione#top",
+      "icons": [
+        {
+          "src": "sc-live.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Palinsesto",
+      "short_name": "Palinsesto",
+      "url": "./?app=1#jhtv",
+      "icons": [
+        {
+          "src": "sc-guida.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Community",
+      "short_name": "Community",
+      "url": "./?app=1#community",
+      "icons": [
+        {
+          "src": "sc-community.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
   ],
   "screenshots": [
-    {"src": "screen-wide.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "JH TV in diretta e palinsesto"},
-    {"src": "screen-phone.jpg", "sizes": "412x915", "type": "image/jpeg", "form_factor": "narrow", "label": "JH TV sullo smartphone"}
+    {
+      "src": "screen-wide.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "JH TV in diretta e palinsesto"
+    },
+    {
+      "src": "screen-phone.jpg",
+      "sizes": "412x915",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "JH TV sullo smartphone"
+    }
   ]
 }
