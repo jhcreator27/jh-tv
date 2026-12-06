@@ -1574,7 +1574,7 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div>
  <button class="pbtn" data-vm="1" aria-label="Audio">${muted?"🔇":"🔊"}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume" data-vol="1">
- <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button><button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}
+ <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button><button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}try{fsWake();cleanHint()}catch(e){}
  await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0};
  const live=!!s.p[7];const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid){if(!live)pv.start=s.off}else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
@@ -1584,7 +1584,7 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
    else{try{const pl0=e.target.getPlaylist();if(!pl0||!pl0.length)e.target.loadPlaylist({list:plist,listType:"playlist",index:plSlot()%JH_COUNT,startSeconds:0});else e.target.playVideo()}catch(err){}
     let tries=0;const fix=()=>{try{const pl=e.target.getPlaylist();if(pl&&pl.length){if(plist===JH_LIST)JH_COUNT=pl.length;const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
    watchdog(myKey,plist)},
-  onStateChange:e=>{if(e.data===1)started=true;if(e.data===0&&vid)gapOrList(myKey);syncPP()},
+  onStateChange:e=>{if(e.data===1)started=true;if(e.data===0&&vid)gapOrList(myKey);syncPP();if(e.data!==1)fsWake();else if(!tv.classList.contains("idle"))fsWake()},
   onError:()=>{if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}if(vid&&!live){stuck("");return}filler()}}})}
 /* Se un video non parte o finisce prima del previsto, riparte la playlist JH TV fino al programma successivo */
 function gapOrList(key){filler()}
@@ -1835,7 +1835,7 @@ function watchdog(key,plist){
    if(plist){try{player.nextVideo()}catch(e){}setTimeout(()=>{if(mode==="prog"&&curKey===key&&!isPlaying())stuck(plist)},5000)}else stuck("")},5000)},5000)}
 function fallbackList(key){if(mode!=="prog"||curKey!==key)return;try{player.loadPlaylist({list:JH_LIST,listType:"playlist",index:plSlot()%JH_COUNT})}catch(e){}}
 function stuck(plist){if(mode!=="prog")return;const s=slot();const url=plist?"https://www.youtube.com/playlist?list="+encodeURIComponent(plist):(s.p[3]?"https://www.youtube.com/watch?v="+encodeURIComponent(s.p[3]):"https://www.youtube.com/playlist?list="+JH_LIST);
- if(tv.querySelector(".stuck"))return;tv.insertAdjacentHTML("beforeend",`<div class="stuck"><b>${esc(s.p[1])}</b><span>Il video non parte qui: tocca per riprovare oppure aprilo su YouTube.</span><div><button data-retry="1">↻ Riprova</button><a href="${esc(url)}" target="_blank" rel="noopener">Apri su YouTube ↗</a></div></div>`)}
+ if(tv.querySelector(".stuck"))return;tv.insertAdjacentHTML("beforeend",`<div class="stuck"><b>${esc(s.p[1])}</b><span>Il programma non parte: tocca Riprova oppure apri il video originale.</span><div><button data-retry="1">↻ Riprova</button><a href="${esc(url)}" target="_blank" rel="noopener">Video originale ↗</a></div></div>`)}
 let uiT=null;function showUI(){tv.classList.add("ui");clearTimeout(uiT);if(A11Y.simple)return;uiT=setTimeout(()=>{if(mode==="prog"&&isPlaying())tv.classList.remove("ui")},3200)}
 const isPlaying=()=>{try{const st=player&&player.getPlayerState&&player.getPlayerState();return st===1||st===3}catch(e){return false}};
 function syncPP(){const b=tv.querySelector("[data-pp]");if(!b)return;const p=isPlaying();b.textContent=p?"❚❚":"▶";b.setAttribute("aria-label",p?"Pausa":"Riprendi");if(!p)tv.classList.add("ui");else showUI();liveCheck()}
@@ -1888,19 +1888,21 @@ fsb.addEventListener("click",()=>{isFS()?exitFS():enterFS()});
 let fsIdleT=null,fsFirst=true;
 function fsState(){const on=isFS();tv.classList.toggle("isfs",on);fsb.classList.toggle("on",on);
  document.querySelectorAll("[data-pfs]").forEach(b=>{b.textContent=on?"✕":"⛶";b.setAttribute("aria-label",on?"Esci dallo schermo intero (F)":"Schermo intero (F)")});
- if(on){fsWake();fsInfo();if(fsFirst&&!matchMedia("(hover:none)").matches){fsFirst=false;try{toast("Premi F o Esc per uscire · Pagina su/giù cambia canale")}catch(e){}}fsOsd()}else{tv.classList.remove("idle");clearTimeout(fsIdleT)}
+ if(on){fsWake();fsInfo();if(fsFirst&&!matchMedia("(hover:none)").matches){fsFirst=false;try{toast("Premi F o Esc per uscire · Pagina su/giù cambia canale")}catch(e){}}fsOsd()}else fsWake();
  try{guideHint()}catch(e){}}
-function fsWake(){if(!isFS())return;tv.classList.remove("idle");clearTimeout(fsIdleT);fsIdleT=setTimeout(()=>{if(isFS()&&mode==="prog"&&!muted&&isPlaying()&&!tv.classList.contains("guide")&&!tv.querySelector(".pctl:hover"))tv.classList.add("idle");else fsWake()},4000)}
+function fsWake(){tv.classList.remove("idle");clearTimeout(fsIdleT);if(mode!=="prog")return;fsIdleT=setTimeout(()=>{const pc=tv.querySelector(".pctl");if(mode==="prog"&&!muted&&isPlaying()&&!tv.classList.contains("guide")&&!tv.classList.contains("mini")&&!(pc&&(pc.matches(":hover")||pc.contains(document.activeElement))))tv.classList.add("idle");else if(mode==="prog")fsWake()},3500)}
+tv.addEventListener("click",e=>{if(e.target.closest(".tstrip,.ptl")&&tv.classList.contains("idle")){e.stopPropagation();fsWake();cleanHint(true)}},true);
+function cleanHint(done){try{if(done){localStorage.setItem("jh_clean_seen","1");return}if(localStorage.getItem("jh_clean_seen")||!matchMedia("(hover:none)").matches)return;localStorage.setItem("jh_clean_seen","1");setTimeout(()=>toast("Tocca la banda in alto o in basso per vedere i comandi"),5000)}catch(e){}}
 ["mousemove","pointerdown","touchstart","wheel"].forEach(ev=>tv.addEventListener(ev,fsWake,{passive:true}));
-document.addEventListener("keydown",()=>{if(isFS())fsWake()},true);
-function fsInfo(){if(!isFS())return;const s=slot();const n=tv.querySelector(".tfsnow b"),x=tv.querySelector(".tfsnext b");if(!n||!s)return;
+document.addEventListener("keydown",()=>{if(mode==="prog")fsWake()},true);
+function fsInfo(){const s=slot();const n=tv.querySelector(".tfsnow b"),x=tv.querySelector(".tfsnext b");if(!n||!s)return;
  n.textContent=s.gap?"Intervallo":String(s.p[1]||"").replace(/^🎄\s*/,"");x.textContent=s.next?(s.nextAt+" "+String(s.next[1]||"").replace(/^🎄\s*/,"")):"";
  const sl=tv.querySelector(".tfsslp");if(sl){const l=typeof sleepLeft==="function"?sleepLeft():0;sl.hidden=!l;sl.textContent="🌙 "+l+"′"}}
 setInterval(fsInfo,15000);
 /* OSD stile TV: compare nella banda quando entri o cambi programma */
-let osdT=null,osdKey="";function fsOsd(force){if(!isFS())return;const s=slot();if(!s)return;const k=s.key;if(!force&&k===osdKey&&!tv.classList.contains("isfs-new"))return;osdKey=k;
+let osdT=null,osdKey="";function fsOsd(force){if(mode!=="prog")return;const s=slot();if(!s)return;const k=s.key;if(!force&&k===osdKey&&!tv.classList.contains("isfs-new"))return;osdKey=k;
  tv.classList.add("osd");fsWake();clearTimeout(osdT);osdT=setTimeout(()=>tv.classList.remove("osd"),force?6000:4500)}
-setInterval(()=>{if(isFS()){const s=slot();if(s&&s.key!==osdKey){fsInfo();fsOsd()}}},5000);
+setInterval(()=>{if(mode==="prog"){const s=slot();if(s&&s.key!==osdKey){fsInfo();fsOsd()}}},5000);
 const fsch=()=>{fsState();if(!nativeFS())try{screen.orientation.unlock()}catch(e){}};
 document.addEventListener("fullscreenchange",fsch);document.addEventListener("webkitfullscreenchange",fsch);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.documentElement.classList.contains("pfs")){e.preventDefault();exitFS()}});
@@ -2613,6 +2615,54 @@ html.still .tv.yt.isfs.osd .tfsnow{animation:none}
 .tv.yt .pctl .pnext{background:none!important;min-height:0!important;border-radius:0!important;padding:0 14px!important;color:#fff!important;font-weight:400;cursor:default}
 @media(max-width:1000px){.tv.yt.isfs .pbtn.sk,.tv.yt.isfs .pnext,.tv.yt.isfs .vol{display:none!important}}
 @media(max-width:720px){.tv.yt.isfs .pill em{display:none}.tv.yt.isfs .pbtn.fsi{display:none}.tv.yt.isfs .ptxt{min-width:80px}}
+/* ===== Player pulito (stile canale TV) ===== */
+.tvbox.ytbox{padding-top:calc(max(56.25%, 203px) + 88px)!important}
+@media(max-width:600px){.tvbox.ytbox{padding-top:calc(max(56.25%, 203px) + 80px)!important}}
+.tv.yt.yt:not(.mini):not(.hasbrk){--top:32px}
+.tv.yt.yt:not(.mini){--bar:56px}
+.tv.yt.yt.guide:not(.mini){--bar:200px}
+@media(max-width:600px){.tv.yt.yt:not(.mini):not(.hasbrk){--top:28px}.tv.yt.yt:not(.mini){--bar:52px}}
+.tv.yt .tstrip{background:#000!important;border-bottom:0!important;padding:0 14px!important;cursor:pointer}
+html.ch-azione .tv.yt .tstrip{background:#000!important}
+.tv.yt .tstrip>*:not(.vm):not(.tfsnow){display:none!important}
+.tv.yt .tstrip .vm{margin-left:0!important;transform:scale(.85);transform-origin:left center}
+.tv.yt .tstrip .tfsnow{display:none!important}
+.tv.yt.osd .tstrip .tfsnow{display:flex!important;flex-direction:row;align-items:center;gap:8px;max-width:calc(100% - 120px)!important;padding-left:0!important;border:0!important;animation:osdin .6s cubic-bezier(.2,.8,.2,1) both}
+.tv.yt.osd .tstrip .tfsnow small{color:#fd6f01;font-size:10px;letter-spacing:.1em}
+.tv.yt.osd .tstrip .tfsnow b{font:700 13px/1 Sora,system-ui,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv.yt .bug{opacity:.55!important;height:calc(var(--top) - 10px)!important;top:5px!important;right:14px!important;transition:opacity .3s}
+.tv.yt:hover .bug{opacity:.8!important}
+.tv.yt .chbug{opacity:.55}
+/* comandi minimal */
+.tv.yt .pctl{padding-top:10px!important;gap:10px!important;background:#000!important;transition:none}
+.tv.yt .ptl{top:0!important;left:0!important;right:0!important;height:10px!important;gap:0!important}
+.tv.yt .ptl>span{display:none!important}
+.tv.yt .ptl .tr{height:3px!important;border-radius:0!important}
+.tv.yt .ptl .kn{width:11px!important;height:11px!important;opacity:0;transition:opacity .2s}
+.tv.yt .pctl:hover .ptl .kn{opacity:1}
+.tv.yt .pctl .pill,.tv.yt .pctl .pbtn.sk,.tv.yt .pctl .pnext,.tv.yt .pctl .pbtn.fsi,.tv.yt .pctl .vol{display:none!important}
+.tv.yt .pctl .pbtn{width:38px!important;height:38px!important;background:transparent!important;border:0!important;font-size:17px}
+.tv.yt .pctl .pbtn:hover{background:rgba(255,255,255,.1)!important}
+.tv.yt .pctl .pbtn.main{width:40px!important;height:40px!important;background:transparent!important;color:#fff!important;font-size:18px}
+.tv.yt .pctl .lbadge{background:transparent!important;border:1px solid rgba(255,255,255,.25)!important;font-size:11px!important;padding:5px 9px!important}
+.tv.yt .ptxt{border-left:0!important;padding-left:2px!important;animation:none!important}
+.tv.yt .ptxt b{font-size:14px!important;font-weight:700!important}.tv.yt .ptxt small{font-size:11px!important;opacity:.6}
+.tv.yt .pctl .pbtn.fsz{display:none!important}.tv.yt.isfs .pctl .pbtn.fsz{display:grid!important}
+.tv.yt:not(.mini) .snd{top:calc((var(--top) - 24px)/2)!important;bottom:auto!important;left:12px!important;right:auto!important;transform:none!important;height:24px!important;min-height:24px!important;padding:0 10px!important;font-size:12px!important;box-shadow:none!important;z-index:9}
+/* scompare: resta solo una linea sottile, il video si allarga (nulla copre il player) */
+.tv.yt.yt.idle:not(.guide):not(.mini){--bar:4px}
+.tv.yt.idle:not(.guide):not(.mini) .pctl{padding:0!important;overflow:hidden;cursor:pointer}
+.tv.yt.idle:not(.guide):not(.mini) .pctl>*:not(.ptl){visibility:hidden}
+.tv.yt.idle:not(.guide):not(.mini) .ptl{height:4px!important}
+.tv.yt.idle:not(.guide):not(.mini) .ptl .tr{height:4px!important;opacity:.85}
+/* schermo intero: stessa pulizia, logo un po' più grande */
+.tv.yt.yt.isfs:not(.hasbrk){--top:clamp(36px,4.5vh,56px)}
+.tv.yt.yt.isfs{--bar:clamp(60px,8vh,84px)}
+.tv.yt.isfs .bug{height:calc(var(--top) - 12px)!important;right:clamp(16px,2vw,32px)!important}
+.tv.yt.isfs .pctl .pbtn{width:clamp(40px,5vh,52px)!important;height:clamp(40px,5vh,52px)!important}
+.tv.yt.isfs .ptxt b{font-size:clamp(15px,2vh,20px)!important}
+.tv.yt.isfs .pctl{padding-top:12px!important}
+.tv.yt.isfs .ptl{height:12px!important}.tv.yt.isfs .ptl .tr{height:4px!important}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
