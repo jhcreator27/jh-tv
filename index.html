@@ -1574,7 +1574,7 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div>
  <button class="pbtn" data-vm="1" aria-label="Audio">${muted?"🔇":"🔊"}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume" data-vol="1">
- <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button><button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}try{fsWake();cleanHint()}catch(e){}
+ <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button><img class="pbug" src="logo-bug.png" alt="JH TV"><button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}try{fsWake();cleanHint()}catch(e){}
  await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0};
  const live=!!s.p[7];const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid){if(!live)pv.start=s.off}else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
@@ -2663,6 +2663,30 @@ html.ch-azione .tv.yt .tstrip{background:#000!important}
 .tv.yt.isfs .ptxt b{font-size:clamp(15px,2vh,20px)!important}
 .tv.yt.isfs .pctl{padding-top:12px!important}
 .tv.yt.isfs .ptl{height:12px!important}.tv.yt.isfs .ptl .tr{height:4px!important}
+/* ===== Player senza bande: video da bordo a bordo, logo e comandi sotto ===== */
+.tvbox.ytbox{padding-top:calc(max(56.25%, 203px) + 56px)!important}
+@media(max-width:600px){.tvbox.ytbox{padding-top:calc(max(56.25%, 203px) + 52px)!important}}
+.tv.yt.yt:not(.mini):not(.hasbrk){--top:0px}
+.tv.yt:not(.mini):not(.hasbrk) .tstrip{display:none!important}
+.tv.yt:not(.mini) .bug,.tv.yt:not(.mini) .chbug{display:none!important}
+.tv.yt:not(.mini){background:transparent!important}
+.tv.yt:not(.mini) .pctl{background:transparent!important}
+.tv.yt .pctl .pbug{display:none}
+.tv.yt:not(.mini) .pctl .pbug{display:block;flex:none;height:26px;width:auto;opacity:.6;margin-left:4px;order:99}
+html.ch-azione .tv.yt:not(.mini) .pctl .pbug{filter:drop-shadow(0 0 0 #e3261b)}
+.tv.yt:not(.mini) .snd{top:auto!important;bottom:calc((var(--bar) - 32px)/2)!important;left:50%!important;transform:translateX(-50%)!important;height:32px!important;min-height:32px!important;font-size:13px!important;padding:0 14px!important}
+@media(max-width:600px){.tv.yt:not(.mini):not(.isfs) .pctl{gap:4px!important;padding-left:6px!important;padding-right:8px!important}.tv.yt:not(.mini) .pctl .pbug{height:22px;margin-left:2px}.tv.yt:not(.mini):not(.isfs) .pctl .pbtn{width:34px!important;height:34px!important}.tv.yt:not(.mini):not(.isfs) .pctl [data-cc]{display:none!important}}
+/* fuori dallo schermo intero la barra resta: niente bande nere, il video non cambia misura */
+.tv.yt.yt.idle:not(.guide):not(.mini):not(.isfs){--bar:56px}
+@media(max-width:600px){.tv.yt.yt.idle:not(.guide):not(.mini):not(.isfs){--bar:52px}}
+.tv.yt.idle:not(.guide):not(.mini):not(.isfs) .pctl{padding:10px 12px 0!important;overflow:visible;cursor:default}
+.tv.yt.idle:not(.guide):not(.mini):not(.isfs) .pctl>*{visibility:visible}
+.tv.yt.idle:not(.guide):not(.mini):not(.isfs) .ptl{height:10px!important}
+.tv.yt.idle:not(.guide):not(.mini):not(.isfs) .ptl .tr{height:3px!important}
+/* schermo intero: solo il video a tutto schermo; i comandi compaiono con mouse o tasti e poi spariscono del tutto */
+.tv.yt.isfs{background:#000!important}
+.tv.yt.yt.isfs.idle:not(.guide){--bar:0px}
+.tv.yt.isfs .pctl{background:#000!important}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
