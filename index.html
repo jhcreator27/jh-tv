@@ -313,7 +313,7 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
     <div class="tvbox" id="tvbox"><div class="tv" id="tv"></div></div>
     <div class="ctl">
       <button class="ib" id="mute" aria-label="Attiva audio">🔇</button>
-      <div class="nowbox"><span class="now" id="now" aria-live="polite">JH TV</span><span class="nowsub" id="nowsub"></span><div class="pbar"><i id="ppbar"></i></div></div>
+      <div class="nowbox"><span class="now" id="now" aria-live="polite">JH TV</span><span class="nowsub" id="nowsub"></span><div class="pbar"><i id="pbar"></i></div></div>
       <button class="ib" id="fs" aria-label="Schermo intero (F)">⛶</button>
     </div>
     <div class="hint" id="hint" hidden></div>
@@ -1354,12 +1354,20 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
  const live=!!s.p[7];const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid){if(!live)pv.start=s.off}else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
  const myKey=s.key;let errs=0,started=false;
  player=new YT.Player("ytp",{host:vid?"https://www.youtube-nocookie.com":"https://www.youtube.com",width:"100%",height:"100%",videoId:vid||undefined,playerVars:pv,events:{
-  onReady:e=>{if(vid){const d=e.target.getDuration();if(!live&&d&&s.off>=d-3){filler();return}try{e.target.playVideo()}catch(err){}}
+  onReady:e=>{if(vid){const d=e.target.getDuration();if(!live&&d&&s.off>=d-3){gapOrList(myKey);return}try{e.target.playVideo()}catch(err){}}
    else{try{const pl0=e.target.getPlaylist();if(!pl0||!pl0.length)e.target.loadPlaylist({list:plist,listType:"playlist",index:plSlot()%JH_COUNT,startSeconds:0});else e.target.playVideo()}catch(err){}
     let tries=0;const fix=()=>{try{const pl=e.target.getPlaylist();if(pl&&pl.length){if(plist===JH_LIST)JH_COUNT=pl.length;const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
    watchdog(myKey,plist)},
-  onStateChange:e=>{if(e.data===1)started=true;if(e.data===0&&vid)filler();syncPP()},
-  onError:()=>{if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}filler()}}})}
+  onStateChange:e=>{if(e.data===1)started=true;if(e.data===0&&vid)gapOrList(myKey);syncPP()},
+  onError:()=>{if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}if(vid&&!live){listFallback(myKey,"Questo video non si può vedere qui: intanto va la playlist JH TV");return}filler()}}})}
+/* Se un video non parte o finisce prima del previsto, riparte la playlist JH TV fino al programma successivo */
+function gapOrList(key){const s=slot();if(s.key===key&&!s.gap&&s.rem>6)listFallback(key,"In attesa del prossimo programma: la playlist JH TV");else filler()}
+async function listFallback(key,why){if(mode!=="prog"||curKey!==key)return;killPlayer();if(!document.getElementById("ytp"))tv.insertAdjacentHTML("afterbegin",'<div id="ytp"></div>');
+ const sm=tv.querySelector(".ptxt small");if(sm&&why)sm.textContent=why;tv.querySelectorAll(".pill,.pbtn.sk").forEach(b=>b.hidden=true);const tl=tv.querySelector(".ptl");if(tl)tl.classList.add("nos");
+ await ytApi();if(mode!=="prog"||curKey!==key)return;let errs=0;
+ player=new YT.Player("ytp",{host:"https://www.youtube.com",width:"100%",height:"100%",playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0,listType:"playlist",list:JH_LIST,index:plSlot()%JH_COUNT,loop:1},events:{
+  onReady:e=>{try{const pl=e.target.getPlaylist();if(!pl||!pl.length)e.target.loadPlaylist({list:JH_LIST,listType:"playlist",index:plSlot()%JH_COUNT});else e.target.playVideo()}catch(err){}watchdog(key,JH_LIST)},
+  onStateChange:()=>syncPP(),onError:()=>{if(++errs<6){try{player.nextVideo()}catch(err){}}else stuck(JH_LIST)}}})}
 try{new MutationObserver(()=>{box.classList.toggle("ytbox",tv.classList.contains("yt"))}).observe(tv,{attributes:true,attributeFilter:["class"]})}catch(e){}
 function vmOf(vid){try{if(!vid||!LIB)return false;const it=LIB.find(x=>x.vid===vid);return !!(it&&it.tipo==="adulti")}catch(e){return false}}
 function tlTick(){const tl=tv.querySelector(".ptl");if(!tl)return;const s=slot();if(s.gap)return;let lv=s.pct||0,ph=lv;
@@ -1417,7 +1425,7 @@ function watchdog(key,plist){
   if(!muted){setMute(true);const b=tv.querySelector(".snd");if(!b)tv.insertAdjacentHTML("beforeend",sndBtn())}
   try{player.mute();player.playVideo()}catch(e){}
   setTimeout(()=>{if(mode!=="prog"||curKey!==key||isPlaying())return;
-   if(plist){try{player.nextVideo()}catch(e){}setTimeout(()=>{if(mode==="prog"&&curKey===key&&!isPlaying())stuck(plist)},5000)}else stuck("")},5000)},5000)}
+   if(plist){try{player.nextVideo()}catch(e){}setTimeout(()=>{if(mode==="prog"&&curKey===key&&!isPlaying())stuck(plist)},5000)}else{const s=slot();if(s.p[7])stuck("");else listFallback(key,"Il video non parte: intanto va la playlist JH TV")}},5000)},5000)}
 function fallbackList(key){if(mode!=="prog"||curKey!==key)return;try{player.loadPlaylist({list:JH_LIST,listType:"playlist",index:plSlot()%JH_COUNT})}catch(e){}}
 function stuck(plist){if(mode!=="prog")return;const s=slot();const url=plist?"https://www.youtube.com/playlist?list="+encodeURIComponent(plist):(s.p[3]?"https://www.youtube.com/watch?v="+encodeURIComponent(s.p[3]):"https://www.youtube.com/playlist?list="+JH_LIST);
  if(tv.querySelector(".stuck"))return;tv.insertAdjacentHTML("beforeend",`<div class="stuck"><b>${esc(s.p[1])}</b><span>Il video non parte qui: tocca per riprovare oppure aprilo su YouTube.</span><div><button data-retry="1">↻ Riprova</button><a href="${esc(url)}" target="_blank" rel="noopener">Apri su YouTube ↗</a></div></div>`)}
