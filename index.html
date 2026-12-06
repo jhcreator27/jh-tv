@@ -796,35 +796,41 @@ function parseLib(rows){return rows.slice(1).map((r,i)=>({id:i,title:String(r[0]
  .filter(x=>x.title&&x.vid&&x.on).map(x=>Object.assign(x,{dur:x.dur||3600}))}
 async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
  const L=parseLib(parseCSV(t));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};if(AUTO)refreshPal();try{renderOrig();renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}catch(e){}}
-const c5=m=>Math.ceil(m/5)*5;
+const c5=m=>Math.ceil(m/5)*5,c15=m=>Math.ceil((m-1)/15)*15;
+const THEMES={1:["Lunedì Dramma",/drammatic|biografic/i],2:["Martedì Thriller",/thriller|azione/i],3:["Mercoledì Commedia",/commedia/i],4:["Giovedì Romantico",/romantic|commedia/i],5:["Venerdì Azione",/azione|fantascienza|thriller/i]};
 // Fasce: 07-12 ragazzi e giovani · 12-15 film fantasy · 15-20 documentari e report · 20-23:30 film · 23:30-07 repliche
-const W_RAG=[420,720],W_FAN=[720,900],W_DOC=[900,1200],W_FILM=[1200,1410],NIGHT_END=1860,ADULT_FROM=1260;
+const W_RAG=[420,720],W_FAN=[720,900],W_DOC=[900,1200],W_FILM=[1200,1410],NIGHT_END=1860,ADULT_FROM=1350; /* tutela minori: «Adulti» (VM 14) solo dopo le 22:30 */
 const QMAP={"ragazzi":"ragazzi","ragazzi e giovani":"ragazzi","giovani":"ragazzi","fantasy":"fantasy","film fantasy":"fantasy","documentari":"documentari","documentari e report":"documentari","report":"documentari","film":"film",
  "mattina":"documentari","pomeriggio":"film","prima serata":"film","seconda serata":"film"};
 function planDay(d,Q){const out=[],used=new Set(),aired=[],reps=new Map(),wd=d.getDay(),seasonX=isXmasDay(d),seasonE=isEasterDay(d);
  const cur=e=>e.eps?e.eps[e.i%e.eps.length]:e;
- const take=(qn,t,end)=>{const q=Q[qn];if(!q||!q.length)return null;for(let k=0;k<q.length;k++){const e=q[k],it=cur(e);if(used.has(e.id))continue;if(end==null||t+it.dur/60<=end+5){q.splice(k,1);q.push(e);used.add(e.id);if(e.eps)e.i++;return it}}return null};
- const put=(it,t,lab)=>{const x={t,title:(lab||"")+it.title,sub:it.sub,vid:it.vid,list:"",dur:it.dur};out.push(x);if(!lab)aired.push(it);return c5(t+it.dur/60)};
+ const take=(qn,t,end)=>{const q=Q[qn];if(!q||!q.length)return null;for(let k=0;k<q.length;k++){const e=q[k],it=cur(e);if(used.has(e.id))continue;if(it.tipo==="adulti"&&t<ADULT_FROM)continue;if(end==null||t+it.dur/60<=end){q.splice(k,1);q.push(e);used.add(e.id);if(e.eps)e.i++;return it}}return null};
+ const put=(it,t,lab,brand)=>{const x={t,title:(lab||"")+it.title,sub:(brand?brand+" · ":"")+it.sub,vid:it.vid,list:"",dur:it.dur};out.push(x);if(!lab)aired.push(it);return c15(t+it.dur/60)};
+ const takeIf=(qns,ok,t,end)=>{for(const qn of qns){const q=Q[qn];if(!q)continue;for(let k=0;k<q.length;k++){const e=q[k],it=cur(e);if(used.has(e.id)||!ok(it))continue;if(it.tipo==="adulti"&&t<ADULT_FROM)continue;if(t+it.dur/60<=end){q.splice(k,1);q.push(e);used.add(e.id);if(e.eps)e.i++;return it}}}return null};
  const filler=(t,end)=>{out.push({t,title:"JH TV · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(end-t)*60});return end};
  // riempie una fascia con le code indicate (in ordine di preferenza); se avanza tempo rimanda in replica cose della stessa fascia
  const fill=(qns,t,end,special)=>{const start=t,mine=[];if(special){const s=take(special,t,end);if(s){t=put(s,t);mine.push(s)}}
   let guard=0;while(end-t>=10&&guard++<60){let it=null;for(const qn of qns){it=take(qn,t,end);if(it)break}if(!it)break;t=put(it,t);mine.push(it)}
   const pool=mine.concat(aired.filter(a=>qns.includes(a.q)&&!mine.includes(a)));let g2=0;
-  while(end-t>=20&&pool.length&&g2++<20){const k=pool.findIndex(m=>(reps.get(m)||0)<1&&t+m.dur/60<=end+5);if(k<0)break;const rp=pool[k];reps.set(rp,(reps.get(rp)||0)+1);t=put(rp,t,"Replica · ")}
+  while(end-t>=20&&pool.length&&g2++<20){const k=pool.findIndex(m=>(reps.get(m)||0)<1&&t+m.dur/60<=end&&!out.some(x=>x.vid===m.vid&&t-x.t<240));if(k<0)break;const rp=pool[k];reps.set(rp,(reps.get(rp)||0)+1);t=put(rp,t,"Replica · ")}
   if(end-t>=10)t=filler(t,end);return t};
  const DOC=["documentari e report"],RAG=["ragazzi e giovani","nerd"],FAN=["film fantasy"],FILM=["film"],NERD=["nerd"],FEDE=["fede"];
  for(const k in Q){const q=Q[k];if(q.length>1)q.push(q.shift())}
  const xmas=seasonX?"natale":seasonE?"pasqua":null;
  let t=420;
  if(wd===6){ // sabato: solo nerd e fantasy
-  t=fill(NERD.concat(FAN),t,720);t=fill(FAN.concat(NERD),Math.max(t,720),900,xmas);t=fill(NERD.concat(FAN),Math.max(t,900),1200);t=fill(FAN.concat(NERD),Math.max(t,1200),1410);
+  t=fill(RAG,t,720);t=fill(FAN.concat(NERD),Math.max(t,720),900,xmas);t=fill(NERD.concat(FAN),Math.max(t,900),1200);t=fill(FAN.concat(NERD),Math.max(t,1200),1410);
  }else if(wd===0){ // domenica: solo fede cristiana
-  t=fill(FEDE,t,720);t=fill(FEDE,Math.max(t,720),900);t=fill(FEDE,Math.max(t,900),1200);t=fill(FEDE,Math.max(t,1200),1410);
+  const fm=takeIf(FEDE,it=>it.dur>=4500||!!it.gen,1200,1410)||takeIf(FILM.concat(FAN),it=>/biblic|fede|avventura|commedia|animazione/i.test(it.gen||""),1200,1410);
+  t=fill(RAG,t,720);t=fill(FEDE,Math.max(t,720),900);t=fill(FEDE,Math.max(t,900),1200);t=Math.max(t,1200);
+  if(fm)t=put(fm,t,"","Il film della domenica");t=fill(FEDE,t,1410);
  }else{ // da lunedì a venerdì
-  t=fill(RAG,t,720);t=fill(FAN,Math.max(t,720),900,xmas);t=fill(DOC,Math.max(t,900),1200);t=fill(FILM,Math.max(t,1200),1410);
+  t=fill(RAG,t,720);t=fill(FAN,Math.max(t,720),900,xmas);t=fill(DOC,Math.max(t,900),1200);t=Math.max(t,1200);
+  const th=THEMES[wd];const pf=th&&(takeIf(FILM,it=>th[1].test(it.gen||""),t,1410)||takeIf(FILM,()=>true,t,1410));if(pf)t=put(pf,t,"",th[0]);
+  t=fill(FILM,t,1410);
  }
- // 23:30 → 07:00: repliche della giornata
- t=Math.max(t,1410);const day=aired.slice();let g=0;
+ // 23:30 seconda serata: film per adulti (VM 14), poi repliche della giornata fino alle 07:00
+ t=Math.max(t,1410);if(wd!==0){const ss=takeIf(FILM,it=>it.tipo==="adulti",t,1620);if(ss)t=put(ss,t,"","Seconda serata")}const day=aired.slice();let g=0;
  while(1860-t>=20&&day.length&&g++<40){const k=day.findIndex(m=>t+m.dur/60<=1865);if(k<0)break;const r=day.splice(k,1)[0];t=put(r,t,"Replica · ")}
  if(1860-t>=10)out.push({t,title:"Notte su JH TV",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:0});
  return out}
