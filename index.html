@@ -209,6 +209,31 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 .tv.mini .tvg,.tv.mini .tvhint{display:none}
 @keyframes tvgIn{from{transform:translateY(16px);opacity:0}}@keyframes tvgOut{to{transform:translateY(16px);opacity:0}}
 
+/* Player stile TV nazionale: timeline, Dall'inizio, ±30, bollino */
+.tv .ptl{display:none}
+.tv.yt.yt{--bar:88px}.tv.yt.yt.guide{--bar:200px}.tv.yt.yt .tvg{bottom:96px!important}
+.tv.yt .pctl{padding-top:24px!important;align-items:center}
+.tv.yt .ptl{display:flex;align-items:center;gap:10px;position:absolute;left:14px;right:14px;top:4px;height:22px;font:700 11px/1 Sora,system-ui,sans-serif;color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
+.tv.yt .ptl .tr{position:relative;flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.16);cursor:pointer}
+.tv.yt .ptl .tr::before{content:"";position:absolute;inset:-9px 0}
+.tv.yt .ptl .lv{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:rgba(253,111,1,.38)}
+.tv.yt .ptl .ph{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#fd6f01}
+.tv.yt .ptl .kn{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(253,111,1,.5);transition:transform .15s}
+.tv.yt .ptl .tr:hover .kn{transform:scale(1.25)}
+.tv.yt .ptl.nos .tr{cursor:default}.tv.yt .ptl.nos .kn{display:none}
+.tv.yt .ptl.shift .lv::after{content:"";position:absolute;right:-3px;top:-3px;width:3px;height:11px;border-radius:2px;background:#e3261b}
+.tv.yt .pill{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;font:700 13px Sora,system-ui,sans-serif;cursor:pointer}
+.tv.yt .pill:hover{background:rgba(255,255,255,.14)}.tv.yt .pill em{font-style:normal}
+.tv.yt .pbtn.sk{font:800 12px Sora,system-ui,sans-serif;width:40px;height:40px}
+.vm{flex:none;display:inline-flex;align-items:center;padding:3px 7px;border-radius:5px;background:#e3261b;color:#fff;font:900 11px/1 Sora,system-ui,sans-serif;letter-spacing:.04em}
+.tv.yt .tstrip .vm{margin-left:auto;margin-right:6px}
+@container (max-width:780px){.tv.yt .pill em{display:none}.tv.yt .pill{padding:0 10px}}
+@container (max-width:600px){.tv.yt .pbtn.sk{display:none}}
+@container (max-width:520px){.tv.yt .pctl [data-guide]{display:none}.tv.yt .lbadge{font-size:10px;padding:5px 7px}.tv.yt .pill{min-height:34px;padding:0 9px}.tv.yt .pctl{gap:5px!important;padding-left:8px!important;padding-right:8px!important}.tv.yt .ptxt{min-width:60px}.tv.yt .ptl{top:3px;left:10px;right:10px;font-size:10px}}
+.tv.yt.guide.guide .pctl{height:88px}
+.tvbox.ytbox{aspect-ratio:auto!important;height:0!important;padding-top:calc(max(56.25%, 203px) + 132px)!important}
+.tvbox.ytbox .tv.yt:not(.mini){min-height:0}
+@media(max-width:600px){.tvbox.ytbox{padding-top:calc(max(56.25%, 203px) + 126px)!important}}
 /* Look broadcast */
 .tv .tstrip,.tv .pprog,.tv .pnext{display:none}
 .tv.yt .tstrip{display:flex;align-items:center;gap:12px;position:absolute;top:0;left:0;right:0;height:var(--top0,44px);padding:0 120px 0 14px;background:linear-gradient(180deg,#151515,#0b0b0b);border-bottom:2px solid #fd6f01;color:#fff;z-index:5;font:700 12px/1 Sora,system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap;overflow:hidden}
@@ -1198,8 +1223,8 @@ function promoHTML(p){const sub=String(p[2]||"");return`<div class="pp" aria-liv
 function promoDue(){const p=tonight();if(!p)return null;const s=slot();if(s.p===p||isPrime(s.p))return null;return Date.now()-promoAt>45*60000?p:null}
 function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();chain(isEvent(s0.p)&&s0.off<300?[["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]]:[[sigla(),"Salta sigla ›"]],prog)}else prog()}
 async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler();return}mode="prog";tv.classList.add("yt");label(s);
- tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span></div><img class="bug" src="logo-bug.png" alt="">
- <div class="pctl"><div class="pprog"><i style="width:${s.pct||0}%"></i></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>
+ tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><img class="bug" src="logo-bug.png" alt="">
+ <div class="pctl"><div class="ptl${s.p[3]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div>
  <button class="pbtn" data-vm="1" aria-label="Audio">${muted?"🔇":"🔊"}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume" data-vol="1">
  <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();
@@ -1214,6 +1239,12 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
    watchdog(myKey,plist)},
   onStateChange:e=>{if(e.data===1)started=true;if(e.data===0&&vid)filler();syncPP()},
   onError:()=>{if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}filler()}}})}
+try{new MutationObserver(()=>{box.classList.toggle("ytbox",tv.classList.contains("yt"))}).observe(tv,{attributes:true,attributeFilter:["class"]})}catch(e){}
+function vmOf(vid){try{if(!vid||!LIB)return false;const it=LIB.find(x=>x.vid===vid);return !!(it&&it.tipo==="adulti")}catch(e){return false}}
+function tlTick(){const tl=tv.querySelector(".ptl");if(!tl)return;const s=slot();if(s.gap)return;let lv=s.pct||0,ph=lv;
+ if(s.p[3]&&player&&player.getCurrentTime&&s.key===curKey){try{const D=s.p[6]||player.getDuration()||1;lv=Math.min(100,s.off/D*100);ph=Math.min(lv,player.getCurrentTime()/D*100)}catch(e){}}
+ tl.querySelector(".lv").style.width=lv+"%";tl.querySelector(".ph").style.width=ph+"%";tl.querySelector(".kn").style.left=ph+"%";tl.classList.toggle("shift",lv-ph>.4)}
+setInterval(()=>{if(mode==="prog")tlTick()},1000);
 function fasciaName(){const d=new Date(),g=d.getDay(),n=d.getHours()*60+d.getMinutes();if(n<420||n>=1410)return"Notte · Repliche";
  if(g===6)return"Sabato nerd e fantasy";if(g===0)return"Domenica · Fede";
  return n<720?"Ragazzi e giovani":n<900?"Film fantasy":n<1200?"Documentari e report":"Prima serata · Film"}
@@ -1295,6 +1326,9 @@ tv.addEventListener("click",e=>{
  if(e.target.closest("[data-shield]")){if(tv.classList.contains("ui")&&!matchMedia("(hover:none)").matches){try{isPlaying()?player.pauseVideo():player.playVideo()}catch(err){}}showUI();return}
  if(e.target.closest("[data-pp]")){try{isPlaying()?player.pauseVideo():player.playVideo()}catch(err){}showUI();return}
  if(e.target.closest("[data-live]")){goLive();showUI();return}
+ const rs=e.target.closest("[data-rs]");if(rs){try{player.seekTo(0,true);player.playVideo()}catch(err){}setTimeout(liveCheck,800);showUI();return}
+ const sk=e.target.closest("[data-sk]");if(sk){try{const s=slot();let t=player.getCurrentTime()+(+sk.dataset.sk);t=Math.max(0,Math.min(t,s.key===curKey?s.off:t));player.seekTo(t,true);player.playVideo()}catch(err){}setTimeout(()=>{liveCheck();tlTick()},500);showUI();return}
+ const tl=e.target.closest("[data-tl]:not(.nos) .tr");if(tl){try{const s=slot(),D=s.p[6]||player.getDuration();const R=tl.getBoundingClientRect();const f=Math.max(0,Math.min(1,(e.clientX-R.left)/R.width));let t=f*D;if(s.key===curKey)t=Math.min(t,s.off);player.seekTo(t,true);player.playVideo()}catch(err){}setTimeout(()=>{liveCheck();tlTick()},500);showUI();return}
  if(e.target.closest("[data-vm]")){setMute(!muted);showUI();return}
  if(e.target.closest("[data-pfs]")){fsb.click();showUI();return}
  if(e.target.closest("[data-guide]")){toggleGuide();showUI();return}
@@ -1468,7 +1502,7 @@ footer{border-top:1px solid rgba(255,255,255,.06)}
  header#top .logo img{height:32px}
  .herov2{padding-left:0;padding-right:0;padding-top:0}
  .herov2 .hero{grid-template-columns:1fr;gap:0}
- .herov2 .screen{border-radius:0;border-left:0;border-right:0;box-shadow:none}
+ .herov2 .screen{margin-inline:0!important;border-radius:0;border-left:0;border-right:0;box-shadow:none}
  .herov2 .tvbox,.herov2 .tv:not(.mini){border-radius:0}
  .onair{border-radius:0;border-left:0;border-right:0;border-top:0;padding:16px max(5vw,16px) 14px;background:linear-gradient(180deg,#121216,#07070a)}
  .brandline{display:none}.onair h2{font-size:21px;margin-top:10px}
