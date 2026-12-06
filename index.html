@@ -348,6 +348,13 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
       <div class="nowbox"><span class="now" id="now" aria-live="polite">JH TV</span><span class="nowsub" id="nowsub"></span><div class="pbar"><i id="pbar"></i></div></div>
       <button class="ib" id="fs" aria-label="Schermo intero (F)">⛶</button>
     </div>
+    <div class="pdeck" id="pdeck" role="toolbar" aria-label="Funzioni del televisore">
+      <button type="button" data-dk="info" aria-expanded="false" aria-controls="pdpanel"><i aria-hidden="true">ⓘ</i><span>Info</span></button>
+      <button type="button" data-dk="zap" id="dkzap"><i aria-hidden="true">⇅</i><span>Canale</span></button>
+      <button type="button" data-dk="sleep" aria-expanded="false" aria-controls="pdpanel" id="dksleep"><i aria-hidden="true">🌙</i><span>Timer</span></button>
+      <button type="button" data-dk="keys" aria-expanded="false" aria-controls="pdpanel"><i aria-hidden="true">⌨</i><span>Tasti</span></button>
+    </div>
+    <div class="pdpanel" id="pdpanel" hidden aria-live="polite"></div>
     <div class="hint" id="hint" hidden></div>
     <div class="cticker" id="cticker" hidden><span class="ctl">👋 Saluti in diretta</span><div class="ctm"><div class="ctt" id="ctt"></div></div><a class="ctb" href="#community" id="ctbtn">Manda il tuo</a></div>
     <div class="credit" id="credit">I diritti di video e film appartengono ai rispettivi canali.</div>
@@ -1538,7 +1545,7 @@ function promoHTML(p){const sub=String(p[2]||"");return`<div class="pp" aria-liv
 function promoDue(){const p=tonight();if(!p)return null;const s=slot();if(s.p===p||isPrime(s.p))return null;return Date.now()-promoAt>45*60000?p:null}
 function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();chain(isEvent(s0.p)&&s0.off<300?[["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]]:[[sigla(),"Salta sigla ›"]],prog)}else prog()}
 async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler();return}mode="prog";tv.classList.add("yt");label(s);
- tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><img class="bug" src="logo-bug.png" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':""}
+ tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CH==="azione"?2:1}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><img class="bug" src="logo-bug.png" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':""}
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div>
  <button class="pbtn" data-vm="1" aria-label="Audio">${muted?"🔇":"🔊"}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume" data-vol="1">
@@ -1651,6 +1658,43 @@ function renderRows(){const box=document.getElementById("rows");if(!box||!LIB||!
  h+=railHTML("brevi","Brevi","Meno di 45 minuti, per una pausa",br.map(it=>odCard(it,p)),null);
  box.innerHTML=h;box.querySelectorAll(".rtrack").forEach(railArrows);hxJump()}
 
+
+/* ===== Player televisivo v3: Info, cambio canale, timer di spegnimento, tasti ===== */
+const pdeck=document.getElementById("pdeck"),pdp=document.getElementById("pdpanel");let pdOpen="",sleepAt=0,sleepEnd=false,sleepWarn=false,pdT=null;
+document.getElementById("dkzap").querySelector("span").textContent=CHS[CH2].name;document.getElementById("dkzap").setAttribute("aria-label","Passa a "+CHS[CH2].name+" (canale "+(CH2==="azione"?2:1)+")");
+function zap(to){to=to||CH2;if(to===CH)return;try{toast("📺 "+(to==="azione"?"2":"1")+" · "+CHS[to].name)}catch(e){}const u=new URL(CHS[to].url,location.href);if(playing)u.searchParams.set("play","1");u.hash="top";setTimeout(()=>location.href=u.href,250)}
+function pdInfo(){const s=slot();if(!s||s.gap||!s.p)return`<p class="pdmute">In questo momento c'è un intervallo. Il prossimo programma inizia alle ${esc(s.nextAt||"")}.</p>`;
+ const it=(LIB||[]).find(x=>x.vid===s.p[3])||{};const st=((s.p[5]%1440)+1440)%1440,durM=Math.round((s.p[6]||0)/60),now=new Date(),m=now.getHours()*60+now.getMinutes();
+ let left=Math.max(0,Math.round(s.p[5]+durM-m));if(left>durM)left=Math.max(0,left-1440);
+ const L=buildToday(null,CH);const i=L.findIndex(q=>q[5]===s.p[5]&&q[1]===s.p[1]);const nx=(i>=0?L.slice(i+1,i+4):[]).map(q=>`<li><time>${hhmm(((q[5]%1440)+1440)%1440)}</time><span>${esc(String(q[1]).replace(/^🎄\s*/,""))}<small>${esc(q[2]||"")}</small></span></li>`).join("");
+ let oth="";try{const O=buildToday(null,CH2);const o=O.filter(q=>q[5]<=m).pop();if(o)oth=`<div class="pdoth"><span><small>ORA SU ${esc(CHS[CH2].name.toUpperCase())}</small><b>${esc(String(o[1]).replace(/^🎄\s*/,""))}</b></span><button type="button" data-zap="1">Passa al ${CH2==="azione"?2:1} ›</button></div>`}catch(e){}
+ return`<div class="pdinfo"><div class="pdnow"><small>${s.p[7]?"● IN DIRETTA":"ORA IN ONDA"} · ${esc(fasciaName())}</small><h3>${esc(String(s.p[1]).replace(/^🎄\s*/,""))}</h3><p>${esc(s.p[2]||"")}</p>
+ <div class="pdtags">${[it.gen,hhmm(st)+" – "+esc(s.nextAt||""),durM?durM+" min":"",it.tipo==="adulti"?"VM 14":""].filter(Boolean).map(x=>`<span${x==="VM 14"?' class="vm"':""}>${x}</span>`).join("")}</div>
+ <div class="pdbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(s.pct||0)}" aria-label="Avanzamento"><i style="width:${s.pct||0}%"></i></div><p class="pdleft">${left?"Finisce tra "+left+" min":"Sta per finire"}</p></div>
+ <div class="pdnext"><small>A SEGUIRE</small><ol>${nx||"<li><span>Il palinsesto continua domani</span></li>"}</ol><a href="#jhtv" class="pdlink">Guida TV completa ›</a></div></div>${oth}`}
+function sleepLeft(){return sleepAt?Math.max(0,Math.ceil((sleepAt-Date.now())/60000)):0}
+function pdSleep(){const on=sleepAt>0;return`<div class="pdsleep"><p><b>Spegnimento programmato.</b> La TV si spegne da sola, come quella di casa.${on?` <span class="pdon">Si spegne ${sleepEnd?"alla fine del programma":"tra "+sleepLeft()+" min"}.</span>`:""}</p>
+ <div class="pdopts">${[[15,"15 min"],[30,"30 min"],[60,"1 ora"],[90,"1 ora e mezza"],["end","Fine del programma"]].map(([v,l])=>`<button type="button" data-sleep="${v}">${l}</button>`).join("")}${on?'<button type="button" data-sleep="0" class="off">Annulla timer</button>':""}</div></div>`}
+function pdKeys(){const K=[["Spazio / K","Pausa e play"],["M","Audio sì / no"],["F","Schermo intero"],["G","Guida TV sullo schermo"],["L","Torna in diretta"],["C","Sottotitoli"],["I","Info sul programma"],["1 / 2","Vai a JH TV / JH Azione"],["Pagina ↑ ↓","Cambia canale"],["Esc","Chiudi"]];
+ return`<dl class="pdkeys">${K.map(([k,d])=>`<div><dt>${k.split(" / ").map(x=>`<kbd>${x}</kbd>`).join(" / ")}</dt><dd>${d}</dd></div>`).join("")}</dl>`}
+function pdRender(){if(!pdOpen){pdp.hidden=true;return}pdp.hidden=false;pdp.innerHTML=(pdOpen==="info"?pdInfo():pdOpen==="sleep"?pdSleep():pdKeys())}
+function pdToggle(k){pdOpen=pdOpen===k?"":k;pdeck.querySelectorAll("[aria-expanded]").forEach(b=>{const on=b.dataset.dk===pdOpen;b.setAttribute("aria-expanded",on);b.classList.toggle("on",on)});pdRender();clearInterval(pdT);if(pdOpen==="info")pdT=setInterval(pdRender,30000)}
+pdeck.addEventListener("click",e=>{const b=e.target.closest("[data-dk]");if(!b)return;if(b.dataset.dk==="zap")zap();else pdToggle(b.dataset.dk)});
+pdp.addEventListener("click",e=>{if(e.target.closest("[data-zap]")){zap();return}const sl=e.target.closest("[data-sleep]");if(!sl)return;const v=sl.dataset.sleep;
+ if(v==="0"){sleepAt=0;sleepEnd=false;toast("Timer annullato")}
+ else if(v==="end"){const s=slot();const n=new Date();let em=(s&&!s.gap&&s.p)?s.p[5]+Math.round(s.p[6]/60):0;const m=n.getHours()*60+n.getMinutes();if(em<m)em+=1440;sleepAt=Date.now()+Math.max(1,em-m)*60000;sleepEnd=true;toast("La TV si spegne alla fine del programma")}
+ else{sleepAt=Date.now()+(+v)*60000;sleepEnd=false;toast("La TV si spegne tra "+(+v>=60?(+v/60).toString().replace(".5"," e mezza")+(v==="60"?" ora":" ore"):v+" minuti"))}
+ sleepWarn=false;sleepBtn();pdRender()});
+function sleepBtn(){const b=document.getElementById("dksleep");const l=sleepLeft();b.querySelector("span").textContent=sleepAt?l+" min":"Timer";b.classList.toggle("act",!!sleepAt);b.setAttribute("aria-label",sleepAt?"Timer di spegnimento: "+l+" minuti":"Timer di spegnimento")}
+setInterval(()=>{if(!sleepAt)return;const d=sleepAt-Date.now();sleepBtn();
+ if(d<=60000&&!sleepWarn){sleepWarn=true;toast("🌙 La TV si spegne tra 1 minuto")}
+ if(d<=0){sleepAt=0;sleepEnd=false;sleepBtn();try{if(player&&player.pauseVideo)player.pauseVideo()}catch(e){}poster();toast("🌙 Buonanotte! La TV si è spenta");if(pdOpen==="sleep")pdRender()}},5000);
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+ if(k==="i"||k==="I"){e.preventDefault();if(pdOpen!=="info")pdToggle("info");pdp.scrollIntoView({block:"nearest",behavior:"smooth"})}
+ else if(k==="1"&&CH!=="jhtv")zap("jhtv");else if(k==="2"&&CH!=="azione")zap("azione");
+ else if(k==="PageUp"||k==="PageDown"||k==="ChannelUp"||k==="ChannelDown"||e.keyCode===427||e.keyCode===428){if(tvFocus()||curPage==="top"&&scrollY<innerHeight){e.preventDefault();zap()}}
+ else if(k==="Escape"&&pdOpen)pdToggle(pdOpen)});
+try{if(new URLSearchParams(location.search).get("play")==="1"){history.replaceState(null,"",location.pathname+location.search.replace(/[?&]play=1/,"").replace(/^&/,"?")+location.hash);const go=()=>{try{if(!playing)start()}catch(e){}};setTimeout(go,900)}}catch(e){}
 /* ===== Home v3: saluto, "Quanto tempo hai?", Stasera, La mia lista, Scelti per te ===== */
 const myList=()=>{try{return JSON.parse(localStorage.getItem("jh_mylist")||"[]")}catch(e){return[]}};
 function myToggle(vid){const L=myList();const i=L.indexOf(vid);if(i>=0)L.splice(i,1);else L.unshift(vid);try{localStorage.setItem("jh_mylist",JSON.stringify(L.slice(0,60)))}catch(e){}
@@ -2401,6 +2445,43 @@ a.cn:hover{border-color:var(--or)}
  .hxs{border-radius:18px}.hxsl{min-height:0}.hxsl::before{background:linear-gradient(0deg,rgba(0,0,0,.96) 25%,rgba(0,0,0,.55) 65%,rgba(0,0,0,.15))}.hxin{padding:170px 16px 46px}.hxdots{left:16px;bottom:14px}
  .hxbtns button{flex:1 1 auto;min-height:48px;padding:0 14px}.hxbtns .cta{flex-basis:100%}#odadd{padding:0 10px;font-size:13px}}
 html.tvmode .hxjump{position:static}
+/* Player TV v3 */
+.tv.yt .tnum{flex:none;display:grid;place-items:center;min-width:26px;height:26px;border-radius:6px;background:#fff;color:#0b0b0b;font:900 14px/1 Sora,system-ui,sans-serif}
+html.ch-azione .tv.yt .tnum{background:#e3261b;color:#fff}
+.pdeck{display:flex;gap:8px;padding:10px 12px 0;overflow-x:auto;scrollbar-width:none}.pdeck::-webkit-scrollbar{display:none}
+.pdeck button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid light-dark(rgba(0,0,0,.12),rgba(255,255,255,.12));background:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.05));color:inherit;font:700 14px Sora,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
+.pdeck button i{font-style:normal;font-size:16px;line-height:1}
+.pdeck button:hover{border-color:var(--or)}
+.pdeck button.on{background:var(--or);border-color:var(--or);color:#1b0d00}
+.pdeck button.act{border-color:var(--or);color:var(--or)}.pdeck button.act.on{color:#1b0d00}
+html.ch-azione .pdeck button.on{background:#e3261b;border-color:#e3261b;color:#fff}
+.pdpanel{margin:10px 12px 4px;padding:16px;border-radius:16px;background:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.05));border:1px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.08));animation:pdin .25s ease both}
+@keyframes pdin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.pdinfo{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.pdnow small,.pdnext small,.pdoth small{font:800 11px/1.2 Sora,system-ui,sans-serif;letter-spacing:.08em;color:var(--or)}
+.pdnow h3{margin:6px 0 4px;font-size:clamp(18px,2vw,22px);line-height:1.15}.pdnow p{margin:0;opacity:.8;font-size:14px}
+.pdtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pdtags span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1))}
+.pdtags .vm{background:#e3261b;color:#fff}
+.pdbar{height:5px;border-radius:5px;background:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));margin-top:14px;overflow:hidden}.pdbar i{display:block;height:100%;background:var(--or)}
+.pdleft{margin:6px 0 0!important;font-size:13px;font-weight:600}
+.pdnext ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.pdnext li{display:flex;gap:10px;align-items:baseline}.pdnext time{font:800 14px Sora,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--or);min-width:44px}
+.pdnext li span{font-weight:700;font-size:14px;line-height:1.25}.pdnext li small{display:block;color:var(--mute);font:500 12px/1.3 inherit;letter-spacing:0;text-transform:none}
+.pdlink{display:inline-block;margin-top:10px;font-weight:700;color:var(--or);text-decoration:none}
+.pdoth{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1))}
+.pdoth b{display:block;font-size:15px;margin-top:2px}
+.pdoth button,.pdopts button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid light-dark(rgba(0,0,0,.14),rgba(255,255,255,.16));background:transparent;color:inherit;font:700 14px Sora,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.pdoth button{background:var(--or);border-color:var(--or);color:#1b0d00}
+.pdopts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pdopts button:hover{border-color:var(--or)}.pdopts .off{color:#e3261b;border-color:#e3261b}
+.pdsleep p,.pdinfo p{display:block!important;max-width:none!important}.pdsleep p{margin:0;font-size:14px}.pdon{color:var(--or);font-weight:700}
+.pdkeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 18px;margin:0}
+.pdkeys div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid light-dark(rgba(0,0,0,.06),rgba(255,255,255,.07))}
+.pdkeys dd{margin:0;font-size:14px;opacity:.85;text-align:right}
+.pdkeys kbd{display:inline-block;min-width:26px;padding:3px 7px;border-radius:6px;border:1px solid light-dark(rgba(0,0,0,.2),rgba(255,255,255,.25));border-bottom-width:3px;font:700 12px Sora,system-ui,sans-serif;text-align:center}
+.pdmute{margin:0;opacity:.8}
+@media(max-width:700px){.pdinfo{grid-template-columns:1fr;gap:16px}.pdeck{padding:10px 10px 0;gap:6px}.pdeck button{padding:0 10px;font-size:13px;gap:6px}.pdpanel{margin:8px 10px 4px;padding:14px}.pdoth{flex-wrap:wrap}.pdoth button{width:100%}}
+@media(max-width:380px){.pdeck button span{display:none}.pdeck button i{font-size:18px}}
+html.still .pdpanel{animation:none}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
