@@ -850,8 +850,14 @@ function itemsFor(d){if(!RAW&&AUTO&&LIB&&LIB.length)return autoItems(d);if(!RAW)
  let prev=-1;return list.map(x=>{let t=x.t;while(t<prev)t+=1440;prev=t;return Object.assign({},x,{t})})}
 function buildToday(dd){const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);
  const yi=itemsFor(y);const carry=yi.filter((x,k)=>x.t>=1440||x.t*60+x.dur>86400||k===yi.length-1).map(x=>Object.assign({},x,{t:x.t-1440}));
- const today=itemsFor(d).filter(x=>x.t<1440);const all=carry.concat(today).sort((p,q)=>p.t-q.t);
- return all.map(x=>[hhmm(((x.t%1440)+1440)%1440),x.title,x.sub,x.vid,x.list,x.t,x.dur])}
+ const today=itemsFor(d).filter(x=>x.t<1440);let all=carry.concat(today).sort((p,q)=>p.t-q.t);
+ if(d.getDay()===0)all=withAngelus(all);
+ return all.map(x=>[hhmm(((x.t%1440)+1440)%1440),x.title,x.sub,x.vid,x.list,x.t,x.dur,x.live?1:0])}
+/* Domenica: Angelus in diretta da Vatican News (interrompe la programmazione) */
+const ANGELUS={t:720,dur:20*60,title:"✝ Angelus · in diretta",sub:"Da Piazza San Pietro · da Vatican News",vid:"r6_6NNEwFgg",list:"",live:true};
+function withAngelus(all){const A=ANGELUS,end=A.t+A.dur/60;const out=[];
+ all.forEach(x=>{if(x.t>=A.t&&x.t<end){const y=Object.assign({},x,{t:end});const prev=out[out.length-1];if(prev&&prev.t===end)out.pop();out.push(y)}else out.push(x)});
+ out.push(Object.assign({},A));return out.sort((p,q)=>p.t-q.t)}
 function slot(){const d=new Date(),n=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;let i=-1;PAL.forEach((p,j)=>{if(p[5]<=n)i=j});
  if(i<0)i=0;const p=PAL[i],st=p[5];const nx=i+1<PAL.length?PAL[i+1]:PAL[0];const nextStart=i+1<PAL.length?nx[5]:PAL[0][5]+1440;
  const end=p[6]?Math.min(st+p[6]/60,nextStart):nextStart;const gap=n>=end&&n<nextStart;
@@ -873,7 +879,7 @@ function renderPal(){const sl=document.getElementById("sl");const d0=new Date();
  let ru="";for(let m=0;m<=1440;m+=30)ru+=`<i class="${m%60?"h":"f"}" style="left:${m*EPX}px">${m%60?"":hhmm(m%1440)}</i>`;
  document.getElementById("eruler").innerHTML=ru;document.getElementById("ein").style.width=(1440*EPX+40)+"px";
  document.getElementById("erow").innerHTML=L.map((p,j)=>{const a=Math.max(0,p[5]),b=Math.min(1440,E[j]);if(b<=a)return"";const w=(b-a)*EPX-4;const c=st(j);
-  return `<button class="eb ${c}${vmOf(p[3])?" vm14":""}${w<120?" sm":""}" style="left:${a*EPX}px;width:${w}px" data-j="${j}"${c==="on"?' data-watch="1"':p[3]&&c==="past"?` data-od="${esc(p[3])}"`:""} title="${esc(p[0]+" · "+p[1])}"><small>${esc(p[0])}${c==="on"?' <em>IN ONDA</em>':""}</small><b>${esc(p[1])}</b>${w>220?`<span>${esc(p[2]||"")}</span>`:""}${c==="on"?`<i class="ebp" style="width:${s.pct.toFixed(1)}%"></i>`:""}</button>`}).join("");
+  return `<button class="eb ${c}${vmOf(p[3])?" vm14":""}${w<120?" sm":""}" style="left:${a*EPX}px;width:${w}px" data-j="${j}"${c==="on"?' data-watch="1"':p[3]&&!p[7]&&c==="past"?` data-od="${esc(p[3])}"`:""} title="${esc(p[0]+" · "+p[1])}"><small>${esc(p[0])}${c==="on"?' <em>IN ONDA</em>':""}</small><b>${esc(p[1])}</b>${w>220?`<span>${esc(p[2]||"")}</span>`:""}${c==="on"?`<i class="ebp" style="width:${s.pct.toFixed(1)}%"></i>`:""}</button>`}).join("");
  const en=document.getElementById("enow");if(selDay===0){en.hidden=false;en.style.left=(nowM*EPX)+"px";en.firstChild.textContent=hhmm(Math.floor(nowM));document.getElementById("echnow").textContent=cur>=0?"ora: "+L[cur][1]:""}else{en.hidden=true;document.getElementById("echnow").textContent=""}
  document.getElementById("egoto").hidden=selDay!==0;
  if(epgDayShown!==selDay||!epgTouched){if(epgDayShown!==selDay)epgTouched=false;epgDayShown=selDay;const sc=document.getElementById("escroll");const x=selDay===0?Math.max(0,(nowM-45)*EPX):360*EPX-20;sc.scrollLeft=x;requestAnimationFrame(()=>{if(!epgTouched)sc.scrollLeft=x})}
@@ -881,7 +887,7 @@ function renderPal(){const sl=document.getElementById("sl");const d0=new Date();
  let h="",lastF="";L.forEach((p,j)=>{const f=epgFas(p[5]);if(p[5]<0&&f!=="n1"){}const fk=p[5]<0?"n0":f;
   if(fk!==lastF){lastF=fk;const grp=L.map((q,k)=>k).filter(k=>(L[k][5]<0?"n0":epgFas(L[k][5]))===fk);const allPast=selDay===0&&grp.every(k=>st(k)==="past");
    h+=`<li class="egh${allPast?" past":""}" id="eg-${fk}"><b>${EFN[fk][0]}</b><span>${EFN[fk][1]}</span></li>`}
-  const c=st(j),vid=p[3];const badges=[c==="on"?'<em class="b-live">● IN ONDA</em>':"",vmOf(vid)?'<em class="vm">VM 14</em>':"",/replica/i.test(p[1]+" "+p[2])?'<em class="b-rep">Replica</em>':"",p[5]<0?'<em class="b-rep">Dalla sera prima</em>':""].join("");
+  const c=st(j),vid=p[7]?"":p[3];const badges=[c==="on"?'<em class="b-live">● IN ONDA</em>':"",p[7]?'<em class="b-live">DIRETTA</em>':"",vmOf(vid)?'<em class="vm">VM 14</em>':"",/replica/i.test(p[1]+" "+p[2])?'<em class="b-rep">Replica</em>':"",p[5]<0?'<em class="b-rep">Dalla sera prima</em>':""].join("");
   const act=c==="on"?'<button class="ea main" data-watch="1">▶ Guarda</button>':(vid&&c==="past")?`<button class="ea" data-od="${esc(vid)}">↺ Rivedi</button>`:(vid&&selDay===0)?`<button class="ea" data-od="${esc(vid)}">Anteprima</button>`:"";
   h+=`<li class="${c}" data-j="${j}"${c==="on"?' data-watch="1"':""}><time>${esc(p[0])}<small>${hhmm(Math.floor(((E[j]%1440)+1440)%1440))}</small></time><div class="eth">${vid?`<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(vid)}/mqdefault.jpg">`:'<img class="elg" alt="" src="logo-bug.png">'}${p[6]?`<span>${fmtDur(p[6])}</span>`:""}</div><div class="einf"><b>${esc(p[1])}</b><span>${esc(p[2]||"JH TV")}</span>${badges?`<div class="ebd">${badges}</div>`:""}${c==="on"?`<div class="lp"><i style="width:${s.pct.toFixed(1)}%"></i></div>`:""}</div><div class="eact">${act}</div></li>`});
  sl.innerHTML=h;
@@ -1255,16 +1261,16 @@ function promoDue(){const p=tonight();if(!p)return null;const s=slot();if(s.p===
 function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();chain(isEvent(s0.p)&&s0.off<300?[["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]]:[[sigla(),"Salta sigla ›"]],prog)}else prog()}
 async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler();return}mode="prog";tv.classList.add("yt");label(s);
  tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><img class="bug" src="logo-bug.png" alt="">
- <div class="pctl"><div class="ptl${s.p[3]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
+ <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div>
  <button class="pbtn" data-vm="1" aria-label="Audio">${muted?"🔇":"🔊"}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume" data-vol="1">
  <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();
  await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0};
- const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid)pv.start=s.off;else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
+ const live=!!s.p[7];const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid){if(!live)pv.start=s.off}else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
  const myKey=s.key;let errs=0,started=false;
  player=new YT.Player("ytp",{host:vid?"https://www.youtube-nocookie.com":"https://www.youtube.com",width:"100%",height:"100%",videoId:vid||undefined,playerVars:pv,events:{
-  onReady:e=>{if(vid){const d=e.target.getDuration();if(d&&s.off>=d-3){filler();return}try{e.target.playVideo()}catch(err){}}
+  onReady:e=>{if(vid){const d=e.target.getDuration();if(!live&&d&&s.off>=d-3){filler();return}try{e.target.playVideo()}catch(err){}}
    else{try{const pl0=e.target.getPlaylist();if(!pl0||!pl0.length)e.target.loadPlaylist({list:plist,listType:"playlist",index:plSlot()%JH_COUNT,startSeconds:0});else e.target.playVideo()}catch(err){}
     let tries=0;const fix=()=>{try{const pl=e.target.getPlaylist();if(pl&&pl.length){if(plist===JH_LIST)JH_COUNT=pl.length;const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
    watchdog(myKey,plist)},
@@ -1273,7 +1279,7 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
 try{new MutationObserver(()=>{box.classList.toggle("ytbox",tv.classList.contains("yt"))}).observe(tv,{attributes:true,attributeFilter:["class"]})}catch(e){}
 function vmOf(vid){try{if(!vid||!LIB)return false;const it=LIB.find(x=>x.vid===vid);return !!(it&&it.tipo==="adulti")}catch(e){return false}}
 function tlTick(){const tl=tv.querySelector(".ptl");if(!tl)return;const s=slot();if(s.gap)return;let lv=s.pct||0,ph=lv;
- if(s.p[3]&&player&&player.getCurrentTime&&s.key===curKey){try{const D=s.p[6]||player.getDuration()||1;lv=Math.min(100,s.off/D*100);ph=Math.min(lv,player.getCurrentTime()/D*100)}catch(e){}}
+if(s.p[3]&&!s.p[7]&&player&&player.getCurrentTime&&s.key===curKey){try{const D=s.p[6]||player.getDuration()||1;lv=Math.min(100,s.off/D*100);ph=Math.min(lv,player.getCurrentTime()/D*100)}catch(e){}}
  tl.querySelector(".lv").style.width=lv+"%";tl.querySelector(".ph").style.width=ph+"%";tl.querySelector(".kn").style.left=ph+"%";tl.classList.toggle("shift",lv-ph>.4)}
 setInterval(()=>{if(mode==="prog")tlTick()},1000);
 function fasciaName(){const d=new Date(),g=d.getDay(),n=d.getHours()*60+d.getMinutes();if(n<420||n>=1410)return"Notte · Repliche";
@@ -1304,7 +1310,7 @@ function renderRows(){const box=document.getElementById("rows");if(!box||!LIB||!
  let h="";
  const cont=LIB.filter(it=>p[it.vid]).sort((a,b)=>p[b.vid].at-p[a.vid].at).slice(0,12);
  h+=railHTML("cont","Continua a guardare","Riprendi da dove eri rimasto",cont.map(it=>odCard(it,p)),null);
- const oggi=today.map((q,j)=>({q,j})).filter(o=>o.q[3]&&o.j>=s.i).slice(0,14).map(o=>{const q=o.q;const live=o.j===s.i&&!s.gap;
+ const oggi=today.map((q,j)=>({q,j})).filter(o=>o.q[3]&&o.j>=s.i&&(!o.q[7]||o.j===s.i)).slice(0,14).map(o=>{const q=o.q;const live=o.j===s.i&&!s.gap;
   const it={vid:q[3],title:q[1],sub:q[2],dur:q[6]||0};const c=odCard(it,p,live?"● IN ONDA":"Alle "+hhmm(Math.floor(((q[5]%1440)+1440)%1440)));return live?c.replace('class="odc"','class="odc live" data-golive="1"'):c});
  h+=railHTML("oggi","Oggi su JH TV","Il palinsesto di oggi, da guardare subito",oggi,null);
  const nov=LIB.slice().reverse().filter(it=>xmas||odCatOf(it)!=="natale").slice(0,14);
@@ -1335,10 +1341,10 @@ let uiT=null;function showUI(){tv.classList.add("ui");clearTimeout(uiT);if(A11Y.
 const isPlaying=()=>{try{return player&&player.getPlayerState&&player.getPlayerState()===1}catch(e){return false}};
 function syncPP(){const b=tv.querySelector("[data-pp]");if(!b)return;const p=isPlaying();b.textContent=p?"❚❚":"▶";b.setAttribute("aria-label",p?"Pausa":"Riprendi");if(!p)tv.classList.add("ui");else showUI();liveCheck()}
 function liveCheck(){const lb=tv.querySelector("[data-live]");if(!lb||!player||!player.getCurrentTime)return;const s=slot();let behind=false;
- try{if(s.p[3]&&s.key===curKey)behind=Math.abs(player.getCurrentTime()-s.off)>12;if(player.getPlayerState()===2)behind=true}catch(e){}
+ try{if(s.p[3]&&!s.p[7]&&s.key===curKey)behind=Math.abs(player.getCurrentTime()-s.off)>12;if(player.getPlayerState()===2)behind=true}catch(e){}
  lb.classList.toggle("behind",behind);lb.textContent=behind?"↻ TORNA LIVE":"● LIVE"}
 setInterval(()=>{if(mode==="prog")liveCheck()},5000);
-function goLive(){if(!player)return;const s=slot();try{if(s.p[3]&&s.key===curKey)player.seekTo(s.off,true);player.playVideo()}catch(e){}setTimeout(liveCheck,800)}
+function goLive(){if(!player)return;const s=slot();try{if(s.p[3]&&s.p[7]){const d=player.getDuration();if(d)player.seekTo(d,true)}else if(s.p[3]&&s.key===curKey)player.seekTo(s.off,true);player.playVideo()}catch(e){}setTimeout(liveCheck,800)}
 tv.addEventListener("pointermove",()=>{if(mode==="prog")showUI()});
 tv.addEventListener("input",e=>{if(e.target.matches("[data-vol]")&&player){const v=+e.target.value;try{player.setVolume(v);if(v>0&&muted)setMute(false);if(v===0)setMute(true)}catch(err){}}});
 function filler(){if(mode!=="prog")return;killPlayer();mode="filler";tv.classList.remove("yt");const s=slot();curKey=s.key;
