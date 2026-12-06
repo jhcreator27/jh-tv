@@ -1413,9 +1413,9 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
     let tries=0;const fix=()=>{try{const pl=e.target.getPlaylist();if(pl&&pl.length){if(plist===JH_LIST)JH_COUNT=pl.length;const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
    watchdog(myKey,plist)},
   onStateChange:e=>{if(e.data===1)started=true;if(e.data===0&&vid)gapOrList(myKey);syncPP()},
-  onError:()=>{if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}if(vid&&!live){listFallback(myKey,"Questo video non si può vedere qui: intanto va la playlist JH TV");return}filler()}}})}
+  onError:()=>{if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}if(vid&&!live){stuck("");return}filler()}}})}
 /* Se un video non parte o finisce prima del previsto, riparte la playlist JH TV fino al programma successivo */
-function gapOrList(key){const s=slot();if(s.key===key&&!s.gap&&s.rem>6)listFallback(key,"In attesa del prossimo programma: la playlist JH TV");else filler()}
+function gapOrList(key){filler()}
 async function listFallback(key,why){if(mode!=="prog"||curKey!==key)return;killPlayer();if(!document.getElementById("ytp"))tv.insertAdjacentHTML("afterbegin",'<div id="ytp"></div>');
  const sm=tv.querySelector(".ptxt small");if(sm&&why)sm.textContent=why;tv.querySelectorAll(".pill,.pbtn.sk").forEach(b=>b.hidden=true);const tl=tv.querySelector(".ptl");if(tl)tl.classList.add("nos");
  await ytApi();if(mode!=="prog"||curKey!==key)return;let errs=0;
@@ -1513,12 +1513,12 @@ function watchdog(key,plist){
   if(!muted){setMute(true);const b=tv.querySelector(".snd");if(!b)tv.insertAdjacentHTML("beforeend",sndBtn())}
   try{player.mute();player.playVideo()}catch(e){}
   setTimeout(()=>{if(mode!=="prog"||curKey!==key||isPlaying())return;
-   if(plist){try{player.nextVideo()}catch(e){}setTimeout(()=>{if(mode==="prog"&&curKey===key&&!isPlaying())stuck(plist)},5000)}else{const s=slot();if(s.p[7])stuck("");else listFallback(key,"Il video non parte: intanto va la playlist JH TV")}},5000)},5000)}
+   if(plist){try{player.nextVideo()}catch(e){}setTimeout(()=>{if(mode==="prog"&&curKey===key&&!isPlaying())stuck(plist)},5000)}else stuck("")},5000)},5000)}
 function fallbackList(key){if(mode!=="prog"||curKey!==key)return;try{player.loadPlaylist({list:JH_LIST,listType:"playlist",index:plSlot()%JH_COUNT})}catch(e){}}
 function stuck(plist){if(mode!=="prog")return;const s=slot();const url=plist?"https://www.youtube.com/playlist?list="+encodeURIComponent(plist):(s.p[3]?"https://www.youtube.com/watch?v="+encodeURIComponent(s.p[3]):"https://www.youtube.com/playlist?list="+JH_LIST);
  if(tv.querySelector(".stuck"))return;tv.insertAdjacentHTML("beforeend",`<div class="stuck"><b>${esc(s.p[1])}</b><span>Il video non parte qui: tocca per riprovare oppure aprilo su YouTube.</span><div><button data-retry="1">↻ Riprova</button><a href="${esc(url)}" target="_blank" rel="noopener">Apri su YouTube ↗</a></div></div>`)}
 let uiT=null;function showUI(){tv.classList.add("ui");clearTimeout(uiT);if(A11Y.simple)return;uiT=setTimeout(()=>{if(mode==="prog"&&isPlaying())tv.classList.remove("ui")},3200)}
-const isPlaying=()=>{try{return player&&player.getPlayerState&&player.getPlayerState()===1}catch(e){return false}};
+const isPlaying=()=>{try{const st=player&&player.getPlayerState&&player.getPlayerState();return st===1||st===3}catch(e){return false}};
 function syncPP(){const b=tv.querySelector("[data-pp]");if(!b)return;const p=isPlaying();b.textContent=p?"❚❚":"▶";b.setAttribute("aria-label",p?"Pausa":"Riprendi");if(!p)tv.classList.add("ui");else showUI();liveCheck()}
 function liveCheck(){const lb=tv.querySelector("[data-live]");if(!lb||!player||!player.getCurrentTime)return;const s=slot();let behind=false;
  try{if(s.p[3]&&!s.p[7]&&s.key===curKey)behind=Math.abs(player.getCurrentTime()-s.off)>12;if(player.getPlayerState()===2)behind=true}catch(e){}
