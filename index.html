@@ -897,14 +897,13 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
   if(end-t>=10)t=filler(t,end);return t};
  const DOC=["documentari e report"],RAG=["ragazzi e giovani","nerd"],FAN=["film fantasy"],FILM=["film"],NERD=["nerd"],FEDE=["fede"];
  for(const k in Q){const q=Q[k];if(q.length>1)q.push(q.shift())}
- if(ch==="azione"){ // JH Azione: film d'azione tutto il giorno, prima serata alle 21, adulti dopo le 22:30
-  const AZ=["az"],AZA=["aza","az"];let t=420;
-  const pf=takeIf(AZ,()=>true,1260,1410);t=fill(AZ,t,1260);t=Math.max(t,1260);if(pf)t=put(pf,t,"","Prima serata Azione");
-  t=Math.max(t,1350);const ss=takeIf(["aza"],()=>true,t,1560);if(ss)t=put(ss,t,"","Seconda serata · VM 14");
-  t=fill(AZA,t,1620);const day=aired.slice();let g=0;
-  while(1860-t>=20&&day.length&&g++<40){const k=day.findIndex(m=>t+m.dur/60<=1860&&!out.some(x=>x.vid===m.vid&&t-x.t<240));if(k<0)break;const r=day.splice(k,1)[0];t=put(r,t,"Replica · ")}
-  if(1860-t>=10)out.push({t,title:"Notte su JH Azione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:0});
-  return out}
+ if(ch==="azione"){ // JH Azione: film a rotazione continua, uno dopo l'altro 24 ore su 24 (gli «Adulti» solo tra le 22:30 e le 07:00)
+  const R=Q.azr||[];let t=Q.__carry!=null?Math.max(420,Q.__carry):420;const END=1860;let g=0;
+  const ok=(e,strict)=>{const it=cur(e);if(it.tipo==="adulti"&&(t<ADULT_FROM||t>=END))return false;if(strict&&out.some(x=>x.vid===it.vid&&t-x.t<360))return false;return true};
+  while(t<END&&g++<200){let k=R.findIndex(e=>ok(e,true));if(k<0)k=R.findIndex(e=>ok(e,false)&&!(out.length&&out[out.length-1].vid===cur(e).vid));if(k<0)break;
+   const e=R.splice(k,1)[0];R.push(e);const it=cur(e);if(e.eps)e.i++;out.push({t,title:it.title,sub:it.sub,vid:it.vid,list:"",dur:it.dur});aired.push(it);t=Math.ceil(t+it.dur/60)}
+  if(t<END){out.push({t,title:"JH Azione · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(END-t)*60});t=END}
+  Q.__carry=t-1440;return out}
  const xmas=seasonX?"natale":seasonE?"pasqua":null;
  let t=420;
  if(wd===6){ // sabato: solo nerd e fantasy
@@ -930,7 +929,7 @@ function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])r
   const m=it.title.match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?|episodio|puntata)\s*(\d+)/i);
   if(m){const key=qn+"|"+m[1].trim().toLowerCase();if(!SER[key]){SER[key]={id:"s:"+key,eps:[],i:0};(Q[qn]=Q[qn]||[]).push(SER[key])}SER[key].eps.push(Object.assign({},it,{ep:+m[2]}))}
   else (Q[qn]=Q[qn]||[]).push(it)}
- if(ch==="azione"){const az=[],aza=[];for(const qn in Q)if(!["natale","pasqua","ragazzi e giovani","fede"].includes(qn))Q[qn].forEach(e=>{const it=e.eps?e.eps[0]:e;if(!ACT.test(it.gen||""))return;if(it.dur<3000)return;(it.tipo==="adulti"?aza:az).push(e)});for(const k in Q)delete Q[k];Q.az=az;Q.aza=aza}
+ if(ch==="azione"){const az=[],aza=[];for(const qn in Q)if(!["natale","pasqua","ragazzi e giovani","fede"].includes(qn))Q[qn].forEach(e=>{const it=e.eps?e.eps[0]:e;if(!ACT.test(it.gen||""))return;if(it.dur<3000)return;(it.tipo==="adulti"?aza:az).push(e)});for(const k in Q)delete Q[k];const azr=[];const n=Math.max(az.length,aza.length);for(let i=0;i<n;i++){if(az[i])azr.push(az[i]);if(aza[i])azr.push(aza[i])}Q.azr=azr}
  Object.values(SER).forEach(s=>s.eps.sort((a,b)=>a.ep-b.ep||(/seconda/i.test(a.title)?1:-1)));
  const target=new Date(d.getFullYear(),d.getMonth(),d.getDate());let cur=new Date(start),res=null,n=0;
  while(cur<=target&&n++<4000){const kk=ch+"|"+dkey(cur);const plan=planDay(cur,Q,ch);if(!AUTO_CACHE[kk])AUTO_CACHE[kk]=plan;res=AUTO_CACHE[kk];cur.setDate(cur.getDate()+1)}
