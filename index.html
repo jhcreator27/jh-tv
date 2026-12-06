@@ -367,7 +367,16 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
   </aside>
 </div></section>
 
-<section class="band homev2" id="home" aria-label="Da guardare su JH TV"><div class="wrap"><div id="rows"><div class="rowsph">Caricamento dei programmi…</div></div></div></section>
+<section class="band homev2" id="home" aria-label="Da guardare su JH TV"><div class="wrap">
+<div class="hx" id="hx">
+ <div class="hxtop"><div><span class="hxday" id="hxday"></span><h2 id="hxhi">Ciao!</h2></div>
+  <div class="hxtime" role="group" aria-label="Quanto tempo hai?"><span>Quanto tempo hai?</span><button type="button" data-tm="s">15 min</button><button type="button" data-tm="m">30 min</button><button type="button" data-tm="l">1 ora</button><button type="button" data-tm="f">Un film</button></div></div>
+ <article class="hxtn" id="hxtn" hidden aria-labelledby="hxtnT"><div class="hxbg" id="hxbg"></div><div class="hxin"><span class="hxk" id="hxtnK">Stasera</span><h3 id="hxtnT"></h3><p id="hxtnS"></p><div class="hxmeta" id="hxtnM"></div>
+  <div class="hxbtns"><button type="button" class="cta" id="hxGo">▶&nbsp; Guarda</button><button type="button" class="ghost" id="hxRem" aria-pressed="false">🔔 Ricordamelo</button><button type="button" class="ghost" id="hxAdd" aria-pressed="false">＋ La mia lista</button></div></div></article>
+ <div id="hxpick"></div>
+</div>
+<nav class="hxjump" id="hxjump" aria-label="Vai alla sezione"></nav>
+<div id="rows"><div class="rowsph">Caricamento dei programmi…</div></div></div></section>
 
 <style>
 .pal{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
@@ -541,7 +550,7 @@ footer b{color:var(--ink)}
   <div id="odrepv" hidden><div class="odchips" id="rpdays" role="tablist" aria-label="Giorni"></div><div id="rplist" class="rplist"></div></div>
 </div></section>
 <div class="odm" id="odm" role="dialog" aria-modal="true" aria-labelledby="odt"><div class="odbox">
-  <div class="odhd"><div><b id="odt"></b><small id="ods"></small></div><button id="odx" aria-label="Chiudi">✕ Chiudi</button></div>
+  <div class="odhd"><div><b id="odt"></b><small id="ods"></small></div><div class="odhb"><button id="odadd" type="button" aria-pressed="false">＋ La mia lista</button><button id="odx" aria-label="Chiudi">✕ Chiudi</button></div></div>
   <div class="odv"><div id="odp"></div></div>
   <div class="odctl" id="odctl" aria-label="Controlli del player JH TV">
     <div class="odtl"><span id="odcur">0:00</span><div class="odtr" id="odtr" role="slider" tabindex="0" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="odbf" id="odbf"></i><i class="odpl" id="odpl"></i><b class="odkn" id="odkn"></b><em class="odtip" id="odtip">0:00</em></div><span id="oddur">0:00</span></div>
@@ -1244,7 +1253,7 @@ const odUI=(()=>{const $=id=>document.getElementById(id);let A=null,T=null,drag=
  document.addEventListener("keydown",e=>{if(!document.getElementById("odm").classList.contains("on")||!A)return;if(/input|textarea|select/i.test((e.target.tagName||""))&&e.target.id!=="odvl")return;
   const k=e.key.toLowerCase();if(k===" "||k==="k"){if(e.target.tagName==="BUTTON")return;e.preventDefault();act.pp()}else if(k==="j"){act.sk(-10)}else if(k==="l"){act.sk(10)}else if(k==="m"){act.mu()}else if(k==="f"){act.fs()}else if(k==="c"){act.cc()}});
  return{attach,detach,reset,state,error}})();
-function odOpen(vid,fb){document.getElementById("oeps").hidden=true;const it=(LIB||[]).find(x=>x.vid===vid)||(fb?Object.assign({vid},fb):null);if(!it)return;odCur=it;
+function odOpen(vid,fb){document.getElementById("oeps").hidden=true;const it=(LIB||[]).find(x=>x.vid===vid)||(fb?Object.assign({vid},fb):null);if(!it)return;odCur=it;try{const o=document.getElementById("odadd");const x=myList().includes(vid);o.hidden=!LIB||!LIB.some(z=>z.vid===vid);o.setAttribute("aria-pressed",x);o.textContent=x?"✓ Nella lista":"＋ La mia lista"}catch(e){}
  odWasLive=playing&&(mode==="prog"||mode==="intro");try{if(player&&player.pauseVideo)player.pauseVideo()}catch(e){}tv.querySelectorAll("video").forEach(v=>{try{v.pause()}catch(e){}});
  document.getElementById("odt").textContent=String(it.title).replace(/^🎄\s*(Natale su JH TV · )?/,"");document.getElementById("ods").textContent=it.sub||"";
  document.getElementById("odyt").href="https://www.youtube.com/watch?v="+vid;
@@ -1623,18 +1632,93 @@ let rowsSig="";
 function railHTML(id,title,sub,cards,cat){if(!cards.length)return"";return`<div class="rail" data-rail="${id}"><div class="rh"><div><h3>${title}</h3>${sub?`<small>${esc(sub)}</small>`:""}</div>${cat!=null?`<button class="rmore" data-cat="${esc(cat)}">Vedi tutti ›</button>`:""}</div><div class="rwrap"><button class="rar l" data-sc="-1" aria-label="Indietro" tabindex="-1">‹</button><div class="rtrack">${cards.join("")}</div><button class="rar r" data-sc="1" aria-label="Avanti" tabindex="-1">›</button></div></div>`}
 function renderRows(){const box=document.getElementById("rows");if(!box||!LIB||!LIB.length)return;const p=odProg();const xmas=isXmasDay(new Date());
  const s=slot();const today=PAL&&PAL.length?PAL:[];
- const sig=JSON.stringify([LIB.length,LIBSIG.length,Object.keys(p).length,today.length,s.i,xmas]);if(sig===rowsSig)return;rowsSig=sig;
+ const sig=JSON.stringify([LIB.length,LIBSIG.length,Object.keys(p).length,today.length,s.i,xmas,myList().join()]);if(sig===rowsSig)return;rowsSig=sig;
  let h="";
  const cont=LIB.filter(it=>p[it.vid]).sort((a,b)=>p[b.vid].at-p[a.vid].at).slice(0,12);
  h+=railHTML("cont","Continua a guardare","Riprendi da dove eri rimasto",cont.map(it=>odCard(it,p)),null);
  const oggi=today.map((q,j)=>({q,j})).filter(o=>o.q[3]&&o.j>=s.i&&(!o.q[7]||o.j===s.i)).slice(0,14).map(o=>{const q=o.q;const live=o.j===s.i&&!s.gap;
   const it={vid:q[3],title:q[1],sub:q[2],dur:q[6]||0};const c=odCard(it,p,live?"● IN ONDA":"Alle "+hhmm(Math.floor(((q[5]%1440)+1440)%1440)));return live?c.replace('class="odc"','class="odc live" data-golive="1"'):c});
+ const ml=myList().map(v=>LIB.find(it=>it.vid===v)).filter(Boolean);
+ h+=railHTML("mia","La mia lista","I programmi che hai salvato",ml.map(it=>odCard(it,p)),null);
  h+=railHTML("oggi","Oggi su "+CHS[CH].name,"Il palinsesto di oggi, da guardare subito",oggi,null);
+ const ft=forYou(p);if(ft)h+=railHTML("perte","Scelti per te",ft.why,ft.L.map(it=>odCard(it,p)),null);
  const nov=LIB.slice().reverse().filter(it=>xmas||odCatOf(it)!=="natale").slice(0,14);
  h+=railHTML("nov","Novità","Gli ultimi arrivati su JH TV",nov.map(it=>odCard(it,p)),"");
  if(xmas){const n=LIB.filter(it=>odCatOf(it)==="natale");h+=railHTML("natale","🎄 Speciale Natale","Fino al 6 gennaio",n.map(it=>odCard(it,p,"Natale")),"natale")}
  ROWS.forEach(([c,t,sub])=>{const L=LIB.filter(it=>odCatOf(it)===c).slice().reverse().slice(0,20);h+=railHTML(c,t,sub,L.map(it=>odCard(it,p)),c)});
- box.innerHTML=h;box.querySelectorAll(".rtrack").forEach(railArrows)}
+ const br=LIB.filter(it=>it.on!==false&&it.dur>0&&it.dur<=2700&&odCatOf(it)!=="natale"&&it.tipo!=="adulti").slice().reverse().slice(0,16);
+ h+=railHTML("brevi","Brevi","Meno di 45 minuti, per una pausa",br.map(it=>odCard(it,p)),null);
+ box.innerHTML=h;box.querySelectorAll(".rtrack").forEach(railArrows);hxJump()}
+
+/* ===== Home v3: saluto, "Quanto tempo hai?", Stasera, La mia lista, Scelti per te ===== */
+const myList=()=>{try{return JSON.parse(localStorage.getItem("jh_mylist")||"[]")}catch(e){return[]}};
+function myToggle(vid){const L=myList();const i=L.indexOf(vid);if(i>=0)L.splice(i,1);else L.unshift(vid);try{localStorage.setItem("jh_mylist",JSON.stringify(L.slice(0,60)))}catch(e){}
+ try{toast(i>=0?"Tolto dalla tua lista":"Aggiunto alla tua lista")}catch(e){}rowsSig="";renderRows();hxSync();return i<0}
+function forYou(p){const seen=Object.keys(p);if(!seen.length||!LIB)return null;const cnt={},gen={};
+ seen.forEach(v=>{const it=LIB.find(x=>x.vid===v);if(!it)return;const c=odCatOf(it);cnt[c]=(cnt[c]||0)+1;if(it.gen)gen[it.gen]=(gen[it.gen]||0)+1});
+ const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(!top)return null;const tg=Object.keys(gen).sort((a,b)=>gen[b]-gen[a])[0];
+ const mine=new Set(seen.concat(myList()));const L=LIB.filter(it=>!mine.has(it.vid)&&it.vid&&odCatOf(it)!=="natale"&&(odCatOf(it)===top||(tg&&it.gen===tg)))
+  .sort((a,b)=>((tg&&b.gen===tg)?1:0)-((tg&&a.gen===tg)?1:0)).slice(0,16);
+ if(L.length<3)return null;return{L,why:"Perché guardi spesso "+(tg||odLabel(top))}}
+const DAYS=["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"],MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+let hxCur=null;
+function tonight(){try{const n=new Date(),m=n.getHours()*60+n.getMinutes();
+ const pick=(L,from)=>L.find(q=>q[3]&&!q[7]&&q[5]>=1200&&q[5]<1380&&q[6]>=3000&&q[5]+q[6]/60>from);
+ let q=pick(buildToday(null,CH),m),day=0;if(!q){const t=new Date();t.setDate(t.getDate()+1);q=pick(buildToday(t,CH),-1);day=1}
+ if(!q)return null;const d=new Date();d.setDate(d.getDate()+day);d.setHours(0,0,0,0);const at=d.getTime()+q[5]*60000;
+ const it=(LIB||[]).find(x=>x.vid===q[3])||{vid:q[3],title:q[1],sub:q[2],dur:q[6]};
+ const th=CH==="jhtv"?(d.getDay()===0?"Il film della domenica":(THEMES[d.getDay()]||[""])[0]):"Prima serata d'azione";
+ return{q,it,day,at,live:!day&&q[5]<=m,th}}catch(e){return null}}
+function hxSync(){if(!hxCur)return;const v=hxCur.it.vid;const a=document.getElementById("hxAdd"),r=document.getElementById("hxRem");
+ const inL=myList().includes(v);a.setAttribute("aria-pressed",inL);a.textContent=inL?"✓ Nella tua lista":"＋ La mia lista";
+ const rm=remGet();const on=rm&&rm.vid===v&&rm.at===hxCur.at;r.setAttribute("aria-pressed",!!on);r.textContent=on?"🔔 Ti avviso io":"🔔 Ricordamelo";r.hidden=hxCur.live;
+ const o=document.getElementById("odadd");if(o&&odCur){const x=myList().includes(odCur.vid);o.setAttribute("aria-pressed",x);o.textContent=x?"✓ Nella lista":"＋ La mia lista"}}
+const remGet=()=>{try{return JSON.parse(localStorage.getItem("jh_rem")||"null")}catch(e){return null}};
+function renderHx(){const n=new Date(),h=n.getHours();
+ document.getElementById("hxhi").textContent=(h<6?"Buonanotte":h<13?"Buongiorno":h<18?"Buon pomeriggio":"Buonasera")+" 👋";
+ document.getElementById("hxday").textContent=DAYS[n.getDay()]+" "+n.getDate()+" "+MESI[n.getMonth()]+" · "+(CHS[CH]||{name:"JH TV"}).name;
+ if(!LIB||!LIB.length)return;const T=tonight();const box=document.getElementById("hxtn");if(!T){box.hidden=true;return}hxCur=T;box.hidden=false;
+ const st=hhmm(((T.q[5]%1440)+1440)%1440);
+ document.getElementById("hxtnK").textContent=T.live?"● In onda ora · "+T.th:(T.day?"Domani sera":"Stasera")+" alle "+st+" · "+T.th;
+ box.classList.toggle("live",T.live);
+ document.getElementById("hxtnT").textContent=String(T.it.title||T.q[1]).replace(/^🎄\s*/,"");
+ document.getElementById("hxtnS").textContent=T.it.sub||T.q[2]||"";
+ document.getElementById("hxtnM").innerHTML=[T.it.gen,odFmt(T.q[6]),T.it.tipo==="adulti"?"VM14":""].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("");
+ document.getElementById("hxbg").style.backgroundImage=`url(https://i.ytimg.com/vi/${T.it.vid}/hqdefault.jpg)`;
+ document.getElementById("hxGo").innerHTML=T.live?"▶&nbsp; Guarda in diretta":"▶&nbsp; Guarda subito";hxSync()}
+document.getElementById("hxGo").addEventListener("click",()=>{if(!hxCur)return;if(hxCur.live){toLive();if(!playing&&typeof start==="function")start()}else odOpen(hxCur.it.vid)});
+document.getElementById("hxAdd").addEventListener("click",()=>{if(hxCur)myToggle(hxCur.it.vid)});
+document.getElementById("hxRem").addEventListener("click",()=>{if(!hxCur)return;const rm=remGet();
+ if(rm&&rm.vid===hxCur.it.vid&&rm.at===hxCur.at){localStorage.removeItem("jh_rem");toast("Promemoria tolto")}
+ else{try{localStorage.setItem("jh_rem",JSON.stringify({vid:hxCur.it.vid,at:hxCur.at,t:hxCur.it.title}))}catch(e){}
+  try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}
+  toast("Ti avviso 5 minuti prima, se JH TV è aperta")}hxSync()});
+function remCheck(){const rm=remGet();if(!rm)return;const d=rm.at-Date.now();
+ if(d<-30*60000){localStorage.removeItem("jh_rem");return}
+ if(d<=5*60000&&!rm.done){rm.done=1;try{localStorage.setItem("jh_rem",JSON.stringify(rm))}catch(e){}
+  const msg=(d>0?"Tra "+Math.max(1,Math.round(d/60000))+" min":"Sta iniziando")+": "+String(rm.t).replace(/^🎄\s*/,"");
+  try{if("Notification"in window&&Notification.permission==="granted"&&document.hidden)new Notification("JH TV",{body:msg,icon:"logo-bug.png"})}catch(e){}
+  const b=document.createElement("div");b.className="hxalert";b.setAttribute("role","alert");b.innerHTML=`<span>🔔 ${esc(msg)}</span><button type="button">Guarda in diretta</button><button type="button" aria-label="Chiudi">✕</button>`;
+  document.body.appendChild(b);const bs=b.querySelectorAll("button");bs[0].onclick=()=>{b.remove();toLive();if(!playing&&typeof start==="function")start()};bs[1].onclick=()=>b.remove();setTimeout(()=>b.remove(),120000)}}
+setInterval(remCheck,20000);setTimeout(remCheck,3000);
+setInterval(renderHx,30000);setTimeout(renderHx,1300);setTimeout(renderHx,3500);
+/* Quanto tempo hai? */
+const TM={s:["15 minuti",0,1200],m:["30 minuti",1200,2700],l:["un'ora",2700,4500],f:["un film",4500,1e6]};let tmSel="";
+function renderPick(){const box=document.getElementById("hxpick");document.querySelectorAll("[data-tm]").forEach(b=>{const on=b.dataset.tm===tmSel;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+ if(!tmSel||!LIB){box.innerHTML="";return}const [lab,a,b]=TM[tmSel];const p=odProg();const xmas=isXmasDay(new Date());const day=new Date().toDateString();
+ const hash=v=>{let h=0;for(const c of v+day)h=(h*31+c.charCodeAt(0))|0;return h};
+ const L=LIB.filter(it=>it.vid&&it.dur>a&&it.dur<=b&&(xmas||odCatOf(it)!=="natale")&&!(it.tipo==="adulti"&&new Date().getHours()>=6&&new Date().getHours()<22)).sort((x,y)=>(p[x.vid]?1:0)-(p[y.vid]?1:0)||hash(x.vid)-hash(y.vid)).slice(0,16);
+ box.innerHTML=L.length?railHTML("pick","Perfetti per "+lab,L.length+" programmi della durata giusta · scelti per oggi",L.map(it=>odCard(it,p)),null):`<p class="hxnone">Nessun programma di questa durata per ora.</p>`;
+ box.querySelectorAll(".rtrack").forEach(railArrows)}
+document.querySelector(".hxtime").addEventListener("click",e=>{const b=e.target.closest("[data-tm]");if(!b)return;tmSel=tmSel===b.dataset.tm?"":b.dataset.tm;renderPick();if(tmSel)document.getElementById("hxpick").scrollIntoView({behavior:"smooth",block:"nearest"})});
+document.getElementById("hxpick").addEventListener("click",e=>{const a=e.target.closest("[data-sc]");if(a){const t=a.parentElement.querySelector(".rtrack");t.scrollBy({left:a.dataset.sc*t.clientWidth*.85,behavior:"smooth"});return}const b=e.target.closest("[data-od]");if(b)odOpen(b.dataset.od)});
+/* Barra "Vai a" */
+function hdrH(){const h=document.querySelector('header#top');if(h)document.documentElement.style.setProperty('--hdrh',h.offsetHeight+'px')}addEventListener('resize',hdrH);setTimeout(hdrH,500);
+function hxJump(){hdrH();const n=document.getElementById("hxjump");const R=[...document.querySelectorAll("#rows .rail")];
+ n.innerHTML=R.map(r=>`<button type="button" data-jump="${r.dataset.rail}">${esc(r.querySelector("h3").textContent)}</button>`).join("")}
+document.getElementById("hxjump").addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(!b)return;const r=document.querySelector(`#rows .rail[data-rail="${b.dataset.jump}"]`);if(!r)return;
+ const hh=(document.querySelector('header#top')||{}).offsetHeight||64;const y=r.getBoundingClientRect().top+scrollY-hh-62;scrollTo({top:y,behavior:"smooth"});b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));try{b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}});
+document.getElementById("odadd").addEventListener("click",()=>{if(odCur)myToggle(odCur.vid)});
 function railArrows(t){const w=t.parentElement;const f=()=>{w.classList.toggle("atstart",t.scrollLeft<8);w.classList.toggle("atend",t.scrollLeft+t.clientWidth>=t.scrollWidth-8)};t.addEventListener("scroll",f,{passive:true});f()}
 document.getElementById("rows").addEventListener("click",e=>{
  const a=e.target.closest("[data-sc]");if(a){const t=a.parentElement.querySelector(".rtrack");t.scrollBy({left:a.dataset.sc*t.clientWidth*.85,behavior:"smooth"});return}
@@ -2236,6 +2320,44 @@ a.cn:hover{border-color:var(--or)}
 .cwork a{padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}.cwork a:hover{border-color:var(--or)}.cwork b{display:block;font-size:15px}.cwork small{color:var(--mute);font-size:13px}
 @media(max-width:1000px){.chero,.cchs{grid-template-columns:1fr}.cnet{grid-template-columns:1fr 1fr}.cwork{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.cnet{grid-template-columns:1fr}.cman{padding:20px 18px 16px 48px}.cman .q{font-size:48px;left:12px}}
+/* Home v3 */
+.hx{margin:4px 0 clamp(22px,3vw,34px)}
+.hxtop{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin-bottom:16px}
+.hxday{display:block;color:var(--mute);font-size:13px;font-weight:600;letter-spacing:.02em}
+.hxtop h2{font-size:clamp(24px,3vw,34px);margin:2px 0 0}
+.hxtime{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hxtime span{color:var(--mute);font-size:13px;font-weight:600;margin-right:2px}
+.hxtime button,.hxjump button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid light-dark(rgba(0,0,0,.14),rgba(255,255,255,.14));background:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.06));color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
+.hxtime button:hover,.hxjump button:hover{border-color:var(--or)}
+.hxtime button.on,.hxjump button.on{background:var(--or);border-color:var(--or);color:#1b0d00}
+.hxtn{position:relative;overflow:hidden;border-radius:22px;min-height:clamp(220px,26vw,320px);display:flex;align-items:flex-end;margin-bottom:18px;background:#111;isolation:isolate}
+.hxbg{position:absolute;inset:0;background:center/cover no-repeat;z-index:-2;transform:scale(1.04)}
+.hxtn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 42%,rgba(0,0,0,.15) 100%),linear-gradient(0deg,rgba(0,0,0,.6),transparent 60%)}
+.hxin{padding:clamp(18px,3vw,34px);max-width:640px;color:#fff}
+.hxk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--or)}
+.hxtn.live .hxk{color:#ff4d4d}
+.hxin h3{font-size:clamp(24px,3.2vw,40px);line-height:1.08;margin:8px 0 6px}
+.hxin p{margin:0;opacity:.85;font-size:15px}
+.hxmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.hxmeta span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14)}
+.hxbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hxbtns button{min-height:46px;padding:0 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:0}
+.hxbtns .cta{background:var(--or);color:#1b0d00}
+.hxbtns .ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.hxbtns .ghost[aria-pressed="true"]{background:rgba(253,111,1,.18);border-color:var(--or)}
+#hxpick .rail{margin-bottom:18px}.hxnone{color:var(--mute)}
+.hxjump{position:sticky;top:var(--hdrh,64px);z-index:20;display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin:0 calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);background:linear-gradient(var(--bg,#0b0b0b) 70%,transparent)}
+.hxjump::-webkit-scrollbar{display:none}
+.hxjump button{min-height:36px;font-size:13px;flex:none}
+.odhb{display:flex;gap:8px;align-items:center}
+#odadd{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#odadd[aria-pressed="true"]{border-color:var(--or);color:var(--or)}
+.hxalert{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));z-index:450;display:flex;align-items:center;gap:10px;background:#0b0b0b;color:#fff;border:1px solid var(--or);border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 14px 40px rgba(0,0,0,.6);max-width:calc(100vw - 24px);font-weight:600}
+.hxalert button{min-height:40px;border-radius:999px;border:0;padding:0 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--or);color:#1b0d00}
+.hxalert button+button{background:none;color:#fff;padding:0 8px}
+@media(max-width:760px){.hxtime{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px)}.hxtime::-webkit-scrollbar{display:none}.hxtime span{display:none}
+ .hxtn{min-height:0;border-radius:18px}.hxtn::before{background:linear-gradient(0deg,rgba(0,0,0,.95) 20%,rgba(0,0,0,.55) 70%,rgba(0,0,0,.2))}.hxin{padding:150px 16px 16px}
+ .hxbtns button{flex:1 1 auto;min-height:48px;padding:0 14px}.hxbtns .cta{flex-basis:100%}#odadd{padding:0 10px;font-size:13px}}
+html.tvmode .hxjump{position:static}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
