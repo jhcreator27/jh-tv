@@ -1066,14 +1066,15 @@ const odSave=(id,t,d)=>{try{const p=odProg();if(d&&t/d>0.95)delete p[id];else p[
 const odFmt=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+" h "+String(m).padStart(2,"0"):m+" min"};
 function odCard(it,p,lab){const pr=p[it.vid];const pct=pr&&pr.d?Math.min(100,pr.t/pr.d*100):0;
  return`<button class="odc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><span class="cat">${esc(lab||odLabel(odCatOf(it)))}</span><span class="du">${esc(odFmt(it.dur))}</span>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</div><b>${esc(it.title.replace(/^🎄\s*/,""))}</b><small>${esc(it.sub||"JH TV")}</small></button>`}
+let odShow=12,odKeyPrev="";
 function renderOD(){const box=document.getElementById("odlist");if(!LIB){return}
- const q=document.getElementById("odq").value.trim().toLowerCase(),p=odProg();
+ const q=document.getElementById("odq").value.trim().toLowerCase(),p=odProg();if(odKeyPrev!==odCat+"|"+q){odKeyPrev=odCat+"|"+q;odShow=12}const lim=matchMedia("(max-width:760px)").matches?odShow:1e9;
  const all=LIB.filter(it=>!(odCatOf(it)==="natale"&&!isXmasDay(new Date())&&odCat!=="natale"));
  let L=all.filter(it=>(!odCat||odCatOf(it)===odCat)&&(!q||(it.title+" "+it.sub).toLowerCase().includes(q)));
  const cont=all.filter(it=>p[it.vid]).sort((a,b)=>p[b.vid].at-p[a.vid].at).slice(0,8);
  let html="";if(cont.length&&!q&&!odCat)html+=`<div class="odrow"><h3>Continua a guardare</h3><div class="odgrid">${cont.map(it=>odCard(it,p)).join("")}</div></div>`;
- html+=L.length?`<div class="odrow">${!q&&!odCat&&cont.length?"<h3>Tutto il catalogo</h3>":""}<div class="odgrid">${L.map(it=>odCard(it,p)).join("")}</div></div>`:`<div class="odempty glass">Nessun programma trovato${q?" per «"+esc(q)+"»":""}.</div>`;
- box.innerHTML=html;
+ html+=L.length?`<div class="odrow">${!q&&!odCat&&cont.length?"<h3>Tutto il catalogo</h3>":""}<div class="odgrid">${L.slice(0,lim).map(it=>odCard(it,p)).join("")}</div>${L.length>lim?`<button class="odmore" type="button" data-odmore="1">Mostra altri ${Math.min(12,L.length-lim)} di ${L.length-lim} ›</button>`:""}</div>`:`<div class="odempty glass">Nessun programma trovato${q?" per «"+esc(q)+"»":""}.</div>`;
+ box.innerHTML=html;const mb=box.querySelector("[data-odmore]");if(mb)mb.onclick=()=>{odShow+=12;renderOD()};
  document.getElementById("odchips").innerHTML=OD_CATS.filter(c=>!c[0]||all.some(it=>odCatOf(it)===c[0])).map(c=>`<button role="tab" aria-selected="${c[0]===odCat}" class="${c[0]===odCat?"on":""}" data-odc="${c[0]}">${c[1]}</button>`).join("")}
 document.getElementById("odq").addEventListener("input",renderOD);
 document.getElementById("odchips").addEventListener("click",e=>{const b=e.target.closest("[data-odc]");if(b){odCat=b.dataset.odc;renderOD()}});
@@ -1312,7 +1313,7 @@ new MutationObserver(()=>{if(document.body.classList.contains("watching"))setTim
 let playing=false,mode="off",intro=false,curKey="",player=null,lock=null,muted=true;
 const muteB=document.getElementById("mute"),nowsub=document.getElementById("nowsub"),pbar=document.getElementById("pbar");
 const sndBtn=()=>muted?`<button class="snd" data-snd="1">🔊 Attiva audio</button>`:"";
-const mini=`<button class="mbtn mup" data-up="1" aria-label="Torna al player">↑</button><button class="mbtn mx" data-x="1" aria-label="Chiudi">✕</button>`;
+const mini=`<button class="mbtn mup" data-up="1" aria-label="Torna al player">↑</button><button class="mbtn msl" data-slim="1" aria-label="Riduci a barra">‒</button><button class="mbtn mx" data-x="1" aria-label="Chiudi">✕</button>`;
 async function wake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
 let apiP=null;const ytApi=()=>apiP||(apiP=new Promise(res=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=res;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}));
 function killPlayer(){try{player&&player.destroy()}catch(e){}player=null}
@@ -1464,7 +1465,7 @@ tv.addEventListener("click",e=>{
  if(e.target.closest("[data-cc]")){setA11y("cc",!A11Y.cc);return}
  if(e.target.closest("[data-gall]")){closeGuide();const go=()=>document.getElementById("jhtv").scrollIntoView({behavior:"smooth",block:"start"});if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);setTimeout(go,350)}else{document.body.classList.remove("watching");go()}return}
  if(e.target.closest(".tvg")){guideTimer();return}
- if(e.target.closest("[data-snd]"))setMute(false);else if(e.target.closest("[data-skip]")){skipFn&&skipFn()}else if(e.target.closest("[data-go]")){setMute(false);start()}else if(e.target.closest("[data-x]"))poster();else if(e.target.closest("[data-up]"))box.scrollIntoView({behavior:"smooth",block:"center"})});
+ if(e.target.closest("[data-snd]"))setMute(false);else if(e.target.closest("[data-skip]")){skipFn&&skipFn()}else if(e.target.closest("[data-go]")){setMute(false);start()}else if(e.target.closest("[data-slim]"))goSlim();else if(e.target.closest("[data-unslim]"))unSlim();else if(e.target.closest("[data-x]"))poster();else if(e.target.closest("[data-up]"))box.scrollIntoView({behavior:"smooth",block:"center"})});
 fsb.addEventListener("click",async()=>{
  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
  if(!playing)start();setMini(false);
@@ -1473,7 +1474,11 @@ fsb.addEventListener("click",async()=>{
  else hint.textContent="Su iPhone usa il tasto ⛶ dentro il player per lo schermo intero."});
 const fsch=()=>fsb.classList.toggle("on",!!(document.fullscreenElement||document.webkitFullscreenElement));
 document.addEventListener("fullscreenchange",fsch);document.addEventListener("webkitfullscreenchange",fsch);
-const scr=document.querySelector(".screen");function setMini(on){tv.classList.toggle("mini",on);scr.classList.toggle("hasmini",on)}
+const scr=document.querySelector(".screen");let slimPaused=false;function setMini(on){tv.classList.toggle("mini",on);scr.classList.toggle("hasmini",on);if(!on&&tv.classList.contains("slim"))unSlim()}
+function goSlim(){if(!tv.classList.contains("mini"))return;try{if(player&&player.pauseVideo){player.pauseVideo();slimPaused=true}const v=tv.querySelector("video");if(v){v.pause();slimPaused=true}}catch(e){}
+ tv.classList.add("slim");let b=tv.querySelector(".slimbar");if(!b){tv.insertAdjacentHTML("beforeend",'<div class="slimbar"><button class="slp" data-unslim="1" aria-label="Riprendi la visione">▶</button><div><small>In pausa · JH TV</small><b></b></div><button class="slup" data-up="1" aria-label="Torna al player">↑</button></div>');b=tv.querySelector(".slimbar")}
+ const t=tv.querySelector(".ptxt b");b.querySelector("b").textContent=t?t.textContent:"JH TV"}
+function unSlim(){tv.classList.remove("slim");if(slimPaused){slimPaused=false;try{if(player&&player.playVideo)player.playVideo();const v=tv.querySelector("video");if(v)v.play().catch(()=>{})}catch(e){}}}
 const land=()=>matchMedia("(max-width:960px) and (orientation:landscape) and (max-height:520px)").matches;
 const io=new IntersectionObserver(([en])=>setMini(playing&&!en.isIntersecting&&!document.fullscreenElement&&!land()),{threshold:.25});io.observe(box);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&playing){wake(true);if(slot().key!==curKey&&mode!=="intro")transition()}});
@@ -1820,6 +1825,43 @@ html.still .ctt{animation:none;white-space:normal;display:block;max-height:2.8em
 .pshow{margin-top:28px}
 @media(max-width:1000px){.phero,.pwrap{grid-template-columns:1fr}.pfmts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.pstepsnav li{font-size:0;flex:none}.pstepsnav li.on{font-size:13px;flex:1}.pprev img{width:110px}.psum img{display:none}}
+
+/* ===== Ottimizzazione per telefono ===== */
+html,body{overflow-x:hidden;overflow-x:clip}
+.wrap,.odcatv,#ondemand .wrap>*{min-width:0;max-width:100%}
+button,a,[role=tab],label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ctypes label,.pfmts label{position:relative}.ctypes input,.pfmts input{width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;left:0;top:0;border:0}
+.odmore{display:block;width:100%;min-height:48px;margin:14px 0 0;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Inter,sans-serif;cursor:pointer}
+@media(max-width:760px){
+ input,select,textarea{font-size:16px!important}
+ footer a,.lg a,.rights a{display:inline-flex;align-items:center;min-height:40px;padding:0 4px}
+ .ck input[type=checkbox]{width:24px;height:24px;flex:none}
+ .ck{min-height:44px;align-items:flex-start}
+ .tv.yt .snd{top:calc((var(--top) - 30px)/2)!important;bottom:auto!important;left:auto!important;right:58px!important;transform:none!important;min-height:30px!important;height:30px;padding:0 10px!important;font-size:12px!important;box-shadow:none!important;z-index:9}
+ .tv.yt .tfas{display:none}
+ .tv.yt .lbadge{min-height:36px}.tv.yt .pill{min-width:40px;min-height:40px!important;justify-content:center}
+ .ctb{min-height:36px}.egoto{min-height:40px}
+ .band{scroll-margin-top:64px}
+ .epgh .days{width:100%}
+ .rh{margin-bottom:8px}.rmore{min-height:44px}
+ .oanext li{padding:8px 0}
+ .tv.mini .mbtn{width:40px;height:40px}
+ .tabbar button{min-height:54px}
+}
+@media(max-width:380px){.tabbar button{font-size:10px}.tv.yt .snd{right:50px!important}}
+
+/* mini player riducibile a barra sul telefono (il video si mette in pausa) */
+.tv .mbtn.msl,.tv .slimbar{display:none}
+@media(max-width:760px){
+ .tv.mini .mbtn.msl{display:grid;top:3px;right:52px;left:auto}
+ .tv.mini .mbtn.mup{right:auto}
+ .tv.mini.slim{height:64px!important;width:calc(100vw - 20px)!important;left:10px!important;right:10px!important;border-radius:16px!important;background:#16161b!important;border:1px solid rgba(255,255,255,.1)}
+ .tv.mini.slim>*:not(.slimbar){visibility:hidden!important}
+ .tv.mini.slim .slimbar{display:flex;align-items:center;gap:12px;position:absolute;inset:0;padding:0 10px;z-index:20;visibility:visible}
+ .slimbar .slp,.slimbar .slup{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--or);color:#0b0b0b;font-size:16px;font-weight:900}
+ .slimbar .slup{background:rgba(255,255,255,.1);color:#fff}
+ .slimbar div{flex:1;min-width:0}.slimbar small{display:block;font-size:11px;color:var(--or);font-weight:800;letter-spacing:.04em}.slimbar b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#fff}
+}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
