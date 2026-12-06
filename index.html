@@ -317,6 +317,7 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
       <button class="ib" id="fs" aria-label="Schermo intero (F)">⛶</button>
     </div>
     <div class="hint" id="hint" hidden></div>
+    <div class="cticker" id="cticker" hidden><span class="ctl">👋 Saluti in diretta</span><div class="ctm"><div class="ctt" id="ctt"></div></div><a class="ctb" href="#community" id="ctbtn">Manda il tuo</a></div>
     <div class="credit" id="credit">I diritti di video e film appartengono ai rispettivi canali.</div>
   </div>
   <aside class="onair" id="onair" aria-labelledby="oaT">
@@ -512,13 +513,24 @@ footer b{color:var(--ink)}
   <div class="oeps" id="oeps" hidden></div>
   <div class="odft"><span>I diritti di video e film appartengono ai rispettivi canali.</span><a id="odyt" href="#" target="_blank" rel="noopener">Apri su YouTube ↗</a></div>
 </div></div>
-<section class="band" id="community"><div class="wrap comm">
-  <div>
-    <h2>Community JH TV</h2>
-    <p>Lo spazio degli spettatori: saluta in diretta, proponi un'idea per il canale o racconta cosa ti è piaciuto. La redazione legge ogni messaggio prima di pubblicarlo.</p>
-    <form class="cform glass" id="cform" novalidate>
+<section class="band commv2" id="community"><div class="wrap">
+  <div class="cmh">
+    <div><span class="ekick">Community</span><h2>La Community di JH TV</h2><p>Saluta in diretta, proponi idee per il canale, commenta i programmi. Ogni messaggio viene letto dalla redazione prima di essere pubblicato.</p></div>
+    <div class="cstats"><div><b id="cst1">0</b><small>messaggi pubblicati</small></div><div><b id="cst2">0</b><small>saluti questa settimana</small></div><div class="cmod"><span>🛡</span><small>Moderata dalla redazione</small></div></div>
+  </div>
+  <div class="cq" id="cq" hidden><span class="ekick">Domanda della settimana</span><h3 id="cqt"></h3><button class="ea main" id="cqbtn" type="button">Rispondi</button></div>
+  <div class="comm">
+    <div class="ccol">
+    <form class="cform" id="cform" novalidate>
+      <h3>Scrivi alla redazione</h3>
+      <div class="ctypes" role="radiogroup" aria-label="Che cosa vuoi mandare?">
+        <label><input type="radio" name="ctipo" value="Saluto in diretta" checked><span>👋 Saluto in diretta</span></label>
+        <label><input type="radio" name="ctipo" value="Proposta per JH TV"><span>💡 Proposta</span></label>
+        <label><input type="radio" name="ctipo" value="Commento a un programma"><span>💬 Commento</span></label>
+        <label id="cqopt" hidden><input type="radio" name="ctipo" value="Risposta alla domanda"><span>❓ Rispondi alla domanda</span></label>
+      </div>
+      <p class="chelp" id="chelp">I saluti approvati passano anche nella striscia sotto la diretta.</p>
       <label>Il tuo nome o nickname<input id="cnome" maxlength="30" autocomplete="nickname" required placeholder="Es. Giulia da Palermo"></label>
-      <label>Che cosa vuoi mandare?<select id="ctipo"><option>Saluto in diretta</option><option>Proposta per JH TV</option><option>Commento a un programma</option></select></label>
       <label>Il tuo messaggio<textarea id="cmsg" maxlength="500" required placeholder="Scrivi qui…"></textarea><span class="cnt" id="ccnt">0/500</span></label>
       <label class="ck"><input type="checkbox" id="cok" required><span>Ho letto il regolamento e accetto che il mio messaggio, se approvato, venga pubblicato su JH TV con il nome che ho scelto.</span></label>
       <input id="chp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -532,11 +544,12 @@ footer b{color:var(--ink)}
       <li>Usa un nickname se preferisci non mostrare il tuo nome vero.</li>
       <li>JH TV può non pubblicare un messaggio, accorciarlo o toglierlo in qualsiasi momento.</li>
     </ul></details>
-  </div>
-  <div class="wall">
-    <h3>Dagli spettatori<select id="cfilt" aria-label="Filtra i messaggi"><option value="">Tutti</option><option>Saluto in diretta</option><option>Proposta per JH TV</option><option>Commento a un programma</option></select></h3>
-    <div id="cwall" class="wall"><div class="empty glass">Caricamento dei messaggi…</div></div>
-    <button class="more" id="cmore" type="button" hidden>Mostra altri messaggi</button>
+    </div>
+    <div class="wallcol">
+      <div class="cchips" id="cchips" role="tablist" aria-label="Filtra i messaggi"><button data-cf="" aria-selected="true">Tutti</button><button data-cf="Saluto in diretta">👋 Saluti</button><button data-cf="Proposta per JH TV">💡 Proposte</button><button data-cf="Commento a un programma">💬 Commenti</button><button data-cf="Risposta alla domanda" id="cqchip" hidden>❓ Risposte</button><button data-cf="rep">⭐ Con risposta di JH TV</button></div>
+      <div id="cwall" class="wall"><div class="empty glass">Caricamento dei messaggi…</div></div>
+      <button class="more" id="cmore" type="button" hidden>Mostra altri messaggi</button>
+    </div>
   </div>
 </div></section>
 <div class="msgpanel" id="instpanel" role="dialog" aria-modal="true" aria-labelledby="insttitle"><div class="msgbox">
@@ -919,21 +932,36 @@ const LINKY=/(https?:\/\/|www\.|\.(com|it|net|org|ly|me)\b|@\w+\.\w+)/i,PHONE=/(
 function cDate(t){const m=String(t).match(/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+))?/);if(m){const d=new Date(+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0));return d}
  const n=String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);if(n)return new Date(+n[3],+n[2]-1,+n[1],+(n[4]||0),+(n[5]||0));return null}
 function cWhen(d){if(!d)return"";const diff=(Date.now()-d)/6e4;if(diff<60)return Math.max(1,Math.round(diff))+" min fa";if(diff<1440)return Math.round(diff/60)+" h fa";return d.getDate()+" "+MM[d.getMonth()]}
-function renderWall(){const w=document.getElementById("cwall"),f=document.getElementById("cfilt").value;const L=CPOSTS.filter(p=>!f||p.tipo===f);
- w.innerHTML=L.length?L.slice(0,cShow).map(p=>`<article class="post glass"><header><span class="av" aria-hidden="true">${esc((p.nome[0]||"?").toUpperCase())}</span><b>${esc(p.nome)}</b><span class="tp">${esc(p.tipo)}</span><small>${esc(cWhen(p.d))}</small></header><p>${esc(p.msg)}</p>${p.rep?`<div class="rep"><strong>Risposta di JH TV</strong>${esc(p.rep)}</div>`:""}</article>`).join("")
+let cFilt="";const CTY={"Saluto in diretta":["👋","sal"],"Proposta per JH TV":["💡","pro"],"Commento a un programma":["💬","com"],"Risposta alla domanda":["❓","ris"]};
+function avCol(n){let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 65% 42%)`}
+function renderWall(){const w=document.getElementById("cwall"),f=cFilt;const L=CPOSTS.filter(p=>!f||(f==="rep"?!!p.rep:p.tipo===f));
+ w.innerHTML=L.length?L.slice(0,cShow).map(p=>{const ty=CTY[p.tipo]||["✉","com"];return`<article class="post ${ty[1]}${p.rep?" hasrep":""}"><header><span class="av" aria-hidden="true" style="background:${avCol(p.nome)}">${esc((p.nome[0]||"?").toUpperCase())}</span><div class="who"><b>${esc(p.nome)}</b><small>${esc(cWhen(p.d))}</small></div><span class="tp">${ty[0]} ${esc(p.tipo.replace(" per JH TV","").replace(" a un programma",""))}</span></header><p>${esc(p.msg)}</p>${p.rep?`<div class="rep"><img src="logo-bug.png" alt=""><div><strong>Risposta di JH TV</strong>${esc(p.rep)}</div></div>`:""}</article>`}).join("")
   :`<div class="empty glass">${CPOSTS.length?"Nessun messaggio di questo tipo, per ora.":"Ancora nessun messaggio pubblicato. Scrivi tu il primo!"}</div>`;
  document.getElementById("cmore").hidden=L.length<=cShow}
 async function loadComm(){try{const r=await fetch(COMM_CSV+"&t="+Date.now());if(!r.ok)throw 0;const t=await r.text();if(/^\s*</.test(t))throw 0;
  CPOSTS=parseCSV(t).slice(1).map(x=>({d:cDate(x[0]),nome:String(x[1]||"").trim(),tipo:String(x[2]||"").trim()||"Messaggio",msg:String(x[3]||"").trim(),rep:String(x[4]||"").trim()}))
-  .filter(p=>p.nome&&p.msg&&!/^#/.test(p.nome)).sort((a,b)=>(b.d||0)-(a.d||0));renderWall()}
+  .filter(p=>p.nome&&p.msg&&!/^#/.test(p.nome)).sort((a,b)=>(b.d||0)-(a.d||0));renderWall();commExtras()}
  catch(e){if(!CPOSTS.length)document.getElementById("cwall").innerHTML='<div class="empty glass">I messaggi non si caricano in questo momento. Riprova tra poco.</div>'}}
-document.getElementById("cfilt").addEventListener("change",()=>{cShow=6;renderWall()});
+document.getElementById("cchips").addEventListener("click",e=>{const b=e.target.closest("[data-cf]");if(!b)return;cFilt=b.dataset.cf;cShow=6;document.querySelectorAll("#cchips [data-cf]").forEach(x=>x.setAttribute("aria-selected",x===b));renderWall()});
+function commExtras(){const wk=Date.now()-7*864e5;const sal=CPOSTS.filter(p=>p.tipo==="Saluto in diretta"&&p.d&&p.d>=wk);
+ document.getElementById("cst1").textContent=CPOSTS.length;document.getElementById("cst2").textContent=sal.length;
+ const tk=document.getElementById("cticker"),tt=document.getElementById("ctt");const S=(sal.length?sal:CPOSTS.filter(p=>p.tipo==="Saluto in diretta")).slice(0,12);
+ if(!S.length){tk.hidden=true;return}tk.hidden=false;const h=S.map(p=>`<span><b>${esc(p.nome)}</b> ${esc(p.msg.length>110?p.msg.slice(0,107)+"…":p.msg)}</span>`).join('<i>•</i>');
+ tt.innerHTML=h+'<i>•</i>'+h;tt.style.animationDuration=Math.max(20,S.reduce((a,p)=>a+p.msg.length+p.nome.length,0)/7)+"s"}
+function setCtipo(v){const r=document.querySelector('input[name=ctipo][value="'+v+'"]');if(r){r.checked=true;r.dispatchEvent(new Event("change",{bubbles:true}))}}
+document.getElementById("ctbtn").addEventListener("click",()=>setCtipo("Saluto in diretta"));
+document.getElementById("cqbtn").addEventListener("click",()=>{setCtipo("Risposta alla domanda");document.getElementById("cform").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>document.getElementById("cnome").focus(),500)});
+document.querySelector(".ctypes").addEventListener("change",()=>{const v=document.querySelector('input[name=ctipo]:checked').value;const H={"Saluto in diretta":"I saluti approvati passano anche nella striscia sotto la diretta.","Proposta per JH TV":"Un'idea per un programma, una rubrica o un miglioramento del canale.","Commento a un programma":"Scrivi il titolo del programma e cosa ne pensi.","Risposta alla domanda":"Rispondi alla domanda della settimana: le risposte migliori vanno in evidenza."};document.getElementById("chelp").textContent=H[v]||""});
+function setQuestion(q){const box=document.getElementById("cq");q=String(q||"").trim();box.hidden=!q;document.getElementById("cqopt").hidden=!q;document.getElementById("cqchip").hidden=!q;if(q)document.getElementById("cqt").textContent=q}
+function parsePrefill(url,keys){try{const u=new URL(url);const m=u.pathname.match(/\/forms\/d\/e\/([^/]+)/);if(!m)return null;const out={form:m[1]};u.searchParams.forEach((v,k)=>{if(!/^entry\.\d+$/.test(k))return;const V=v.trim().toUpperCase();for(const [field,words] of Object.entries(keys))if(words.some(w=>V===w||V.startsWith(w)))out[field]=k});return out}catch(e){return null}}
+function enableComm(){if(!COMM.form)return;const b=document.getElementById("csend");b.disabled=false;b.textContent="Invia alla redazione"}
+function enableCand(){if(!CAND.form)return;[["jsend","Invia la candidatura"],["psend","Proponi il programma"],["asend","Richiedi informazioni"]].forEach(([id,t])=>{const b=document.getElementById(id);if(b&&b.disabled){b.disabled=false;b.textContent=t}})}
 document.getElementById("cmore").addEventListener("click",()=>{cShow+=6;renderWall()});
 const cmsg=document.getElementById("cmsg");cmsg.addEventListener("input",()=>{document.getElementById("ccnt").textContent=cmsg.value.length+"/500"});
 function cNote(txt,ok){const n=document.getElementById("cnote");n.textContent=txt;n.className="cnote on "+(ok?"ok":"err")}
 if(!COMM.form){const b=document.getElementById("csend");b.disabled=true;b.textContent="Invio messaggi in arrivo a breve";}
 document.getElementById("cform").addEventListener("submit",async e=>{e.preventDefault();
- const nome=document.getElementById("cnome").value.trim(),tipo=document.getElementById("ctipo").value,msg=cmsg.value.trim(),ok=document.getElementById("cok").checked;
+ const nome=document.getElementById("cnome").value.trim(),tipo=document.querySelector('input[name=ctipo]:checked').value,msg=cmsg.value.trim(),ok=document.getElementById("cok").checked;
  if(document.getElementById("chp").value)return;
  if(!COMM.form){cNote("L'invio dei messaggi apre a breve. Torna a trovarci!");return}
  if(nome.length<2)return cNote("Scrivi un nome o un nickname (almeno 2 lettere).");
@@ -989,7 +1017,10 @@ const netUpd=()=>offbar.classList.toggle("on",!navigator.onLine);addEventListene
 // --- Collegamento playlist dalla Regia (scheda "Impostazioni", cella B2) ---
 async function loadSettings(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Impostazioni&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
  const rows=parseCSV(t);let auto=false,newList="";for(const row of rows){const k=String(row[0]||""),v=String(row[1]||"").trim();
-  if(/playlist/i.test(k)&&!newList)newList=listId(v);if(/automatico/i.test(k))auto=/^s[iì]/i.test(v);if(/autorizzati/i.test(k)){const oa=/^s[iì]/i.test(v);if(oa!==ONLYAUTH){ONLYAUTH=oa;LIBSIG="";AUTO_CACHE={};setTimeout(loadLib,0)}}}
+  if(/playlist/i.test(k)&&!newList)newList=listId(v);if(/automatico/i.test(k))auto=/^s[iì]/i.test(v);if(/modulo community/i.test(k)&&v){const p=parsePrefill(v,{nome:["NOME"],tipo:["TIPO"],msg:["MESSAGGIO"],ok:["ACCETTO"]});if(p&&p.nome&&p.msg){Object.assign(COMM,p);enableComm()}}
+  if(/modulo candidature/i.test(k)&&v){const p=parsePrefill(v,{tipo:["TIPO"],nome:["NOME"],mail:["EMAIL","MAIL"],tel:["TELEFONO"],citta:["CITTA","CITTÀ"],area:["AREA"],link:["LINK"],msg:["MESSAGGIO"]});if(p&&p.nome){Object.assign(CAND,p);enableCand()}}
+  if(/domanda della settimana/i.test(k))setQuestion(v);
+  if(/autorizzati/i.test(k)){const oa=/^s[iì]/i.test(v);if(oa!==ONLYAUTH){ONLYAUTH=oa;LIBSIG="";AUTO_CACHE={};setTimeout(loadLib,0)}}}
  let changed=false;if(newList&&newList!==JH_LIST){const was=JH_LIST;JH_LIST=newList;AUTO_CACHE={};changed=true;try{localStorage.setItem("jh_list",newList)}catch(e){}
    if(playing&&mode==="prog"){const s=slot();if(!s.p[3]&&(!s.p[4]||s.p[4]===JH_DEFAULT||s.p[4]===was))prog()}}
  if(auto!==AUTO){AUTO=auto;changed=true;if(AUTO&&!LIB)await loadLib()}
@@ -1635,6 +1666,59 @@ section[id]{scroll-margin-top:70px}
  .eact{grid-column:2/-1}.eact:empty{display:none}.ea{min-height:36px;padding:0 14px;font-size:13px}
  .epg .sl:not(.showpast) li.egh.past{display:none}}
 html.tvmode .eb:focus{outline:4px solid var(--or)}
+
+/* ===== Community v2 ===== */
+.commv2 .wrap{max-width:1440px}
+.cmh{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:20px}
+.cmh h2{font-size:clamp(28px,3.2vw,42px);margin:6px 0}.cmh p{margin:0;color:var(--mute);max-width:62ch}
+.cstats{display:flex;gap:10px;flex-wrap:wrap}
+.cstats>div{min-width:120px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.cstats b{display:block;font:800 26px/1 Sora,sans-serif;color:#fff}.cstats small{color:var(--mute);font-size:12px}
+.cstats .cmod{display:flex;align-items:center;gap:8px}.cmod span{font-size:22px}
+.cq{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:22px 24px;border-radius:22px;margin-bottom:22px;background:linear-gradient(120deg,rgba(253,111,1,.28),rgba(253,111,1,.06) 55%),#121216;border:1px solid rgba(253,111,1,.45)}
+.cq h3{flex:1;min-width:240px;font-size:clamp(20px,2vw,26px);margin:0}.cq .ekick{flex-basis:100%;margin-bottom:-8px}
+.commv2 .comm{grid-template-columns:minmax(300px,.8fr) minmax(0,1.4fr);gap:clamp(18px,3vw,36px)}
+.ccol{position:sticky;top:84px;display:grid;gap:12px}
+.commv2 .cform{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:none}
+.commv2 .cform h3{margin:0 0 2px;font-size:19px}
+.ctypes{display:flex;flex-wrap:wrap;gap:8px}
+.ctypes label{display:block;margin:0;cursor:pointer}.ctypes input{position:absolute;opacity:0;pointer-events:none}
+.ctypes span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:700;font-size:14px;color:var(--ink)}
+.ctypes input:checked+span{background:var(--or);border-color:var(--or);color:#0b0b0b}
+.ctypes input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.chelp{margin:0;color:var(--mute);font-size:13px}
+.commv2 .cform input:not([type]),.commv2 .cform textarea{background:#0b0b0e;border:1px solid var(--line);color:var(--ink);border-radius:12px}
+.commv2 .cform input:not([type]):focus,.commv2 .cform textarea:focus{border-color:var(--or);outline:none}
+.commv2 #csend{min-height:48px;border-radius:999px;background:var(--or);color:#0b0b0b;font-weight:800;border:0}
+.commv2 #csend:disabled{background:#2a2a30;color:var(--mute)}
+.commv2 .rules{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.cchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px}.cchips::-webkit-scrollbar{display:none}
+.cchips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:700 13px Inter,sans-serif;cursor:pointer}
+.cchips button[aria-selected=true]{background:#fff;color:#0b0b0b;border-color:#fff}
+.commv2 .wall{display:block;columns:2 300px;column-gap:12px}
+.commv2 .post{break-inside:avoid;margin:0 0 12px;padding:16px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:none}
+.commv2 .post header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.commv2 .post .av{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 16px Sora,sans-serif;color:#fff}
+.commv2 .post .who{flex:1;min-width:0}.commv2 .post .who b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.commv2 .post .who small{color:var(--mute);font-size:12px}
+.commv2 .post .tp{flex:none;font:700 11px Inter,sans-serif;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:#ddd}
+.commv2 .post.sal .tp{background:rgba(253,111,1,.16);color:#ffb070}.commv2 .post.pro .tp{background:rgba(255,214,10,.14);color:#ffe27a}.commv2 .post.ris .tp{background:rgba(120,160,255,.16);color:#a9c1ff}
+.commv2 .post p{margin:0;font-size:15px;line-height:1.55;white-space:pre-line}
+.commv2 .post.hasrep{border-color:rgba(253,111,1,.35)}
+.commv2 .post .rep{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(253,111,1,.08);border-left:3px solid var(--or);font-size:14px}
+.commv2 .post .rep img{height:20px;width:auto;margin-top:2px}.commv2 .post .rep strong{display:block;font-size:12px;color:var(--or);margin-bottom:2px}
+.commv2 .empty{column-span:all;padding:24px;border-radius:18px;background:var(--card);border:1px dashed var(--line);color:var(--mute)}
+/* striscia saluti sotto la diretta */
+.cticker{display:flex;align-items:center;gap:10px;margin:0;padding:8px 10px 8px 14px;background:#0d0d11;border-top:1px solid rgba(255,255,255,.07);overflow:hidden}
+.ctl{flex:none;font:800 11px/1 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--or)}
+.ctm{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.ctt{display:inline-flex;gap:14px;white-space:nowrap;animation:ctick 40s linear infinite;font-size:14px;color:#e8e3de}
+.ctt b{color:#fff}.ctt i{color:var(--or);font-style:normal}
+.cticker:hover .ctt{animation-play-state:paused}
+@keyframes ctick{to{transform:translateX(-50%)}}
+.ctb{flex:none;min-height:30px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font:700 12px Inter,sans-serif;text-decoration:none}
+html.still .ctt{animation:none;white-space:normal;display:block;max-height:2.8em;overflow:hidden}
+@media(max-width:900px){.commv2 .comm{grid-template-columns:1fr}.ccol{position:static}}
+@media(max-width:760px){.cstats>div{min-width:0;flex:1}.cstats .cmod{display:none}.commv2 .wall{columns:1}.ctl{display:none}}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
