@@ -313,7 +313,7 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
     <div class="tvbox" id="tvbox"><div class="tv" id="tv"></div></div>
     <div class="ctl">
       <button class="ib" id="mute" aria-label="Attiva audio">🔇</button>
-      <div class="nowbox"><span class="now" id="now" aria-live="polite">JH TV</span><span class="nowsub" id="nowsub"></span><div class="pbar"><i id="pbar"></i></div></div>
+      <div class="nowbox"><span class="now" id="now" aria-live="polite">JH TV</span><span class="nowsub" id="nowsub"></span><div class="pbar"><i id="ppbar"></i></div></div>
       <button class="ib" id="fs" aria-label="Schermo intero (F)">⛶</button>
     </div>
     <div class="hint" id="hint" hidden></div>
@@ -593,35 +593,64 @@ footer b{color:var(--ink)}
 .pstep b{display:block;margin:8px 0 4px}.pstep small{color:var(--mute);font-size:13.5px;line-height:1.45}
 .preq{border-radius:20px;padding:18px;font-size:14px}.preq h3{font-size:17px;margin:0 0 8px}.preq ul{padding-left:20px;margin:0 0 10px;line-height:1.65;color:var(--mute)}
 </style>
-<section class="band prop" id="proponi"><div class="wrap">
-  <h2>Proponi il tuo programma</h2>
-  <p class="lead">JH TV è aperta agli autori indipendenti. Hai un format, una docuserie, un podcast video o un cortometraggio? Proponilo: i programmi selezionati vanno in onda nel palinsesto di JH TV e nell'On Demand, con il tuo nome e il link al tuo canale.</p>
-  <div class="psteps">
-    <div class="pstep glass"><span class="n">1</span><b>Invia la proposta</b><small>Titolo, descrizione e il link a una puntata o a un trailer su YouTube.</small></div>
-    <div class="pstep glass"><span class="n">2</span><b>La redazione la guarda</b><small>Valutiamo qualità, durata e la fascia del palinsesto più adatta.</small></div>
-    <div class="pstep glass"><span class="n">3</span><b>Vai in onda</b><small>Se è approvata, il programma entra nella rotazione e nell'On Demand, con i tuoi crediti.</small></div>
+<section class="band propv2" id="proponi"><div class="wrap">
+  <div class="phero">
+    <div><span class="ekick">Autori indipendenti</span><h2>Proponi il tuo programma</h2>
+    <p class="lead">JH TV è aperta agli autori indipendenti. Hai un format, una docuserie, un podcast video o un cortometraggio? Proponilo: i programmi selezionati vanno in onda nel palinsesto di JH TV e nell'On Demand, con il tuo nome e il link al tuo canale.</p>
+    <div class="pbadges"><span>✓ Gratis</span><span>✓ Nessuna esclusiva</span><span>✓ Le visualizzazioni restano tue</span><span>✓ Risposta via email</span></div></div>
+    <ol class="ptl2"><li><b>1</b><div><strong>Invia la proposta</strong><small>Titolo, descrizione e il link a una puntata o a un trailer su YouTube.</small></div></li><li><b>2</b><div><strong>La redazione la guarda</strong><small>Valutiamo qualità, durata e la fascia più adatta.</small></div></li><li><b>3</b><div><strong>Vai in onda</strong><small>In palinsesto e nell'On Demand, con i tuoi crediti.</small></div></li></ol>
   </div>
-  <div class="jwrap">
-    <form class="jform glass" id="pform" novalidate>
-      <div class="two"><label>Titolo del programma<input id="ptit" maxlength="80" required></label><label>Genere<select id="pgen"><option>Documentario o reportage</option><option>Inchiesta o approfondimento</option><option>Ragazzi e giovani</option><option>Nerd, gaming e tecnologia</option><option>Fantasy e animazione</option><option>Fede e spiritualità</option><option>Intrattenimento e comicità</option><option>Cortometraggio o film</option><option>Musica</option><option>Altro</option></select></label></div>
-      <div class="two"><label>Autore o nome d'arte<input id="paut" maxlength="60" autocomplete="name" required></label><label>Email<input id="pmail" type="email" maxlength="80" autocomplete="email" required></label></div>
-      <label>Link a una puntata o al trailer (YouTube)<input id="plink" type="url" maxlength="200" placeholder="https://youtu.be/…" required></label>
-      <div class="two"><label>Canale YouTube (facoltativo)<input id="pcan" maxlength="100" placeholder="@iltuocanale"></label><label>Durata media e numero di puntate<input id="pdur" maxlength="60" placeholder="Es. 25 minuti, 6 puntate"></label></div>
-      <label>Di cosa parla<textarea id="pdesc" maxlength="1200" required placeholder="L'idea, il pubblico a cui si rivolge, perché dovrebbe andare in onda su JH TV…"></textarea></label>
-      <label class="ck"><input type="checkbox" id="prights"><span>Dichiaro di essere l'autore o di avere tutti i diritti del materiale (video, musica, immagini) e il consenso delle persone che compaiono.</span></label>
-      <label class="ck"><input type="checkbox" id="page"><span>Ho almeno 18 anni.</span></label>
-      <label class="ck"><input type="checkbox" id="pok"><span>Acconsento al trattamento dei miei dati per essere ricontattato da JH STUDIOS (vedi l'informativa nella sezione Lavora con noi).</span></label>
-      <input id="php" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <button type="submit" id="psend">Proponi il programma</button>
+  <h3 class="psub">Che cosa vuoi proporre?</h3>
+  <div class="pfmts" role="radiogroup" aria-label="Formato">
+    <label><input type="radio" name="pfmt" value="Format" checked><span><i>🎬</i><b>Format</b><small>Un programma a puntate con un'idea forte</small></span></label>
+    <label><input type="radio" name="pfmt" value="Docuserie"><span><i>🎞</i><b>Docuserie</b><small>Documentari o reportage in più episodi</small></span></label>
+    <label><input type="radio" name="pfmt" value="Podcast video"><span><i>🎙</i><b>Podcast video</b><small>Interviste, chiacchierate, talk</small></span></label>
+    <label><input type="radio" name="pfmt" value="Cortometraggio"><span><i>🎥</i><b>Cortometraggio</b><small>Un corto o un film indipendente</small></span></label>
+  </div>
+  <div class="jwrap pwrap">
+    <form class="jform pform2" id="pform" novalidate>
+      <div class="pprog2" aria-hidden="true"><i id="ppbar"></i></div>
+      <ol class="pstepsnav" id="pnav"><li class="on">Il programma</li><li>L'autore</li><li>Diritti e invio</li></ol>
+      <fieldset class="pst on" data-st="0"><legend class="vh">Il programma</legend>
+        <div class="two"><label>Titolo del programma<input id="ptit" maxlength="80" required placeholder="Es. Storie dal Cassaro"></label><label>Genere<select id="pgen"><option>Documentario o reportage</option><option>Inchiesta o approfondimento</option><option>Ragazzi e giovani</option><option>Nerd, gaming e tecnologia</option><option>Fantasy e animazione</option><option>Fede e spiritualità</option><option>Intrattenimento e comicità</option><option>Cortometraggio o film</option><option>Musica</option><option>Altro</option></select></label></div>
+        <p class="pfas" id="pfas"></p>
+        <label>Link a una puntata o al trailer (YouTube)<input id="plink" type="url" maxlength="200" placeholder="https://youtu.be/…" required></label>
+        <div class="pprev" id="pprev" hidden><img id="pprevimg" alt="Anteprima del video"><div><b>Anteprima del video</b><small>Controlla che sia il video giusto.</small></div></div>
+        <label>Durata media e numero di puntate<input id="pdur" maxlength="60" placeholder="Es. 25 minuti, 6 puntate"></label>
+        <label>Di cosa parla<textarea id="pdesc" maxlength="1200" required placeholder="L'idea, il pubblico a cui si rivolge, perché dovrebbe andare in onda su JH TV…"></textarea><span class="cnt" id="pcnt">0/1200</span></label>
+        <div class="pnavb"><span></span><button type="button" class="pnext" data-go="1">Avanti →</button></div>
+      </fieldset>
+      <fieldset class="pst" data-st="1"><legend class="vh">L'autore</legend>
+        <div class="two"><label>Autore o nome d'arte<input id="paut" maxlength="60" autocomplete="name" required></label><label>Email<input id="pmail" type="email" maxlength="80" autocomplete="email" required></label></div>
+        <label>Canale YouTube (facoltativo)<input id="pcan" maxlength="100" placeholder="@iltuocanale"></label>
+        <p class="chelp">Il nome e il canale compariranno nei crediti, nella Guida TV e nell'On Demand. L'email resta privata.</p>
+        <div class="pnavb"><button type="button" class="pback" data-go="0">← Indietro</button><button type="button" class="pnext" data-go="2">Avanti →</button></div>
+      </fieldset>
+      <fieldset class="pst" data-st="2"><legend class="vh">Diritti e invio</legend>
+        <div class="psum" id="psum"></div>
+        <label class="ck"><input type="checkbox" id="prights"><span>Dichiaro di essere l'autore o di avere tutti i diritti del materiale (video, musica, immagini) e il consenso delle persone che compaiono.</span></label>
+        <label class="ck"><input type="checkbox" id="page"><span>Ho almeno 18 anni.</span></label>
+        <label class="ck"><input type="checkbox" id="pok"><span>Acconsento al trattamento dei miei dati per essere ricontattato da JH STUDIOS (vedi l'informativa nella sezione Lavora con noi).</span></label>
+        <input id="php" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <div class="pnavb"><button type="button" class="pback" data-go="1">← Indietro</button><button type="submit" id="psend">Proponi il programma</button></div>
+      </fieldset>
       <div class="jnote" id="pnote" role="status"></div>
+      <small class="pdraft" id="pdraft"></small>
     </form>
-    <aside class="preq glass">
-      <h3>Cosa cerchiamo</h3>
-      <ul><li>Programmi originali, realizzati da te o dal tuo gruppo.</li><li>Video orizzontali (16:9) pubblicati su YouTube.</li><li>Durata tra 10 minuti e 2 ore a puntata.</li><li>Niente contenuti di altri senza permesso, niente musica protetta non autorizzata.</li><li>Rispetto delle persone: niente offese, odio o contenuti per soli adulti.</li></ul>
-      <h3>Cosa ti offre JH TV</h3>
-      <ul><li>Spazio nel palinsesto, nella fascia adatta al tuo programma.</li><li>Una pagina nell'On Demand con i tuoi crediti e il link al tuo canale.</li><li>Le visualizzazioni restano tue: JH TV usa il player di YouTube.</li></ul>
+    <aside class="preq2">
+      <div class="pcard"><h3>Cosa cerchiamo</h3>
+      <ul><li>Programmi originali, realizzati da te o dal tuo gruppo.</li><li>Video orizzontali (16:9) pubblicati su YouTube.</li><li>Durata tra 10 minuti e 2 ore a puntata.</li><li>Niente contenuti di altri senza permesso, niente musica protetta non autorizzata.</li><li>Rispetto delle persone: niente offese, odio o contenuti per soli adulti.</li></ul></div>
+      <div class="pcard"><h3>Cosa ti offre JH TV</h3>
+      <ul><li>Spazio nel palinsesto, nella fascia adatta al tuo programma.</li><li>Una pagina nell'On Demand con i tuoi crediti e il link al tuo canale.</li><li>Le visualizzazioni restano tue: JH TV usa il player di YouTube.</li></ul></div>
+      <div class="pcard pfaq"><h3>Domande frequenti</h3>
+        <details><summary>Quanto costa?</summary><p>Niente. Proporre un programma e andare in onda su JH TV è gratis.</p></details>
+        <details><summary>Devo dare l'esclusiva?</summary><p>No. Il programma resta tuo e puoi pubblicarlo dove vuoi. Puoi chiederci di toglierlo in qualsiasi momento.</p></details>
+        <details><summary>Quando mi rispondete?</summary><p>La redazione guarda ogni proposta e risponde via email, di solito entro due settimane.</p></details>
+        <details><summary>Posso proporre più programmi?</summary><p>Sì, manda una proposta per ogni programma.</p></details>
+      </div>
     </aside>
   </div>
+  <div class="pshow" id="pshow" hidden><h3 class="psub">Già in onda su JH TV</h3><div class="rtrack" id="pshowr"></div></div>
 </div></section>
 <style>
 .adv h2{font-size:clamp(28px,3.4vw,40px)}.adv .lead{color:var(--mute);max-width:64ch;margin:10px 0 22px}
@@ -1172,6 +1201,24 @@ const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:
 // ================= PROPONI IL TUO PROGRAMMA (usa lo stesso modulo di Lavora con noi) =================
 (function(){const f=document.getElementById("pform"),btn=document.getElementById("psend"),$=id=>document.getElementById(id);
  const note=(t,ok)=>{const n=$("pnote");n.textContent=t;n.className="jnote on "+(ok?"ok":"err")};
+ const FAS={"Documentario o reportage":"Pomeriggio, 15–20 · Documentari e report","Inchiesta o approfondimento":"Pomeriggio, 15–20 · Documentari e report","Ragazzi e giovani":"Mattina, 7–12 · Ragazzi e giovani (anche il weekend)","Nerd, gaming e tecnologia":"Sabato · Nerd e fantasy","Fantasy e animazione":"Mezzogiorno, 12–15 · Film fantasy, e il sabato","Fede e spiritualità":"Domenica · Fede","Intrattenimento e comicità":"Mattina o pomeriggio, a seconda del pubblico","Cortometraggio o film":"Sera, dalle 20 · Film","Musica":"Negli spazi tra un programma e l'altro","Altro":"La redazione sceglie la fascia più adatta"};
+ const fasUpd=()=>{$("pfas").innerHTML="📺 Potrebbe andare in onda: <b>"+esc(FAS[$("pgen").value]||"")+"</b>"};$("pgen").addEventListener("change",fasUpd);fasUpd();
+ const vidOf=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:""};
+ $("plink").addEventListener("input",()=>{const v=vidOf($("plink").value);$("pprev").hidden=!v;if(v)$("pprevimg").src="https://i.ytimg.com/vi/"+v+"/mqdefault.jpg"});
+ $("pdesc").addEventListener("input",()=>{$("pcnt").textContent=$("pdesc").value.length+"/1200"});
+ const fmt=()=>(document.querySelector("input[name=pfmt]:checked")||{}).value||"Format";
+ const DK="jh_prop_draft",FIELDS=["ptit","pgen","plink","pdur","pdesc","paut","pmail","pcan"];
+ const save=()=>{try{const o={fmt:fmt()};FIELDS.forEach(k=>o[k]=$(k).value);localStorage.setItem(DK,JSON.stringify(o));$("pdraft").textContent="Bozza salvata su questo dispositivo"}catch(e){}};
+ try{const o=JSON.parse(localStorage.getItem(DK)||"null");if(o){FIELDS.forEach(k=>{if(o[k])$(k).value=o[k]});const r=document.querySelector('input[name=pfmt][value="'+o.fmt+'"]');if(r)r.checked=true;fasUpd();$("plink").dispatchEvent(new Event("input"));$("pdesc").dispatchEvent(new Event("input"));if(o.ptit)$("pdraft").textContent="Abbiamo ripreso la tua bozza"}}catch(e){}
+ f.addEventListener("input",save);document.querySelector(".pfmts").addEventListener("change",save);
+ let step=0;const go=n=>{step=n;f.querySelectorAll(".pst").forEach(x=>x.classList.toggle("on",+x.dataset.st===n));$("pnav").querySelectorAll("li").forEach((li,i)=>{li.classList.toggle("on",i===n);li.classList.toggle("done",i<n)});$("ppbar").style.width=((n+1)/3*100)+"%";
+  if(n===2)$("psum").innerHTML=`<div><small>${esc(fmt())} · ${esc($("pgen").value)}</small><b>${esc($("ptit").value)}</b><span>di ${esc($("paut").value)}${$("pcan").value?" · "+esc($("pcan").value):""}</span></div>${vidOf($("plink").value)?`<img alt="" src="https://i.ytimg.com/vi/${vidOf($("plink").value)}/mqdefault.jpg">`:""}`;
+  f.scrollIntoView({behavior:"smooth",block:"start"});const first=f.querySelector(".pst.on input,.pst.on select,.pst.on textarea");if(first)setTimeout(()=>first.focus({preventScroll:true}),350)};
+ const check=n=>{if(n===0){if($("ptit").value.trim().length<2)return"Scrivi il titolo del programma.";if(!/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test($("plink").value.trim()))return"Il link deve essere un video di YouTube (youtube.com o youtu.be).";if($("pdesc").value.trim().length<30)return"Raccontaci qualcosa in più del programma (almeno 30 caratteri)."}
+  if(n===1){if($("paut").value.trim().length<2)return"Scrivi il tuo nome o nome d'arte.";if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("pmail").value.trim()))return"Controlla l'indirizzo email."}return""};
+ f.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const n=+b.dataset.go;if(n>step){const err=check(step);if(err)return note(err);}$("pnote").className="jnote";go(n)});
+ function showcase(){try{if(!LIB)return;const A=LIB.filter(it=>odCatOf(it)==="autori");const box=$("pshow");if(!A.length){box.hidden=true;return}box.hidden=false;const p=odProg();$("pshowr").innerHTML=A.slice().reverse().map(it=>odCard(it,p)).join("")}catch(e){}}
+ $("pshowr").addEventListener("click",e=>{const b=e.target.closest("[data-od]");if(b)odOpen(b.dataset.od)});setInterval(showcase,5000);setTimeout(showcase,1500);
  if(!CAND.form){btn.disabled=true;btn.textContent="Proposte in apertura a breve"}
  f.addEventListener("submit",async e=>{e.preventDefault();if($("php").value)return;
   if(!CAND.form)return note("Le proposte aprono a breve. Torna a trovarci!");
@@ -1187,11 +1234,11 @@ const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:
   let last=0;try{last=+localStorage.getItem("jh_prop_last")||0}catch(err){}
   if(Date.now()-last<300000)return note("Hai appena inviato una proposta: aspetta qualche minuto prima della prossima.");
   btn.disabled=true;const old=btn.textContent;btn.textContent="Invio in corso…";
-  const msg="PROGRAMMA: "+v.tit+"\nGenere: "+v.gen+"\nCanale: "+(v.can||"-")+"\nDurata e puntate: "+(v.dur||"-")+"\nDiritti dichiarati: sì\n\n"+v.desc;
+  const msg="PROGRAMMA: "+v.tit+"\nFormato: "+fmt()+"\nGenere: "+v.gen+"\nCanale: "+(v.can||"-")+"\nDurata e puntate: "+(v.dur||"-")+"\nDiritti dichiarati: sì\n\n"+v.desc;
   const map={tipo:"Proposta di programma (autore indipendente)",nome:v.aut,mail:v.mail,area:v.gen,link:v.link,msg};
   const fd=new URLSearchParams();for(const k in map)if(CAND[k])fd.append(CAND[k],map[k]);
   try{await fetch("https://docs.google.com/forms/d/e/"+CAND.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
-   try{localStorage.setItem("jh_prop_last",Date.now())}catch(err){}f.reset();note("Grazie! La proposta è arrivata alla redazione di JH TV. Ti risponderemo via email dopo averla guardata.",true)}
+   try{localStorage.setItem("jh_prop_last",Date.now());localStorage.removeItem(DK)}catch(err){}f.reset();$("pprev").hidden=true;$("pdraft").textContent="";go(0);note("Grazie! La proposta è arrivata alla redazione di JH TV. Ti risponderemo via email dopo averla guardata.",true)}
   catch(err){note("Invio non riuscito: controlla la connessione e riprova.")}
   btn.disabled=false;btn.textContent=old});
 })();
@@ -1719,6 +1766,52 @@ html.tvmode .eb:focus{outline:4px solid var(--or)}
 html.still .ctt{animation:none;white-space:normal;display:block;max-height:2.8em;overflow:hidden}
 @media(max-width:900px){.commv2 .comm{grid-template-columns:1fr}.ccol{position:static}}
 @media(max-width:760px){.cstats>div{min-width:0;flex:1}.cstats .cmod{display:none}.commv2 .wall{columns:1}.ctl{display:none}}
+
+/* ===== Proponi il tuo programma v2 ===== */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.propv2 .wrap{max-width:1440px}
+.phero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:clamp(18px,3vw,40px);align-items:center;padding:clamp(20px,3vw,34px);border-radius:26px;background:radial-gradient(600px 300px at 90% 0%,rgba(253,111,1,.25),transparent 60%),#111115;border:1px solid var(--line);margin-bottom:26px}
+.phero h2{font-size:clamp(30px,3.6vw,46px);margin:6px 0 10px}.phero .lead{color:var(--mute);margin:0 0 16px;font-size:17px;line-height:1.55}
+.pbadges{display:flex;flex-wrap:wrap;gap:8px}.pbadges span{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;font-weight:700}
+.ptl2{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ptl2 li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.ptl2 b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--or);color:#0b0b0b;font:900 15px Sora,sans-serif}
+.ptl2 strong{display:block;font-size:15px}.ptl2 small{color:var(--mute);font-size:13px;line-height:1.4}
+.psub{font-size:20px;margin:0 0 12px}
+.pfmts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.pfmts label{cursor:pointer;margin:0}.pfmts input{position:absolute;opacity:0;pointer-events:none}
+.pfmts span{display:flex;flex-direction:column;gap:4px;height:100%;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.pfmts i{font-style:normal;font-size:26px}.pfmts b{font-size:16px}.pfmts small{color:var(--mute);font-size:13px}
+.pfmts input:checked+span{border-color:var(--or);background:linear-gradient(160deg,rgba(253,111,1,.18),var(--card) 70%);box-shadow:0 0 0 1px var(--or)}
+.pfmts label:hover span{transform:translateY(-2px)}.pfmts input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.pwrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:clamp(16px,3vw,32px);align-items:start}
+.pform2{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:22px;padding:22px;box-shadow:none!important;position:relative}
+.pprog2{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:14px}.pprog2 i{display:block;height:100%;width:33.3%;background:linear-gradient(90deg,var(--or),var(--or2));transition:width .3s}
+.pstepsnav{list-style:none;display:flex;gap:6px;margin:0 0 16px;padding:0;counter-reset:ps}
+.pstepsnav li{counter-increment:ps;flex:1;font:700 13px Inter,sans-serif;color:var(--mute);display:flex;align-items:center;gap:8px}
+.pstepsnav li::before{content:counter(ps);width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:12px}
+.pstepsnav li.on{color:#fff}.pstepsnav li.on::before{background:var(--or);border-color:var(--or);color:#0b0b0b}
+.pstepsnav li.done::before{content:"✓";background:rgba(253,111,1,.2);border-color:transparent;color:var(--or)}
+.pst{display:none;border:0;margin:0;padding:0;min-width:0;gap:12px}.pst.on{display:grid}
+.pform2 input:not([type=checkbox]):not([type=radio]),.pform2 select,.pform2 textarea{background:#0b0b0e!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:12px}
+.pform2 input:focus,.pform2 select:focus,.pform2 textarea:focus{border-color:var(--or)!important;outline:none}
+.pfas{margin:-2px 0 0;font-size:13px;color:var(--mute)}.pfas b{color:#fff}
+.pprev{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.pprev img{width:140px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#222}.pprev b{display:block;font-size:14px}.pprev small{color:var(--mute);font-size:12px}
+.pnavb{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.pnext,#psend{min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--or);color:#0b0b0b;font-weight:800;cursor:pointer}
+#psend:disabled{background:#2a2a30;color:var(--mute)}
+.pback{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:700;cursor:pointer}
+.psum{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;background:rgba(253,111,1,.08);border:1px solid rgba(253,111,1,.3)}
+.psum small{color:var(--or);font-weight:700;font-size:12px}.psum b{display:block;font-size:18px;margin:2px 0}.psum span{color:var(--mute);font-size:13px}.psum img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+.pdraft{display:block;margin-top:8px;color:var(--mute);font-size:12px}
+.preq2{display:grid;gap:12px}
+.pcard{padding:18px 20px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.pcard h3{font-size:16px;margin:0 0 8px}.pcard ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px;line-height:1.6}
+.pfaq details{border-top:1px solid var(--line);padding:10px 0}.pfaq details:first-of-type{border-top:0}.pfaq summary{cursor:pointer;font-weight:700;font-size:14px}.pfaq p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.pshow{margin-top:28px}
+@media(max-width:1000px){.phero,.pwrap{grid-template-columns:1fr}.pfmts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pstepsnav li{font-size:0;flex:none}.pstepsnav li.on{font-size:13px;flex:1}.pprev img{width:110px}.psum img{display:none}}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
