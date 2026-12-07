@@ -1008,7 +1008,7 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
   t=fill(FILM,t,1410);
  }
  // 23:30 seconda serata: film per adulti (VM 14), poi repliche della giornata fino alle 07:00
- t=Math.max(t,1410);if(wd!==0){const ss=takeIf(FILM,it=>it.tipo==="adulti",t,1620);if(ss)t=put(ss,t,"","Seconda serata")}const day=aired.slice();let g=0;
+ t=Math.max(t,1410);if(wd!==0){const ss=takeIf(FILM,it=>it.tipo==="adulti",t,1620);if(ss)t=put(ss,t,"","Seconda serata");const sd=takeIf(DOC,it=>it.tipo==="adulti",t,1680);if(sd)t=put(sd,t,"","Seconda serata · Inchiesta")}const day=aired.slice();let g=0;
  while(1860-t>=20&&day.length&&g++<40){const k=day.findIndex(m=>t+m.dur/60<=1865);if(k<0)break;const r=day.splice(k,1)[0];t=put(r,t,"Replica · ")}
  if(1860-t>=10)out.push({t,title:"Notte su JH TV",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:0});
  // se una coda è stata usata tutta, il giorno dopo parte da un altro programma (così l'ordine cambia sempre)
