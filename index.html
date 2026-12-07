@@ -1521,7 +1521,8 @@ let BRK=null,brkPending=false;
 const BRKT={"ULTIM'ORA":{c:"red",lab:"ULTIM'ORA",big:"ULTIM'ORA",video:1},"EDIZIONE STRAORDINARIA":{c:"red",lab:"EDIZIONE STRAORDINARIA",big:"EDIZIONE STRAORDINARIA",video:1,long:1},"COMUNICAZIONE":{c:"brand",lab:"COMUNICAZIONE",big:"COMUNICAZIONE IMPORTANTE",video:0}};
 function brkType(t){t=String(t||"").toUpperCase().replace(/[’`]/g,"'");if(/STRAORD/.test(t))return BRKT["EDIZIONE STRAORDINARIA"];if(/COMUNIC|AVVISO|INFO/.test(t))return BRKT.COMUNICAZIONE;return BRKT["ULTIM'ORA"]}
 async function loadBreaking(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Breaking&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const row=(parseCSV(t)[1]||[]).map(x=>String(x||"").trim());const on=/^(s[iì]|si|yes|on|1|x)$/i.test(row[0]||"")&&!!row[1];
+ const row=(parseCSV(t)[1]||[]).map(x=>String(x||"").trim());const expAt=(()=>{const m=String(row[5]||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\D+(\d{1,2})[:.](\d{2}))?/);return m?new Date(+m[3],+m[2]-1,+m[1],m[4]?+m[4]:23,m[5]?+m[5]:59).getTime():0})();
+ const on=/^(s[iì]|si|yes|on|1|x)$/i.test(row[0]||"")&&!!row[1]&&!(expAt&&Date.now()>expAt);
  let nb=null;if(on){nb={title:row[1],text:row[2]||"",ty:brkType(row[3]),link:/^https?:\/\//i.test(row[4]||"")?row[4]:""};
   let at=0;try{const k="jh_brk_at",o=JSON.parse(localStorage.getItem(k)||"{}");if(o.t===nb.title)at=o.at;else{at=Date.now();localStorage.setItem(k,JSON.stringify({t:nb.title,at}))}}catch(e){at=Date.now()}nb.at=at}
  const was=BRK?BRK.title+"|"+BRK.text+"|"+BRK.ty.lab:"",now_=nb?nb.title+"|"+nb.text+"|"+nb.ty.lab:"";
