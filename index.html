@@ -1750,7 +1750,7 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div>
  <button class="pbtn" data-vm="1" aria-label="Audio">${muted?"🔇":"🔊"}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume" data-vol="1">
- <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button><img class="pbug" src="logo-bug.png" alt="JH TV"><button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}try{fsWake();cleanHint()}catch(e){}
+ <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button><span class="pbug jhb${CH==="azione"?" az":""}" role="img" aria-label="${esc(CHS[CH].name)}${s.p[7]?" · in diretta":/^Replica/.test(s.p[1])?" · replica":""}"><img src="logo-bug.png" alt=""><span class="jhbt"><em>${s.p[7]?"DIRETTA":/^Replica/.test(s.p[1])?"REPLICA":CH==="azione"?"AZIONE":"HD"}</em><em class="jhbclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</em></span></span><button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}try{fsWake();cleanHint()}catch(e){}
  await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0};
  const live=!!s.p[7];const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid){if(!live)pv.start=(isSpot(s.p)&&s.off<25)?0:s.off}else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
@@ -3171,6 +3171,20 @@ html.ch-azione .oalab{background:#e3261b}
 .prc b{display:block;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prc em{display:block;font-style:normal;font-size:12px;color:var(--mute)}
 @media(max-width:700px){.prstage{aspect-ratio:16/10}}
+/* Channel bug: logo fisso dell'emittente nella barra */
+.tv.yt:not(.mini) .pctl .jhb{display:inline-flex!important;align-items:center;gap:6px;height:auto!important;opacity:1!important;position:relative;overflow:hidden;padding:3px 6px 3px 3px;border-radius:8px}
+.jhb img{height:26px;width:auto;opacity:.7;transition:opacity .3s}
+.tv.yt:hover .jhb img{opacity:.9}
+.jhbt{position:relative;display:block;height:12px;overflow:hidden;min-width:34px}
+.jhbt em{display:block;font:800 9px/12px Sora,system-ui,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.7);font-style:normal;animation:jhbflip 12s ease-in-out infinite}
+.jhbt em:first-child{color:#fd6f01}.jhb.az .jhbt em:first-child{color:#ff4d4d}
+.jhbclk{font-variant-numeric:tabular-nums}
+.jhb::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);animation:jhbshine 45s ease-in-out 5s infinite;pointer-events:none}
+@keyframes jhbflip{0%,45%{transform:translateY(0)}50%,95%{transform:translateY(-12px)}100%{transform:translateY(0)}}
+@keyframes jhbshine{0%,96%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@media(max-width:600px){.jhb img{height:22px}.jhbt{display:none}}
+.tv.yt.isfs .jhb img{height:clamp(28px,3.6vh,40px)}.tv.yt.isfs .jhbt{height:clamp(12px,1.5vh,16px)}.tv.yt.isfs .jhbt em{font-size:clamp(9px,1.1vh,12px);line-height:clamp(12px,1.5vh,16px)}
+@media(prefers-reduced-motion:reduce){.jhbt em,.jhb::after{animation:none}}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
