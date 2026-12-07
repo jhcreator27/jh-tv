@@ -386,6 +386,7 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
   <div class="hxdots" id="hxdots" role="tablist" aria-label="Scegli la scheda"></div></section>
  <div id="hxpick"></div>
 </div>
+<section class="week" id="week" hidden aria-labelledby="weekh"><div class="proxhd"><h3 id="weekh">Questa settimana su <span class="wkch">JH TV</span></h3><small>Gli appuntamenti principali, giorno per giorno</small><button type="button" class="wkshare" id="wkshare">↗ Condividi</button></div><div class="wktrack"></div></section>
 <section class="prox" id="prox" hidden aria-labelledby="proxh"><div class="proxhd"><h3 id="proxh">Prossimamente su <span class="chname">JH TV</span></h3><small>I promo dei programmi in arrivo nei prossimi giorni</small></div><div class="prstage" id="prstage"></div><div class="prtrack"></div></section>
 <nav class="hxjump" id="hxjump" aria-label="Vai alla sezione"></nav>
 <div id="rows"><div class="rowsph">Caricamento dei programmi…</div></div></div></section>
@@ -1719,6 +1720,34 @@ function prPlay(i,auto){const st=document.getElementById("prstage");const P=prLi
  document.querySelectorAll("#prox .prc").forEach((c,k)=>c.classList.toggle("on",k===i));clearTimeout(prT);prT=setTimeout(()=>{if(document.hidden)return prPlay(prIdx,true);prPlay((prIdx+1)%prList.length,true)},11500)}
 document.addEventListener("click",e=>{const c=e.target.closest("#prox [data-pr]");if(c){prPlay(+c.dataset.pr);return}const r=e.target.closest("#prstage [data-trrem]");if(r&&prList[prIdx])trRemClick(r,prList[prIdx])});
 setInterval(renderProssimi,60000);setTimeout(renderProssimi,2500);
+
+/* ===== Grafiche del palinsesto: QUESTA SETTIMANA, gli appuntamenti principali ===== */
+function weekPlan(ch){ch=ch||CH;const W=[];for(let dd=0;dd<7;dd++){const d=new Date();d.setDate(d.getDate()+dd);d.setHours(0,0,0,0);let L=[];try{L=buildToday(d,ch)}catch(e){}
+ const dn=d.getDay();const prime=L.find(q=>q[3]&&!q[7]&&!isSpot(q)&&q[5]>=1200&&q[5]<1380&&q[6]>=3000);const sec=L.find(q=>/^Seconda serata/.test(q[2]||"")&&(!prime||q!==prime));
+ const ev=L.filter(q=>isEv(q));const ser=L.find(q=>/^Serie · ogni giorno feriale/.test(q[2]||""));
+ const th=ch==="jhtv"?(dn===0?"Domenica in famiglia":dn===6?"Sabato nerd e fantasy":(THEMES[dn]||[""])[0]):"Azione tutto il giorno";
+ W.push({dd,d,dn,th,prime,sec,ev,ser,it:prime?(LIB||[]).find(x=>x.vid===prime[3])||{}:{}})}return W}
+const wkT=q=>String(q&&q[1]||"").replace(/^(🎄|✝)\s*/,"").replace(/^Replica · /,"");
+let wkSig="";
+function renderWeek(){const sec=document.getElementById("week");if(!sec||!LIB||!LIB.length)return;const W=weekPlan();const sig=W.map(w=>(w.prime||[])[3]+(w.sec||[])[3]+w.ev.length).join("|");if(sig===wkSig)return;wkSig=sig;sec.hidden=false;
+ sec.querySelector(".wkch").textContent=CHS[CH].name;
+ sec.querySelector(".wktrack").innerHTML=W.map(w=>{const at=w.prime?w.d.getTime()+w.prime[5]*60000:0;const on=w.prime&&remHas(w.prime[3],at);
+  return`<article class="wkd${w.dd===0?" today":""}"><header><b>${w.dd===0?"Oggi":w.dd===1?"Domani":DAYS[w.dn]}</b><span>${w.d.getDate()} ${MM[w.d.getMonth()]}</span></header><small class="wkth">${esc(w.th)}</small>
+  ${w.prime?`<div class="wkp"><span class="wkimg" style="background-image:url(https://i.ytimg.com/vi/${esc(w.prime[3])}/mqdefault.jpg)"><i>${hhmm(w.prime[5])}</i></span><b>${esc(wkT(w.prime))}</b><em>${esc(w.it.gen||"Prima serata")}${w.it.tipo==="adulti"?" · VM 14":""}</em></div>`:`<div class="wkp none"><b>Programmazione a rotazione</b></div>`}
+  <ul>${w.ev.map(q=>`<li class="ev"><time>${hhmm(((q[5]%1440)+1440)%1440)}</time>${esc(wkT(q))}</li>`).join("")}${w.ser?`<li><time>${hhmm(w.ser[5])}</time>${esc(wkT(w.ser).replace(/\s*[–-]\s*episodio.*/i,""))} <small>serie</small></li>`:""}${w.sec?`<li><time>${hhmm(((w.sec[5]%1440)+1440)%1440)}</time>${esc(wkT(w.sec))}</li>`:""}</ul>
+  <footer>${w.prime?`<button type="button" class="wkrem" data-wkrem="${w.dd}" aria-pressed="${on}" aria-label="Ricordamelo: ${esc(wkT(w.prime))}">${on?"🔔":"🔕"}</button>`:""}<button type="button" class="wkgo" data-wkday="${w.dd}">Guida del giorno ›</button></footer></article>`}).join("")}
+setInterval(renderWeek,60000);setTimeout(renderWeek,2600);
+document.addEventListener("click",e=>{const g=e.target.closest("[data-wkday]");if(g){selDay=+g.dataset.wkday;location.hash="#jhtv";setTimeout(()=>{renderDays();renderPal()},80);return}
+ const r=e.target.closest("[data-wkrem]");if(r){const w=weekPlan()[+r.dataset.wkrem];if(!w||!w.prime)return;const at=w.d.getTime()+w.prime[5]*60000;const on=remToggle({vid:w.prime[3],at,t:w.prime[1],ch:CH});r.setAttribute("aria-pressed",on);r.textContent=on?"🔔":"🔕";return}
+ if(e.target.closest("#wkshare")){const W=weekPlan();const txt="Questa settimana su "+CHS[CH].name+":\n"+W.filter(w=>w.prime).map(w=>(w.dd===0?"Oggi":w.dd===1?"Domani":DAYS[w.dn])+" ore "+hhmm(w.prime[5])+" – "+wkT(w.prime)).join("\n")+"\n"+new URL(CHS[CH].url,location.href).href;
+  if(navigator.share)navigator.share({title:"Questa settimana su "+CHS[CH].name,text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>toast("Copiato: incollalo dove vuoi")).catch(()=>{})}});
+/* Nel player: scheda QUESTA SETTIMANA tra un programma e l'altro, ogni 3 ore */
+let wkAt=Date.now()-150*60000;
+function weekDue(){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m<540||m>1320)return false;return Date.now()-wkAt>180*60000}
+function weekPromo(after){killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");const W=weekPlan().filter(w=>w.prime).slice(0,7);const ms=10000;
+ tv.innerHTML=`<div class="wkp-tv${CH==="azione"?" az":""}" role="region" aria-label="Questa settimana su ${esc(CHS[CH].name)}"><div class="idsweep"></div><div class="wkhd"><img src="logo-bug.png" alt=""><div><small>GLI APPUNTAMENTI PRINCIPALI</small><h2>QUESTA SETTIMANA</h2></div></div>
+  <ol>${W.map((w,i)=>`<li style="--i:${i}"><span class="d">${w.dd===0?"OGGI":w.dd===1?"DOMANI":DAYS[w.dn].toUpperCase()}</span><span class="t">${hhmm(w.prime[5])}</span><span class="n">${esc(wkT(w.prime))}</span><span class="g">${esc(w.th)}</span></li>`).join("")}</ol><div class="idbar"><i></i></div></div><button class="skip" data-skip="1">Salta ›</button>${sndBtn()}`;
+ tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after()};const tm=setTimeout(go,ms);skipFn=go}
 function chain(list,end){const step=k=>k<list.length?clip(list[k][0],()=>step(k+1),list[k][1],list[k][2]):end();step(0)}
 // --- Promo della prima serata ---
 function primeTonight(){try{const n=new Date(),m=n.getHours()*60+n.getMinutes();const p=primeTime(PAL.filter(x=>x[5]>=0));return p&&p[5]>m&&p[5]<1440?p:null}catch(e){return null}}
@@ -2055,7 +2084,7 @@ function transition(){const s=slot();
  const idp=()=>ident(prog);
  if(isEvent(s.p)){const go2=()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],idp);if(evCdKey===s.key)go2();else evCount10(s.p,go2)}
  else if(isPrime(s.p))chain([["sigla_prima_serata.mp4","Salta sigla ›"]],idp);
- else{const pp=promoDue();const st=()=>clip("stacco_a_seguire.mp4",idp,"Salta ›");if(pp){promoAt=Date.now();psPromo(pp,st)}else{const tr=trailerDue(s.p);if(tr){trAt=Date.now();trPromo(tr,st)}else st()}}}
+ else{const pp=promoDue();const st=()=>clip("stacco_a_seguire.mp4",idp,"Salta ›");if(pp){promoAt=Date.now();psPromo(pp,st)}else if(weekDue()){wkAt=Date.now();weekPromo(st)}else{const tr=trailerDue(s.p);if(tr){trAt=Date.now();trPromo(tr,st)}else st()}}}
 function finishing(){try{if(mode!=="prog"||!player||!player.getDuration||String(curKey).includes(SPOT.vid))return false;const p=String(curKey).split("|");if(!p[3]||p[7]==="1")return false;const d=player.getDuration(),c=player.getCurrentTime();const st=player.getPlayerState();return d>0&&(st===1||st===3)&&d-c<=150&&d-c>0}catch(e){return false}}
 setInterval(()=>{refreshPal();renderPal();if(!playing){if(mode==="off")poster();return}if((mode==="prog"||mode==="filler")&&slot().key!==curKey&&!finishing())transition()},15000);
 
@@ -3185,6 +3214,43 @@ html.ch-azione .oalab{background:#e3261b}
 @media(max-width:600px){.jhb img{height:22px}.jhbt{display:none}}
 .tv.yt.isfs .jhb img{height:clamp(28px,3.6vh,40px)}.tv.yt.isfs .jhbt{height:clamp(12px,1.5vh,16px)}.tv.yt.isfs .jhbt em{font-size:clamp(9px,1.1vh,12px);line-height:clamp(12px,1.5vh,16px)}
 @media(prefers-reduced-motion:reduce){.jhbt em,.jhb::after{animation:none}}
+/* ===== QUESTA SETTIMANA ===== */
+.week{margin:0 0 24px}
+.week .proxhd{align-items:center}.wkshare{margin-left:auto;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid light-dark(rgba(0,0,0,.14),rgba(255,255,255,.16));background:transparent;color:inherit;font:700 13px Sora,system-ui,sans-serif;cursor:pointer}
+.wktrack{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(200px,22vw,250px);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}.wktrack::-webkit-scrollbar{display:none}
+.wkd{scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line,rgba(255,255,255,.08))}
+.wkd.today{border-color:var(--or);background:linear-gradient(160deg,rgba(253,111,1,.16),transparent 60%),var(--card)}
+.wkd header{display:flex;align-items:baseline;justify-content:space-between}.wkd header b{font-size:17px}.wkd header span{font-size:12px;color:var(--mute);font-weight:700}
+.wkth{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--or)}
+.wkp b{display:block;font-size:14px;line-height:1.25;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wkp em{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.wkp.none b{color:var(--mute);font-weight:600}
+.wkimg{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;background:#111 center/cover}
+.wkimg i{position:absolute;left:8px;top:8px;font-style:normal;font:800 12px/1 Sora,system-ui,sans-serif;padding:4px 8px;border-radius:6px;background:var(--or);color:#1b0d00}
+.wkd ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:12.5px}
+.wkd li{display:flex;gap:8px;align-items:baseline;line-height:1.3}.wkd li time{flex:none;font-weight:800;color:var(--or);font-variant-numeric:tabular-nums}.wkd li small{color:var(--mute)}
+.wkd li.ev time{color:#ffb21a}.wkd li.ev{font-weight:700}
+.wkd footer{margin-top:auto;display:flex;gap:6px}
+.wkd footer button{min-height:38px;border-radius:999px;border:1px solid light-dark(rgba(0,0,0,.12),rgba(255,255,255,.14));background:transparent;color:inherit;font:700 12.5px Sora,system-ui,sans-serif;cursor:pointer;padding:0 12px}
+.wkd .wkrem{width:38px;padding:0}.wkd .wkrem[aria-pressed="true"]{border-color:var(--or)}
+.wkd .wkgo{flex:1}
+/* scheda nel player */
+.wkp-tv{position:absolute;inset:0;overflow:hidden;background:#07070a;color:#fff;padding:clamp(14px,3.2cqw,40px);display:flex;flex-direction:column;gap:clamp(8px,1.6cqw,18px);font-family:Sora,system-ui,sans-serif;isolation:isolate;--ac:#fd6f01}
+.wkp-tv.az{--ac:#e3261b}
+.wkp-tv .idsweep{z-index:-1}
+.wkhd{display:flex;align-items:center;gap:clamp(10px,1.6cqw,18px);animation:idin .6s cubic-bezier(.2,.8,.2,1) both}
+.wkhd img{height:clamp(30px,5.4cqw,60px)}.wkhd small{font-weight:800;letter-spacing:.16em;font-size:clamp(9px,1.3cqw,13px);color:var(--ac)}
+.wkhd h2{margin:2px 0 0;font:900 clamp(22px,5cqw,56px)/1 Sora,system-ui,sans-serif;letter-spacing:.02em}
+.wkp-tv ol{list-style:none;margin:0;padding:0;display:grid;gap:clamp(3px,.7cqw,8px);flex:1;align-content:center}
+.wkp-tv li{display:grid;grid-template-columns:clamp(70px,13cqw,150px) clamp(48px,8cqw,90px) 1fr auto;align-items:center;gap:clamp(8px,1.4cqw,16px);padding:clamp(5px,.9cqw,10px) clamp(10px,1.6cqw,18px);border-radius:10px;background:rgba(255,255,255,.06);border-left:4px solid var(--ac);opacity:0;animation:wkin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.4s + var(--i)*.18s)}
+.wkp-tv .d{font-weight:900;font-size:clamp(11px,1.7cqw,18px);letter-spacing:.06em}
+.wkp-tv .t{font-weight:900;font-size:clamp(12px,1.9cqw,20px);color:var(--ac);font-variant-numeric:tabular-nums}
+.wkp-tv .n{font-weight:800;font-size:clamp(12px,1.9cqw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wkp-tv .g{font-size:clamp(9px,1.3cqw,13px);opacity:.65;white-space:nowrap}
+@container (max-width:600px){.wkp-tv .g{display:none}.wkp-tv li{grid-template-columns:auto auto 1fr}}
+.tv .wkp-tv~.snd{top:auto!important;bottom:clamp(16px,3cqw,36px)!important;right:clamp(12px,3cqw,36px)!important;left:auto!important;transform:none!important}
+@keyframes wkin{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.wkp-tv li{animation:none;opacity:1}}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
