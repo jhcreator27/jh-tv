@@ -1287,6 +1287,7 @@ async function loadSettings(){try{const r=await fetch("https://docs.google.com/s
   if(/playlist/i.test(k)&&!newList)newList=listId(v);if(/automatico/i.test(k))auto=/^s[iì]/i.test(v);if(/modulo community/i.test(k)&&v){const p=parsePrefill(v,{nome:["NOME"],tipo:["TIPO"],msg:["MESSAGGIO"],ok:["ACCETTO"]});if(p&&p.nome&&p.msg){Object.assign(COMM,p);enableComm()}}
   if(/modulo candidature/i.test(k)&&v){const p=parsePrefill(v,{tipo:["TIPO"],nome:["NOME"],mail:["EMAIL","MAIL"],tel:["TELEFONO"],citta:["CITTA","CITTÀ"],area:["AREA"],link:["LINK"],msg:["MESSAGGIO"]});if(p&&p.nome){Object.assign(CAND,p);enableCand()}}
   if(/domanda della settimana/i.test(k))setQuestion(v);
+  if(/^meteo/i.test(k)&&v){if(v!==WXC){WXC=v;try{localStorage.setItem("jh_wxc",v)}catch(e){}loadWeather()}}
   if(/logo animato/i.test(k)){const n=parseInt(v,10);BUGANI=/^(no|off|spent)/i.test(v)?0:(n>=0?n:10);try{localStorage.setItem("jh_buga",String(BUGANI))}catch(e){}}
   if(/logo di rete/i.test(k)){const w=!/standard|colori/i.test(v);document.documentElement.classList.toggle("bug-white",w);try{localStorage.setItem("jh_bugw",w?"1":"0")}catch(e){}}
   if(/autorizzati/i.test(k)){const oa=/^s[iì]/i.test(v);if(oa!==ONLYAUTH){ONLYAUTH=oa;LIBSIG="";AUTO_CACHE={};setTimeout(loadLib,0)}}}
@@ -1806,20 +1807,42 @@ function liveVerify(){try{const s=slot();if(!s.p||!s.p[7]||!player||!player.getV
  const b=document.querySelector(".pctl .jhb");if(b)b.outerHTML=bugHTML(s.p)}catch(e){}}
 setInterval(liveVerify,3000);
 
+/* ===== JH NEWS: Weather Ticker, meteo in scorrimento (dati Open-Meteo, CC BY 4.0) ===== */
+const WX_DEF="Palermo, Catania, Messina, Agrigento, Trapani, Siracusa, Roma, Milano";
+const WX_GEO={palermo:[38.1157,13.3615],catania:[37.5079,15.083],messina:[38.1938,15.554],agrigento:[37.3111,13.5765],trapani:[38.0176,12.5365],siracusa:[37.0755,15.2866],roma:[41.8919,12.5113],milano:[45.4643,9.1895],ragusa:[36.9282,14.7306],enna:[37.5677,14.2794],caltanissetta:[37.4901,14.0629],napoli:[40.8518,14.2681]};
+let WXC=WX_DEF,WX=null;try{const v=localStorage.getItem("jh_wxc");if(v)WXC=v}catch(e){}
+const WMO=c=>c===0?["☀️","sereno"]:c<=2?["🌤️","poco nuvoloso"]:c===3?["☁️","nuvoloso"]:c<=48?["🌫️","nebbia"]:c<=57?["🌦️","pioviggine"]:c<=67?["🌧️","pioggia"]:c<=77?["🌨️","neve"]:c<=82?["🌦️","rovesci"]:c<=86?["🌨️","rovesci di neve"]:["⛈️","temporali"];
+async function wxGeo(n){const k=n.toLowerCase().trim();if(WX_GEO[k])return WX_GEO[k];try{const c=JSON.parse(localStorage.getItem("jh_wxg")||"{}");if(c[k])return c[k];
+ const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name="+encodeURIComponent(n));const j=await r.json();const g=j.results&&j.results[0];if(!g)return null;c[k]=[g.latitude,g.longitude];localStorage.setItem("jh_wxg",JSON.stringify(c));return c[k]}catch(e){return null}}
+async function loadWeather(){if(CH!=="news")return;try{const names=WXC.split(/[,;]+/).map(x=>x.trim()).filter(Boolean).slice(0,12);const P=[];for(const n of names){const g=await wxGeo(n);if(g)P.push({n,g})}if(!P.length)return;
+ const u="https://api.open-meteo.com/v1/forecast?latitude="+P.map(p=>p.g[0]).join(",")+"&longitude="+P.map(p=>p.g[1]).join(",")+"&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&forecast_days=2";
+ const r=await fetch(u);if(!r.ok)return;let j=await r.json();if(!Array.isArray(j))j=[j];const R=Math.round;
+ WX=P.map((p,i)=>{const d=j[i];if(!d||!d.current||!d.daily)return null;const D=d.daily;return{n:p.n.replace(/^\p{L}/u,c=>c.toUpperCase()),t:R(d.current.temperature_2m),c:d.current.weather_code,w:R(d.current.wind_speed_10m),mx:R(D.temperature_2m_max[0]),mn:R(D.temperature_2m_min[0]),tc:D.weather_code[1],tmx:R(D.temperature_2m_max[1]),tmn:R(D.temperature_2m_min[1]),tp:D.precipitation_probability_max[1]}}).filter(Boolean);
+ TKSIG="";tickMount()}catch(e){}}
+setInterval(loadWeather,20*60000);setTimeout(loadWeather,1200);
+function wxItems(){if(!WX||!WX.length)return[];const I=[];
+ I.push({k:"Meteo ora",c:"wx",t:WX.map(x=>`${x.n} ${x.t}°, ${WMO(x.c)[1]}`).join("; "),h:WX.map(x=>`<span class="wxc"><b>${esc(x.n)}</b><i aria-hidden="true">${WMO(x.c)[0]}</i><strong>${x.t}°</strong><small>${x.mn}° / ${x.mx}°</small></span>`).join("")});
+ const a=WX[0];const tm=WMO(a.tc);I.push({k:"Domani a "+a.n,c:"wx",t:`${tm[1]}, minime ${a.tmn}°, massime ${a.tmx}°${a.tp!=null?", probabilità di pioggia "+a.tp+"%":""}`,h:`<i aria-hidden="true">${tm[0]}</i> ${esc(tm[1].replace(/^./,c=>c.toUpperCase()))} · <strong>${a.tmn}° / ${a.tmx}°</strong>${a.tp!=null&&a.tp>=20?` · 💧 ${a.tp}%`:""}`});
+ const ws=WX.filter(x=>x.w>=45);if(ws.length)I.push({k:"Vento forte",c:"wx wn",t:ws.map(x=>`${x.n} ${x.w} km/h`).join(", ")});
+ I.push({k:"",c:"wxsrc",t:"Dati meteo: Open-Meteo.com"});return I}
+
 /* ===== JH NEWS: News Ticker, notizie in scorrimento sotto il video (mai sopra l'immagine) ===== */
 let TKSIG="",tkPaused=false;try{tkPaused=localStorage.getItem("jh_tkp")==="1"||(matchMedia("(prefers-reduced-motion: reduce)").matches&&localStorage.getItem("jh_tkp")!=="0")}catch(e){}
 function tickItems(){const I=[];if(BRK)I.push({k:BRK.ty.lab,t:BRK.title+(BRK.text?" — "+BRK.text:""),c:"br"});
  (ARTS||[]).forEach(a=>I.push({k:a.rub||"Notizie",t:a.title,a:a.id}));
  try{(LIB||[]).filter(it=>it.on&&it.vid&&/news/.test(it.f)).slice(-6).reverse().forEach(it=>I.push({k:"Servizio",t:it.title}))}catch(e){}
+ I.push(...wxItems());
  try{const s=slot();for(let j=(s.i|0)+1;j<PAL.length;j++){const q=PAL[j];if(q&&q[1]&&!isSpot(q)){I.push({k:"A seguire",t:q[0]+" · "+String(q[1]).replace(/^🎄\s*/,""),c:"nx"});break}}}catch(e){}
  if(I.length<2)I.push({k:"JH NEWS",t:"L'informazione di JH STUDIOS, 24 ore su 24"});return I}
-function tickClock(){const el=tv.querySelector(".ntk time");if(!el)return;const d=new Date();el.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function tickClock(){const el=tv.querySelector(".ntk time");if(!el)return;const d=new Date();el.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+ const w=tv.querySelector(".ntkw");if(w)w.textContent=WX&&WX[0]?`${WMO(WX[0].c)[0]} ${WX[0].t}° ${WX[0].n}`:""}
+setInterval(()=>{const h=tv.querySelector(".ntkh");if(h&&WX&&WX.length)h.classList.toggle("sw")},7000);
 function tickMount(){try{if(CH!=="news"||!tv.classList.contains("yt")||tv.classList.contains("mini")){tv.classList.remove("tk");return}
  let el=tv.querySelector(".ntk");const I=tickItems();const sig=JSON.stringify(I);
  if(!el){el=document.createElement("div");el.className="ntk";el.setAttribute("role","region");el.setAttribute("aria-label","Notizie in scorrimento di JH NEWS");
-  el.innerHTML=`<div class="ntkh"><b>JH NEWS</b><time></time></div><div class="ntkv"><div class="ntkr"></div></div><button type="button" class="ntkp" data-tkp="1"></button>`;tv.appendChild(el);TKSIG=""}
+  el.innerHTML=`<div class="ntkh"><b>JH NEWS</b><span class="ntkt"><time></time><span class="ntkw"></span></span></div><div class="ntkv"><div class="ntkr"></div></div><button type="button" class="ntkp" data-tkp="1"></button>`;tv.appendChild(el);TKSIG=""}
  tv.classList.add("tk");tickClock();
- if(sig!==TKSIG){TKSIG=sig;const h=I.map(x=>`<span class="ntki${x.c?" "+x.c:""}"><em>${esc(x.k)}</em>${esc(x.t)}</span>`).join("");const r=el.querySelector(".ntkr");
+ if(sig!==TKSIG){TKSIG=sig;const h=I.map(x=>`<span class="ntki${x.c?" "+x.c:""}">${x.k?`<em>${esc(x.k)}</em>`:""}${x.h||esc(x.t)}</span>`).join("");const r=el.querySelector(".ntkr");
   r.innerHTML=`<div class="ntks">${h}</div><div class="ntks" aria-hidden="true">${h}</div>`;el.querySelector(".ntkv").setAttribute("aria-label",I.map(x=>x.k+": "+x.t).join(". "));
   requestAnimationFrame(()=>{const w=r.firstChild.scrollWidth||1200;r.style.setProperty("--tkd",Math.max(18,Math.round(w/75))+"s")})}
  el.classList.toggle("paused",tkPaused);const b=el.querySelector(".ntkp");b.textContent=tkPaused?"▶":"❚❚";b.setAttribute("aria-label",tkPaused?"Fai scorrere le notizie":"Ferma lo scorrimento delle notizie");b.setAttribute("aria-pressed",String(tkPaused))}catch(e){}}
@@ -3454,6 +3477,22 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .tv.yt.isfs .ntk{font-size:clamp(13px,1.9vh,20px)}
 @media(max-width:600px){.jhb:has(.jhbch) .jhba,.tv.yt.tk .jhbch{display:none}.tv.yt.tk:not(.mini){--tick:28px}.ntk{font-size:12px}.ntkh time{display:none}.ntkh{padding:0 18px 0 9px}.ntkp{width:32px}}
 @media(prefers-reduced-motion:reduce){.ntkr{animation-duration:calc(var(--tkd,40s)*2)}}
+/* JH NEWS: Weather Ticker */
+.ntkt{display:inline-grid;padding-left:8px;border-left:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+.ntkt>*{grid-area:1/1;transition:opacity .5s,transform .5s;white-space:nowrap;font-weight:700;font-size:.86em;font-variant-numeric:tabular-nums}
+.ntkh time{border:0!important;padding:0!important}
+.ntkw{opacity:0;transform:translateY(60%)}
+.ntkh.sw time{opacity:0;transform:translateY(-60%)}.ntkh.sw .ntkw{opacity:1;transform:none}
+.ntki.wx em{color:#7cc7ff}
+.wxc{display:inline-flex;align-items:center;gap:6px;margin-right:18px}
+.wxc:last-child{margin-right:0}
+.wxc b{font-weight:700}.wxc i{font-style:normal;font-size:1.05em}.wxc strong{font-weight:800;color:#fff}
+.wxc small{font-size:.78em;opacity:.6;font-variant-numeric:tabular-nums}
+.ntki.wx i{font-style:normal}
+.ntki.wn em{color:#ffb21a}
+.ntki.wxsrc{font-size:.72em;opacity:.55;font-weight:500}
+@media(max-width:600px){.ntkt{display:none}}
+@media(prefers-reduced-motion:reduce){.ntkt>*{transition:none}}
 /* ===== JH NEWS: terzo canale, oro #D4AF37 ===== */
 html.ch-news{--or:#d4af37;--on-or:#1b1300}
 html.ch-news .chsw a.on{background:#d4af37;color:#1b1300}
