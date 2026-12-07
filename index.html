@@ -361,8 +361,10 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
   </div>
   <aside class="onair" id="onair" aria-labelledby="oaT">
     <h1 class="brandline">JH TV <span>· la televisione di JH STUDIOS</span></h1>
+    <div class="oaimg" id="oaI" aria-hidden="true"><span class="oalab"><i></i><em id="oaL">ORA IN ONDA</em></span><img id="oaB" class="oabug" src="logo-bug.png" alt=""></div>
     <span class="kick"><i></i>In onda ora</span>
     <h2 id="oaT">JH TV</h2>
+    <div class="oameta" id="oaM"></div>
     <p id="oaS">Canale sempre acceso, gratis, su ogni schermo.</p>
     <div class="oabar" aria-hidden="true"><i id="oaP"></i></div>
     <div class="oatime"><span id="oaA"></span><span id="oaR"></span></div>
@@ -1583,13 +1585,28 @@ const isEaster=()=>{const d=new Date(),e=easter(d.getFullYear());const diff=(d-e
 const sigla=()=>isXmas()?"sigla_natale_jh_tv.mp4":isEaster()?"sigla_pasqua.mp4":"sigla_jh_tv.mp4";
 const isEvent=p=>/^\s*(evento|speciale|diretta)\b/i.test(String(p&&p[1]||""))&&!/natale/i.test(p[1]);
 const isPrime=p=>p&&p[5]>=1200&&p[5]<=1260;
+
+/* ===== Identità grafica: "Ora in onda", presentazione del programma che sta iniziando ===== */
+function identHTML(s,short){const p=s.p,it=(LIB||[]).find(x=>x.vid===p[3])||{};const st=hhmm(((p[5]%1440)+1440)%1440);const t=String(p[1]||"").replace(/^(🎄|✝)\s*/,"").replace(/^Replica · /,"");
+ const rep=/^Replica · /.test(p[1]);const lab=p[7]?"IN DIRETTA":rep?"REPLICA":"ORA IN ONDA";const meta=[it.gen||(p[7]?"Diretta":""),st+" – "+s.nextAt,p[6]?Math.round(p[6]/60)+" min":"",vmOf(p[3])?"VM 14":""].filter(Boolean);
+ const th=(()=>{try{const dn=new Date().getDay();if(CH!=="jhtv")return"JH Azione";if(isPrime(p))return dn===0?"Il film della domenica":(THEMES[dn]||["Prima serata"])[0];return fasciaName()}catch(e){return""}})();
+ const nx=s.next&&!isSpot(s.next)?s.next:null;
+ return`<div class="idn${short?" short":""}${CH==="azione"?" az":""}" role="status" aria-live="polite" aria-label="${lab}: ${esc(t)}">
+ ${p[3]?`<div class="idbg" style="background-image:url(https://i.ytimg.com/vi/${esc(p[3])}/hqdefault.jpg)"></div>`:""}<div class="idsweep"></div>
+ <div class="idtop"><img src="logo-bug.png" alt="JH TV"><span class="idlab"><i></i>${lab}</span>${th?`<span class="idth">${esc(th)}</span>`:""}</div>
+ <div class="idmain">${p[3]?`<div class="idthumb"><img alt="" src="https://i.ytimg.com/vi/${esc(p[3])}/mqdefault.jpg" onerror="this.parentNode.remove()"></div>`:""}<div class="idtxt"><h2>${esc(t)}</h2>${p[2]?`<p>${esc(p[2])}</p>`:""}<div class="idmeta">${meta.map(m=>`<span${m==="VM 14"?' class="vm"':""}>${esc(m)}</span>`).join("")}</div></div></div>
+ ${nx?`<div class="idnext"><small>A SEGUIRE</small><b>${esc(s.nextAt)} · ${esc(String(nx[1]).replace(/^(🎄|✝)\s*/,""))}</b></div>`:""}
+ <div class="idbar"><i></i></div></div>`}
+function ident(after,short){const s=slot();if(!s||s.gap||!s.p||isSpot(s.p)){after();return}killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");
+ const ms=short?3500:5500;tv.innerHTML=identHTML(s,short)+`<button class="skip" data-skip="1">Guarda ›</button>${sndBtn()}`;tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();
+ let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after()};const tm=setTimeout(go,ms);skipFn=go}
 function chain(list,end){const step=k=>k<list.length?clip(list[k][0],()=>step(k+1),list[k][1],list[k][2]):end();step(0)}
 // --- Promo della prima serata ---
 function tonight(){const n=new Date(),m=n.getHours()*60+n.getMinutes();const p=primeTime(PAL.filter(x=>x[5]>=0));return p&&p[5]>m&&p[5]<1440?p:null}
 let promoAt=0;
 function promoHTML(p){const sub=String(p[2]||"");return`<div class="pp" aria-live="polite"><div class="pbx"><small>Stasera alle ${esc(p[0])}</small><b>${esc(p[1])}</b>${sub?`<i>${esc(sub)}</i>`:""}<span class="pt">IN PRIMA SERATA SU JH TV</span></div></div>`}
 function promoDue(){const p=tonight();if(!p)return null;const s=slot();if(s.p===p||isPrime(s.p))return null;return Date.now()-promoAt>45*60000?p:null}
-function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();chain(isEvent(s0.p)&&s0.off<300?[["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]]:[[sigla(),"Salta sigla ›"]],prog)}else prog()}
+function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();chain(isEvent(s0.p)&&s0.off<300?[["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]]:[[sigla(),"Salta sigla ›"]],()=>ident(prog,true))}else prog()}
 async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler();return}mode="prog";tv.classList.add("yt");label(s);
  tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CH==="azione"?2:1}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><img class="bug" src="logo-bug.png" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':""}
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
@@ -1674,6 +1691,8 @@ function renderOnAir(){try{if(!PAL||!PAL.length)return;const s=slot();const T=do
  const cur=s.gap?s.next:s.p;T.textContent=cur[1];document.getElementById("oaS").textContent=s.gap?("Tra poco, alle "+s.nextAt):(cur[2]||"JH TV");
  document.querySelector("#onair .kick").lastChild.textContent=s.gap?"Tra poco":"In onda ora";
  document.getElementById("oaP").style.width=(s.gap?0:s.pct)+"%";
+ try{const I=document.getElementById("oaI"),v=cur[3];I.style.backgroundImage=v?`url(https://i.ytimg.com/vi/${v}/hqdefault.jpg)`:"";I.classList.toggle("noimg",!v);document.getElementById("oaL").textContent=s.gap?"TRA POCO":cur[7]?"IN DIRETTA":/^Replica · /.test(cur[1])?"REPLICA":"ORA IN ONDA";
+  const it=(LIB||[]).find(x=>x.vid===v)||{};document.getElementById("oaM").innerHTML=[it.gen,cur[6]?Math.round(cur[6]/60)+" min":"",vmOf(v)?"VM 14":""].filter(Boolean).map(m=>`<span${m==="VM 14"?' class="vm"':""}>${esc(m)}</span>`).join("")}catch(e){}
  const st=((cur[5]%1440)+1440)%1440;document.getElementById("oaA").textContent=hhmm(Math.floor(st))+" – "+s.nextAt;
  document.getElementById("oaR").textContent=s.gap?"":(s.rem>=1?"ancora "+Math.round(s.rem)+" min":"sta finendo");
  const out=[];for(let k=1;k<=4&&k<PAL.length;k++){const p=PAL[(s.i+k)%PAL.length];if(s.gap&&k===1)continue;out.push(`<li><time>${hhmm(Math.floor(((p[5]%1440)+1440)%1440))}</time><div><b>${esc(p[1])}</b><small>${esc(p[2]||"")}</small></div></li>`)}
@@ -1874,9 +1893,10 @@ function transition(){const s=slot();
  if(brkPending){brkPending=false;chain([["breaking_news_apertura.mp4","Salta ›"]],prog);return}
  if(s.gap){prog();return}
  if(isSpot(s.p)){prog();return}
- if(isEvent(s.p))chain([["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]],prog);
- else if(isPrime(s.p))chain([["sigla_prima_serata.mp4","Salta sigla ›"]],prog);
- else{const pp=promoDue();if(pp){promoAt=Date.now();chain([["promo_prima_serata_base.mp4","Salta ›",promoHTML(pp)],["stacco_a_seguire.mp4","Salta ›"]],prog)}else clip("stacco_a_seguire.mp4",prog,"Salta ›")}}
+ const idp=()=>ident(prog);
+ if(isEvent(s.p))chain([["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]],idp);
+ else if(isPrime(s.p))chain([["sigla_prima_serata.mp4","Salta sigla ›"]],idp);
+ else{const pp=promoDue();if(pp){promoAt=Date.now();chain([["promo_prima_serata_base.mp4","Salta ›",promoHTML(pp)],["stacco_a_seguire.mp4","Salta ›"]],idp)}else clip("stacco_a_seguire.mp4",idp,"Salta ›")}}
 setInterval(()=>{refreshPal();renderPal();if(!playing){if(mode==="off")poster();return}if((mode==="prog"||mode==="filler")&&slot().key!==curKey)transition()},15000);
 
 tv.addEventListener("click",e=>{
@@ -2709,6 +2729,56 @@ html.ch-azione .tv.yt:not(.mini) .pctl .pbug{filter:drop-shadow(0 0 0 #e3261b)}
 .tv.yt.isfs{background:#000!important}
 .tv.yt.yt.isfs.idle:not(.guide){--bar:0px}
 .tv.yt.isfs .pctl{background:#000!important}
+/* ===== Identità grafica: Ora in onda ===== */
+.idn{position:absolute;inset:0;overflow:hidden;background:#07070a;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,3.2cqw,40px);isolation:isolate;--ac:#fd6f01;font-family:Sora,system-ui,sans-serif}
+.idn.az{--ac:#e3261b}
+.idbg{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(26px) saturate(1.3) brightness(.38);transform:scale(1.1);z-index:-3;animation:idzoom 6s ease-out both}
+.idsweep{position:absolute;inset:0;z-index:-2;background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--ac) 38%,transparent) 48%,transparent 62%),radial-gradient(120% 90% at 0% 100%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 60%),linear-gradient(0deg,rgba(0,0,0,.65),transparent 50%);background-size:260% 100%,100% 100%,100% 100%;animation:idsweep 2.4s cubic-bezier(.2,.7,.2,1) .2s both}
+.idtop{display:flex;align-items:center;gap:clamp(8px,1.4cqw,16px);animation:idin .6s cubic-bezier(.2,.8,.2,1) .1s both}
+.idtop img{height:clamp(22px,4.2cqw,46px);width:auto}
+.idlab{display:inline-flex;align-items:center;gap:8px;padding:clamp(4px,.7cqw,8px) clamp(10px,1.4cqw,16px);border-radius:999px;background:var(--ac);color:#fff;font-weight:900;font-size:clamp(10px,1.5cqw,15px);letter-spacing:.14em}
+.idlab i{width:8px;height:8px;border-radius:50%;background:#fff;animation:idpulse 1.2s ease-in-out infinite}
+.idth{font-weight:700;font-size:clamp(11px,1.5cqw,15px);opacity:.75;letter-spacing:.04em}
+.idmain{display:flex;align-items:flex-end;gap:clamp(12px,2.4cqw,30px)}
+.idthumb{flex:none;width:clamp(110px,26cqw,320px);aspect-ratio:16/9;border-radius:clamp(8px,1.2cqw,14px);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 2px color-mix(in srgb,var(--ac) 70%,transparent);animation:idcard .8s cubic-bezier(.2,.8,.2,1) .35s both}
+.idthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.idtxt{min-width:0}
+.idtxt h2{margin:0;font-size:clamp(20px,5cqw,58px);line-height:1.02;font-weight:900;letter-spacing:-.01em;text-wrap:balance;animation:idin .7s cubic-bezier(.2,.8,.2,1) .5s both;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.idtxt p{margin:clamp(4px,.8cqw,10px) 0 0;font-size:clamp(12px,1.9cqw,19px);opacity:.82;animation:idin .7s cubic-bezier(.2,.8,.2,1) .65s both;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:clamp(6px,1.2cqw,14px);animation:idin .7s cubic-bezier(.2,.8,.2,1) .8s both}
+.idmeta span{font-size:clamp(10px,1.4cqw,14px);font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px)}
+.idmeta .vm{background:#e3261b}
+.idnext{position:absolute;right:clamp(14px,3.2cqw,40px);bottom:calc(clamp(14px,3.2cqw,40px) + 58px);text-align:right;max-width:40%;animation:idin .7s cubic-bezier(.2,.8,.2,1) 1s both}
+.idnext small{display:block;font-size:clamp(9px,1.2cqw,12px);font-weight:800;letter-spacing:.12em;color:var(--ac)}
+.idnext b{display:block;font-size:clamp(11px,1.5cqw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.idbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.12)}
+.idbar i{display:block;height:100%;background:var(--ac);transform-origin:left;animation:idbar linear both}
+.idn.short .idnext{display:none}
+.tv .idn~.snd{top:clamp(12px,3cqw,36px)!important;right:clamp(12px,3cqw,36px)!important;left:auto!important;bottom:auto!important;transform:none!important}
+.tv .idn~.skip{bottom:calc(clamp(14px,3.2cqw,40px) + 6px)!important;right:clamp(14px,3.2cqw,40px)!important;top:auto!important;left:auto!important}
+.idmain{padding-right:clamp(0px,16cqw,170px)}
+@keyframes idin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes idcard{from{opacity:0;transform:translateX(-24px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes idsweep{from{background-position:100% 0,0 0,0 0;opacity:0}30%{opacity:1}to{background-position:0 0,0 0,0 0;opacity:1}}
+@keyframes idzoom{from{transform:scale(1.25)}to{transform:scale(1.1)}}
+@keyframes idpulse{50%{opacity:.35}}
+@keyframes idbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@container (max-width:520px){.idthumb{display:none}.idnext{display:none}}
+@media(prefers-reduced-motion:reduce){.idn *{animation-duration:.01ms!important;animation-delay:0s!important}.idbar i{animation-duration:inherit!important}}
+/* Home: pannello Ora in onda */
+.oaimg{position:relative;aspect-ratio:16/9;border-radius:16px;margin:2px 0 14px;background:#111 center/cover no-repeat;overflow:hidden}
+.oaimg::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent 55%)}
+.oaimg.noimg{background:linear-gradient(135deg,#fd6f01,#2a1200)}
+html.ch-azione .oaimg.noimg{background:linear-gradient(135deg,#e3261b,#2a0505)}
+.oalab{position:absolute;left:12px;bottom:12px;z-index:1;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--or);color:#fff;font:900 11px/1 Sora,system-ui,sans-serif;letter-spacing:.12em}
+html.ch-azione .oalab{background:#e3261b}
+.oalab i{width:7px;height:7px;border-radius:50%;background:#fff;animation:idpulse 1.2s ease-in-out infinite}
+.oalab em{font-style:normal}
+.oabug{position:absolute;right:12px;bottom:12px;z-index:1;height:22px;width:auto;opacity:.85}
+#onair .oaimg+.kick{display:none}
+.oameta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.oameta:empty{display:none}
+.oameta span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1))}
+.oameta .vm{background:#e3261b;color:#fff}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
