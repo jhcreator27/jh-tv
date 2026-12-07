@@ -1806,6 +1806,26 @@ function liveVerify(){try{const s=slot();if(!s.p||!s.p[7]||!player||!player.getV
  const b=document.querySelector(".pctl .jhb");if(b)b.outerHTML=bugHTML(s.p)}catch(e){}}
 setInterval(liveVerify,3000);
 
+/* ===== JH NEWS: News Ticker, notizie in scorrimento sotto il video (mai sopra l'immagine) ===== */
+let TKSIG="",tkPaused=false;try{tkPaused=localStorage.getItem("jh_tkp")==="1"||(matchMedia("(prefers-reduced-motion: reduce)").matches&&localStorage.getItem("jh_tkp")!=="0")}catch(e){}
+function tickItems(){const I=[];if(BRK)I.push({k:BRK.ty.lab,t:BRK.title+(BRK.text?" — "+BRK.text:""),c:"br"});
+ (ARTS||[]).forEach(a=>I.push({k:a.rub||"Notizie",t:a.title,a:a.id}));
+ try{(LIB||[]).filter(it=>it.on&&it.vid&&/news/.test(it.f)).slice(-6).reverse().forEach(it=>I.push({k:"Servizio",t:it.title}))}catch(e){}
+ try{const s=slot();for(let j=(s.i|0)+1;j<PAL.length;j++){const q=PAL[j];if(q&&q[1]&&!isSpot(q)){I.push({k:"A seguire",t:q[0]+" · "+String(q[1]).replace(/^🎄\s*/,""),c:"nx"});break}}}catch(e){}
+ if(I.length<2)I.push({k:"JH NEWS",t:"L'informazione di JH STUDIOS, 24 ore su 24"});return I}
+function tickClock(){const el=tv.querySelector(".ntk time");if(!el)return;const d=new Date();el.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function tickMount(){try{if(CH!=="news"||!tv.classList.contains("yt")||tv.classList.contains("mini")){tv.classList.remove("tk");return}
+ let el=tv.querySelector(".ntk");const I=tickItems();const sig=JSON.stringify(I);
+ if(!el){el=document.createElement("div");el.className="ntk";el.setAttribute("role","region");el.setAttribute("aria-label","Notizie in scorrimento di JH NEWS");
+  el.innerHTML=`<div class="ntkh"><b>JH NEWS</b><time></time></div><div class="ntkv"><div class="ntkr"></div></div><button type="button" class="ntkp" data-tkp="1"></button>`;tv.appendChild(el);TKSIG=""}
+ tv.classList.add("tk");tickClock();
+ if(sig!==TKSIG){TKSIG=sig;const h=I.map(x=>`<span class="ntki${x.c?" "+x.c:""}"><em>${esc(x.k)}</em>${esc(x.t)}</span>`).join("");const r=el.querySelector(".ntkr");
+  r.innerHTML=`<div class="ntks">${h}</div><div class="ntks" aria-hidden="true">${h}</div>`;el.querySelector(".ntkv").setAttribute("aria-label",I.map(x=>x.k+": "+x.t).join(". "));
+  requestAnimationFrame(()=>{const w=r.firstChild.scrollWidth||1200;r.style.setProperty("--tkd",Math.max(18,Math.round(w/75))+"s")})}
+ el.classList.toggle("paused",tkPaused);const b=el.querySelector(".ntkp");b.textContent=tkPaused?"▶":"❚❚";b.setAttribute("aria-label",tkPaused?"Fai scorrere le notizie":"Ferma lo scorrimento delle notizie");b.setAttribute("aria-pressed",String(tkPaused))}catch(e){}}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".ntk");if(!t)return;e.stopPropagation();tkPaused=!tkPaused;try{localStorage.setItem("jh_tkp",tkPaused?"1":"0")}catch(err){}tickMount()},true);
+setInterval(()=>{tickClock();tickMount()},15000);
+
 /* ===== Logo di rete: JH TV Animated, animazione periodica del logo nella barra ===== */
 let BUGANI=10,bugLast=Date.now(),bugPend=false,bugKey="";try{const v=localStorage.getItem("jh_buga");if(v!=null&&v!=="")BUGANI=+v}catch(e){}
 function bugAnim(){const b=document.querySelector(".tv.yt:not(.mini) .pctl .jhb");if(!b||document.hidden)return false;
@@ -1890,7 +1910,7 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div>
  <button class="pbtn" data-vm="1" aria-label="Audio">${muted?"🔇":"🔊"}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume" data-vol="1">
- <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button>${bugHTML(s.p)}<button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;bugNew(s.p);drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}try{fsWake();cleanHint()}catch(e){}
+ <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button>${bugHTML(s.p)}<button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;bugNew(s.p);tickMount();drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}try{fsWake();cleanHint()}catch(e){}
  await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0};
  const live=!!s.p[7];const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid){if(!live)pv.start=(isSpot(s.p)&&s.off<25)?0:s.off}else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
@@ -3409,6 +3429,31 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .tv.yt.isfs .jhb.b-onair .jhbt em{padding:3px 8px 3px 6px}
 @media(prefers-reduced-motion:reduce){.jhb.b-onair.ok .jhbt em::before{animation:none}}
 @media(max-width:600px){.jhb.b-onair .jhba,.jhb.b-differita .jhba{display:none}}
+/* ===== JH NEWS: News Ticker (notizie in scorrimento, tra il video e i comandi) ===== */
+.tv.yt{--tick:0px}
+.tv.yt.tk:not(.mini){--tick:32px}
+.tv.yt.yt.isfs.tk:not(.mini){--tick:clamp(34px,4.6vh,50px)}
+.tv.yt.tk:not(.mini) iframe{height:calc(100% - var(--top) - var(--bar) - var(--tick))!important}
+.ntk{position:absolute;left:0;right:0;bottom:var(--bar);height:var(--tick);display:none;align-items:stretch;background:linear-gradient(180deg,#17130a,#0b0b0b);border-top:2px solid var(--or,#d4af37);z-index:6;overflow:hidden;font:600 13px/1 Sora,system-ui,sans-serif;color:#f4f1e8;transition:bottom .25s ease;cursor:pointer;user-select:none}
+.tv.yt.tk:not(.mini) .ntk{display:flex}
+.ntkh{flex:none;display:flex;align-items:center;gap:8px;padding:0 22px 0 12px;background:var(--or,#d4af37);color:var(--on-or,#1b1300);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.ntkh b{font-weight:900;letter-spacing:.08em;font-size:.86em}.ntkh time{font-variant-numeric:tabular-nums;font-weight:700;font-size:.86em;padding-left:8px;border-left:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+.ntkv{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.ntkr{display:flex;width:max-content;animation:ntkscroll var(--tkd,40s) linear infinite;will-change:transform}
+.ntk.paused .ntkr,.ntk:hover .ntkr{animation-play-state:paused}
+.ntks{display:flex;flex:none}
+.ntki{white-space:nowrap;display:inline-flex;align-items:center;gap:9px}
+.ntki::before{content:"";width:6px;height:6px;transform:rotate(45deg);background:var(--or,#d4af37);margin:0 22px;opacity:.75;flex:none}
+.ntki em{font-style:normal;font-weight:800;font-size:.72em;letter-spacing:.14em;text-transform:uppercase;color:var(--or,#d4af37)}
+.ntki.br em{background:#e0261b;color:#fff;padding:4px 7px;border-radius:3px}
+.ntki.br{font-weight:800}
+.ntki.nx em{color:rgba(255,255,255,.6)}
+.ntkp{flex:none;width:38px;border:0;border-left:1px solid rgba(255,255,255,.1);background:transparent;color:rgba(255,255,255,.75);font-size:11px;cursor:pointer}
+.ntkp:focus-visible{outline:2px solid var(--or);outline-offset:-3px}
+@keyframes ntkscroll{to{transform:translateX(-50%)}}
+.tv.yt.isfs .ntk{font-size:clamp(13px,1.9vh,20px)}
+@media(max-width:600px){.jhb:has(.jhbch) .jhba,.tv.yt.tk .jhbch{display:none}.tv.yt.tk:not(.mini){--tick:28px}.ntk{font-size:12px}.ntkh time{display:none}.ntkh{padding:0 18px 0 9px}.ntkp{width:32px}}
+@media(prefers-reduced-motion:reduce){.ntkr{animation-duration:calc(var(--tkd,40s)*2)}}
 /* ===== JH NEWS: terzo canale, oro #D4AF37 ===== */
 html.ch-news{--or:#d4af37;--on-or:#1b1300}
 html.ch-news .chsw a.on{background:#d4af37;color:#1b1300}
