@@ -1012,7 +1012,7 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
  for(const k in Q){if(k.startsWith("__"))continue;const q=Q[k];if(q.length>1&&q.every(e=>used.has(e.id)))q.push(q.shift())}
  return out}
 function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])return AUTO_CACHE[k];
- const EPOCH=new Date(2026,11,7);let start=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(start>EPOCH)start=new Date(EPOCH);
+ const EPOCH=ch==="azione"?new Date(2026,11,1):new Date(2026,11,7);let start=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(start>EPOCH)start=new Date(EPOCH);
  const Q={},SER={},FN=["ragazzi e giovani","film fantasy","documentari e report","film","nerd","fede"];for(const it of LIB){let f=it.f;if(f==="mattina")f="documentari e report";else if(f==="pomeriggio"||f==="prima serata"||f==="seconda serata")f="film";
   const qn=it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":(FN.includes(f)?f:"film");it.q=qn;
   const m=it.title.match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?|episodio|puntata)\s*(\d+)/i);
