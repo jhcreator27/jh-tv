@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b0f">
+<title>Control Room · JH NEWS</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0f;--pan:#121218;--pan2:#17171f;--line:rgba(255,255,255,.09);--tx:#f2f0ea;--mut:rgba(242,240,234,.6);--gold:#d4af37;--red:#e0261b;--grn:#2fbf71;--blu:#7cc7ff;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:500 14px/1.4 Sora,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(11,11,15,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top img{height:30px}.top h1{margin:0;font-size:15px;font-weight:800;letter-spacing:.02em}.top h1 small{display:block;font-size:11px;color:var(--gold);letter-spacing:.14em;font-weight:800}
+.stat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--pan2);border:1px solid var(--line)}
+.stat i{width:8px;height:8px;border-radius:50%;background:#777}.stat.ok i{background:var(--grn)}.stat.ro i{background:#f0a020}
+.pgm{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;padding:6px 12px;border-radius:8px;background:var(--pan2);border:1px solid var(--line);max-width:38vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgm.on{background:var(--red);border-color:var(--red)}.pgm b{letter-spacing:.12em}
+.sp{flex:1}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn:hover{border-color:rgba(255,255,255,.25)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1b1300}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent}
+.btn.big{min-height:54px;font-size:15px;font-weight:900;letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr) minmax(360px,520px);gap:14px;padding:14px 16px 40px;align-items:start}
+@media(max-width:1200px){.grid{grid-template-columns:260px minmax(0,1fr)}.mon{grid-column:1/-1;order:-1;position:static}}
+@media(max-width:760px){.grid{grid-template-columns:1fr;padding:10px}.top{flex-wrap:wrap}.pgm{max-width:100%;order:9;flex:1 1 100%}}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:14px}
+.pan>h2{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:8px}
+.pan>h2 .btn{margin-left:auto;min-height:32px;font-size:12px;letter-spacing:0;text-transform:none;color:var(--tx)}
+.list{display:grid;gap:8px;max-height:calc(100vh - 170px);overflow:auto;padding-right:2px}
+.ni{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--pan2);border:1px solid var(--line);text-align:left}
+.ni.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.ni.arch{opacity:.5}
+.ni b{font-size:13.5px;line-height:1.3}.ni small{color:var(--mut);font-size:11.5px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.08)}
+.chip.v{background:rgba(47,191,113,.18);color:#6fe0a3}.chip.d{background:rgba(240,160,32,.18);color:#ffc060}.chip.s{background:rgba(224,38,27,.2);color:#ff7a70}.chip.t{background:rgba(212,175,55,.18);color:var(--gold)}
+.ni .row{display:flex;gap:6px}.ni .row .btn{min-height:30px;font-size:12px;padding:0 10px;border-radius:8px}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.types button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:700;font-size:13px}
+.types button[aria-pressed="true"]{background:var(--gold);color:#1b1300;border-color:var(--gold)}
+.types button.br[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.fs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{display:grid;gap:5px}.f.w{grid-column:1/-1}
+.f label{font-size:11.5px;font-weight:700;color:var(--mut);display:flex;justify-content:space-between}
+.f input,.f select,.f textarea{width:100%;min-height:42px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#0e0e13;font-size:14px}
+.f textarea{min-height:90px;resize:vertical;line-height:1.45}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--gold);outline:none}
+.f .hint{font-size:11.5px;color:var(--mut)}
+.cnt.over{color:#ff7a70}
+@media(max-width:600px){.fs{grid-template-columns:1fr}}
+.sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sec h3{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:8px}
+.chk{display:grid;gap:6px;margin:4px 0 10px}.chk label{display:flex;gap:8px;align-items:center;font-size:13px}.chk input{width:18px;height:18px;accent-color:var(--gold)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mon{position:sticky;top:70px;display:grid;gap:12px}
+.scr{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:2px solid #333}
+.scr.pvw{border-color:#2fbf71}.scr.pgmscr{border-color:#333}.scr.pgmscr.on{border-color:var(--red)}
+.tag{position:absolute;z-index:5;top:0;left:50%;transform:translateX(-50%);border-top-left-radius:0!important;border-top-right-radius:0!important;font:900 11px Sora;letter-spacing:.14em;padding:3px 8px;border-radius:5px;background:#2fbf71;color:#04170c}
+.pgmscr .tag{background:#333;color:#fff}.pgmscr.on .tag{background:var(--red)}
+.cd{position:absolute;z-index:5;bottom:10px;left:8px;font:900 12px Sora;padding:3px 8px;border-radius:5px;background:rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:20px}
+.take{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.take select{min-height:54px;border-radius:10px;border:1px solid var(--line);background:#0e0e13;padding:0 10px;font-weight:700}
+.warn{font-size:12.5px;color:#ffc060;display:flex;gap:6px;align-items:flex-start}
+.warn.ok{color:#6fe0a3}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);opacity:0;z-index:50;background:#222;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:700;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast.err{background:#5a0f0a;border-color:var(--red)}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--pan);color:var(--tx);padding:22px;max-width:min(560px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
+dialog h2{margin:0 0 6px;font-size:20px}dialog p{color:var(--mut);margin:0 0 14px;font-size:13.5px}
+dialog ol{padding-left:18px;color:var(--mut);font-size:13px;display:grid;gap:4px;margin:0 0 14px}
+dialog .f{margin-bottom:10px}
+kbd{font:700 11px Sora;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--mut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="top">
+ <img src="logo-bug.png" alt="JH">
+ <h1><small>JH NEWS</small>Control Room</h1>
+ <span class="stat" id="stat" role="status"><i></i><span>Non collegata</span></span>
+ <span class="sp"></span>
+ <span class="pgm" id="pgm" aria-live="polite"><b>PGM</b><span>Nessuna grafica in onda</span></span>
+ <button class="btn ghost" id="setup" type="button" aria-label="Impostazioni di collegamento">⚙</button>
+ <button class="btn red" id="clear" type="button" title="Rimuove le grafiche in onda (Esc due volte)">✕ CLEAR ALL</button>
+</header>
+
+<main class="grid">
+ <!-- Notizie -->
+ <section class="pan" aria-labelledby="h-news">
+  <h2 id="h-news">Notizie <button class="btn gold" id="new" type="button">＋ Nuova</button></h2>
+  <div class="f" style="margin-bottom:10px"><input id="q" type="search" placeholder="Cerca tra le notizie…" aria-label="Cerca tra le notizie"></div>
+  <div class="list" id="list" aria-live="polite"></div>
+ </section>
+
+ <!-- Editor -->
+ <section class="pan" aria-labelledby="h-ed">
+  <h2 id="h-ed"><span id="edtitle">Nuova notizia</span><span id="edrow" class="chip" hidden></span></h2>
+  <div class="types" role="group" aria-label="Tipo di grafica" id="types">
+   <button type="button" data-t="notizia" aria-pressed="true">◆ Notizia</button>
+   <button type="button" data-t="mappa" aria-pressed="false">⌖ Mappa</button>
+   <button type="button" data-t="dati" aria-pressed="false">▮ Dati</button>
+   <button type="button" data-t="citazione" aria-pressed="false">❝ Dichiarazione</button>
+   <button type="button" data-t="rettifica" aria-pressed="false">! Rettifica</button>
+   <button type="button" data-t="collegamento" aria-pressed="false">● Collegamento</button>
+   <button type="button" data-t="breaking" class="br" aria-pressed="false">⚡ Ultim'ora</button>
+  </div>
+  <div class="fs" id="fields"></div>
+
+  <div class="sec" id="srcsec">
+   <h3>Fonte</h3>
+   <div class="fs">
+    <div class="f"><label for="src">Fonte</label><input id="src" placeholder="Es. Comune di Palermo, ANSA, redazione JH NEWS"></div>
+    <div class="f"><label for="link">Link della fonte</label><input id="link" type="url" placeholder="https://…"></div>
+   </div>
+  </div>
+
+  <div class="sec" id="versec">
+   <h3>Verifica editoriale</h3>
+   <div class="chk" role="group" aria-label="Controlli fatti">
+    <label><input type="checkbox" data-c="1"> Fonte primaria controllata</label>
+    <label><input type="checkbox" data-c="2"> Conferma da una seconda fonte</label>
+    <label><input type="checkbox" data-c="3"> Nomi, date e numeri ricontrollati</label>
+   </div>
+   <div class="fs">
+    <div class="f"><label for="stato">Stato</label><select id="stato"><option>Da verificare</option><option>Verificata</option><option>Smentita</option></select></div>
+    <div class="f"><label for="verby">Verificata da</label><input id="verby" placeholder="Nome di chi ha verificato"></div>
+   </div>
+   <p class="warn" id="vwarn" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="acts">
+   <button class="btn gold" id="save" type="button">💾 Salva notizia</button>
+   <button class="btn" id="verify" type="button">✓ Registra verifica</button>
+   <button class="btn" id="tick" type="button" aria-pressed="true">▶ Nel ticker</button>
+   <button class="btn" id="social" type="button">⬇ Grafica social</button>
+   <select id="socfmt" class="btn" aria-label="Formato grafica social"><option value="4:5">Post 4:5</option><option value="9:16">Storia 9:16</option><option value="1:1">Quadrato 1:1</option></select>
+   <span class="sp"></span>
+   <button class="btn ghost" id="arch" type="button" hidden>🗄 Archivia</button>
+  </div>
+ </section>
+
+ <!-- Monitor -->
+ <section class="mon" aria-label="Monitor">
+  <div class="pan">
+   <h2>Anteprima televisiva</h2>
+   <div class="scr pvw"><span class="tag">PVW</span><div id="pvw"></div></div>
+  </div>
+  <div class="pan">
+   <div class="take">
+    <select id="dur" aria-label="Durata in onda"><option value="8">8 s</option><option value="12" selected>12 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option></select>
+    <button class="btn red big" id="takeb" type="button">TAKE ON AIR <kbd style="color:#fff;border-color:rgba(255,255,255,.5)">Ctrl ↵</kbd></button>
+   </div>
+   <p class="warn" id="twarn" style="margin:10px 0 0"></p>
+  </div>
+  <div class="pan">
+   <h2>In onda</h2>
+   <div class="scr pgmscr" id="pgmscr"><span class="tag">PGM</span><span class="cd" id="cd" hidden></span><div id="pgmv"><div class="empty">Nessuna grafica in onda.<br>Sul canale va la programmazione normale.</div></div></div>
+  </div>
+ </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgh">
+ <h2 id="dlgh">Collega la Control Room</h2>
+ <p>La Control Room scrive nel foglio «JH TV Regia» tramite un piccolo script Google. Si fa una volta sola:</p>
+ <ol>
+  <li>Nel foglio apri <b>Estensioni › Apps Script</b>, cancella tutto e incolla lo script (tasto qui sotto). Salva.</li>
+  <li>Ricarica il foglio: menu <b>JH NEWS › Imposta chiave Control Room</b> e scegli una parola segreta.</li>
+  <li>In Apps Script: <b>Esegui il deployment › Nuovo deployment › App web</b>, «Esegui come: Me», «Chi può accedere: Chiunque». Copia l'URL.</li>
+  <li>Incolla qui URL e chiave.</li>
+ </ol>
+ <div class="f"><label for="surl">URL dell'app web</label><input id="surl" type="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+ <div class="f"><label for="skey">Chiave</label><input id="skey" type="password" autocomplete="current-password"></div>
+ <div class="acts">
+  <button class="btn" id="copyscript" type="button">📋 Copia lo script</button>
+  <span class="sp"></span>
+  <button class="btn ghost" id="dlgro" type="button">Solo anteprima</button>
+  <button class="btn gold" id="dlgok" type="button">Collega</button>
+ </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="gfx.js"></script>
+<script>
+{
+const REGIA="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=(m,err)=>{const t=$("toast");t.textContent=m;t.classList.toggle("err",!!err);t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)};
+let CFG={url:"",key:""};try{CFG=JSON.parse(localStorage.getItem("jhcr")||"{}");CFG.url=CFG.url||"";CFG.key=CFG.key||""}catch(e){}
+let LINKED=false,ROWS=[],SEL=0,TYPE="notizia",ONAIR=null,TICK=true;
+const FIELDS={
+ notizia:[["title","Titolo (headline)","input",90],["rub","Rubrica","input",0,"Es. Palermo, Sport, Politica"],["sum","Sommario","textarea",220],["body","Testo completo (per il servizio grafico)","textarea",0,"Paragrafi separati da una riga vuota. Elenchi con «- ». Tabelle con «|»."],["firma","Firma","input",0,"Redazione JH NEWS"],["scade","Scade il","input",0,"gg/mm/aaaa hh:mm (facoltativo)"]],
+ mappa:[["title","Titolo","input",70],["extra","Luogo","input",0,"Es. Palermo, piazza Pretoria",1],["text","Didascalia","textarea",160]],
+ dati:[["title","Titolo del grafico","input",70],["text","Dati (una riga per voce: «Etichetta: valore»)","textarea",0,"Palermo: 38\nModena: 37\nPisa: 33"],["extra","Nota sotto il grafico","input",0,"Es. Classifica Serie B dopo 15 giornate"]],
+ citazione:[["text","Dichiarazione","textarea",240],["extra","Autore — ruolo","input",0,"Es. Mario Rossi — sindaco di Palermo"],["title","Contesto","input",80,"Es. Sulla nuova linea del tram"]],
+ rettifica:[["title","Titolo della rettifica","input",90,"Es. Il corteo si terrà sabato, non domenica"],["text","Testo","textarea",260],["extra","Riferimento","input",0,"Es. Rettifica alla notizia delle 13:00"]],
+ collegamento:[["title","Inviato/a","input",50,"Nome e cognome"],["extra","Luogo","input",40,"Es. Palermo, Teatro Massimo"],["text","Argomento","input",80],["live","Link della diretta YouTube (facoltativo)","input",0,"Se lo metti, la diretta entra subito nel palinsesto di JH NEWS"],["min","Durata collegamento (minuti)","input",0,"30"]],
+ breaking:[["title","Titolo dell'ultim'ora","input",90],["text","Testo","textarea",200],["tipo","Tipo","select",0,["ULTIM'ORA","EDIZIONE STRAORDINARIA","COMUNICAZIONE"]],["ore","Resta attiva per (ore)","select",0,["1","3","6","12","24"]]]
+};
+const DRAFT={};
+function renderFields(){const F=FIELDS[TYPE];$("fields").innerHTML=F.map(([k,lab,kind,max,ph,geo])=>{const v=DRAFT[k]!=null?DRAFT[k]:"";const w=kind==="textarea"||k==="title"||geo?" w":"";
+ const ctl=kind==="textarea"?`<textarea id="f_${k}" data-k="${k}" placeholder="${esc(typeof ph==="string"?ph:"")}">${esc(v)}</textarea>`:kind==="select"?`<select id="f_${k}" data-k="${k}">${ph.map(o=>`<option${o===v?" selected":""}>${esc(o)}</option>`).join("")}</select>`:`<input id="f_${k}" data-k="${k}" value="${esc(v)}" placeholder="${esc(ph||"")}">`;
+ return`<div class="f${w}"><label for="f_${k}"><span>${esc(lab)}</span>${max?`<span class="cnt" data-cnt="${k}" data-max="${max}"></span>`:""}</label>${ctl}${geo?`<div class="acts" style="margin-top:4px"><button class="btn" type="button" id="geo">⌖ Trova sulla mappa</button><span class="hint" id="geoh">${DRAFT.coords?"Coordinate: "+esc(DRAFT.coords):"Cerca il luogo per piazzare il segnaposto"}</span></div>`:""}</div>`}).join("");
+ $("fields").querySelectorAll("select[data-k]").forEach(s=>{DRAFT[s.dataset.k]=s.value});
+ const nw=TYPE==="notizia";$("save").hidden=!nw;$("tick").hidden=!nw;$("srcsec").hidden=TYPE==="collegamento";$("versec").hidden=TYPE==="collegamento";
+ counts();update()}
+function counts(){document.querySelectorAll("[data-cnt]").forEach(c=>{const n=String(DRAFT[c.dataset.cnt]||"").length,m=+c.dataset.max;c.textContent=n+" / "+m;c.classList.toggle("over",n>m)})}
+function gNow(){const D=DRAFT;const lv=TYPE==="collegamento";const g={type:TYPE,title:D.title||"",text:D.text||"",extra:D.extra||"",src:lv?"":$("src").value.trim(),ver:!lv&&$("stato").value==="Verificata"&&checks()};
+ if(TYPE==="notizia"){g.text=D.sum||"";g.extra=D.rub||""}
+ if(TYPE==="mappa"&&D.coords)g.extra=(D.extra||"")+" ("+D.coords+")";
+ return g}
+function checks(){return[...document.querySelectorAll("[data-c]")].every(c=>c.checked)}
+function canTake(){const g=gNow();if(!g.title&&!g.text)return"Scrivi almeno il titolo.";
+ if(TYPE==="collegamento")return g.extra?"":"Indica il luogo del collegamento.";
+ if(TYPE==="dati"&&!JHGFX.parseStats(g.text).length)return"Scrivi i dati come «Etichetta: valore», uno per riga.";
+ if(TYPE==="mappa"&&!DRAFT.coords)return"Trova il luogo sulla mappa prima di mandarla in onda.";
+ if(TYPE!=="rettifica"&&!g.src)return"Inserisci la fonte.";
+ if($("stato").value!=="Verificata"||!checks())return"Per andare in onda serve la verifica: spunta i 3 controlli e metti lo stato «Verificata».";return""}
+let pvT=null;function update(){counts();clearTimeout(pvT);pvT=setTimeout(()=>{const g=gNow();if(!g.title&&!g.text){$("pvw").innerHTML=`<div class="empty">Compila i campi: qui vedi la grafica come andrà in onda.</div>`}else JHGFX.mount($("pvw"),g,0)},180);
+ const w=canTake();$("twarn").textContent=w?"⚠ "+w:LINKED?"✓ Pronta per andare in onda":"Collega la Control Room per mandarla in onda.";$("twarn").className="warn"+(w?"":LINKED?" ok":"");$("takeb").disabled=!!w||!LINKED;
+ const st=$("stato").value;$("vwarn").textContent=st==="Verificata"?(checks()?"✓ Verifica completa":"Spunta tutti i controlli per confermare la verifica."):st==="Smentita"?"Notizia smentita: non andrà in onda e uscirà dalla rotazione.":"La notizia non va in onda finché non è verificata.";$("vwarn").className="warn"+(st==="Verificata"&&checks()?" ok":"");
+ $("save").disabled=!LINKED||!DRAFT.title;$("verify").disabled=!LINKED||!SEL;$("arch").hidden=!SEL||!LINKED;$("tick").disabled=!LINKED;$("tick").setAttribute("aria-pressed",TICK);$("tick").textContent=TICK?"▶ Nel ticker":"⏸ Fuori dal ticker"}
+$("fields").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;DRAFT[k]=e.target.value;if(k==="extra"&&TYPE==="mappa"){DRAFT.coords="";const h=$("geoh");if(h)h.textContent="Cerca il luogo per piazzare il segnaposto"}update()});
+$("fields").addEventListener("change",e=>{const k=e.target.dataset.k;if(k){DRAFT[k]=e.target.value;update()}});
+["src","link","stato","verby"].forEach(id=>$(id).addEventListener("input",update));document.querySelectorAll("[data-c]").forEach(c=>c.addEventListener("change",update));
+$("types").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;TYPE=b.dataset.t;document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderFields()});
+$("fields").addEventListener("click",async e=>{if(e.target.id!=="geo")return;const q=(DRAFT.extra||"").trim();if(!q){toast("Scrivi il luogo",1);return}
+ try{const name=q.split(",")[0];const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name="+encodeURIComponent(name));const j=await r.json();const g=j.results&&j.results[0];if(!g)throw 0;DRAFT.coords=g.latitude.toFixed(4)+", "+g.longitude.toFixed(4);$("geoh").textContent="Trovato: "+g.name+(g.admin1?" ("+g.admin1+")":"")+" · "+DRAFT.coords;update()}catch(err){toast("Luogo non trovato: prova solo il nome della città",1)}});
+
+/* collegamento all'Apps Script */
+async function api(action,data){if(!CFG.url)throw new Error("Control Room non collegata");const r=await fetch(CFG.url,{method:"POST",body:JSON.stringify(Object.assign({key:CFG.key,action},data||{}))});const j=await r.json();if(!j.ok)throw new Error(j.err||"Errore");return j}
+function setStat(){const s=$("stat");s.className="stat "+(LINKED?"ok":CFG.url?"":"ro");s.lastChild.textContent=LINKED?"Collegata al foglio":CFG.url?"Non collegata":"Solo anteprima";update()}
+async function link(){LINKED=false;setStat();if(!CFG.url)return;try{await api("ping");LINKED=true;setStat();await refresh()}catch(e){toast(e.message,1);setStat()}}
+async function refresh(){if(!LINKED){await readOnly();return}try{const j=await api("list");ROWS=j.rows.map(x=>({row:x.row,v:x.v}));renderList();setOnAir(j.onair)}catch(e){toast(e.message,1)}}
+function parseCSV(t){const R=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"){row.push(f);R.push(row);row=[];f=""}else if(c!=="\r")f+=c}if(f||row.length){row.push(f);R.push(row)}return R}
+async function readOnly(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&headers=1&sheet=Notizie&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))return;ROWS=parseCSV(t).slice(1).map((v,i)=>({row:i+2,v})).filter(x=>x.v[3]);renderList()}catch(e){}
+ try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&headers=1&sheet=Grafiche&t="+Date.now());const t=await r.text();if(!/^\s*</.test(t))setOnAir(parseCSV(t)[1]||[])}catch(e){}}
+function renderList(){const q=$("q").value.trim().toLowerCase();const L=ROWS.slice().reverse().filter(x=>!q||x.v.join(" ").toLowerCase().includes(q));
+ $("list").innerHTML=L.length?L.map(x=>{const v=x.v;const st=v[10]||"";const arch=!!v[14];const cls=/^verificat/i.test(st)?"v":/smentit/i.test(st)?"s":"d";
+  return`<div class="ni${x.row===SEL?" sel":""}${arch?" arch":""}"><b>${esc(v[3])}</b><small>${esc(v[2]||"Notizie")} · ${esc(v[1]||"")}${v[8]?" · Fonte: "+esc(v[8]):""}</small><div class="chips"><span class="chip ${cls}">${esc(st||"Senza verifica")}</span>${/^s[iì]/i.test(v[0])?'<span class="chip v">IN ROTAZIONE</span>':""}${!/^no$/i.test(v[13]||"")&&!arch?'<span class="chip t">TICKER</span>':""}${arch?'<span class="chip">ARCHIVIATA</span>':""}</div>
+  <div class="row"><button class="btn" type="button" data-ed="${x.row}">✎ Modifica</button><button class="btn" type="button" data-pv="${x.row}">◉ Anteprima</button></div></div>`}).join(""):`<p style="color:var(--mut);font-size:13px;margin:4px 2px">${ROWS.length?"Nessuna notizia trovata.":"Nessuna notizia ancora. Creane una con «＋ Nuova»."}</p>`}
+$("q").addEventListener("input",renderList);
+function loadRow(row){const x=ROWS.find(r=>r.row===row);if(!x)return;const v=x.v;SEL=row;TYPE="notizia";document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==="notizia"));
+ Object.keys(DRAFT).forEach(k=>delete DRAFT[k]);Object.assign(DRAFT,{rub:v[2],title:v[3],sum:v[4],body:v[5],firma:v[6],scade:v[7],data:v[1]});$("src").value=v[8]||"";$("link").value=v[9]||"";$("stato").value=/^verificat/i.test(v[10])?"Verificata":/smentit/i.test(v[10])?"Smentita":"Da verificare";$("verby").value=v[11]||"";
+ document.querySelectorAll("[data-c]").forEach(c=>c.checked=/^verificat/i.test(v[10]||""));TICK=!/^no$/i.test(v[13]||"");$("edtitle").textContent="Modifica notizia";$("edrow").hidden=false;$("edrow").textContent="Riga "+row;renderFields();renderList()}
+$("list").addEventListener("click",e=>{const ed=e.target.closest("[data-ed]");if(ed){loadRow(+ed.dataset.ed);if(innerWidth<760)$("h-ed").scrollIntoView({behavior:"smooth"});return}const pv=e.target.closest("[data-pv]");if(pv){loadRow(+pv.dataset.pv);$("pvw").scrollIntoView({behavior:"smooth",block:"center"})}});
+function fresh(){SEL=0;Object.keys(DRAFT).forEach(k=>delete DRAFT[k]);$("src").value="";$("link").value="";$("stato").value="Da verificare";$("verby").value="";document.querySelectorAll("[data-c]").forEach(c=>c.checked=false);TICK=true;$("edtitle").textContent="Nuova notizia";$("edrow").hidden=true;renderFields();renderList();const t=$("f_title");if(t)t.focus()}
+$("new").addEventListener("click",()=>{TYPE="notizia";document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==="notizia"));fresh()});
+
+/* azioni */
+const busy=async(btn,fn)=>{const t=btn.innerHTML;btn.disabled=true;btn.innerHTML="…";try{await fn()}catch(e){toast(e.message,1)}finally{btn.innerHTML=t;update()}};
+$("save").addEventListener("click",()=>busy($("save"),async()=>{const st=$("stato").value==="Verificata"&&!checks()?"Da verificare":$("stato").value;
+ const n={rub:DRAFT.rub,title:DRAFT.title,sum:DRAFT.sum,body:DRAFT.body,firma:DRAFT.firma,scade:DRAFT.scade,data:DRAFT.data,src:$("src").value.trim(),link:$("link").value.trim(),stato:st,verBy:$("verby").value.trim(),verAt:st==="Verificata"?new Date().toLocaleString("it-IT"):"",ticker:TICK};
+ const j=await api("saveNews",{row:SEL,n});SEL=j.row;toast(st==="Verificata"?"Notizia salvata e in rotazione su JH NEWS":"Notizia salvata come bozza (non va in onda finché non è verificata)");await refresh();$("edtitle").textContent="Modifica notizia";$("edrow").hidden=false;$("edrow").textContent="Riga "+SEL}));
+$("verify").addEventListener("click",()=>busy($("verify"),async()=>{const st=$("stato").value;if(st==="Verificata"&&!checks()){toast("Spunta i 3 controlli prima di registrare la verifica",1);return}if(!$("verby").value.trim()){toast("Scrivi chi ha fatto la verifica",1);$("verby").focus();return}
+ await api("verify",{row:SEL,stato:st,by:$("verby").value.trim()});toast(st==="Verificata"?"Verifica registrata: la notizia entra in rotazione":st==="Smentita"?"Registrata come smentita: tolta dalla rotazione":"Stato aggiornato");await refresh()}));
+$("tick").addEventListener("click",()=>{TICK=!TICK;update();if(SEL&&LINKED)api("ticker",{row:SEL,on:TICK}).then(()=>{toast(TICK?"In scorrimento nel ticker entro un minuto":"Tolta dal ticker entro un minuto");refresh()}).catch(e=>toast(e.message,1))});
+$("arch").addEventListener("click",()=>{if(!SEL||!confirm("Archiviare la notizia? Esce dalla rotazione e dal ticker (resta nel foglio)."))return;busy($("arch"),async()=>{await api("archive",{row:SEL});toast("Notizia archiviata");fresh();await refresh()})});
+async function take(){const w=canTake();if(w){toast(w,1);return}if(!LINKED){toast("Collega la Control Room",1);return}const g=gNow();g.dur=+$("dur").value;
+ await busy($("takeb"),async()=>{if(TYPE==="breaking"){await api("breaking",{title:g.title,text:g.text,tipo:DRAFT.tipo,ore:+DRAFT.ore||1,link:$("link").value.trim()})}
+  if(TYPE==="collegamento"&&DRAFT.live){await api("live",{title:"In collegamento: "+g.title,place:g.extra,link:DRAFT.live,min:+DRAFT.min||30})}
+  const j=await api("take",{g});setOnAir(["SÌ",g.type,g.title,g.text,g.extra,g.src,String(g.dur),String(j.ts),g.ver?"SÌ":""]);toast("In onda su JH NEWS entro 15 secondi")})}
+$("takeb").addEventListener("click",take);
+let escAt=0;document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();take()}if(e.key==="Escape"&&!$("dlg").open){if(Date.now()-escAt<600)clearAll();escAt=Date.now()}});
+async function clearAll(){if(!LINKED){toast("Collega la Control Room",1);return}const br=confirm("CLEAR ALL: tolgo la grafica in onda.\n\nVuoi spegnere anche l'ultim'ora (OK = sì, Annulla = solo la grafica)?");
+ await busy($("clear"),async()=>{await api("clear",{breaking:br});setOnAir(["NO"]);toast(br?"Grafiche e ultim'ora rimosse":"Grafica rimossa")})}
+$("clear").addEventListener("click",clearAll);
+let cdT=null;function setOnAir(r){r=r||[];const on=/^s[iì]/i.test(r[0]||"");const ts=+r[7]||0,dur=+r[6]||12;const end=ts+dur*1000;const live=on&&Date.now()<end;
+ ONAIR=live?{type:r[1],title:r[2],text:r[3],extra:r[4],src:r[5],ver:/^s[iì]/i.test(r[8]||""),end}:null;
+ $("pgm").classList.toggle("on",!!ONAIR);$("pgm").lastChild.textContent=ONAIR?"IN ONDA · "+(ONAIR.title||ONAIR.text):"Nessuna grafica in onda";$("pgmscr").classList.toggle("on",!!ONAIR);
+ if(ONAIR)JHGFX.mount($("pgmv"),ONAIR,Math.max(0,end-Date.now()));else $("pgmv").innerHTML=`<div class="empty">Nessuna grafica in onda.<br>Sul canale va la programmazione normale.</div>`;
+ clearInterval(cdT);$("cd").hidden=!ONAIR;if(ONAIR)cdT=setInterval(()=>{const s=Math.ceil((ONAIR.end-Date.now())/1000);if(s<=0){clearInterval(cdT);setOnAir(["NO"]);return}$("cd").textContent=s+" s"},250)}
+
+/* EXPORT SOCIAL */
+function wrap(ctx,t,max){const W=String(t||"").split(/\s+/);const L=[];let l="";for(const w of W){const x=l?l+" "+w:w;if(ctx.measureText(x).width>max&&l){L.push(l);l=w}else l=x}if(l)L.push(l);return L}
+async function social(){const g=gNow();if(!g.title&&!g.text){toast("Scrivi prima la notizia",1);return}const f=$("socfmt").value;const W=1080,H=f==="9:16"?1920:f==="1:1"?1080:1350;
+ const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");try{await Promise.all(["900 80px Sora","800 30px Sora","600 30px Sora","500 40px Sora"].map(f=>document.fonts.load(f)))}catch(e){}
+ const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,"#17131f");gr.addColorStop(1,"#07070a");x.fillStyle=gr;x.fillRect(0,0,W,H);
+ const rg=x.createRadialGradient(W,0,0,W,0,W*1.1);rg.addColorStop(0,"rgba(212,175,55,.35)");rg.addColorStop(1,"rgba(212,175,55,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
+ const ac=g.type==="breaking"||g.type==="collegamento"?"#e0261b":g.type==="rettifica"?"#7cc7ff":"#d4af37";
+ const logo=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src="logo-bug.png"});const P=80;let y=P;
+ if(logo){const h=90,w=logo.width/logo.height*h;x.drawImage(logo,P,y,w,h);x.fillStyle="#fff";x.font="900 44px Sora";x.fillText("JH NEWS",P+w+24,y+62)}
+ y+=170;const lab=(JHGFX.TYPES[g.type]||JHGFX.TYPES.notizia).lab;x.font="800 30px Sora";const lw=x.measureText(lab).width+44;x.fillStyle=ac;x.beginPath();x.roundRect(P,y,lw,56,28);x.fill();x.fillStyle=g.type==="breaking"||g.type==="collegamento"?"#fff":"#1b1300";x.fillText(lab,P+22,y+39);
+ if(g.type==="notizia"&&g.extra){x.fillStyle=ac;x.font="800 30px Sora";x.fillText(g.extra.toUpperCase(),P+lw+24,y+39)}y+=110;
+ let head=g.type==="citazione"?"“"+(g.text||"")+"”":g.title;let fs=f==="1:1"?72:86;x.font=`900 ${fs}px Sora`;let L=wrap(x,head,W-2*P-30);while(L.length>(f==="1:1"?5:7)&&fs>48){fs-=6;x.font=`900 ${fs}px Sora`;L=wrap(x,head,W-2*P-30)}
+ const top=y;x.fillStyle="#fff";L.forEach(l=>{y+=fs*1.12;x.fillText(l,P+34,y)});x.fillStyle=ac;x.fillRect(P,top+fs*.25,10,y-top);
+ let sub=g.type==="citazione"?g.extra:g.type==="dati"?JHGFX.parseStats(g.text).map(s=>s.k+": "+s.raw).join(" · "):g.type==="collegamento"?"Da "+g.extra+(g.text?" · "+g.text:""):g.text;
+ if(sub){y+=40;x.font="500 40px Sora";x.fillStyle="rgba(255,255,255,.85)";wrap(x,sub,W-2*P).slice(0,f==="1:1"?3:6).forEach(l=>{y+=54;x.fillText(l,P,y)})}
+ x.fillStyle="rgba(255,255,255,.12)";x.fillRect(P,H-200,W-2*P,2);x.font="600 30px Sora";x.fillStyle="rgba(255,255,255,.75)";if(g.src)x.fillText("Fonte: "+g.src,P,H-140);
+ x.fillStyle=ac;x.font="800 30px Sora";x.fillText("jhcreator27.github.io/jh-tv",P,H-90);x.fillStyle="rgba(255,255,255,.6)";x.font="600 26px Sora";const d=new Date().toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});x.fillText(d,W-P-x.measureText(d).width,H-90);
+ c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="JH-NEWS-"+(g.title||"grafica").replace(/[^\p{L}\p{N} ]/gu,"").trim().slice(0,40).replace(/\s+/g,"-")+"-"+f.replace(":","x")+".png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast("Grafica social scaricata")},"image/png")}
+$("social").addEventListener("click",social);
+
+/* setup */
+function openSetup(){$("surl").value=CFG.url;$("skey").value=CFG.key;$("dlg").showModal()}
+$("setup").addEventListener("click",openSetup);
+$("dlgok").addEventListener("click",()=>{CFG.url=$("surl").value.trim();CFG.key=$("skey").value;try{localStorage.setItem("jhcr",JSON.stringify(CFG))}catch(e){}$("dlg").close();link()});
+$("dlgro").addEventListener("click",()=>{$("dlg").close();readOnly()});
+$("copyscript").addEventListener("click",async()=>{try{const t=await (await fetch("apps-script/Code.gs")).text();await navigator.clipboard.writeText(t);toast("Script copiato: incollalo in Apps Script")}catch(e){window.open("apps-script/Code.gs","_blank")}});
+renderFields();setStat();if(CFG.url&&CFG.key)link();else{readOnly();openSetup()}
+setInterval(refresh,15000);
+}
+</script>
+</body>
+</html>
