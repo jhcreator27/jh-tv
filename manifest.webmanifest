@@ -93,6 +93,18 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "JH NEWS",
+      "short_name": "JH NEWS",
+      "url": "./?app=1&ch=news#top",
+      "icons": [
+        {
+          "src": "sc-live.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "screenshots": [
