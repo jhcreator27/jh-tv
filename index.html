@@ -1244,6 +1244,7 @@ async function loadSettings(){try{const r=await fetch("https://docs.google.com/s
   if(/playlist/i.test(k)&&!newList)newList=listId(v);if(/automatico/i.test(k))auto=/^s[iì]/i.test(v);if(/modulo community/i.test(k)&&v){const p=parsePrefill(v,{nome:["NOME"],tipo:["TIPO"],msg:["MESSAGGIO"],ok:["ACCETTO"]});if(p&&p.nome&&p.msg){Object.assign(COMM,p);enableComm()}}
   if(/modulo candidature/i.test(k)&&v){const p=parsePrefill(v,{tipo:["TIPO"],nome:["NOME"],mail:["EMAIL","MAIL"],tel:["TELEFONO"],citta:["CITTA","CITTÀ"],area:["AREA"],link:["LINK"],msg:["MESSAGGIO"]});if(p&&p.nome){Object.assign(CAND,p);enableCand()}}
   if(/domanda della settimana/i.test(k))setQuestion(v);
+  if(/logo di rete/i.test(k)){const w=!/standard|colori/i.test(v);document.documentElement.classList.toggle("bug-white",w);try{localStorage.setItem("jh_bugw",w?"1":"0")}catch(e){}}
   if(/autorizzati/i.test(k)){const oa=/^s[iì]/i.test(v);if(oa!==ONLYAUTH){ONLYAUTH=oa;LIBSIG="";AUTO_CACHE={};setTimeout(loadLib,0)}}}
  let changed=false;if(newList&&newList!==JH_LIST){const was=JH_LIST;JH_LIST=newList;AUTO_CACHE={};changed=true;try{localStorage.setItem("jh_list",newList)}catch(e){}
    if(playing&&mode==="prog"){const s=slot();if(!s.p[3]&&(!s.p[4]||s.p[4]===JH_DEFAULT||s.p[4]===was))prog()}}
@@ -1852,6 +1853,7 @@ function chiUpdate(){try{if(!LIB||!LIB.length)return;const L=LIB.filter(it=>it.v
  document.getElementById("cnow1").textContent="In onda ora: "+nowOf("jhtv");document.getElementById("cnow2").textContent="In onda ora: "+nowOf("azione")}catch(e){}}
 setTimeout(chiUpdate,2500);setInterval(chiUpdate,60000);
 /* Canale attivo: marchio, selettore e "ora sull'altro canale" */
+(function(){try{if(localStorage.getItem("jh_bugw")!=="0")document.documentElement.classList.add("bug-white")}catch(e){document.documentElement.classList.add("bug-white")}})();
 (function(){document.documentElement.classList.add("ch-"+CH);document.querySelectorAll(".chsw a").forEach(a=>{const on=a.dataset.ch===CH;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page")});
  if(CH==="azione"){document.title="JH Azione · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Azione <span>· il canale d\'azione di JH TV</span>';
   const o=document.getElementById("oaOther");o.href="./";document.getElementById("oaOtherL").textContent="Ora su JH TV";
@@ -3271,6 +3273,12 @@ html:not(.ch-azione) .chsw a.on{background:#ff6600;color:#fff}
 .jhb.b-diretta .jhbt em{color:#ff4d4d}.jhb.b-evento .jhbt em{color:#ffb21a}.jhb.b-replica .jhbt em{color:rgba(255,255,255,.75)}.jhb.b-vm14 .jhbt em{color:#fff;background:#d90429;padding:0 4px;border-radius:3px}.jhb.b-natale .jhbt em{color:#7fd17f}
 .jhbch{font:900 8px/1 Sora,system-ui,sans-serif;letter-spacing:.14em;color:#d90429;margin-left:-2px}
 .jhb.b-diretta img{opacity:.85}
+/* Logo di rete: JH TV White, logo bianco semitrasparente */
+html.bug-white .jhb img{filter:brightness(0) invert(1);opacity:.5}
+html.bug-white .jhb.b-diretta img,html.bug-white .jhb.b-evento img{opacity:.7}
+html.bug-white .tv.yt:hover .jhb img{opacity:.75}
+html.bug-white .jhbch{color:rgba(255,255,255,.6)}
+html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,html.bug-white .wkhd img,html.bug-white .trend img{filter:brightness(0) invert(1);opacity:.85}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
