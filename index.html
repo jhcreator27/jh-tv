@@ -1538,7 +1538,9 @@ function brkCard(after){if(!BRK){after();return}killPlayer();mode="intro";tv.cla
   <div class="bkmain"><h2>${esc(BRK.title)}</h2>${BRK.text?`<p>${esc(BRK.text)}</p>`:""}</div>
   <div class="bkfoot"><span>${esc(CHS[CH].name)} · Redazione</span><span>Tra poco riprendono i programmi</span></div><div class="idbar"><i></i></div></div><button class="skip" data-skip="1">Riprendi ›</button>${sndBtn()}`;
  tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after()};const tm=setTimeout(go,ms);skipFn=go}
-function drawBrk(){tv.querySelectorAll(".brk").forEach(e=>e.remove());const on=!!(BRK&&(mode==="prog"||mode==="filler"));tv.classList.toggle("hasbrk",on&&tv.classList.contains("yt"));if(on)tv.insertAdjacentHTML("beforeend",brkHTML());
+function drawBrk(){tv.querySelectorAll(".brk,.pbrk").forEach(e=>e.remove());tv.classList.remove("hasbrk");const yt=tv.classList.contains("yt");tv.classList.toggle("brkon",!!(BRK&&yt&&mode==="prog"));
+ if(BRK&&yt&&mode==="prog"){const pc=tv.querySelector(".pctl");const tk=(BRK.title+(BRK.text?" — "+BRK.text:""))+"   ·   ";if(pc){const tx=pc.querySelector(".ptxt");const h=`<div class="pbrk ${BRK.ty.c}" role="status" aria-live="polite"><span class="ptag"><i></i>${esc(BRK.ty.lab)}</span><span class="pmq"><span style="--d:${Math.max(16,Math.round(tk.length*0.3))}s">${esc(tk+tk)}</span></span></div>`;if(tx)tx.insertAdjacentHTML("afterend",h);else pc.insertAdjacentHTML("beforeend",h)}}
+ else if(BRK&&mode==="filler")tv.insertAdjacentHTML("beforeend",brkHTML());
  const bar=document.getElementById("brkbar");if(bar){bar.classList.toggle("on",!!BRK);bar.className="brkbar"+(BRK?" on "+BRK.ty.c:"");if(BRK){bar.querySelector("b").innerHTML="<i></i>"+esc(BRK.ty.lab);bar.querySelector("span").textContent=BRK.title;const tm=bar.querySelector("time");if(tm)tm.textContent=brkTime();const a=bar.querySelector("a");if(a){a.hidden=!BRK.link;if(BRK.link)a.href=BRK.link}}}}
 setInterval(loadBreaking,30000);loadBreaking();
 async function loadRegia(){try{const r=await fetch(CSV+"&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
@@ -3082,6 +3084,17 @@ html.ch-azione .oalab{background:#e3261b}
 @keyframes intfloat{to{transform:translate(8cqw,-6cqw) scale(1.15)}}
 @keyframes inttw{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.intsky i{animation:none}}
+/* Breaking nella barra dei comandi: non toglie spazio al video */
+.tv.yt.brkon .pctl .ptxt{display:none!important}
+.tv.yt .pctl .pbrk{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:32px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.06)}
+.pbrk .ptag{flex:none;display:inline-flex;align-items:center;gap:6px;height:100%;padding:0 10px;background:#e3261b;color:#fff;font:900 11px/1 Sora,system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap}
+.pbrk.brand .ptag{background:#fd6f01}
+.pbrk .ptag i{width:6px;height:6px;border-radius:50%;background:#fff;animation:idpulse 1s ease-in-out infinite}
+.pbrk .pmq{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font:600 13px/1 Inter,system-ui,sans-serif;color:#fff}
+.pbrk .pmq span{display:inline-block;padding-left:100%;animation:tick var(--d,22s) linear infinite}
+@media(max-width:600px){.pbrk .ptag{padding:0 7px;font-size:9px}.pbrk .ptag i{display:none}.pbrk .pmq{font-size:12px}.tv.yt.brkon .pctl .pbug,.tv.yt.brkon .pctl .pbtn.fsz,.tv.yt.brkon .pctl [data-guide],.tv.yt.brkon .pctl [data-cc]{display:none!important}.tv.yt.brkon .pctl .lbadge{padding:5px 7px!important}}
+.tv.yt.isfs .pctl .pbrk{height:clamp(32px,4vh,44px)}.tv.yt.isfs .pbrk .pmq{font-size:clamp(13px,1.8vh,18px)}.tv.yt.isfs .pbrk .ptag{font-size:clamp(11px,1.4vh,15px)}
+.tv:not(.yt) .brk{top:auto!important;bottom:clamp(14px,3cqw,30px)!important;left:clamp(14px,3cqw,30px)!important;right:clamp(14px,3cqw,30px)!important;height:auto}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
