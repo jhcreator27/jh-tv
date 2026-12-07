@@ -961,6 +961,7 @@ const THEMES={1:["Lunedì Dramma",/drammatic|biografic/i],2:["Martedì Thriller"
 const W_RAG=[420,720],W_FAN=[720,900],W_DOC=[900,1200],W_FILM=[1200,1410],NIGHT_END=1860,ADULT_FROM=1350; /* tutela minori: «Adulti» (VM 14) solo dopo le 22:30 */
 const QMAP={"ragazzi":"ragazzi","ragazzi e giovani":"ragazzi","giovani":"ragazzi","fantasy":"fantasy","film fantasy":"fantasy","documentari":"documentari","documentari e report":"documentari","report":"documentari","film":"film",
  "mattina":"documentari","pomeriggio":"film","prima serata":"film","seconda serata":"film"};
+const KIDQ=["ragazzi e giovani","nerd"];
 function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=d.getDay(),seasonX=isXmasDay(d),seasonE=isEasterDay(d);
  const cur=e=>e.eps?e.eps[e.i%e.eps.length]:e;
  const take=(qn,t,end)=>{const q=Q[qn];if(!q||!q.length)return null;for(let k=0;k<q.length;k++){const e=q[k],it=cur(e);if(used.has(e.id))continue;if(it.tipo==="adulti"&&t<ADULT_FROM)continue;if(end==null||t+it.dur/60<=end){q.splice(k,1);q.push(e);used.add(e.id);if(e.eps)e.i++;return it}}return null};
@@ -974,7 +975,7 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
   while(end-t>=20&&pool.length&&g2++<20){const k=pool.findIndex(m=>(reps.get(m)||0)<1&&t+m.dur/60<=end&&!out.some(x=>x.vid===m.vid&&t-x.t<240));if(k<0)break;const rp=pool[k];reps.set(rp,(reps.get(rp)||0)+1);t=put(rp,t,"Replica · ")}
   if(end-t>=10)t=filler(t,end);return t};
  const DOC=["documentari e report"],RAG=["ragazzi e giovani","nerd"],FAN=["film fantasy"],FILM=["film"],NERD=["nerd"],FEDE=["fede"];
- for(const k in Q){const q=Q[k];if(q.length>1)q.push(q.shift())}
+ // rotazione continua: chi va in onda passa in fondo alla coda, così il giorno dopo partono i programmi non ancora trasmessi
  if(ch==="azione"){ // JH Azione: film a rotazione continua, uno dopo l'altro 24 ore su 24 (gli «Adulti» solo tra le 22:30 e le 07:00)
   const R=Q.azr||[];let t=Q.__carry!=null?Math.max(420,Q.__carry):420;const END=1860;let g=0;
   const ok=(e,strict)=>{const it=cur(e);if(it.tipo==="adulti"&&(t<ADULT_FROM||t>=END))return false;if(strict&&out.some(x=>x.vid===it.vid&&t-x.t<360))return false;return true};
@@ -984,6 +985,8 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
   Q.__carry=t-1440;return out}
  const xmas=seasonX?"natale":seasonE?"pasqua":null;
  let t=420;
+ // serie per ragazzi: appuntamento fisso ogni mattina alle 7:00, una puntata nuova al giorno
+ (Q.__ser||[]).filter(e=>KIDQ.includes(e.q)).forEach(e=>{const it=cur(e);out.push({t,title:it.title,sub:"Serie · ogni mattina alle 07:00 · "+it.sub,vid:it.vid,list:"",dur:it.dur});aired.push(it);t=Math.ceil(t+it.dur/60);e.i++});
  if(wd===6){ // sabato: solo nerd e fantasy
   t=fill(RAG,t,720);t=fill(FAN.concat(NERD),Math.max(t,720),900,xmas);t=fill(NERD.concat(FAN),Math.max(t,900),1200);t=fill(FAN.concat(NERD),Math.max(t,1200),1410);
  }else if(wd===0){ // domenica: solo fede cristiana
@@ -991,7 +994,11 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
   t=fill(RAG,t,720);t=fill(FEDE,Math.max(t,720),900);t=fill(FEDE,Math.max(t,900),1200);t=Math.max(t,1200);
   if(fm)t=put(fm,t,"","Il film della domenica");t=fill(FEDE,t,1410);
  }else{ // da lunedì a venerdì
-  t=fill(RAG,t,720);t=fill(FAN,Math.max(t,720),900,xmas);t=fill(DOC,Math.max(t,900),1200);t=Math.max(t,1200);
+  // serie TV: appuntamento fisso ogni giorno alla stessa ora, una puntata nuova al giorno, subito prima della prima serata
+  const SR=(Q.__ser||[]).filter(e=>!KIDQ.includes(e.q));const S=SR.reduce((a,e)=>a+Math.ceil(cur(e).dur/60),0);const ss=SR.length?Math.max(1080,Math.floor((1200-S)/15)*15):1200;
+  t=fill(RAG,t,720);t=fill(FAN,Math.max(t,720),900,xmas);t=fill(DOC,Math.max(t,900),ss);
+  if(SR.length){t=Math.max(t,ss);SR.forEach(e=>{const it=cur(e);out.push({t,title:it.title,sub:"Serie · ogni giorno feriale alle "+hhmm(ss)+" · "+it.sub,vid:it.vid,list:"",dur:it.dur});t=Math.ceil(t+it.dur/60);e.i++})}
+  t=Math.max(t,1200);
   const th=THEMES[wd];const pf=th&&(takeIf(FILM,it=>th[1].test(it.gen||""),t,1410)||takeIf(FILM,()=>true,t,1410));if(pf)t=put(pf,t,"",th[0]);
   t=fill(FILM,t,1410);
  }
@@ -999,6 +1006,8 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
  t=Math.max(t,1410);if(wd!==0){const ss=takeIf(FILM,it=>it.tipo==="adulti",t,1620);if(ss)t=put(ss,t,"","Seconda serata")}const day=aired.slice();let g=0;
  while(1860-t>=20&&day.length&&g++<40){const k=day.findIndex(m=>t+m.dur/60<=1865);if(k<0)break;const r=day.splice(k,1)[0];t=put(r,t,"Replica · ")}
  if(1860-t>=10)out.push({t,title:"Notte su JH TV",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:0});
+ // se una coda è stata usata tutta, il giorno dopo parte da un altro programma (così l'ordine cambia sempre)
+ for(const k in Q){if(k.startsWith("__"))continue;const q=Q[k];if(q.length>1&&q.every(e=>used.has(e.id)))q.push(q.shift())}
  return out}
 function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])return AUTO_CACHE[k];
  const EPOCH=new Date(2026,11,7);let start=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(start>EPOCH)start=new Date(EPOCH);
@@ -1009,6 +1018,7 @@ function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])r
   else (Q[qn]=Q[qn]||[]).push(it)}
  if(ch==="azione"){const az=[],aza=[];for(const qn in Q)if(!["natale","pasqua","ragazzi e giovani","fede"].includes(qn))Q[qn].forEach(e=>{const it=e.eps?e.eps[0]:e;if(!ACT.test(it.gen||""))return;if(it.dur<3000)return;(it.tipo==="adulti"?aza:az).push(e)});for(const k in Q)delete Q[k];const azr=[];const n=Math.max(az.length,aza.length);for(let i=0;i<n;i++){if(az[i])azr.push(az[i]);if(aza[i])azr.push(aza[i])}Q.azr=azr}
  Object.values(SER).forEach(s=>s.eps.sort((a,b)=>a.ep-b.ep||(/seconda/i.test(a.title)?1:-1)));
+ if(ch!=="azione"){const SL=Object.values(SER);SL.forEach(x=>x.q=x.eps[0].q);for(const k in Q)Q[k]=Q[k].filter(e=>!e.eps);Q.__ser=SL}
  const target=new Date(d.getFullYear(),d.getMonth(),d.getDate());let cur=new Date(start),res=null,n=0;
  while(cur<=target&&n++<4000){const kk=ch+"|"+dkey(cur);const plan=planDay(cur,Q,ch);if(!AUTO_CACHE[kk])AUTO_CACHE[kk]=plan;res=AUTO_CACHE[kk];cur.setDate(cur.getDate()+1)}
  return res||[]}
