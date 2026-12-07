@@ -386,6 +386,7 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
   <div class="hxdots" id="hxdots" role="tablist" aria-label="Scegli la scheda"></div></section>
  <div id="hxpick"></div>
 </div>
+<section class="prox" id="prox" hidden aria-labelledby="proxh"><div class="proxhd"><h3 id="proxh">Prossimamente su <span class="chname">JH TV</span></h3><small>I promo dei programmi in arrivo nei prossimi giorni</small></div><div class="prstage" id="prstage"></div><div class="prtrack"></div></section>
 <nav class="hxjump" id="hxjump" aria-label="Vai alla sezione"></nav>
 <div id="rows"><div class="rowsph">Caricamento dei programmi…</div></div></div></section>
 
@@ -1682,6 +1683,42 @@ let intT=null;function intTick(){clearInterval(intT);let k=0;const run=()=>{cons
  try{const N=tpNext();const el=box.querySelector(".intleft");if(el){const L=Math.max(0,Math.round(N.left/60));el.textContent=L>=60?Math.floor(L/60)+" h "+(L%60?L%60+" min":""):L+" min"}if(N.left<=600&&!box.classList.contains("err")){filler2()}}catch(e){}
  if(++k%12===0){const tip=box.querySelector(".inttip em");if(tip){tip.style.opacity=0;setTimeout(()=>{tip.textContent=INT_TIPS[(INT_TIPS.indexOf(tip.textContent)+1)%INT_TIPS.length];tip.style.opacity=1},400)}}};run();intT=setInterval(run,1000)}
 function filler2(){clearInterval(intT);mode="prog";filler()}
+
+/* ===== Identità grafica: Promo TV, trailer dei programmi ===== */
+let trAt=Date.now()-20*60000,trLast="";
+function upcomingPromos(ch,limit){ch=ch||CH;const now=Date.now(),out=[],seen=new Set();try{for(let dd=0;dd<3;dd++){const d=new Date();d.setDate(d.getDate()+dd);d.setHours(0,0,0,0);const L=buildToday(d,ch);
+ for(const p of L){if(!p[3]||p[7]||isSpot(p)||(p[6]||0)<2400||/^Replica/.test(p[1]))continue;const at=d.getTime()+p[5]*60000;if(at<now+30*60000||seen.has(p[3]))continue;seen.add(p[3]);
+  const it=(LIB||[]).find(x=>x.vid===p[3])||{};let sc=0;if(it.ev)sc+=4;if(p[5]>=1200&&p[5]<=1260)sc+=3;if(/^Seconda serata/.test(p[2]||""))sc+=1;if(dd===0)sc+=1;out.push({p,it,at,dd,sc})}}}catch(e){console.warn("promo",e)}
+ out.sort((a,b)=>b.sc-a.sc||a.at-b.at);return out.slice(0,limit||8)}
+function whenTxt(P){const d=new Date(P.at);const day=P.dd===0?"Oggi":P.dd===1?"Domani":DAYS[d.getDay()];return day+" alle "+hhmm(d.getHours()*60+d.getMinutes())}
+function trailerDue(cur){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m<480||m>1380)return null;if(Date.now()-trAt<40*60000)return null;
+ const L=upcomingPromos(CH,6).filter(P=>!cur||P.p[3]!==cur[3]);if(!L.length)return null;const P=L.find(x=>x.p[3]!==trLast)||L[0];trLast=P.p[3];return P}
+function trailerHTML(P,inline){const it=P.it,p=P.p,v=esc(p[3]);const t=String(it.title||p[1]).replace(/^(🎄|✝)\s*/,"");const meta=[it.gen,p[6]?Math.round(p[6]/60)+" min":"",it.tipo==="adulti"?"VM 14":""].filter(Boolean);
+ return`<div class="trl${CH==="azione"?" az":""}${inline?" inl":""}" role="region" aria-label="Promo: ${esc(t)}, ${esc(whenTxt(P))}">
+  ${[1,2,3].map(k=>`<div class="trf f${k}" style="background-image:url(https://i.ytimg.com/vi/${v}/hq${k}.jpg),url(https://i.ytimg.com/vi/${v}/hqdefault.jpg)"></div>`).join("")}
+  <div class="trshade"></div>
+  <div class="trcap c1">${esc(it.gen?("Un "+(it.gen.toLowerCase()==="azione"?"film d'azione":it.gen.toLowerCase())):"Un programma")} che non puoi perdere</div>
+  <div class="trcap c2">${esc(it.sub||p[2]||"Solo su "+CHS[CH].name)}</div>
+  <div class="trend"><img src="logo-bug.png" alt=""><small>PROSSIMAMENTE SU ${esc(CHS[CH].name.toUpperCase())}</small><h2>${esc(t)}</h2><b class="trwhen">${esc(whenTxt(P))}</b><div class="idmeta">${meta.map(x=>`<span${x==="VM 14"?' class="vm"':""}>${esc(x)}</span>`).join("")}</div>
+   <button type="button" class="psrem trrem" data-trrem="1" aria-pressed="${remHas(p[3],P.at)}">${remHas(p[3],P.at)?"🔔 Ti avviso io":"🔔 Ricordamelo"}</button></div>
+  <div class="trletter t"></div><div class="trletter b"></div><div class="idbar"><i></i></div></div>`}
+let trCur=null;
+function trPromo(P,after){killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");trCur=P;const ms=11000;
+ tv.innerHTML=trailerHTML(P)+`<button class="skip" data-skip="1">Salta ›</button>${sndBtn()}`;tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();
+ let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);trCur=null;after()};const tm=setTimeout(go,ms);skipFn=go}
+function trRemClick(b,P){const on=remToggle({vid:P.p[3],at:P.at,t:P.it.title||P.p[1],ch:CH});b.setAttribute("aria-pressed",on);b.textContent=on?"🔔 Ti avviso io":"🔔 Ricordamelo";try{hxSync()}catch(e){}}
+tv.addEventListener("click",e=>{const b=e.target.closest("[data-trrem]");if(b&&trCur){e.stopPropagation();trRemClick(b,trCur)}},true);
+/* Home: Prossimamente su JH TV, con il trailer che parte nel riquadro */
+let prList=[],prSig="";
+function renderProssimi(){const sec=document.getElementById("prox");if(!sec||!LIB||!LIB.length)return;const L=upcomingPromos(CH,8);const sig=L.map(P=>P.p[3]+P.at).join();if(sig===prSig)return;prSig=sig;prList=L;
+ if(!L.length){sec.hidden=true;return}sec.hidden=false;sec.querySelector(".chname").textContent=CHS[CH].name;
+ sec.querySelector(".prtrack").innerHTML=L.map((P,i)=>`<button type="button" class="prc" data-pr="${i}" aria-label="Guarda il promo di ${esc(P.it.title||P.p[1])}, ${esc(whenTxt(P))}"><span class="prth" style="background-image:url(https://i.ytimg.com/vi/${esc(P.p[3])}/mqdefault.jpg)"><i>▶ Promo</i></span><small>${esc(whenTxt(P))}</small><b>${esc(String(P.it.title||P.p[1]).replace(/^(🎄|✝)\s*/,""))}</b><em>${esc(P.it.gen||"")}</em></button>`).join("");
+ prPlay(0,true)}
+let prT=null,prIdx=0;
+function prPlay(i,auto){const st=document.getElementById("prstage");const P=prList[i];if(!st||!P)return;prIdx=i;st.innerHTML=trailerHTML(P,true);st.querySelector(".idbar i").style.animationDuration="11000ms";
+ document.querySelectorAll("#prox .prc").forEach((c,k)=>c.classList.toggle("on",k===i));clearTimeout(prT);prT=setTimeout(()=>{if(document.hidden)return prPlay(prIdx,true);prPlay((prIdx+1)%prList.length,true)},11500)}
+document.addEventListener("click",e=>{const c=e.target.closest("#prox [data-pr]");if(c){prPlay(+c.dataset.pr);return}const r=e.target.closest("#prstage [data-trrem]");if(r&&prList[prIdx])trRemClick(r,prList[prIdx])});
+setInterval(renderProssimi,60000);setTimeout(renderProssimi,2500);
 function chain(list,end){const step=k=>k<list.length?clip(list[k][0],()=>step(k+1),list[k][1],list[k][2]):end();step(0)}
 // --- Promo della prima serata ---
 function primeTonight(){try{const n=new Date(),m=n.getHours()*60+n.getMinutes();const p=primeTime(PAL.filter(x=>x[5]>=0));return p&&p[5]>m&&p[5]<1440?p:null}catch(e){return null}}
@@ -2018,7 +2055,7 @@ function transition(){const s=slot();
  const idp=()=>ident(prog);
  if(isEvent(s.p)){const go2=()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],idp);if(evCdKey===s.key)go2();else evCount10(s.p,go2)}
  else if(isPrime(s.p))chain([["sigla_prima_serata.mp4","Salta sigla ›"]],idp);
- else{const pp=promoDue();if(pp){promoAt=Date.now();psPromo(pp,()=>clip("stacco_a_seguire.mp4",idp,"Salta ›"))}else clip("stacco_a_seguire.mp4",idp,"Salta ›")}}
+ else{const pp=promoDue();const st=()=>clip("stacco_a_seguire.mp4",idp,"Salta ›");if(pp){promoAt=Date.now();psPromo(pp,st)}else{const tr=trailerDue(s.p);if(tr){trAt=Date.now();trPromo(tr,st)}else st()}}}
 function finishing(){try{if(mode!=="prog"||!player||!player.getDuration||String(curKey).includes(SPOT.vid))return false;const p=String(curKey).split("|");if(!p[3]||p[7]==="1")return false;const d=player.getDuration(),c=player.getCurrentTime();const st=player.getPlayerState();return d>0&&(st===1||st===3)&&d-c<=150&&d-c>0}catch(e){return false}}
 setInterval(()=>{refreshPal();renderPal();if(!playing){if(mode==="off")poster();return}if((mode==="prog"||mode==="filler")&&slot().key!==curKey&&!finishing())transition()},15000);
 
@@ -3095,6 +3132,45 @@ html.ch-azione .oalab{background:#e3261b}
 @media(max-width:600px){.pbrk .ptag{padding:0 7px;font-size:9px}.pbrk .ptag i{display:none}.pbrk .pmq{font-size:12px}.tv.yt.brkon .pctl .pbug,.tv.yt.brkon .pctl .pbtn.fsz,.tv.yt.brkon .pctl [data-guide],.tv.yt.brkon .pctl [data-cc]{display:none!important}.tv.yt.brkon .pctl .lbadge{padding:5px 7px!important}}
 .tv.yt.isfs .pctl .pbrk{height:clamp(32px,4vh,44px)}.tv.yt.isfs .pbrk .pmq{font-size:clamp(13px,1.8vh,18px)}.tv.yt.isfs .pbrk .ptag{font-size:clamp(11px,1.4vh,15px)}
 .tv:not(.yt) .brk{top:auto!important;bottom:clamp(14px,3cqw,30px)!important;left:clamp(14px,3cqw,30px)!important;right:clamp(14px,3cqw,30px)!important;height:auto}
+/* ===== Promo TV: trailer ===== */
+.trl{position:absolute;inset:0;overflow:hidden;background:#000;color:#fff;font-family:Sora,system-ui,sans-serif;isolation:isolate;--ac:#fd6f01}
+.trl.az{--ac:#e3261b}
+.trf{position:absolute;inset:-4%;background-size:cover,cover;background-position:center;opacity:0;animation:trframe 11s linear both}
+.trf.f1{animation-name:trf1}.trf.f2{animation-name:trf2}.trf.f3{animation-name:trf3}
+.trshade{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 30%,rgba(0,0,0,.7)),linear-gradient(0deg,rgba(0,0,0,.85),transparent 45%)}
+.trletter{position:absolute;left:0;right:0;height:9%;background:#000;z-index:2}.trletter.t{top:0}.trletter.b{bottom:0}
+.trcap{position:absolute;left:0;right:0;bottom:16%;text-align:center;padding:0 8%;font-size:clamp(14px,3cqw,32px);font-weight:800;letter-spacing:.02em;opacity:0;text-shadow:0 4px 20px rgba(0,0,0,.8);z-index:3}
+.trcap.c1{animation:trcap 11s ease both;animation-delay:0s}.trcap.c2{animation:trcap2 11s ease both}
+.trend{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10% 8%;background:radial-gradient(80% 70% at 50% 50%,rgba(0,0,0,.35),rgba(0,0,0,.85));opacity:0;animation:trend 11s ease both}
+.trend img{height:clamp(26px,5cqw,56px);margin-bottom:clamp(6px,1.2cqw,14px)}
+.trend small{font-weight:800;letter-spacing:.2em;font-size:clamp(9px,1.4cqw,14px);color:var(--ac)}
+.trend h2{margin:6px 0;font-size:clamp(22px,6cqw,70px);line-height:1;font-weight:900;text-wrap:balance;text-transform:uppercase;letter-spacing:.01em}
+.trwhen{font-size:clamp(13px,2.4cqw,26px);font-weight:800}
+.trend .idmeta{justify-content:center}
+.trrem{animation:none!important}
+.trl .idbar{z-index:4}.trl .idbar i{background:var(--ac)}
+@keyframes trf1{0%{opacity:0;transform:scale(1.12)}4%{opacity:1}26%{opacity:1}32%{opacity:0;transform:scale(1)}100%{opacity:0}}
+@keyframes trf2{0%,26%{opacity:0;transform:scale(1) translateX(2%)}32%{opacity:1}52%{opacity:1}58%{opacity:0;transform:scale(1.1) translateX(-2%)}100%{opacity:0}}
+@keyframes trf3{0%,52%{opacity:0;transform:scale(1.15)}58%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes trcap{0%,4%{opacity:0;transform:translateY(10px)}9%,24%{opacity:1;transform:none}30%,100%{opacity:0}}
+@keyframes trcap2{0%,34%{opacity:0;transform:translateY(10px)}39%,52%{opacity:1;transform:none}57%,100%{opacity:0}}
+@keyframes trend{0%,62%{opacity:0;transform:scale(1.04)}68%,100%{opacity:1;transform:none}}
+.tv .trl~.snd{top:clamp(12px,3cqw,36px)!important;right:clamp(12px,3cqw,36px)!important;left:auto!important;bottom:auto!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){.trf,.trcap,.trend{animation:none!important}.trf.f3,.trend{opacity:1}}
+/* Home: Prossimamente */
+.prox{margin:0 0 22px}
+.proxhd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}.proxhd h3{margin:0;font-size:clamp(18px,2vw,22px)}.proxhd small{color:var(--mute);font-size:13px}
+.prstage{position:relative;aspect-ratio:21/9;border-radius:20px;overflow:hidden;background:#000;container-type:size;margin-bottom:12px}
+.trl.inl .trletter{display:none}
+.prtrack{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.prtrack::-webkit-scrollbar{display:none}
+.prc{flex:0 0 clamp(150px,18vw,210px);text-align:left;background:none;border:0;color:inherit;padding:0;cursor:pointer;font:inherit}
+.prth{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;background:#111 center/cover;border:2px solid transparent;transition:border-color .2s}
+.prth i{position:absolute;left:8px;bottom:8px;font-style:normal;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff}
+.prc.on .prth{border-color:var(--or)}
+.prc small{display:block;margin-top:6px;font-size:12px;font-weight:700;color:var(--or)}
+.prc b{display:block;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prc em{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+@media(max-width:700px){.prstage{aspect-ratio:16/10}}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
