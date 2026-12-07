@@ -1065,10 +1065,28 @@ function itemsFor(d,ch){ch=ch||CH;if(ch==="azione"||ch==="news")return LIB&&LIB.
 function buildToday(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);
  const yi=itemsFor(y,ch);const carry=yi.filter((x,k)=>x.t>=1440||x.t*60+x.dur>86400||k===yi.length-1).map(x=>Object.assign({},x,{t:x.t-1440}));
  const today=itemsFor(d,ch).filter(x=>x.t<1440);let all=carry.concat(today).sort((p,q)=>p.t-q.t);
+ all=mergeLive(all,d,ch);
  if(d.getDay()===0&&ch==="jhtv")all=withAngelus(all);
  if(ch!=="jhtv"){let pe=-1e9;all=all.filter(x=>{if(x.t<pe-1)return false;pe=x.t+(x.dur?x.dur/60:0);return true})}
  all=withSpots(all);
  return all.map(x=>[hhmm(((x.t%1440)+1440)%1440),x.title,x.sub,x.vid,x.list,x.t,x.dur,x.live?1:0])}
+/* ===== JH TV LIVE: dirette vere dal foglio «Dirette» della Regia ===== */
+let DIRS=[],DIRSIG="";const LIVEST={};
+async function loadDirette(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Dirette&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
+ const L=parseCSV(t).slice(1).map(r=>({on:/^s[iì]/i.test(String(r[0]||"").trim()),g:String(r[1]||"").trim().toLowerCase(),t:toMin(r[2]),dur:toSec(r[3])||3600,title:String(r[4]||"").trim(),sub:String(r[5]||"").trim(),vid:vidId(r[6]),ch:String(r[7]||"").trim().toLowerCase()})).filter(x=>x.on&&x.vid&&x.t!=null&&x.title);
+ const sig=JSON.stringify(L);if(sig===DIRSIG)return;DIRSIG=sig;DIRS=L;try{refreshPal();renderPal()}catch(e){}}catch(e){}}
+function dirOn(x,ch){const c=x.ch;if(!c||/tutt/.test(c))return true;if(ch==="azione")return/azion/.test(c);if(ch==="news")return/news/.test(c);return!/azion|news/.test(c)}
+function dirDay(g,d){if(!g||g==="oggi"){const n=new Date();return d.getDate()===n.getDate()&&d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}
+ const m=g.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return+m[1]===d.getDate()&&+m[2]===d.getMonth()+1&&+m[3]===d.getFullYear();return dayMatch(g,d)}
+function mergeLive(all,d,ch){if(!DIRS.length)return all;const y=new Date(d);y.setDate(d.getDate()-1);const L=[];
+ for(const[dd,off]of[[y,-1440],[d,0]])for(const x of DIRS)if(dirOn(x,ch)&&dirDay(x.g,dd))L.push({t:x.t+off,title:x.title,sub:x.sub||"In diretta su "+CHS[ch].name,vid:x.vid,list:"",dur:x.dur,live:true});
+ if(!L.length)return all;const out=[];
+ for(const b of all){const bs=b.t,be=b.t+(b.dur?b.dur/60:30);let keep=true,cut=null;
+  for(const e of L){const es=e.t,ee=e.t+e.dur/60;if(bs<ee&&be>es){if(bs<es-5)cut=Math.min(cut==null?1e9:cut,es);else keep=false}}
+  if(!keep)continue;out.push(cut!=null?Object.assign({},b,{dur:Math.max(60,Math.round((cut-bs)*60))}):b)}
+ return out.concat(L).sort((p,q)=>p.t-q.t)}
+setInterval(loadDirette,60000);setTimeout(loadDirette,0);
+
 /* Pubblicità JH TV: uno spot circa ogni 60 minuti, nelle pause tra un programma e l'altro (non interrompe mai un programma) */
 const SPOT={vid:"Q5Cn1NxBUBU",title:"Pubblicità",sub:"JH TV – La televisione di JH STUDIOS"};
 const spotDur=()=>{let d=0;try{d=+localStorage.getItem("jh_spot_dur")||0}catch(e){}return d>5&&d<600?d:60};
@@ -1777,10 +1795,16 @@ function weekPromo(after){killPlayer();mode="intro";tv.classList.remove("yt","ha
  tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after()};const tm=setTimeout(go,ms);skipFn=go}
 
 /* ===== Logo di rete (channel bug): varianti per tipo di programmazione ===== */
-function bugMode(p){try{if(!p)return"standard";if(p[7])return"diretta";if(isEvent(p))return"evento";if(/^Replica/.test(p[1]))return"replica";if(vmOf(p[3]))return"vm14";if(isXmasDay(new Date())&&/^🎄/.test(p[1]))return"natale"}catch(e){}return"standard"}
-const BUGTAG={diretta:"DIRETTA",evento:"SPECIALE",replica:"REPLICA",vm14:"VM 14",natale:"NATALE"};
+function bugMode(p){try{if(!p)return"standard";if(p[7])return LIVEST[p[3]]===false?"differita":"onair";if(isEvent(p))return"evento";if(/^Replica/.test(p[1]))return"replica";if(vmOf(p[3]))return"vm14";if(isXmasDay(new Date())&&/^🎄/.test(p[1]))return"natale"}catch(e){}return"standard"}
+const BUGTAG={onair:"LIVE",differita:"DIFFERITA",diretta:"DIRETTA",evento:"SPECIALE",replica:"REPLICA",vm14:"VM 14",natale:"NATALE"};
 function bugHTML(p){const m=bugMode(p);const tag=BUGTAG[m];const name=CHS[CH].name;
- return`<span class="pbug jhb b-${m}${chCls()}" data-bug="${m}" role="img" aria-label="${esc(name)}${tag?" · "+tag.toLowerCase():""}"><img src="logo-bug.png" alt="">${CH==="azione"?`<span class="jhbch">AZIONE</span>`:CH==="news"?`<span class="jhbch nw">NEWS</span>`:""}${tag?`<span class="jhbt"><em>${tag}</em></span>`:""}</span>`}
+ return`<span class="pbug jhb b-${m}${m==="onair"&&LIVEST[p[3]]?" ok":""}${chCls()}" data-bug="${m}" role="img" aria-label="${esc(name)}${m==="onair"?" LIVE, in diretta":tag?" · "+tag.toLowerCase():""}"><img src="logo-bug.png" alt="">${CH==="azione"?`<span class="jhbch">AZIONE</span>`:CH==="news"?`<span class="jhbch nw">NEWS</span>`:""}${tag?`<span class="jhbt"><em>${tag}</em></span>`:""}</span>`}
+
+/* JH TV LIVE: il bollino LIVE si accende solo se YouTube conferma che lo streaming è davvero in diretta */
+function liveVerify(){try{const s=slot();if(!s.p||!s.p[7]||!player||!player.getVideoData)return;const v=player.getVideoData();if(!v||v.video_id!==s.p[3])return;
+ const st=player.getPlayerState();if(st!==1&&st!==2&&st!==3)return;const ok=v.isLive!==false;if(LIVEST[s.p[3]]===ok)return;LIVEST[s.p[3]]=ok;
+ const b=document.querySelector(".pctl .jhb");if(b)b.outerHTML=bugHTML(s.p)}catch(e){}}
+setInterval(liveVerify,3000);
 
 /* ===== Logo di rete: JH TV Animated, animazione periodica del logo nella barra ===== */
 let BUGANI=10,bugLast=Date.now(),bugPend=false,bugKey="";try{const v=localStorage.getItem("jh_buga");if(v!=null&&v!=="")BUGANI=+v}catch(e){}
@@ -2175,7 +2199,7 @@ function transition(){const s=slot();
  else if(isPrime(s.p))chain([["sigla_prima_serata.mp4","Salta sigla ›"]],idp);
  else{const pp=promoDue();const st=()=>clip("stacco_a_seguire.mp4",idp,"Salta ›");if(pp){promoAt=Date.now();psPromo(pp,st)}else if(weekDue()){wkAt=Date.now();weekPromo(st)}else{const tr=trailerDue(s.p);if(tr){trAt=Date.now();trPromo(tr,st)}else st()}}}
 function finishing(){try{if(mode!=="prog"||!player||!player.getDuration||String(curKey).includes(SPOT.vid))return false;const p=String(curKey).split("|");if(!p[3]||p[7]==="1")return false;const d=player.getDuration(),c=player.getCurrentTime();const st=player.getPlayerState();return d>0&&(st===1||st===3)&&d-c<=150&&d-c>0}catch(e){return false}}
-setInterval(()=>{refreshPal();renderPal();if(!playing){if(mode==="off")poster();return}if((mode==="prog"||mode==="filler")&&slot().key!==curKey&&!finishing())transition()},15000);
+setInterval(()=>{refreshPal();renderPal();if(!playing){if(mode==="off")poster();return}if((mode==="prog"||mode==="filler")&&slot().key!==curKey&&!(finishing()&&!slot().p[7]))transition()},15000);
 
 tv.addEventListener("click",e=>{
  if(e.target.closest("[data-retry]")){prog();return}
@@ -3374,6 +3398,17 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .tv.yt.isfs .jhba{height:clamp(13px,1.6vh,17px)}.tv.yt.isfs .jhba em{font-size:clamp(9px,1.15vh,12px);line-height:clamp(13px,1.6vh,17px)}
 @media(max-width:600px){.tv.yt.isfs:not(.mini) .pctl :is([data-cc],[data-guide]){display:none!important}.tv.yt:not(.mini) .pctl .ptxt{min-width:0!important;flex:1 1 auto;overflow:hidden}.tv.yt:not(.mini) .pctl .jhb{flex:0 0 auto}.jhb.ani .jhba{max-width:64px}}
 @media(prefers-reduced-motion:reduce){.jhb.ani img,.jhb.ani::after,.jhb.ani .jhba em{animation:none;transform:none}.jhba{transition:opacity .3s}}
+/* Logo di rete: JH TV LIVE, solo per le trasmissioni realmente in diretta */
+.jhb.b-onair img,html.bug-white .jhb.b-onair img{filter:none;opacity:1}
+.jhb.b-onair .jhbt,.jhb.b-differita .jhbt{height:auto;min-width:0;overflow:visible;display:flex!important;align-items:center;align-self:center}
+.jhb.b-onair .jhbt em{display:inline-flex;align-items:center;gap:4px;background:#e0261b;color:#fff!important;padding:2px 6px 2px 5px;border-radius:4px;line-height:12px;letter-spacing:.1em;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.jhb.b-onair .jhbt em::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;opacity:.6}
+.jhb.b-onair.ok .jhbt em::before{opacity:1;animation:jhblive 1.4s ease-in-out infinite}
+@keyframes jhblive{50%{opacity:.2;transform:scale(.65)}}
+.jhb.b-differita .jhbt em{color:rgba(255,255,255,.8)!important;border:1px solid rgba(255,255,255,.35);padding:1px 5px;border-radius:4px}
+.tv.yt.isfs .jhb.b-onair .jhbt em{padding:3px 8px 3px 6px}
+@media(prefers-reduced-motion:reduce){.jhb.b-onair.ok .jhbt em::before{animation:none}}
+@media(max-width:600px){.jhb.b-onair .jhba,.jhb.b-differita .jhba{display:none}}
 /* ===== JH NEWS: terzo canale, oro #D4AF37 ===== */
 html.ch-news{--or:#d4af37;--on-or:#1b1300}
 html.ch-news .chsw a.on{background:#d4af37;color:#1b1300}
