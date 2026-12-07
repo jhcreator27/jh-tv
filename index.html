@@ -1600,6 +1600,17 @@ function identHTML(s,short){const p=s.p,it=(LIB||[]).find(x=>x.vid===p[3])||{};c
 function ident(after,short){const s=slot();if(!s||s.gap||!s.p||isSpot(s.p)){after();return}killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");
  const ms=short?3500:5500;tv.innerHTML=identHTML(s,short)+`<button class="skip" data-skip="1">Guarda ›</button>${sndBtn()}`;tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();
  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after()};const tm=setTimeout(go,ms);skipFn=go}
+
+/* ===== Identità grafica: bumper di apertura e chiusura della pubblicità ===== */
+function adBumper(kind,after){killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");let nx=null,at="";try{const N=tpNext();nx=N.p;at=N.at}catch(e){}
+ const n=new Date(),m=n.getHours()*60+n.getMinutes();const started=nx&&kind==="close"&&nx[5]<=m+0.5;
+ const t=nx?String(nx[1]).replace(/^(🎄|✝)\s*/,""):"";
+ const sub=kind==="open"?(t?`<small>DOPO LA PUBBLICITÀ</small><b>${esc(t)}</b>`:""):(t?`<small>${started?"ORA IN ONDA":"TRA POCO · ALLE "+esc(at)}</small><b>${esc(t)}</b>`:"");
+ tv.innerHTML=`<div class="bmp ${kind}${CH==="azione"?" az":""}" role="status" aria-live="polite" aria-label="${kind==="open"?"Pubblicità":"Si ritorna su "+esc(CHS[CH].name)}">
+  <div class="bmst"><i></i><i></i><i></i></div>
+  <div class="bmc"><img src="logo-bug.png" alt="${esc(CHS[CH].name)}"><h2>${kind==="open"?"PUBBLICITÀ":"SI RITORNA"}</h2><p>${kind==="open"?"Restate con noi":"su "+esc(CHS[CH].name)}</p></div>
+  ${sub?`<div class="bmn">${sub}</div>`:""}</div>${sndBtn()}`;updNow();
+ let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after()};const tm=setTimeout(go,kind==="open"?3200:3000);skipFn=go}
 function chain(list,end){const step=k=>k<list.length?clip(list[k][0],()=>step(k+1),list[k][1],list[k][2]):end();step(0)}
 // --- Promo della prima serata ---
 function primeTonight(){try{const n=new Date(),m=n.getHours()*60+n.getMinutes();const p=primeTime(PAL.filter(x=>x[5]>=0));return p&&p[5]>m&&p[5]<1440?p:null}catch(e){return null}}
@@ -1634,7 +1645,7 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
  <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button><img class="pbug" src="logo-bug.png" alt="JH TV"><button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}try{fsWake();cleanHint()}catch(e){}
  await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0};
- const live=!!s.p[7];const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid){if(!live)pv.start=s.off}else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
+ const live=!!s.p[7];const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid){if(!live)pv.start=(isSpot(s.p)&&s.off<25)?0:s.off}else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
  const myKey=s.key;let errs=0,started=false;
  player=new YT.Player("ytp",{host:vid?"https://www.youtube-nocookie.com":"https://www.youtube.com",width:"100%",height:"100%",videoId:vid||undefined,playerVars:pv,events:{
   onReady:e=>{if(vid){const d=e.target.getDuration();if(vid===SPOT.vid&&d>5){try{if(Math.abs(d-spotDur())>1){localStorage.setItem("jh_spot_dur",String(Math.round(d)))}}catch(err){}}if(!live&&d&&s.off>=d-3){gapOrList(myKey);return}try{e.target.playVideo()}catch(err){}}
@@ -1644,7 +1655,7 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
   onStateChange:e=>{if(e.data===1)started=true;if(e.data===0&&vid)gapOrList(myKey);syncPP();if(e.data!==1)fsWake();else if(!tv.classList.contains("idle"))fsWake()},
   onError:()=>{if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}if(vid&&!live){stuck("");return}filler()}}})}
 /* Se un video non parte o finisce prima del previsto, riparte la playlist JH TV fino al programma successivo */
-function gapOrList(key){filler()}
+function gapOrList(key){const s=slot();if(mode==="prog"&&(isSpot(s.p)||String(key||"").includes(SPOT.vid))){adBumper("close",()=>{mode="prog";const n=slot();if(n.gap||isSpot(n.p))filler();else transition()});return}filler()}
 async function listFallback(key,why){if(mode!=="prog"||curKey!==key)return;killPlayer();if(!document.getElementById("ytp"))tv.insertAdjacentHTML("afterbegin",'<div id="ytp"></div>');
  const sm=tv.querySelector(".ptxt small");if(sm&&why)sm.textContent=why;tv.querySelectorAll(".pill,.pbtn.sk").forEach(b=>b.hidden=true);const tl=tv.querySelector(".ptl");if(tl)tl.classList.add("nos");
  await ytApi();if(mode!=="prog"||curKey!==key)return;let errs=0;
@@ -1929,7 +1940,7 @@ let tpT=null;function tpTick(){clearInterval(tpT);const run=()=>{if(mode!=="fill
 function transition(){const s=slot();
  if(brkPending){brkPending=false;chain([["breaking_news_apertura.mp4","Salta ›"]],prog);return}
  if(s.gap){prog();return}
- if(isSpot(s.p)){prog();return}
+ if(isSpot(s.p)){adBumper("open",prog);return}
  const idp=()=>ident(prog);
  if(isEvent(s.p))chain([["countdown_10_secondi.mp4","Salta ›"],["sigla_evento_speciale.mp4","Salta sigla ›"]],idp);
  else if(isPrime(s.p))chain([["sigla_prima_serata.mp4","Salta sigla ›"]],idp);
@@ -2858,6 +2869,28 @@ html.ch-azione .oalab{background:#e3261b}
 @container (max-width:460px){.idn .idth{display:none}}
 @container (max-width:420px){.psmain{flex-direction:column;align-items:flex-start}.pstime{border-right:0;padding-right:0;flex-direction:row;align-items:baseline;gap:8px}.pstime small{display:none}}
 .tv .idn.ps~.snd{top:clamp(12px,3cqw,36px)!important;right:clamp(12px,3cqw,36px)!important;left:auto!important;bottom:auto!important;transform:none!important}
+/* ===== Bumper pubblicità ===== */
+.bmp{position:absolute;inset:0;overflow:hidden;background:#07070a;color:#fff;display:grid;place-items:center;--ac:#fd6f01;font-family:Sora,system-ui,sans-serif;isolation:isolate}
+.bmp.az{--ac:#e3261b}
+.bmst{position:absolute;inset:0;z-index:-1}
+.bmst i{position:absolute;left:-10%;width:120%;height:34%;background:var(--ac);transform:skewY(-8deg) translateX(-110%);animation:bmwipe 1.1s cubic-bezier(.7,0,.2,1) both}
+.bmst i:nth-child(1){top:-6%;animation-delay:0s;opacity:.9}
+.bmst i:nth-child(2){top:33%;animation-delay:.08s;background:#111;box-shadow:0 0 0 2px var(--ac)}
+.bmst i:nth-child(3){top:72%;animation-delay:.16s;opacity:.75}
+.bmp.close .bmst i{animation-name:bmwipe2}
+.bmc{text-align:center;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1cqw,10px);animation:bmpop .7s cubic-bezier(.2,.9,.2,1.2) .55s both}
+.bmc img{height:clamp(44px,12cqw,130px);width:auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
+.bmc h2{margin:0;font:900 clamp(26px,8cqw,96px)/1 Sora,system-ui,sans-serif;letter-spacing:.06em;text-shadow:0 8px 30px rgba(0,0,0,.5)}
+.bmc p{margin:0;font-weight:700;font-size:clamp(12px,2.2cqw,22px);letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.bmn{position:absolute;left:50%;bottom:clamp(14px,5cqw,56px);transform:translateX(-50%);text-align:center;max-width:86%;padding:clamp(6px,1cqw,12px) clamp(14px,2.4cqw,26px);border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);animation:bmup .6s cubic-bezier(.2,.8,.2,1) 1s both}
+.bmn small{display:block;font-size:clamp(9px,1.3cqw,12px);font-weight:800;letter-spacing:.14em;color:var(--ac)}
+.bmn b{display:block;font-size:clamp(12px,2cqw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv .bmp~.snd{top:clamp(12px,3cqw,36px)!important;right:clamp(12px,3cqw,36px)!important;left:auto!important;bottom:auto!important;transform:none!important}
+@keyframes bmwipe{0%{transform:skewY(-8deg) translateX(-110%)}55%{transform:skewY(-8deg) translateX(0)}100%{transform:skewY(-8deg) translateX(110%)}}
+@keyframes bmwipe2{0%{transform:skewY(8deg) translateX(110%)}55%{transform:skewY(8deg) translateX(0)}100%{transform:skewY(8deg) translateX(-110%)}}
+@keyframes bmpop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes bmup{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.bmp *{animation-duration:.01ms!important;animation-delay:0s!important}.bmst{display:none}}
 /* Smart TV */
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
