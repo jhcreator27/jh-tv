@@ -977,8 +977,9 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
  const takeIf=(qns,ok,t,end)=>{for(const qn of qns){const q=Q[qn];if(!q)continue;for(let k=0;k<q.length;k++){const e=q[k],it=cur(e);if(used.has(e.id)||!ok(it))continue;if(it.tipo==="adulti"&&t<ADULT_FROM)continue;if(t+it.dur/60<=end){q.splice(k,1);q.push(e);used.add(e.id);if(e.eps)e.i++;return it}}}return null};
  const filler=(t,end)=>{out.push({t,title:CHS[ch].name+" · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(end-t)*60});return end};
  // riempie una fascia con le code indicate (in ordine di preferenza); se avanza tempo rimanda in replica cose della stessa fascia
- const fill=(qns,t,end,special)=>{const start=t,mine=[];if(special){const s=take(special,t,end);if(s){t=put(s,t);mine.push(s)}}
-  let guard=0;while(end-t>=10&&guard++<60){let it=null;for(const qn of qns){it=take(qn,t,end);if(it)break}if(!it)break;t=put(it,t);mine.push(it)}
+ const fill=(qns,t,end,special,soft)=>{const start=t,mine=[];if(special){const s=take(special,t,end);if(s){t=put(s,t);mine.push(s)}}
+  // soft: l'ultimo programma può sforare di qualche minuto, così vanno in onda a turno anche i titoli più lunghi (non sempre gli stessi corti)
+  let guard=0;while(end-t>=10&&guard++<60){let it=null;for(const qn of qns){it=take(qn,t,end+(soft&&end-t>=60?soft:0));if(it)break}if(!it)break;t=put(it,t);mine.push(it)}
   {const COMP={"ragazzi e giovani":["nerd","documentari e report"],"film fantasy":["film","nerd"],"documentari e report":["nerd","fede"],"film":["film fantasy"],"nerd":["film fantasy","ragazzi e giovani"],"fede":["documentari e report"]};
    const dn0=Math.floor(d.getTime()/864e5),LA=Q.__last||(Q.__last={});const alt=(COMP[qns[0]]||[]).filter(q=>!qns.includes(q));let g3=0;
    while(end-t>=10&&g3++<20){let best=null;for(const qn of qns.concat(alt)){const q=Q[qn];if(!q)continue;for(const e of q){if(e.eps||used.has(e.id))continue;const it=cur(e);if(it.tipo==="adulti"&&t<ADULT_FROM)continue;if(t+it.dur/60>end)continue;const la=LA[e.id]==null?-1e9:LA[e.id];if(dn0-la<2)continue;if(!best||la<best.la)best={e,qn,la,it}}}
@@ -1011,15 +1012,15 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
  // serie per ragazzi: appuntamento fisso ogni mattina alle 7:00, una puntata nuova al giorno
  (Q.__ser||[]).filter(e=>KIDQ.includes(e.q)).forEach(e=>{const it=cur(e);out.push({t,title:it.title,sub:"Serie · ogni mattina alle 07:00 · "+it.sub,vid:it.vid,list:"",dur:it.dur});aired.push(it);t=Math.ceil(t+it.dur/60);e.i++});
  if(wd===6){ // sabato: solo nerd e fantasy
-  t=fill(RAG,t,720);t=fill(FAN.concat(NERD),Math.max(t,720),900,xmas);t=fill(NERD.concat(FAN),Math.max(t,900),1200);t=fill(FAN.concat(NERD),Math.max(t,1200),1410);
+  t=fill(RAG,t,720,null,30);t=fill(FAN.concat(NERD),Math.max(t,720),900,xmas,40);t=fill(NERD.concat(FAN),Math.max(t,900),1200);t=fill(FAN.concat(NERD),Math.max(t,1200),1410);
  }else if(wd===0){ // domenica: solo fede cristiana
   const fm=takeIf(FEDE,it=>it.dur>=4500||!!it.gen,1200,1410)||takeIf(FILM.concat(FAN),it=>/biblic|fede|avventura|commedia|animazione/i.test(it.gen||""),1200,1410);
-  t=fill(RAG,t,720);t=fill(FEDE,Math.max(t,720),900);t=fill(FEDE,Math.max(t,900),1200);t=Math.max(t,1200);
+  t=fill(RAG,t,720,null,20);t=fill(FEDE,Math.max(t,720),900);t=fill(FEDE,Math.max(t,900),1200);t=Math.max(t,1200);
   if(fm)t=put(fm,t,"","Il film della domenica");t=fill(FEDE,t,1410);
  }else{ // da lunedì a venerdì
   // serie TV: appuntamento fisso ogni giorno alla stessa ora, una puntata nuova al giorno, subito prima della prima serata
   const SR=(Q.__ser||[]).filter(e=>!KIDQ.includes(e.q));const S=SR.reduce((a,e)=>a+Math.ceil(cur(e).dur/60),0);const ss=SR.length?Math.max(1080,Math.floor((1200-S)/15)*15):1200;
-  t=fill(RAG,t,720);t=fill(FAN,Math.max(t,720),900,xmas);t=fill(DOC,Math.max(t,900),ss);
+  t=fill(RAG,t,720,null,30);t=fill(FAN,Math.max(t,720),900,xmas,40);t=fill(DOC,Math.max(t,900),ss);
   if(SR.length){t=Math.max(t,ss);SR.forEach(e=>{const it=cur(e);out.push({t,title:it.title,sub:"Serie · ogni giorno feriale alle "+hhmm(ss)+" · "+it.sub,vid:it.vid,list:"",dur:it.dur});t=Math.ceil(t+it.dur/60);e.i++})}
   t=Math.max(t,1200);
   const th=THEMES[wd];const pf=th&&(takeIf(FILM,it=>th[1].test(it.gen||""),t,1410)||takeIf(FILM,()=>true,t,1410));if(pf)t=put(pf,t,"",th[0]);
