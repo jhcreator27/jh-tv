@@ -921,6 +921,7 @@ footer b{color:var(--ink)}
 <footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#chisiamo">Chi siamo</a> · <a href="#proponi">Proponi il tuo programma</a> · <a href="#pubblicita">Pubblicità</a> · <a href="#lavora">Lavora con noi</a> · <a href="#legale">Note legali e diritti</a></p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
 <script src="gfx.js" defer></script>
+<script src="cr.js" defer></script>
 <script>
 // ================= ACCESSIBILITÀ =================
 const A11Y=(()=>{let a={};try{a=JSON.parse(localStorage.getItem("jh_a11y")||"{}")}catch(e){}
@@ -1075,14 +1076,17 @@ function buildToday(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Da
  return all.map(x=>[hhmm(((x.t%1440)+1440)%1440),x.title,x.sub,x.vid,x.list,x.t,x.dur,x.live?1:0])}
 /* ===== JH TV LIVE: dirette vere dal foglio «Dirette» della Regia ===== */
 let DIRS=[],DIRSIG="";const LIVEST={};
+/* Control Room JH NEWS: stato in tempo reale (vedi cr.js) */
+let CRV={onair:null,breaking:null,news:[],live:[]};
+function crLives(){return(CRV.live||[]).map(x=>{const d=new Date(x.start);return{on:true,g:String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear(),t:d.getHours()*60+d.getMinutes(),dur:(+x.min||30)*60,title:x.title||"In collegamento",sub:"In collegamento da "+(x.place||""),vid:vidId(x.link),ch:"jh news"}}).filter(x=>x.vid)}
 async function loadDirette(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Dirette&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
  const L=parseCSV(t).slice(1).map(r=>({on:/^s[iì]/i.test(String(r[0]||"").trim()),g:String(r[1]||"").trim().toLowerCase(),t:toMin(r[2]),dur:toSec(r[3])||3600,title:String(r[4]||"").trim(),sub:String(r[5]||"").trim(),vid:vidId(r[6]),ch:String(r[7]||"").trim().toLowerCase()})).filter(x=>x.on&&x.vid&&x.t!=null&&x.title);
  const sig=JSON.stringify(L);if(sig===DIRSIG)return;DIRSIG=sig;DIRS=L;try{refreshPal();renderPal()}catch(e){}}catch(e){}}
 function dirOn(x,ch){const c=x.ch;if(!c||/tutt/.test(c))return true;if(ch==="azione")return/azion/.test(c);if(ch==="news")return/news/.test(c);return!/azion|news/.test(c)}
 function dirDay(g,d){if(!g||g==="oggi"){const n=new Date();return d.getDate()===n.getDate()&&d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}
  const m=g.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return+m[1]===d.getDate()&&+m[2]===d.getMonth()+1&&+m[3]===d.getFullYear();return dayMatch(g,d)}
-function mergeLive(all,d,ch){if(!DIRS.length)return all;const y=new Date(d);y.setDate(d.getDate()-1);const L=[];
- for(const[dd,off]of[[y,-1440],[d,0]])for(const x of DIRS)if(dirOn(x,ch)&&dirDay(x.g,dd))L.push({t:x.t+off,title:x.title,sub:x.sub||"In diretta su "+CHS[ch].name,vid:x.vid,list:"",dur:x.dur,live:true});
+function mergeLive(all,d,ch){const DIRS2=DIRS.concat(crLives());if(!DIRS2.length)return all;const y=new Date(d);y.setDate(d.getDate()-1);const L=[];
+ for(const[dd,off]of[[y,-1440],[d,0]])for(const x of DIRS2)if(dirOn(x,ch)&&dirDay(x.g,dd))L.push({t:x.t+off,title:x.title,sub:x.sub||"In diretta su "+CHS[ch].name,vid:x.vid,list:"",dur:x.dur,live:true});
  if(!L.length)return all;const out=[];
  for(const b of all){const bs=b.t,be=b.t+(b.dur?b.dur/60:30);let keep=true,cut=null;
   for(const e of L){const es=e.t,ee=e.t+e.dur/60;if(bs<ee&&be>es){if(bs<es-5)cut=Math.min(cut==null?1e9:cut,es);else keep=false}}
@@ -1578,6 +1582,7 @@ async function loadBreaking(){try{const r=await fetch("https://docs.google.com/s
  const on=/^(s[iì]|si|yes|on|1|x)$/i.test(row[0]||"")&&!!row[1]&&!(expAt&&Date.now()>expAt);
  let nb=null;if(on){nb={title:row[1],text:row[2]||"",ty:brkType(row[3]),link:/^https?:\/\//i.test(row[4]||"")?row[4]:""};
   let at=0;try{const k="jh_brk_at",o=JSON.parse(localStorage.getItem(k)||"{}");if(o.t===nb.title)at=o.at;else{at=Date.now();localStorage.setItem(k,JSON.stringify({t:nb.title,at}))}}catch(e){at=Date.now()}nb.at=at}
+ if(CRV.breaking){const b=CRV.breaking;nb={title:b.title,text:b.text||"",ty:brkType(b.tipo),link:/^https?:\/\//i.test(b.link||"")?b.link:"",at:b.ts}}
  const was=BRK?BRK.title+"|"+BRK.text+"|"+BRK.ty.lab:"",now_=nb?nb.title+"|"+nb.text+"|"+nb.ty.lab:"";
  if(was===now_)return;const fresh=nb&&(!BRK||BRK.title!==nb.title);BRK=nb;drawBrk();
  if(fresh&&document.hidden){try{if("Notification"in window&&Notification.permission==="granted")new Notification("JH TV · "+nb.ty.lab,{body:nb.title,icon:"logo-bug.png",tag:"jh-brk"})}catch(e){}}
@@ -1920,6 +1925,8 @@ async function loadArticles(){try{const r=await fetch("https://docs.google.com/s
  const rows=parseCSV(t).slice(1);const now=Date.now();const A=[];rows.forEach((r,i)=>{const on=/^s[iì]/i.test(String(r[0]||"").trim());const title=String(r[3]||"").trim();if(!on||!title||/smentit|da verificare/i.test(String(r[10]||"")))return;
   const m=String(r[7]||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\D+(\d{1,2})[:.](\d{2}))?/);if(m&&now>new Date(+m[3],+m[2]-1,+m[1],m[4]?+m[4]:23,m[5]?+m[5]:59).getTime())return;
   const a={id:String(i+2),date:String(r[1]||"").trim(),rub:String(r[2]||"").trim()||"Notizie",title,sum:String(r[4]||"").trim(),body:String(r[5]||""),firma:String(r[6]||"").trim()||"Redazione JH NEWS",src:String(r[8]||"").trim(),ver:/^verificat/i.test(String(r[10]||"")),tk:!/^no$/i.test(String(r[13]||"").trim())};a.blocks=artParse(a.body);a.pages=artPages(a);a.dur=a.pages.reduce((x,pg)=>x+pg.d,0);A.push(a)});
+ try{const CRN=(CRV.news||[]).slice().sort((x,y)=>x.ts-y.ts);const hide=new Set(CRN.filter(x=>x.sid).map(x=>String(x.sid)));for(let k=A.length-1;k>=0;k--)if(hide.has(A[k].id))A.splice(k,1);
+  CRN.filter(x=>!x.arch&&x.ver&&x.title&&!(x.exp&&now>x.exp)).forEach(x=>{const a={id:"cr-"+x.id,date:new Date(x.ts).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}),rub:x.rub||"Notizie",title:x.title,sum:x.sum||"",body:x.body||x.sum||"",firma:x.firma||"Redazione JH NEWS",src:x.src||"",ver:true,tk:x.tk!==false};a.blocks=artParse(a.body);a.pages=artPages(a);a.dur=a.pages.reduce((q,pg)=>q+pg.d,0);A.push(a)})}catch(e){}
  const sig=JSON.stringify(A.map(a=>[a.id,a.title,a.dur]));if(sig===ARTSIG)return;ARTSIG=sig;ARTS=A;Object.keys(AUTO_CACHE).forEach(k=>{if(k.startsWith("news|"))delete AUTO_CACHE[k]});
  try{refreshPal();renderPal()}catch(e){}renderNewsHome()}catch(e){}}
 setInterval(loadArticles,60000);loadArticles();window.__jhnews={arts:()=>ARTS};
@@ -1938,15 +1945,16 @@ function artPlay(s){killPlayer();mode="intro";tv.classList.remove("yt","hasbrk")
   clearTimeout(artT);artT=setTimeout(()=>{k++;if(k>=a.pages.length){mode="prog";const n=slot();if(n.key!==s.key)transition();else filler();return}show()},(k===0&&off?Math.max(2,pg.d-off):pg.d)*1000)};show()}
 /* ===== JH NEWS: grafiche mandate in onda dalla Control Room (scheda «Grafiche») ===== */
 let GFXSEEN=0,gfxT=null,GFXCUR=0;try{GFXSEEN=+localStorage.getItem("jh_gfx")||0}catch(e){}
-async function loadGfx(){if(CH!=="news")return;try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&headers=1&sheet=Grafiche&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const row=(parseCSV(t)[1]||[]).map(x=>String(x||"").trim());const on=/^s[iì]/i.test(row[0]||"");const ts=+row[7]||0,dur=Math.min(120,Math.max(5,+row[6]||12));
- if(!on){if(mode==="gfx")gfxEnd();return}
- const left=ts+dur*1000-Date.now();if(ts===GFXCUR||left<1500)return;if(ts<=GFXSEEN&&mode!=="gfx")return;
- GFXSEEN=ts;try{localStorage.setItem("jh_gfx",String(ts))}catch(e){}
- if(!playing||!window.JHGFX||tv.classList.contains("mini"))return;gfxPlay({type:row[1]||"notizia",title:row[2],text:row[3],extra:row[4],src:row[5],ver:/^s[iì]/i.test(row[8]||"")},left,ts)}catch(e){}}
+function crGfx(v){if(CH!=="news")return;const g=v.onair;if(!g){if(mode==="gfx")gfxEnd();return}const left=g.ts+(+g.dur||12)*1000-Date.now();if(g.ts===GFXCUR||left<1500||g.ts<=GFXSEEN)return;
+ GFXSEEN=g.ts;try{localStorage.setItem("jh_gfx",String(g.ts))}catch(e){}if(!playing||!window.JHGFX||tv.classList.contains("mini"))return;gfxPlay(g,left,g.ts)}
+function crInit(){if(!window.JHCR){setTimeout(crInit,500);return}JHCR.start(v=>{const sN=JSON.stringify(CRV.news.map(x=>[x.id,x.ts])),sL=JSON.stringify(CRV.live.map(x=>[x.id,x.ts])),sB=CRV.breaking?CRV.breaking.ts:0;CRV=v;
+ if(JSON.stringify(v.news.map(x=>[x.id,x.ts]))!==sN)loadArticles();
+ if(JSON.stringify(v.live.map(x=>[x.id,x.ts]))!==sL){try{refreshPal();renderPal()}catch(e){}}
+ if((v.breaking?v.breaking.ts:0)!==sB)loadBreaking();
+ crGfx(v)})}
+setTimeout(crInit,800);
 function gfxPlay(g,ms,ts){killPlayer();clearTimeout(gfxT);mode="gfx";GFXCUR=ts;tv.classList.remove("yt","hasbrk");tv.innerHTML=`<div class="gxw"></div>${sndBtn()}`;JHGFX.mount(tv.querySelector(".gxw"),g,ms);updNow();gfxT=setTimeout(gfxEnd,ms)}
 function gfxEnd(){clearTimeout(gfxT);GFXCUR=0;if(mode!=="gfx")return;mode="prog";prog()}
-setInterval(loadGfx,15000);setTimeout(loadGfx,3000);
 
 /* Home di JH NEWS: le ultime notizie da leggere */
 function renderNewsHome(){const sec=document.getElementById("newsh");if(!sec)return;if(CH!=="news"||!ARTS.length){sec.hidden=true;return}sec.hidden=false;
