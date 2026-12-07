@@ -979,12 +979,27 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
  // riempie una fascia con le code indicate (in ordine di preferenza); se avanza tempo rimanda in replica cose della stessa fascia
  const fill=(qns,t,end,special)=>{const start=t,mine=[];if(special){const s=take(special,t,end);if(s){t=put(s,t);mine.push(s)}}
   let guard=0;while(end-t>=10&&guard++<60){let it=null;for(const qn of qns){it=take(qn,t,end);if(it)break}if(!it)break;t=put(it,t);mine.push(it)}
+  {const COMP={"ragazzi e giovani":["nerd","documentari e report"],"film fantasy":["film","nerd"],"documentari e report":["nerd","fede"],"film":["film fantasy"],"nerd":["film fantasy","ragazzi e giovani"],"fede":["documentari e report"]};
+   const dn0=Math.floor(d.getTime()/864e5),LA=Q.__last||(Q.__last={});const alt=(COMP[qns[0]]||[]).filter(q=>!qns.includes(q));let g3=0;
+   while(end-t>=10&&g3++<20){let best=null;for(const qn of qns.concat(alt)){const q=Q[qn];if(!q)continue;for(const e of q){if(e.eps||used.has(e.id))continue;const it=cur(e);if(it.tipo==="adulti"&&t<ADULT_FROM)continue;if(t+it.dur/60>end)continue;const la=LA[e.id]==null?-1e9:LA[e.id];if(dn0-la<2)continue;if(!best||la<best.la)best={e,qn,la,it}}}
+    if(!best)break;const q=Q[best.qn];q.splice(q.indexOf(best.e),1);q.push(best.e);used.add(best.e.id);t=put(best.it,t);mine.push(best.it)}}
   const pool=mine.concat(aired.filter(a=>(qns.includes(a.q)||ch==="azione")&&!mine.includes(a)));let g2=0;
   while(end-t>=20&&pool.length&&g2++<20){const k=pool.findIndex(m=>(reps.get(m)||0)<1&&t+m.dur/60<=end&&!out.some(x=>x.vid===m.vid&&t-x.t<240));if(k<0)break;const rp=pool[k];reps.set(rp,(reps.get(rp)||0)+1);t=put(rp,t,"Replica · ")}
   if(end-t>=10)t=filler(t,end);return t};
  const DOC=["documentari e report"],RAG=["ragazzi e giovani","nerd"],FAN=["film fantasy"],FILM=["film"],NERD=["nerd"],FEDE=["fede"];
  // rotazione continua: chi va in onda passa in fondo alla coda, così il giorno dopo partono i programmi non ancora trasmessi
- if(ch==="azione"||ch==="news"){ // JH Azione / JH NEWS: rotazione continua, uno dopo l'altro 24 ore su 24 (gli «Adulti» solo tra le 22:30 e le 07:00)
+ if(ch==="news"){ // JH NEWS: documentari e report a rotazione, con le notizie in testa ogni ora (le più recenti per prime)
+  const D=Q.nwdocs||[],N=Q.nwnews||[];let t=Q.__carry!=null?Math.max(420,Q.__carry):420;const END=1860;let g=0,rot=Q.__nrot||0;let brk=t;
+  const pushIt=(it,lab)=>{out.push({t,title:it.title,sub:it.sub,vid:it.vid,list:it.art?"art:"+it.art:"",dur:it.dur});aired.push(it);t=Math.ceil(t+it.dur/60)+Math.ceil(spotDur()/60)+1};
+  while(t<END&&g++<300){
+   if(N.length&&t>=brk){pushIt(N[0]);if(N.length>1){pushIt(N[1+(rot%(N.length-1))]);rot++}brk=(Math.floor(t/60)+1)*60;continue}
+   const okD=(e,strict)=>{const it=cur(e);if(it.tipo==="adulti"&&(t<ADULT_FROM||t>=END))return false;if(strict&&out.some(x=>x.vid===it.vid&&t-x.t<480))return false;return true};
+   let k=D.findIndex(e=>okD(e,true));if(k<0)k=D.findIndex(e=>okD(e,false)&&!(out.length&&out[out.length-1].vid===cur(e).vid));
+   if(k<0){if(N.length){brk=t;continue}break}
+   const e=D.splice(k,1)[0];D.push(e);pushIt(cur(e))}
+  if(t<END){out.push({t,title:"JH NEWS · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(END-t)*60});t=END}
+  Q.__nrot=rot;Q.__carry=t-1440;return out}
+ if(ch==="azione"){ // JH Azione: rotazione continua, uno dopo l'altro 24 ore su 24 (gli «Adulti» solo tra le 22:30 e le 07:00)
   const R=Q.azr||[];let t=Q.__carry!=null?Math.max(420,Q.__carry):420;const END=1860;let g=0;
   const ok=(e,strict)=>{const it=cur(e);if(it.tipo==="adulti"&&(t<ADULT_FROM||t>=END))return false;const ky=it.vid||("art:"+it.art);if(strict&&out.some(x=>(x.vid||x.list)===ky&&t-x.t<(ch==="news"?45:360)))return false;return true};
   while(t<END&&g++<200){let k=R.findIndex(e=>ok(e,true));if(k<0)k=R.findIndex(e=>ok(e,false)&&(ch==="news"&&R.length<3||!(out.length&&(out[out.length-1].vid||out[out.length-1].list)===(cur(e).vid||("art:"+cur(e).art)))));if(k<0)break;
@@ -1011,11 +1026,16 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
   t=fill(FILM,t,1410);
  }
  // 23:30 seconda serata: film per adulti (VM 14), poi repliche della giornata fino alle 07:00
- t=Math.max(t,1410);if(wd!==0){const ss=takeIf(FILM,it=>it.tipo==="adulti",t,1620);if(ss)t=put(ss,t,"","Seconda serata");const sd=takeIf(DOC,it=>it.tipo==="adulti",t,1680);if(sd)t=put(sd,t,"","Seconda serata · Inchiesta")}const day=aired.slice();let g=0;
+ t=Math.max(t,1410);if(wd!==0){const ss=takeIf(FILM,it=>it.tipo==="adulti",t,1620);if(ss)t=put(ss,t,"","Seconda serata");const sd=takeIf(DOC,it=>it.tipo==="adulti",t,1680);if(sd)t=put(sd,t,"","Seconda serata · Inchiesta")}const dn=Math.floor(d.getTime()/864e5);const LAST=Q.__last||(Q.__last={});
+ // recuperi: ogni programma della lista va in onda almeno una volta a settimana; chi non è passato da 6 giorni va in onda di notte
+ {const C=[];for(const qn in Q){if(qn.startsWith("__"))continue;if(qn==="natale"&&!seasonX||qn==="pasqua"&&!seasonE)continue;Q[qn].forEach(e=>{if(e.eps||used.has(e.id))return;const last=LAST[e.id];if(last!=null&&dn-last<6)return;C.push({e,qn,last:last==null?-1e9:last})})}
+  C.sort((a,b)=>a.last-b.last);for(const c of C){const it=cur(c.e);if(t+it.dur/60>1860)continue;const q=Q[c.qn],i=q.indexOf(c.e);if(i>=0){q.splice(i,1);q.push(c.e)}used.add(c.e.id);t=put(it,t,"","Recupero");if(1860-t<20)break}}
+ const day=aired.slice();let g=0;
  while(1860-t>=20&&day.length&&g++<40){const k=day.findIndex(m=>t+m.dur/60<=1865);if(k<0)break;const r=day.splice(k,1)[0];t=put(r,t,"Replica · ")}
  if(1860-t>=10)out.push({t,title:"Notte su JH TV",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:0});
  // se una coda è stata usata tutta, il giorno dopo parte da un altro programma (così l'ordine cambia sempre)
  for(const k in Q){if(k.startsWith("__"))continue;const q=Q[k];if(q.length>1&&q.every(e=>used.has(e.id)))q.push(q.shift())}
+ used.forEach(id=>{LAST[id]=dn});
  return out}
 function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])return AUTO_CACHE[k];
  const EPOCH=ch!=="jhtv"?new Date(2026,11,1):new Date(2026,11,7);let start=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(start>EPOCH)start=new Date(EPOCH);
@@ -1024,7 +1044,7 @@ function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])r
   const m=it.title.match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?|episodio|puntata)\s*(\d+)/i);
   if(m){const key=qn+"|"+m[1].trim().toLowerCase();if(!SER[key]){SER[key]={id:"s:"+key,eps:[],i:0};(Q[qn]=Q[qn]||[]).push(SER[key])}SER[key].eps.push(Object.assign({},it,{ep:+m[2]}))}
   else (Q[qn]=Q[qn]||[]).push(it)}
- if(ch==="news"){const NW=[],DOCF=[];for(const qn in Q)Q[qn].forEach(e=>{const it=e.eps?e.eps[0]:e;const txt=(it.f||"")+" "+(it.gen||"")+" "+(it.q||"");if(/news|notizi|tg\b|telegiornal|informazion/i.test(txt))NW.push(e);else if(qn==="documentari e report"&&it.tipo!=="adulti")DOCF.push(e)});for(const k in Q)delete Q[k];const AR=ARTS.map(a=>({id:"art:"+a.id,title:a.title,sub:"JH NEWS · "+(a.rub||"Notizie"),vid:"",art:a.id,dur:a.dur,tipo:""}));const own=NW.concat(AR);Q.azr=own.length?own:DOCF;Q.__newsOwn=own.length>0}
+ if(ch==="news"){const NW=[],DOCF=[],DOCA=[];for(const qn in Q)Q[qn].forEach(e=>{const it=e.eps?e.eps[0]:e;const txt=(it.f||"")+" "+(it.gen||"")+" "+(it.q||"");if(/news|notizi|tg\b|telegiornal|informazion/i.test(txt))NW.push(e);else if(qn==="documentari e report")(it.tipo==="adulti"?DOCA:DOCF).push(e)});for(const k in Q)delete Q[k];const AR=ARTS.map(a=>({id:"art:"+a.id,title:a.title,sub:"JH NEWS · "+(a.rub||"Notizie"),vid:"",art:a.id,dur:a.dur,tipo:""}));Q.nwnews=AR.slice().reverse().concat(NW.slice().reverse());Q.nwdocs=DOCF.concat(DOCA);Q.__newsOwn=Q.nwnews.length>0}
  if(ch==="azione"){const az=[],aza=[];for(const qn in Q)if(!["natale","pasqua","ragazzi e giovani","fede"].includes(qn))Q[qn].forEach(e=>{const it=e.eps?e.eps[0]:e;if(!ACT.test(it.gen||""))return;if(it.dur<3000)return;(it.tipo==="adulti"?aza:az).push(e)});for(const k in Q)delete Q[k];const azr=[];const n=Math.max(az.length,aza.length);for(let i=0;i<n;i++){if(az[i])azr.push(az[i]);if(aza[i])azr.push(aza[i])}Q.azr=azr}
  Object.values(SER).forEach(s=>s.eps.sort((a,b)=>a.ep-b.ep||(/seconda/i.test(a.title)?1:-1)));
  if(ch==="jhtv"){const SL=Object.values(SER);SL.forEach(x=>x.q=x.eps[0].q);for(const k in Q)Q[k]=Q[k].filter(e=>!e.eps);Q.__ser=SL}
