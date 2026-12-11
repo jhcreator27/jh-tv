@@ -1075,6 +1075,7 @@ function buildToday(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Da
  all=withSpots(all);
  return all.map(x=>[hhmm(((x.t%1440)+1440)%1440),x.title,x.sub,x.vid,x.list,x.t,x.dur,x.live?1:0])}
 /* ===== JH TV LIVE: dirette vere dal foglio «Dirette» della Regia ===== */
+let VOL=100;try{const v=+localStorage.getItem("jh_vol");if(v>0&&v<=100)VOL=v}catch(e){}
 let DIRS=[],DIRSIG="";const LIVEST={};
 /* Control Room JH NEWS: stato in tempo reale (vedi cr.js) */
 let CRV={onair:null,breaking:null,news:[],live:[]};
@@ -1643,8 +1644,8 @@ function label(s){credit(s);now.textContent="● IN DIRETTA · "+s.p[1]+(s.p[2]?
 function updNow(){const s=slot();if(mode==="prog"||mode==="filler"||mode==="intro"){nowsub.textContent="Fino alle "+s.nextAt+" · A seguire: "+s.next[1];pbar.style.width=s.pct.toFixed(1)+"%"}else{nowsub.textContent="In onda ora: "+s.p[1]+" · fino alle "+s.nextAt;pbar.style.width=s.pct.toFixed(1)+"%"}}
 function setMute(m){muted=m;muteB.textContent=m?"🔇":"🔊";muteB.setAttribute("aria-label",m?"Attiva audio (M)":"Togli audio (M)");muteB.classList.toggle("on",!m);
  const v=tv.querySelector("video");if(v){v.muted=m;if(!m)v.play().catch(()=>{})}
- try{if(player&&player.unMute){if(m)player.mute();else{player.unMute();player.setVolume(100)}}}catch(e){}
- const b=tv.querySelector(".snd");if(b&&!m)b.remove();const vm=tv.querySelector("[data-vm]");if(vm)vm.textContent=m?"🔇":"🔊"}
+ try{if(player&&player.unMute){if(m)player.mute();else{player.unMute();player.setVolume(VOL||100)}}}catch(e){}
+ const b=tv.querySelector(".snd");if(b&&!m)b.remove();const vm=tv.querySelector("[data-vm]");if(vm){vm.innerHTML=m?'🔇<span class="vmt">Attiva audio</span>':"🔊";vm.classList.toggle("vmon",m);vm.setAttribute("aria-label",m?"Attiva audio (M)":"Togli audio (M)")}tv.classList.toggle("muted",m)}
 function poster(){killPlayer();mode="off";tv.classList.remove("yt","hasbrk");playing=false;const s=slot();setMini(false);hint.hidden=true;
  tv.innerHTML=`<video class="pbg" src="logo_animato_3d.mp4" autoplay loop muted playsinline aria-hidden="true"></video><img class="pl" src="logo.png" alt="JH TV"><div class="live">● LIVE</div><small>In onda ora · ${esc(s.p[0])}</small><h2>${esc(s.p[1])}</h2>${(()=>{const tp=primeTonight();return tp&&tp!==s.p?`<span class="tonight">Stasera alle <b>${esc(tp[0])}</b> · ${esc(tp[1])}</span>`:""})()}<button class="play" data-go="1">▶ Guarda JH TV</button>`;
  now.textContent="JH TV";updNow();wake(false)}
@@ -1990,14 +1991,14 @@ async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler()
  tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><img class="bug" src="logo-bug.png" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':""}
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div>
- <button class="pbtn" data-vm="1" aria-label="Audio">${muted?"🔇":"🔊"}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume" data-vol="1">
+ <button class="pbtn vmb${muted?" vmon":""}" data-vm="1" aria-label="${muted?"Attiva audio (M)":"Togli audio (M)"}">${muted?'🔇<span class="vmt">Attiva audio</span>':"🔊"}</button><input class="vol" type="range" min="0" max="100" value="${VOL}" aria-label="Volume" data-vol="1" style="--v:${VOL}%">
  <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button>${bugHTML(s.p)}<button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;bugNew(s.p);tickMount();drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}try{fsWake();cleanHint()}catch(e){}
  await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0};
  const live=!!s.p[7];const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid){if(!live)pv.start=(isSpot(s.p)&&s.off<25)?0:s.off}else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
  const myKey=s.key;let errs=0,started=false;
  player=new YT.Player("ytp",{host:vid?"https://www.youtube-nocookie.com":"https://www.youtube.com",width:"100%",height:"100%",videoId:vid||undefined,playerVars:pv,events:{
-  onReady:e=>{if(vid){const d=e.target.getDuration();if(vid===SPOT.vid&&d>5){try{if(Math.abs(d-spotDur())>1){localStorage.setItem("jh_spot_dur",String(Math.round(d)))}}catch(err){}}if(!live&&d&&s.off>=d-3){gapOrList(myKey);return}try{e.target.playVideo()}catch(err){}}
+  onReady:e=>{try{if(!muted)e.target.setVolume(VOL)}catch(err){}if(vid){const d=e.target.getDuration();if(vid===SPOT.vid&&d>5){try{if(Math.abs(d-spotDur())>1){localStorage.setItem("jh_spot_dur",String(Math.round(d)))}}catch(err){}}if(!live&&d&&s.off>=d-3){gapOrList(myKey);return}try{e.target.playVideo()}catch(err){}}
    else{try{const pl0=e.target.getPlaylist();if(!pl0||!pl0.length)e.target.loadPlaylist({list:plist,listType:"playlist",index:plSlot()%JH_COUNT,startSeconds:0});else e.target.playVideo()}catch(err){}
     let tries=0;const fix=()=>{try{const pl=e.target.getPlaylist();if(pl&&pl.length){if(plist===JH_LIST)JH_COUNT=pl.length;const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
    watchdog(myKey,plist)},
@@ -2265,11 +2266,11 @@ const isPlaying=()=>{try{const st=player&&player.getPlayerState&&player.getPlaye
 function syncPP(){const b=tv.querySelector("[data-pp]");if(!b)return;const p=isPlaying();b.textContent=p?"❚❚":"▶";b.setAttribute("aria-label",p?"Pausa":"Riprendi");if(!p)tv.classList.add("ui");else showUI();liveCheck()}
 function liveCheck(){const lb=tv.querySelector("[data-live]");if(!lb||!player||!player.getCurrentTime)return;const s=slot();let behind=false;
  try{if(s.p[3]&&!s.p[7]&&s.key===curKey)behind=Math.abs(player.getCurrentTime()-s.off)>12;if(player.getPlayerState()===2)behind=true}catch(e){}
- lb.classList.toggle("behind",behind);lb.textContent=behind?"↻ TORNA LIVE":"● LIVE"}
+ lb.classList.toggle("behind",behind);lb.innerHTML=behind?'↻ <span class="lbx">TORNA </span>LIVE':"● LIVE"}
 setInterval(()=>{if(mode==="prog")liveCheck()},5000);
 function goLive(){if(!player)return;const s=slot();try{if(s.p[3]&&s.p[7]){const d=player.getDuration();if(d)player.seekTo(d,true)}else if(s.p[3]&&s.key===curKey)player.seekTo(s.off,true);player.playVideo()}catch(e){}setTimeout(liveCheck,800)}
 tv.addEventListener("pointermove",()=>{if(mode==="prog")showUI()});
-tv.addEventListener("input",e=>{if(e.target.matches("[data-vol]")&&player){const v=+e.target.value;try{player.setVolume(v);if(v>0&&muted)setMute(false);if(v===0)setMute(true)}catch(err){}}});
+tv.addEventListener("input",e=>{if(e.target.matches("[data-vol]")){const v=+e.target.value;e.target.style.setProperty("--v",v+"%");if(v>0){VOL=v;try{localStorage.setItem("jh_vol",String(v))}catch(err){}}}if(e.target.matches("[data-vol]")&&player){const v=+e.target.value;try{player.setVolume(v);if(v>0&&muted)setMute(false);if(v===0)setMute(true)}catch(err){}}});
 function filler(){if(mode!=="prog")return;killPlayer();mode="filler";tv.classList.remove("yt");const s=slot();curKey=s.key;
  const longGap=(()=>{try{return tpNext().left>600}catch(e){return false}})();tv.innerHTML=(longGap?intHTML():traPocoHTML())+`${mini}${sndBtn()}`;drawBrk();updNow();if(longGap)intTick();else tpTick();
  now.textContent="A seguire alle "+tpNext().at+" · "+tpNext().p[1]}
@@ -3691,6 +3692,23 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 @media(max-width:600px){.epgd{max-width:100vw;margin:auto 0 0;max-height:94vh}.epgdw{border-radius:22px 22px 0 0}.epgact .ea{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.epgd[open]{animation:none}.epglive i{animation:none}}
 .gxw{position:absolute;inset:0}.tv .gxw~.snd{top:auto!important;bottom:clamp(16px,3cqw,36px)!important;right:clamp(12px,3cqw,36px)!important;left:auto!important;transform:none!important}.artsrc{font-weight:500;opacity:.7}
+/* ===== Player: audio nella barra, barra mobile compatta, niente sovrapposizioni ===== */
+.tv.yt:not(.mini) .snd{display:none!important}
+.tv.yt .tvhint{display:none!important}
+.tv.yt .pctl .pbtn.vmb.vmon{width:auto!important;min-width:0;padding:0 14px 0 10px!important;gap:6px;display:inline-flex;align-items:center;border-radius:999px!important;background:var(--or)!important;color:var(--on-or,#1b0d00)!important;font:800 13px Sora,system-ui,sans-serif!important;box-shadow:0 0 0 0 color-mix(in srgb,var(--or) 55%,transparent);animation:vmpulse 2.2s ease-out infinite}
+@keyframes vmpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--or) 55%,transparent)}70%,100%{box-shadow:0 0 0 10px transparent}}
+.tv.yt.muted .vol{display:none!important}
+.vol{accent-color:var(--or)}
+.cticker[hidden]{display:none!important}
+.herov2 .screen{align-self:start}
+@media(orientation:portrait){.tv.isfs video.intro{object-fit:contain}}
+@media(max-width:600px){
+ .tv.yt:not(.mini) .pctl .lbadge{font-size:10px!important;padding:0 8px!important;min-height:28px!important;letter-spacing:.04em}
+ .tv.yt:not(.mini) .pctl .vmt,.tv.yt:not(.mini) .pctl .lbx,.tv.yt:not(.mini) .pctl .jhba{display:none!important}.tv.yt .pctl .pbtn.vmb.vmon{padding:0 12px!important}
+ .tv.yt.isfs:not(.mini) .pctl :is([data-cc],[data-guide],[data-fsinfo]){display:none!important}
+ .tv.yt:not(.mini) .pctl .jhb:not(.b-onair):not(.b-vm14) .jhbt{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){.pbtn.vmb.vmon{animation:none}}
 /* ===== JH NEWS: terzo canale, oro #D4AF37 ===== */
 html.ch-news{--or:#d4af37;--on-or:#1b1300}
 html.ch-news .chsw a.on{background:#d4af37;color:#1b1300}
