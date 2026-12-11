@@ -15,7 +15,7 @@
 <meta name="description" content="JH TV, la televisione di JH STUDIOS: diretta gratuita e palinsesto.">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
 /* VOICE: brillante, televisivo, firmato JH TV (colori ufficiali arancione e nero)
    IDEA: un telecomando/guida TV in vetro liquido
@@ -560,6 +560,16 @@ footer b{color:var(--ink)}
   <p class="lead">Le produzioni esclusive di JH STUDIOS: format, inchieste e serie ideati e realizzati a Palermo.</p>
   <div class="ogrid" id="ogrid"></div>
 </div></section>
+<section class="band apx" id="apexframe" aria-labelledby="apxh"><div class="wrap">
+  <a class="apxback" href="#originals">‹ JH Originals</a>
+  <header class="apxhero"><div class="apxbg" aria-hidden="true"></div>
+   <div class="apxid"><span class="apxmk" aria-hidden="true"></span><div><span class="apxkick">JH ORIGINALS · CINEMA BREVE</span><h2 id="apxh">APEX<br>FRAME</h2></div></div>
+   <p class="apxlead">I cortometraggi di APEX FRAME su JH TV: ogni sera in onda come «Il corto della sera», e qui quando vuoi.</p>
+   <div class="apxcta"><button type="button" class="apxplay" id="apxplay" hidden>▶ Guarda l'ultimo corto</button><button type="button" class="apxghost" id="apxshare">↗ Condividi la pagina</button></div>
+  </header>
+  <div id="apxair"></div>
+  <h3 class="apxh3">Tutti i corti <small id="apxn"></small></h3><div class="apxgrid" id="apxgrid"></div>
+</div></section>
 <section class="band od" id="ondemand"><div class="wrap">
   <h2>On Demand</h2>
   <p class="lead">Rivedi quando vuoi i programmi andati in onda su JH TV: documentari, film, ragazzi, nerd e fede. Riprendi da dove avevi lasciato.</p>
@@ -966,7 +976,7 @@ const isEasterDay=d=>{const e=easter(d.getFullYear());const x=(new Date(d.getFul
 function parseLib(rows){return rows.slice(1).map((r,i)=>({id:i,title:String(r[0]||"").trim(),sub:String(r[1]||"").trim(),vid:vidId(r[2]),dur:toSec(r[3]),f:String(r[4]||"").trim().toLowerCase(),tipo:String(r[5]||"Normale").trim().toLowerCase(),gen:String(r[8]||"").trim(),dir:String(r[9]||"").trim(),ev:/^s[iì]$/i.test(String(r[10]||"").trim()),on:!/^no$/i.test(String(r[6]||"").trim())&&dirOk(r[9])}))
  .filter(x=>x.title&&x.vid&&x.on).map(x=>Object.assign(x,{dur:x.dur||3600}))}
 async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const L=parseLib(parseCSV(t));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};if(AUTO)refreshPal();try{renderOrig();renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}catch(e){}}
+ const L=parseLib(parseCSV(t));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};if(AUTO)refreshPal();try{renderOrig();renderApex();renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}catch(e){}}
 const c5=m=>Math.ceil(m/5)*5,c15=m=>Math.ceil((m-1)/15)*15;
 const THEMES={1:["Lunedì Dramma",/drammatic|biografic/i],2:["Martedì Thriller",/thriller|azione/i],3:["Mercoledì Commedia",/commedia/i],4:["Giovedì Romantico",/romantic|commedia/i],5:["Venerdì Azione",/azione|fantascienza|thriller/i]};
 // Fasce: 07-12 ragazzi e giovani · 12-15 film fantasy · 15-20 documentari e report · 20-23:30 film · 23:30-07 repliche
@@ -1030,6 +1040,8 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
   const th=THEMES[wd];const pf=th&&(takeIf(FILM,it=>th[1].test(it.gen||""),t,1410)||takeIf(FILM,()=>true,t,1410));if(pf)t=put(pf,t,"",th[0]);
   t=fill(FILM,t,1410);
  }
+  // APEX FRAME: il corto della sera, ogni giorno prima della seconda serata
+  if(Q.__apx&&Q.__apx.length){const A=Q.__apx;A.__i=(A.__i||0)+1;t=put(A[A.__i%A.length],Math.max(t,1320),"","APEX FRAME · Il corto della sera")}
  // 23:30 seconda serata: film per adulti (VM 14), poi repliche della giornata fino alle 07:00
  t=Math.max(t,1410);if(wd!==0){const ss=takeIf(FILM,it=>it.tipo==="adulti",t,1620);if(ss)t=put(ss,t,"","Seconda serata");const sd=takeIf(DOC,it=>it.tipo==="adulti",t,1680);if(sd)t=put(sd,t,"","Seconda serata · Inchiesta")}const dn=Math.floor(d.getTime()/864e5);const LAST=Q.__last||(Q.__last={});
  // recuperi: ogni programma della lista va in onda almeno una volta a settimana; chi non è passato da 6 giorni va in onda di notte
@@ -1044,7 +1056,7 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
  return out}
 function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])return AUTO_CACHE[k];
  const EPOCH=ch!=="jhtv"?new Date(2026,11,1):new Date(2026,11,7);let start=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(start>EPOCH)start=new Date(EPOCH);
- const Q={},SER={},FN=["ragazzi e giovani","film fantasy","documentari e report","film","nerd","fede"];for(const it of LIB){if(!it.on||!it.vid||!(it.dur>0))continue;let f=it.f;if(ch!=="news"&&/news|notizi|telegiornal/i.test(f||""))continue;if(f==="mattina")f="documentari e report";else if(f==="pomeriggio"||f==="prima serata"||f==="seconda serata")f="film";
+ const Q={},SER={},FN=["ragazzi e giovani","film fantasy","documentari e report","film","nerd","fede"];for(const it of LIB){if(!it.on||!it.vid||!(it.dur>0))continue;if(/^apex frame\b/i.test(it.title)){if(ch==="jhtv")(Q.__apx=Q.__apx||[]).push(it);continue}let f=it.f;if(ch!=="news"&&/news|notizi|telegiornal/i.test(f||""))continue;if(f==="mattina")f="documentari e report";else if(f==="pomeriggio"||f==="prima serata"||f==="seconda serata")f="film";
   const qn=it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":(FN.includes(f)?f:"film");it.q=qn;
   const m=it.title.match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?|episodio|puntata)\s*(\d+)/i);
   if(m){const key=qn+"|"+m[1].trim().toLowerCase();if(!SER[key]){SER[key]={id:"s:"+key,eps:[],i:0};(Q[qn]=Q[qn]||[]).push(SER[key])}SER[key].eps.push(Object.assign({},it,{ep:+m[2]}))}
@@ -1405,6 +1417,26 @@ function odOpenSeries(k,vid){const S=SERIES[k];if(!S)return;const p=odProg();
  const ep=vid?S.eps.find(e=>e.vid===vid):(S.eps.find(e=>p[e.vid])||S.eps[0]);odOpen(ep.vid);
  const box=document.getElementById("oeps");box.hidden=false;box.innerHTML=S.eps.map(e=>`<button class="${e.vid===ep.vid?"on":""}" data-sep="${esc(e.vid)}" data-sk="${esc(k)}">Ep. ${e.ep}${p[e.vid]?" ·  in corso":""}</button>`).join("")}
 document.getElementById("oeps").addEventListener("click",e=>{const b=e.target.closest("[data-sep]");if(b){odClose();setTimeout(()=>odOpenSeries(b.dataset.sk,b.dataset.sep),50)}});
+/* ===== APEX FRAME: pagina dedicata negli Originals e corto della sera nel palinsesto ===== */
+const APXMARK='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14V4h10M34 4h10v10M44 34v10H34M14 44H4V34" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 12 37 36H11z" fill="#d7ff3a"/></svg>';
+const apxItems=()=>(LIB||[]).filter(it=>it.on&&it.vid&&/^apex frame\b/i.test(it.title));
+const apxT=t=>String(t).replace(/^apex frame\s*[–\-:·]\s*/i,"");
+function apxAirs(){const R=[];const now=Date.now();for(let dd=0;dd<7&&R.length<4;dd++){let L=[];try{L=buildToday(dd?epgDay(dd):null,"jhtv")}catch(e){}const d0=epgDay(dd);d0.setHours(0,0,0,0);
+  L.forEach(p=>{if(/^apex frame\b/i.test(p[1])&&p[5]>=0){const at=d0.getTime()+p[5]*60000;if(at+(p[6]||400)*1000>now)R.push({p,at,dd})}})}return R.slice(0,4)}
+function renderApex(){const sec=document.getElementById("apexframe");if(!sec)return;const A=apxItems();
+ document.getElementById("apxn").textContent=A.length?A.length:"";
+ document.getElementById("apxgrid").innerHTML=A.length?A.slice().reverse().map(it=>`<button type="button" class="apxc" data-apxod="${esc(it.vid)}"><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><i aria-hidden="true"></i><em>${esc(odFmt(it.dur))}</em><span class="pl" aria-hidden="true">▶</span></span><b>${esc(apxT(it.title))}</b><small>${esc(it.sub||"")}</small></button>`).join(""):'<p class="apxnone">I corti di APEX FRAME arrivano presto.</p>';
+ let air=[];try{air=apxAirs()}catch(e){}
+ document.getElementById("apxair").innerHTML=air.length?`<h3 class="apxh3">In onda su JH TV</h3><div class="apxairl">${air.map(r=>{const d=new Date(r.at);const live=Date.now()>=r.at;const on=!live&&remHas(r.p[3],r.at);
+   return`<div class="apxa${live?" live":""}"><span class="w"><b>${live?"● ORA IN ONDA":r.dd===0?"Oggi":r.dd===1?"Domani":GGL[d.getDay()]+" "+d.getDate()}</b>${hhmm(r.p[5])}</span><span class="n">${esc(apxT(r.p[1]))}<small>Il corto della sera · JH TV</small></span>${live?`<button type="button" class="apxsm on" data-apxlive="1">▶ Guarda</button>`:`<button type="button" class="apxsm" data-apxrem="${r.at}" data-v="${esc(r.p[3])}" data-t="${esc(r.p[1])}" aria-pressed="${on}">${on?"🔔 Avviso attivo":"🔔 Ricordamelo"}</button>`}</div>`}).join("")}</div>`:"";
+ const hero=A[A.length-1];const pb=document.getElementById("apxplay");pb.hidden=!hero;if(hero){pb.dataset.apxod=hero.vid;sec.querySelector(".apxbg").style.backgroundImage=`url(https://i.ytimg.com/vi/${hero.vid}/maxresdefault.jpg),url(https://i.ytimg.com/vi/${hero.vid}/hqdefault.jpg)`}}
+document.getElementById("apexframe").addEventListener("click",e=>{const o=e.target.closest("[data-apxod]");if(o){odOpen(o.dataset.apxod);return}
+ if(e.target.closest("[data-apxlive]")){toLive();if(!playing)start();return}
+ const r=e.target.closest("[data-apxrem]");if(r){const on=remToggle({vid:r.dataset.v,at:+r.dataset.apxrem,t:r.dataset.t,ch:"jhtv"});r.setAttribute("aria-pressed",on);r.textContent=on?"🔔 Avviso attivo":"🔔 Ricordamelo";return}
+ if(e.target.closest("#apxshare")){const u=new URL("#apexframe",location.href).href;const txt="APEX FRAME su JH TV: i cortometraggi, ogni sera in onda e sempre on demand.\n"+u;if(navigator.share)navigator.share({title:"APEX FRAME · JH TV",text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>toast("Link copiato")).catch(()=>{})}});
+setInterval(()=>{if(curPage==="apexframe")renderApex()},60000);
+document.querySelector(".apxmk").innerHTML=APXMARK;
+
 // ================= JH ORIGINALS =================
 const ORIGINALS=[
  {key:"dentro la creatività",name:"Dentro la creatività",desc:"Le persone e le storie dietro le idee. Ideato e condotto da Julian Haramis.",promo:"orig_dentro_la_creativita"},
@@ -1414,12 +1446,12 @@ const ORIGINALS=[
  {key:"il vespro",name:"Il Vespro",desc:"Attualità, territorio, cultura e storie delle persone di Palermo.",promo:"orig_il_vespro"}];
 let ORIG={};
 const normT=t=>String(t).toLowerCase().replace(/[’`]/g,"'").replace(/^🎄\s*/,"");
-function origData(){ORIG={};const extra=[];for(const it of (LIB||[])){if(it.tipo!=="originals")continue;const t=normT(it.title);const f=ORIGINALS.find(o=>t.startsWith(o.key.replace(/\?/g,"")));
+function origData(){ORIG={};const extra=[];for(const it of (LIB||[])){if(it.tipo!=="originals"||/^apex frame\b/i.test(it.title))continue;const t=normT(it.title);const f=ORIGINALS.find(o=>t.startsWith(o.key.replace(/\?/g,"")));
   const m=String(it.title).match(/(?:ep\.?|episodio|puntata)\s*(\d+)/i);const e=Object.assign({ep:m?+m[1]:0},it);
   if(f)(ORIG[f.key]=ORIG[f.key]||[]).push(e);else extra.push(e)}
  Object.values(ORIG).forEach(a=>a.sort((x,y)=>x.ep-y.ep));return extra}
 function renderOrig(){const extra=origData();const g=document.getElementById("ogrid");
- g.innerHTML=ORIGINALS.map(o=>{const eps=ORIG[o.key]||[];return`<button class="oc" data-orig="${esc(o.key)}"><div class="th"><img loading="lazy" src="${eps[0]?"https://i.ytimg.com/vi/"+esc(eps[0].vid)+"/hqdefault.jpg":o.promo+".jpg"}" alt=""><span class="bd${eps.length?"":" soon"}">${eps.length?"JH ORIGINALS":"PROSSIMAMENTE"}</span></div><div class="tx"><b>${esc(o.name)}</b><p>${esc(o.desc)}</p><div class="meta">${eps.length?(eps.length===1?"1 episodio":eps.length+" episodi")+" · Guarda ora ›":"Guarda il promo ›"}</div></div></button>`}).join("")
+ const AX=apxItems();g.innerHTML=(AX.length?`<a class="oc apxoc" href="#apexframe" aria-label="APEX FRAME: ${AX.length===1?"1 cortometraggio":AX.length+" cortometraggi"}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(AX[AX.length-1].vid)}/hqdefault.jpg" alt=""><span class="apxlogo" aria-hidden="true">${APXMARK}<b>APEX<br>FRAME</b></span><span class="bd">PAGINA DEDICATA</span></div><div class="tx"><b>APEX FRAME</b><p>Il cinema breve di APEX FRAME: cortometraggi in onda ogni sera su JH TV.</p><div class="meta">${AX.length===1?"1 corto":AX.length+" corti"} · Apri la pagina ›</div></div></a>`:"")+ORIGINALS.map(o=>{const eps=ORIG[o.key]||[];return`<button class="oc" data-orig="${esc(o.key)}"><div class="th"><img loading="lazy" src="${eps[0]?"https://i.ytimg.com/vi/"+esc(eps[0].vid)+"/hqdefault.jpg":o.promo+".jpg"}" alt=""><span class="bd${eps.length?"":" soon"}">${eps.length?"JH ORIGINALS":"PROSSIMAMENTE"}</span></div><div class="tx"><b>${esc(o.name)}</b><p>${esc(o.desc)}</p><div class="meta">${eps.length?(eps.length===1?"1 episodio":eps.length+" episodi")+" · Guarda ora ›":"Guarda il promo ›"}</div></div></button>`}).join("")
  +extra.map(it=>`<button class="oc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><span class="bd">JH ORIGINALS</span></div><div class="tx"><b>${esc(it.title)}</b><p>${esc(it.sub||"Una produzione JH STUDIOS")}</p><div class="meta">${esc(odFmt(it.dur))} · Guarda ora ›</div></div></button>`).join("")}
 document.getElementById("ogrid").addEventListener("click",e=>{const d=e.target.closest("[data-od]");if(d){odOpen(d.dataset.od);return}const b=e.target.closest("[data-orig]");if(!b)return;
  const o=ORIGINALS.find(x=>x.key===b.dataset.orig),eps=ORIG[o.key]||[];
@@ -2029,7 +2061,7 @@ setInterval(()=>{if(mode!=="prog"||!tv.classList.contains("yt"))return;const d=n
 
 
 /* ===== Pagine e menu: ogni sezione ha la sua pagina ===== */
-const PAGES={top:{t:"Diretta",els:[".herov2","#home"]},jhtv:{t:"Guida TV",els:["#jhtv"]},ondemand:{t:"On Demand",els:["#ondemand"]},originals:{t:"JH Originals",els:["#originals"]},community:{t:"Community",els:["#community"]},proponi:{t:"Proponi il tuo programma",els:["#proponi"]},chisiamo:{t:"Chi siamo",els:["#chisiamo"]},lavora:{t:"Lavora con noi",els:["#lavora"]},pubblicita:{t:"Pubblicità",els:["#pubblicita"]},legale:{t:"Note legali e diritti",els:["#legale"]}};
+const PAGES={top:{t:"Diretta",els:[".herov2","#home"]},jhtv:{t:"Guida TV",els:["#jhtv"]},ondemand:{t:"On Demand",els:["#ondemand"]},originals:{t:"JH Originals",els:["#originals"]},apexframe:{t:"APEX FRAME · JH Originals",els:["#apexframe"]},community:{t:"Community",els:["#community"]},proponi:{t:"Proponi il tuo programma",els:["#proponi"]},chisiamo:{t:"Chi siamo",els:["#chisiamo"]},lavora:{t:"Lavora con noi",els:["#lavora"]},pubblicita:{t:"Pubblicità",els:["#pubblicita"]},legale:{t:"Note legali e diritti",els:["#legale"]}};
 const PALIAS={film:"ondemand",replay:"ondemand",tv:"top",home:"top","":"top"};let curPage="";
 function toLive(){if(curPage!=="top")location.hash="#top";setTimeout(()=>{try{box.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}},80)}
 function route(){const h=decodeURIComponent((location.hash||"#top").slice(1));if(h==="messaggio")return;const pg=PAGES[h]?h:(PALIAS[h]!=null?PALIAS[h]:"top");
@@ -3709,6 +3741,46 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
  .tv.yt:not(.mini) .pctl .jhb:not(.b-onair):not(.b-vm14) .jhbt{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){.pbtn.vmb.vmon{animation:none}}
+/* ===== APEX FRAME: identità grafica (nero, bianco caldo, lime #D7FF3A, Bebas Neue) ===== */
+.apx{--ax:#d7ff3a;--ab:#060608;--aw:#f2f0ea;background:var(--ab)!important;color:var(--aw)}
+.apx .wrap{position:relative}
+.apxback{display:inline-flex;align-items:center;gap:6px;color:var(--aw);opacity:.7;text-decoration:none;font:600 14px Inter,sans-serif;margin-bottom:14px}.apxback:hover{opacity:1;color:var(--ax)}
+.apxhero{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:clamp(24px,6vw,72px) clamp(20px,5vw,64px);min-height:clamp(320px,52vw,520px);display:flex;flex-direction:column;justify-content:flex-end;gap:18px;border:1px solid rgba(242,240,234,.12)}
+.apxbg{position:absolute;inset:0;z-index:-2;background:#111 center/cover;filter:grayscale(1) contrast(1.15) brightness(.55);transform:scale(1.04)}
+.apxhero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,6,8,.95) 0%,rgba(6,6,8,.6) 55%,rgba(6,6,8,.2)),linear-gradient(0deg,rgba(6,6,8,.9),transparent 60%)}
+.apxhero::after{content:"";position:absolute;inset:14px;border:2px solid transparent;border-image:linear-gradient(var(--ax),var(--ax)) 1;clip-path:polygon(0 0,40px 0,40px 2px,2px 2px,2px 40px,0 40px,0 calc(100% - 40px),2px calc(100% - 40px),2px calc(100% - 2px),40px calc(100% - 2px),40px 100%,0 100%,0 0,100% 0,100% 40px,calc(100% - 2px) 40px,calc(100% - 2px) 2px,calc(100% - 40px) 2px,calc(100% - 40px) 0,100% 0,100% 100%,calc(100% - 40px) 100%,calc(100% - 40px) calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) calc(100% - 40px),100% calc(100% - 40px),100% 100%);pointer-events:none;opacity:.9}
+.apxid{display:flex;align-items:flex-end;gap:clamp(12px,2.4vw,24px)}
+.apxmk{display:block;width:clamp(56px,9vw,96px);color:var(--aw);flex:none}.apxmk svg{width:100%;height:auto;display:block}
+.apxkick{display:block;font:800 12px Inter,sans-serif;letter-spacing:.22em;color:var(--ax);margin-bottom:6px}
+.apx h2{margin:0;font:400 clamp(64px,13vw,150px)/.86 "Bebas Neue",Sora,sans-serif;letter-spacing:.02em;color:var(--aw)}
+.apxlead{margin:0;max-width:46ch;font:500 clamp(15px,1.6vw,18px)/1.5 Inter,sans-serif;color:rgba(242,240,234,.82)}
+.apxcta{display:flex;flex-wrap:wrap;gap:10px}
+.apxplay,.apxghost,.apxsm{min-height:48px;padding:0 22px;border-radius:4px;font:800 15px Inter,sans-serif;letter-spacing:.04em;cursor:pointer;border:2px solid var(--ax);background:var(--ax);color:#0a0a0a;text-transform:uppercase}
+.apxghost,.apxsm{background:transparent;color:var(--aw);border-color:rgba(242,240,234,.4)}
+.apxplay:hover{filter:brightness(1.08)}.apxghost:hover,.apxsm:hover{border-color:var(--ax);color:var(--ax)}
+.apxsm{min-height:42px;padding:0 16px;font-size:13px}.apxsm.on{background:var(--ax);color:#0a0a0a;border-color:var(--ax)}.apxsm[aria-pressed="true"]{border-color:var(--ax);color:var(--ax)}
+.apxh3{margin:38px 0 14px;font:400 clamp(30px,4vw,44px)/1 "Bebas Neue",Sora,sans-serif;letter-spacing:.04em;color:var(--aw);display:flex;align-items:baseline;gap:10px}.apxh3 small{font:800 14px Inter,sans-serif;color:var(--ax)}
+.apxairl{display:grid;gap:8px}
+.apxa{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:14px 16px;border-radius:6px;background:rgba(242,240,234,.05);border-left:3px solid rgba(242,240,234,.2)}
+.apxa.live{border-left-color:var(--ax);background:rgba(215,255,58,.08)}
+.apxa .w{display:flex;flex-direction:column;font:400 28px/1 "Bebas Neue",Sora,sans-serif;letter-spacing:.04em;min-width:96px}.apxa .w b{font:800 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ax);margin-bottom:4px}
+.apxa .n{font:700 16px Inter,sans-serif;display:flex;flex-direction:column;gap:2px;min-width:0}.apxa .n small{font-weight:500;font-size:12.5px;opacity:.6}
+.apxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.apxc{display:flex;flex-direction:column;gap:8px;text-align:left;background:none;border:0;padding:0;color:var(--aw);cursor:pointer}
+.apxc .th{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#111}
+.apxc .th img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.85) contrast(1.1);transition:filter .35s,transform .5s}
+.apxc .th i{position:absolute;inset:10px;border:2px solid var(--ax);clip-path:polygon(0 0,22px 0,22px 2px,2px 2px,2px 22px,0 22px,0 100%,22px 100%,22px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 22px),0 calc(100% - 22px),0 0,100% 0,100% 100%,calc(100% - 22px) 100%,calc(100% - 22px) calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) calc(100% - 22px),100% calc(100% - 22px),100% 22px,calc(100% - 2px) 22px,calc(100% - 2px) 2px,calc(100% - 22px) 2px,calc(100% - 22px) 0,100% 0);opacity:0;transition:opacity .3s}
+.apxc .th em{position:absolute;right:10px;bottom:10px;font:800 12px Inter,sans-serif;font-style:normal;background:#0a0a0a;color:var(--ax);padding:3px 7px;border-radius:3px}
+.apxc .th .pl{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:var(--ax);opacity:0;transition:opacity .3s}
+.apxc:hover .th img,.apxc:focus-visible .th img{filter:none;transform:scale(1.04)}.apxc:hover .th i,.apxc:hover .th .pl,.apxc:focus-visible .th i,.apxc:focus-visible .th .pl{opacity:1}
+.apxc b{font:400 26px/1 "Bebas Neue",Sora,sans-serif;letter-spacing:.03em}.apxc small{font:500 13px/1.4 Inter,sans-serif;opacity:.65}
+.apxc:focus-visible{outline:2px solid var(--ax);outline-offset:4px}
+.apxnone{opacity:.7}
+.apxoc .th{position:relative}.apxoc .th img{filter:grayscale(1) brightness(.5)}
+.apxlogo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;color:#f2f0ea}.apxlogo svg{width:56px}.apxlogo b{font:400 34px/.86 "Bebas Neue",Sora,sans-serif;letter-spacing:.03em;text-align:left}
+.apxoc{text-decoration:none;color:inherit}.apxoc .bd{background:#d7ff3a!important;color:#0a0a0a!important}.apxoc .th{background:#060608}
+@media(max-width:600px){.apxa{grid-template-columns:1fr auto}.apxa .n{grid-column:1/-1;order:3}.apxhero::after{inset:8px}}
+@media(prefers-reduced-motion:reduce){.apxc .th img{transition:none}}
 /* ===== JH NEWS: terzo canale, oro #D4AF37 ===== */
 html.ch-news{--or:#d4af37;--on-or:#1b1300}
 html.ch-news .chsw a.on{background:#d4af37;color:#1b1300}
