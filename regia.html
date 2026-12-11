@@ -83,6 +83,28 @@ button.pri,.btn.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{
 .f{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 10px}.f label{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600;min-height:36px}
 @media(max-width:1000px){.grid2,.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}}
 @media(max-width:700px){.grid2,.grid4{grid-template-columns:1fr}.clock b{font-size:20px}.top h1 span{display:none}.br{grid-template-columns:110px 1fr 32px}.iss{grid-template-columns:40px 1fr}.iss .act{grid-column:1/-1}}
+
+/* Categorie */
+.cin{min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px Inter,sans-serif}
+#catq{flex:1;min-width:200px}
+.catlist{display:grid;gap:8px}
+.cr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.cr.bad{border-color:rgba(255,122,110,.5)}
+.cr b{display:block;font-size:14.5px}.cr small{color:var(--mute);font-size:12px}
+.chs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.chs span{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}.chs span.p{background:rgba(255,102,0,.18);border-color:rgba(255,102,0,.5);color:#ffb27a}.chs span.x{background:rgba(255,122,110,.15);border-color:rgba(255,122,110,.5);color:var(--bad)}
+.cbtn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:700 13px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.cbtn.pri{background:var(--or);border-color:var(--or);color:#1b0d00}
+.catdlg{max-width:min(720px,94vw);border:1px solid var(--line);border-radius:20px;background:#121216;color:var(--ink);padding:20px}
+.catdlg::backdrop{background:rgba(0,0,0,.7)}
+.catdlg h2{margin:0 0 4px;font:800 20px Sora,sans-serif}
+.catpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:14px 0;max-height:52vh;overflow:auto}
+.catpick label{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.catpick label:has(input:checked){border-color:var(--or);background:rgba(255,102,0,.12)}
+.catpick input{width:18px;height:18px;accent-color:var(--or)}
+.catpick em{margin-left:auto;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--or)}
+.catout{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:#0b0b0e;border:1px dashed var(--line)}.catout code{font:600 14px ui-monospace,monospace;color:#ffb27a;min-height:20px}
+.catact{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.fasrow{margin-bottom:12px}.fasrow b{display:block;font-size:13px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -95,6 +117,7 @@ button.pri,.btn.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{
     <button role="tab" data-p="air" aria-selected="true">📺 In onda</button>
     <button role="tab" data-p="pal">🗓️ Palinsesto<span class="n" id="n_pal"></span></button>
     <button role="tab" data-p="lib">📚 Libreria<span class="n" id="n_lib"></span></button>
+    <button role="tab" data-p="cat">🏷️ Categorie<span class="n" id="n_cat"></span></button>
     <button role="tab" data-p="vid">🎞️ Controllo video<span class="n" id="n_vid"></span></button>
     <button role="tab" data-p="lnk">🔗 Collegamenti</button>
   </div>
@@ -123,6 +146,23 @@ button.pri,.btn.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{
     <div class="f"><label><input type="checkbox" id="onlylink" > Solo link mancanti</label></div>
     <div class="issues" id="libiss"></div>
   </section>
+
+  <section class="pane" id="p_cat">
+    <div class="grid4" id="catkpi"></div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><h3>Contenuti per categoria <small class="muted">(attivi)</small></h3><div class="bars" id="catbars"></div></div>
+      <div class="card"><h3>Varietà per fascia</h3><p class="muted" style="font-size:12.5px;margin:0 0 10px">Le categorie principali in ogni fascia: più sono, più il palinsesto è vario.</p><div id="catfas"></div></div>
+    </div>
+    <h2 style="margin-top:22px">Catalogo e categorie</h2>
+    <div class="bar"><input id="catq" type="search" placeholder="Cerca un titolo…" aria-label="Cerca un titolo" class="cin"><select id="catf" aria-label="Filtra per categoria" class="cin"><option value="">Tutte le categorie</option><option value="!">⚠️ Da sistemare</option></select></div>
+    <div id="catlist" class="catlist"></div>
+  </section>
+  <dialog id="catdlg" class="catdlg" aria-labelledby="catdh">
+    <h2 id="catdh">Categorie</h2><p class="muted" id="catdsub"></p>
+    <div class="catpick" id="catpick" role="group" aria-label="Categorie"></div>
+    <div class="catout"><small>Da incollare nella colonna I (Categorie)</small><code id="catcode"></code></div>
+    <div class="catact"><button type="button" class="cbtn" id="catclose">Chiudi</button><a class="cbtn" id="catopen" target="_blank" rel="noopener">Apri la cella nel foglio ↗</a><button type="button" class="cbtn pri" id="catcopy">📋 Copia categorie</button></div>
+  </dialog>
 
   <section class="pane" id="p_vid">
     <h2>Controllo video</h2>
@@ -224,7 +264,7 @@ function renderLib(){const act=ROWS.filter(r=>r.on);const nolink=act.filter(r=>!
  $("fasce").innerHTML=F.map(f=>{const c=cnt(f);return`<div class="br ${c<8?"low":""}"><span>${f}${c<8?" ⚠️":""}</span><div class="tr"><i style="width:${c/mx*100}%"></i></div><b>${c}</b></div>`}).join("")+`<div class="br"><span>🎄 Natale</span><div class="tr"><i style="width:${act.filter(r=>/natale/i.test(r.tipo)).length/mx*100}%"></i></div><b>${act.filter(r=>/natale/i.test(r.tipo)).length}</b></div><p class="muted" style="font-size:12px;margin:6px 0 0">⚠️ = meno di 8 programmi: la fascia si ripete spesso.</p>`;
  const D={};act.forEach(r=>{const d=r.dir||"Da verificare";D[d]=(D[d]||0)+1});const dm=Math.max(1,...Object.values(D));
  $("diritti").innerHTML=Object.entries(D).sort((a,b)=>b[1]-a[1]).map(([d,c])=>`<div class="br ${/verificare/i.test(d)?"low":""}"><span>${esc(d)}</span><div class="tr"><i style="width:${c/dm*100}%"></i></div><b>${c}</b></div>`).join("");
- const ACT=/azione|thriller|fantascienza|guerra|arti marziali|poliziesco|western|avventura/i;const az=act.filter(r=>r.vid&&ACT.test(r.gen)&&(r.sheet||0)>=3000&&!/ragazzi|fede/i.test(r.f)&&!/natale|pasqua/i.test(r.tipo));
+ const ACT=/azione|thriller|fantascienza|sci-fi|guerra(?! e politica)|crime|western|avventura/i;const az=act.filter(r=>r.vid&&ACT.test(r.gen)&&(r.sheet||0)>=3000&&!/ragazzi|fede/i.test(r.f)&&!/natale|pasqua/i.test(r.tipo));
  const azN=az.filter(r=>!/adulti/i.test(r.tipo)).length,azA=az.length-azN;
  $("azione").innerHTML=`<div class="br ${azN<10?"low":""}"><span>Di giorno e prima serata</span><div class="tr"><i style="width:${Math.min(100,azN/14*100)}%"></i></div><b>${azN}</b></div><div class="br"><span>Adulti · dopo le 22:30</span><div class="tr"><i style="width:${Math.min(100,azA/8*100)}%"></i></div><b>${azA}</b></div><p class="muted" style="font-size:12px;margin:6px 0 0">Per riempire bene la giornata di JH Azione servono almeno 10–12 film «Normale».</p>`;
  renderIss()}
@@ -262,7 +302,33 @@ $("go").addEventListener("click",async()=>{const b=$("go");b.disabled=true;b.tex
  b.disabled=false;b.textContent="↻ Controlla di nuovo"});
 
 /* avvio */
-(async()=>{try{await loadRows();renderLib();renderVid()}catch(e){$("libkpi").innerHTML='<div class="card">Non riesco a leggere il foglio della Regia.</div>'}
+
+/* ===== Categorie: controllo e preparazione (la colonna I della Libreria) ===== */
+const CATS=["Film cristiani","Cortometraggi","Sport","Live e dirette","Azione","Azione e avventura","Avventura","Animazione","Commedia","Crime","Documentari","Drammatico","Famiglia","Fantasy","Storia","Horror","Kids","Korean Drama","Musica","Mistero","Reality","Romantico","Sci-Fi & Fantasy","Fantascienza","Soap Opera","Thriller","Film TV","Guerra","Guerra e politica","Western"];
+const CATN={};CATS.forEach(c=>CATN[c.toLowerCase()]=c);
+function catSplit(v){const ok=[],bad=[];String(v||"").split(/\s*[,;|]\s*/).forEach(x=>{x=x.trim();if(!x)return;const c=CATN[x.toLowerCase()];if(c){if(!ok.includes(c))ok.push(c)}else bad.push(x)});return{ok,bad}}
+let CATSEL=null;
+function renderCat(){const act=ROWS.filter(r=>r.on);act.forEach(r=>{const c=catSplit(r.gen);r.cats=c.ok;r.cbad=c.bad});
+ const none=act.filter(r=>!r.cats.length),bad=act.filter(r=>r.cbad.length);const cnt={};act.forEach(r=>r.cats.forEach(c=>cnt[c]=(cnt[c]||0)+1));const used=CATS.filter(c=>cnt[c]).length;
+ const k=(v,l,c)=>`<div class="kpi ${c||""}"><b>${v}</b><small>${l}</small></div>`;
+ $("catkpi").innerHTML=k(used+" / 30","categorie in uso",used>=20?"ok":"warn")+k(none.length,"contenuti senza categoria",none.length?"bad":"ok")+k(bad.length,"categorie scritte male",bad.length?"bad":"ok")+k((act.reduce((a,r)=>a+r.cats.length,0)/Math.max(1,act.length)).toFixed(1),"categorie in media per contenuto","ok");
+ $("n_cat").textContent=none.length+bad.length||"";$("n_cat").hidden=!(none.length+bad.length);
+ const mx=Math.max(1,...Object.values(cnt));$("catbars").innerHTML=CATS.map(c=>{const n=cnt[c]||0;return`<div class="br ${n<2?"low":""}"><span>${esc(c)}${n<2?" ⚠️":""}</span><div class="tr"><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`}).join("");
+ const F={};act.forEach(r=>{const f=r.f||"—";const c=r.cats[0];if(!c)return;(F[f]=F[f]||{})[c]=(F[f][c]||0)+1});
+ $("catfas").innerHTML=Object.keys(F).sort().map(f=>{const E=Object.entries(F[f]).sort((a,b)=>b[1]-a[1]);return`<div class="fasrow"><b>${esc(f)} · ${E.length} ${E.length===1?"categoria":"categorie"} principali${E.length<3?" ⚠️ poco varia":""}</b><div class="chs">${E.map(([c,n])=>`<span>${esc(c)} ${n}</span>`).join("")}</div></div>`}).join("");
+ const sel=$("catf");if(sel.options.length<4)CATS.forEach(c=>sel.insertAdjacentHTML("beforeend",`<option>${esc(c)}</option>`));
+ catList()}
+function catList(){const q=$("catq").value.trim().toLowerCase(),f=$("catf").value;const L=ROWS.filter(r=>r.on&&(!q||r.title.toLowerCase().includes(q))&&(!f||(f==="!"?(!r.cats.length||r.cbad.length):r.cats.includes(f))));
+ $("catlist").innerHTML=L.length?L.map(r=>`<div class="cr${!r.cats.length||r.cbad.length?" bad":""}"><div><b>${esc(r.title)}</b><small>Riga ${r.n} · ${esc(r.f||"senza fascia")}${r.tipo&&!/normale/i.test(r.tipo)?" · "+esc(r.tipo):""}</small><div class="chs">${r.cats.map((c,i)=>`<span class="${i?"":"p"}" title="${i?"":"Categoria principale"}">${i?"":"★ "}${esc(c)}</span>`).join("")}${r.cbad.map(x=>`<span class="x" title="Non è nella lista delle categorie">⚠ ${esc(x)}</span>`).join("")}${!r.cats.length&&!r.cbad.length?'<span class="x">⚠ Nessuna categoria</span>':""}</div></div><button type="button" class="cbtn" data-catn="${r.n}">✎ Categorie</button></div>`).join(""):'<p class="muted">Nessun contenuto trovato.</p>'}
+$("catq").addEventListener("input",catList);$("catf").addEventListener("change",catList);
+function catCode(){return CATSEL.join(", ")}
+function catPaint(){$("catpick").innerHTML=CATS.map(c=>{const i=CATSEL.indexOf(c);return`<label><input type="checkbox" value="${esc(c)}"${i>=0?" checked":""}>${esc(c)}${i===0?"<em>PRINCIPALE</em>":""}</label>`}).join("");$("catcode").textContent=catCode()||"—"}
+$("catlist").addEventListener("click",e=>{const b=e.target.closest("[data-catn]");if(!b)return;const r=ROWS.find(x=>x.n===+b.dataset.catn);if(!r)return;CATSEL=r.cats.slice();
+ $("catdh").textContent=r.title;$("catdsub").textContent="Spunta una o più categorie. La prima che spunti è la principale (decide le serate a tema e l'alternanza).";$("catopen").href=EDIT+"5&range=I"+r.n;catPaint();$("catdlg").showModal()});
+$("catpick").addEventListener("change",e=>{const c=e.target.value;if(e.target.checked){if(!CATSEL.includes(c))CATSEL.push(c)}else CATSEL=CATSEL.filter(x=>x!==c);catPaint()});
+$("catclose").addEventListener("click",()=>$("catdlg").close());
+$("catcopy").addEventListener("click",()=>{const t=catCode();if(!t)return;navigator.clipboard.writeText(t).then(()=>{$("catcopy").textContent="✓ Copiato: incollalo nella cella";setTimeout(()=>$("catcopy").textContent="📋 Copia categorie",2200)}).catch(()=>{})});
+(async()=>{try{await loadRows();renderLib();renderCat();renderVid()}catch(e){$("libkpi").innerHTML='<div class="card">Non riesco a leggere il foglio della Regia.</div>'}
  R=await waitEngine();if(!R){$("multi").innerHTML='<div class="card load">Non riesco a collegarmi al palinsesto del sito. Ricarica la pagina.</div>';return}
  renderAir();renderPal();setInterval(renderAir,15000);setInterval(()=>{if(document.querySelector("#p_pal.on"))renderPal()},120000)})();
 }
