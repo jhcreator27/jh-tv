@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="JH TV">
 <meta name="description" content="JH TV, la televisione di JH STUDIOS: diretta gratuita e palinsesto.">
 <meta name="theme-color" content="#0b0b0b">
+<script>(function(){var t="light";try{t=localStorage.getItem("jh_theme")||"light"}catch(e){}var d=t==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;if(d==="light"){document.documentElement.classList.add("light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#ffffff"}document.documentElement.dataset.jhtheme=t})()</script>
 <link rel="canonical" href="https://jhtv.eu/">
 <meta property="og:site_name" content="JH TV">
 <meta property="og:type" content="website">
@@ -136,7 +137,8 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
   <a class="logo" href="#top" aria-label="JH TV, torna alla diretta"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
   <nav class="chsw" aria-label="Canali"><a href="./" data-ch="jhtv">JH TV</a><a href="./?ch=azione" data-ch="azione"><i>⚡</i>Azione</a><a href="./?ch=news" data-ch="news"><i>◆</i>News</a><a href="./?ch=avventura" data-ch="avventura"><i>🧭</i>Avventura</a></nav>
   <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Guida TV</a><a href="#ondemand">On Demand</a><a href="#originals">Originals</a><a href="#community">Community</a></div>
-  <div class="hr"><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass a11yb" id="a11yb" aria-label="Accessibilità" aria-haspopup="dialog"><span aria-hidden="true">Aa</span><span class="a11yl">&nbsp;Accessibilità</span></button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
+  <form class="hsearch" id="hsearch" role="search" autocomplete="off"><input id="hsq" type="search" placeholder="Cerca film, programmi, creator…" aria-label="Cerca su JH TV" aria-controls="hsres" aria-expanded="false" enterkeyhint="search"><button type="submit" class="hsgo" aria-label="Cerca"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><div class="hsres" id="hsres" role="listbox" hidden></div></form>
+  <div class="hr"><button type="button" class="hicon hsopen" id="hsopen" aria-label="Cerca"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="hicon" id="themeb" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><span aria-hidden="true" id="themei">☀️</span></button><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass a11yb" id="a11yb" aria-label="Accessibilità" aria-haspopup="dialog"><span aria-hidden="true">Aa</span><span class="a11yl">&nbsp;Accessibilità</span></button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
 <div class="drawer" id="drawer" hidden>
   <div class="dscrim" data-dclose="1"></div>
@@ -810,6 +812,7 @@ footer b{color:var(--ink)}
 <div class="msgpanel a11yp" id="a11yp" role="dialog" aria-modal="true" aria-labelledby="a11yt"><div class="msgbox">
   <h3 id="a11yt">Accessibilità</h3>
   <div class="row"><div><b>Sottotitoli</b><small>Mostra i sottotitoli in italiano, quando il video li ha</small></div><button class="sw" role="switch" aria-checked="false" data-a11y="cc" aria-label="Sottotitoli"></button></div>
+  <div class="row"><div><b>Tema</b><small>Chiaro come YouTube, scuro per la sera, o automatico come il tuo dispositivo</small></div><div class="thseg" role="radiogroup" aria-label="Tema"><button type="button" role="radio" data-theme-set="light">☀️ Chiaro</button><button type="button" role="radio" data-theme-set="dark">🌙 Scuro</button><button type="button" role="radio" data-theme-set="auto">Auto</button></div></div>
   <div class="row"><div><b>Contrasto elevato</b><small>Sfondo nero, testi bianchi e pulsanti gialli ben visibili</small></div><button class="sw" role="switch" aria-checked="false" data-a11y="hc" aria-label="Contrasto elevato"></button></div>
   <div class="row"><div><b>Navigazione semplificata</b><small>Solo diretta, guida e On Demand, pulsanti più grandi e comandi sempre visibili</small></div><button class="sw" role="switch" aria-checked="false" data-a11y="simple" aria-label="Navigazione semplificata"></button></div>
   <div class="row"><div><b>Testo più grande</b><small>Ingrandisce tutti i testi del sito</small></div><button class="sw" role="switch" aria-checked="false" data-a11y="big" aria-label="Testo più grande"></button></div>
@@ -1001,7 +1004,7 @@ footer b{color:var(--ink)}
     <p class="lead">JH TV nasce a Palermo per raccontare persone, storie e idee, e per portare gratis in ogni casa format originali, documentari, film e programmi da rivedere: su telefono, computer e Smart TV.</p>
     <div class="cbtns"><a class="cta" href="#top">▶ Guarda la diretta</a><a class="ghost" href="#lavora">Entra nella redazione</a></div></div>
     <div class="cnums" aria-label="JH TV in numeri">
-      <div><b id="cn1">2</b><small>canali TV</small></div><div><b id="cn2">—</b><small>programmi in palinsesto</small></div>
+      <div><b id="cn1">4</b><small>canali TV</small></div><div><b id="cn2">—</b><small>programmi in palinsesto</small></div>
       <div><b>24/7</b><small>in onda, sempre gratis</small></div><div><b id="cn3">—</b><small>canali e autori trasmessi</small></div>
     </div>
   </div>
@@ -1018,7 +1021,7 @@ footer b{color:var(--ink)}
   <h3 class="chh">L'universo JH NETWORK</h3>
   <div class="cnet">
     <div class="cn"><b>JH STUDIOS</b><p>Creatività, design e produzione audiovisiva: il cuore che firma programmi, sigle e grafiche.</p></div>
-    <div class="cn"><b>JH TV</b><p>La televisione web di JH STUDIOS, con due canali e l'On Demand.</p></div>
+    <div class="cn"><b>JH TV</b><p>La televisione web di JH STUDIOS, con quattro canali (JH TV, JH Azione, JH NEWS e JH Avventura) e l'On Demand.</p></div>
     <a class="cn" href="https://www.youtube.com/@jh_play-p2g" target="_blank" rel="noopener"><b>JH PLAY ↗</b><p>Il canale YouTube per i contenuti lunghi: reportage, interviste, documentari e produzioni originali.</p></a>
     <div class="cn"><b>Il Vespro</b><p>Il giornale digitale su attualità, territorio, cultura e storie delle persone di Palermo.</p></div>
     <div class="cn"><b>JH Superheroverse</b><p>L'universo dei supereroi di JH STUDIOS, dove nasce Captain Sicilia.</p></div>
@@ -1837,6 +1840,42 @@ const a11yP=document.getElementById("a11yp");
 document.getElementById("a11yb").addEventListener("click",()=>{a11yP.classList.add("on");setTimeout(()=>a11yP.querySelector(".sw").focus(),50)});
 document.getElementById("a11yclose").addEventListener("click",()=>{a11yP.classList.remove("on");document.getElementById("a11yb").focus()});
 a11yP.addEventListener("click",e=>{if(e.target===a11yP)a11yP.classList.remove("on")});
+
+/* ===== Tema chiaro (come YouTube) / scuro / automatico ===== */
+function themeGet(){try{return localStorage.getItem("jh_theme")||"light"}catch(e){return"light"}}
+function themeApply(t){const d=t==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;const H=document.documentElement;H.classList.toggle("light",d==="light");H.dataset.jhtheme=t;
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d==="light"?"#ffffff":"#0b0b0b";
+ const i=document.getElementById("themei");if(i)i.textContent=d==="light"?"🌙":"☀️";const b=document.getElementById("themeb");if(b){b.setAttribute("aria-label",d==="light"?"Passa al tema scuro":"Passa al tema chiaro");b.title=b.getAttribute("aria-label")}
+ document.querySelectorAll("[data-theme-set]").forEach(x=>{const on=x.dataset.themeSet===t;x.setAttribute("aria-checked",on);x.classList.toggle("on",on)})}
+function themeSet(t){try{localStorage.setItem("jh_theme",t)}catch(e){}themeApply(t);try{toast(t==="light"?"Tema chiaro":t==="dark"?"Tema scuro":"Tema automatico, come il tuo dispositivo")}catch(e){}}
+document.getElementById("themeb").addEventListener("click",()=>themeSet(document.documentElement.classList.contains("light")?"dark":"light"));
+document.querySelectorAll("[data-theme-set]").forEach(b=>b.addEventListener("click",()=>themeSet(b.dataset.themeSet)));
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(themeGet()==="auto")themeApply("auto")})}catch(e){}
+themeApply(themeGet());
+/* ===== Ricerca in alto, come YouTube: film, programmi, creator, canali e sezioni ===== */
+(()=>{const f=document.getElementById("hsearch"),q=document.getElementById("hsq"),box=document.getElementById("hsres"),hdr=document.querySelector("header#top");let sel=-1,items=[];
+ const N=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+ const PG=[["Diretta","#top","📺"],["Guida TV","#jhtv","🗓️"],["On Demand","#ondemand","▶"],["Originals","#originals","★"],["APEX FRAME","#apexframe","🎬"],["Community","#community","💬"],["Chi siamo","#chisiamo","ℹ️"],["Lavora con noi","#lavora","💼"],["Pubblicità","#pubblicita","📣"]];
+ function close(){box.hidden=true;q.setAttribute("aria-expanded","false");sel=-1}
+ function go(i){const it=items[i];if(!it)return;close();q.blur();hdr.classList.remove("hs-on");
+  if(it.k==="vid"){try{if(document.getElementById("odm").classList.contains("on"))odClose(1)}catch(e){}setTimeout(()=>{try{wpGo?wpGo(it.v):odOpen(it.v)}catch(e){odOpen(it.v)}},60)}
+  else if(it.k==="ch")location.href=it.v;else if(it.k==="all"){location.hash="#ondemand";setTimeout(()=>{const o=document.getElementById("odq");o.value=it.v;renderOD();o.scrollIntoView({block:"center"})},120)}else location.hash=it.v}
+ function render(){const t=N(q.value.trim());if(t.length<2){close();return}const W=t.split(/\s+/);const hit=s=>{const n=N(s);return W.every(w=>n.includes(w))};
+  let V=[];try{V=odItems().filter(it=>hit(it.title+" "+it.sub+" "+wpCreator(it)+" "+(it.gen||""))).sort((a,b)=>(N(a.title).startsWith(t)?0:1)-(N(b.title).startsWith(t)?0:1)).slice(0,7)}catch(e){}
+  const C=CHORD.filter(c=>hit(CHS[c].name+" "+CHS[c].sub));const P=PG.filter(p=>hit(p[0]));
+  items=[...C.map(c=>({k:"ch",v:CHS[c].url,h:`<span class="hsi ch">${CHNUM[c]}</span><span><b>${esc(CHS[c].name)}</b><small>Canale ${CHNUM[c]} · ${esc(CHS[c].sub)}</small></span>`})),
+   ...V.map(it=>({k:"vid",v:it.vid,h:`<img src="https://i.ytimg.com/vi/${esc(it.vid)}/default.jpg" alt="" loading="lazy"><span><b>${esc(String(it.title).replace(/^🎄\s*/,""))}</b><small>${esc(wpCreator(it))} · ${esc(odFmt(it.dur))}</small></span>`})),
+   ...P.map(p=>({k:"pg",v:p[1],h:`<span class="hsi">${p[2]}</span><span><b>${esc(p[0])}</b><small>Sezione del sito</small></span>`})),
+   {k:"all",v:q.value.trim(),h:`<span class="hsi">🔍</span><span><b>Cerca «${esc(q.value.trim())}» nell'On Demand</b><small>${V.length?"Tutti i risultati":"Nessun video trovato: prova un'altra parola"}</small></span>`}];
+  sel=-1;box.innerHTML=items.map((it,i)=>`<button type="button" role="option" class="hsr" data-i="${i}" aria-selected="false">${it.h}</button>`).join("");box.hidden=false;q.setAttribute("aria-expanded","true")}
+ const mark=()=>box.querySelectorAll(".hsr").forEach((b,i)=>{b.setAttribute("aria-selected",i===sel);if(i===sel)b.scrollIntoView({block:"nearest"})});
+ q.addEventListener("input",render);q.addEventListener("focus",()=>{if(q.value.trim().length>1)render()});
+ q.addEventListener("keydown",e=>{if(box.hidden)return;if(e.key==="ArrowDown"){e.preventDefault();sel=Math.min(items.length-1,sel+1);mark()}else if(e.key==="ArrowUp"){e.preventDefault();sel=Math.max(-1,sel-1);mark()}else if(e.key==="Escape"){close();hdr.classList.remove("hs-on")}});
+ f.addEventListener("submit",e=>{e.preventDefault();if(!q.value.trim())return;if(box.hidden)render();go(sel>=0?sel:items.length-1)});
+ box.addEventListener("click",e=>{const b=e.target.closest(".hsr");if(b)go(+b.dataset.i)});
+ document.addEventListener("click",e=>{if(!f.contains(e.target)&&e.target.closest("#hsopen")==null){close();if(!q.value)hdr.classList.remove("hs-on")}});
+ document.getElementById("hsopen").addEventListener("click",()=>{hdr.classList.add("hs-on");setTimeout(()=>q.focus(),30)});
+ document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.target.closest("input,textarea,select")){e.preventDefault();hdr.classList.add("hs-on");q.focus()}})})();
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&a11yP.classList.contains("on")){a11yP.classList.remove("on");document.getElementById("a11yb").focus()}
  if((e.key==="c"||e.key==="C")&&!/input|textarea|select/i.test((e.target.tagName||""))&&mode==="prog")setA11y("cc",!A11Y.cc)});
 // ================= LAVORA CON NOI =================
@@ -4318,6 +4357,259 @@ html.ch-avventura .chsw a.on{background:#178a4b;color:#fff}
 .cch.av .cchl{background:#178a4b;color:#fff}
 .jhbch.av{color:#5ee08f}
 .echb[data-ch="avventura"]{background:#178a4b!important;color:#fff!important}
+</style>
+<style id="lightgen">
+/* ===== Ricerca in alto e pulsanti icona (tutti i temi) ===== */
+.hsearch{position:relative;display:flex;align-items:center;flex:0 1 380px;min-width:180px;height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);margin-left:auto}
+.hsearch input{flex:1;height:100%;background:transparent;border:0;outline:0;color:inherit;font:500 15px Inter,sans-serif;padding:0 6px 0 18px;-webkit-appearance:none;appearance:none}
+.hsearch input::-webkit-search-cancel-button{-webkit-appearance:none}
+.hsearch input::placeholder{color:var(--mute)}
+.hsearch:focus-within{border-color:#ff6600;box-shadow:0 0 0 3px rgba(255,102,0,.25)}
+.hsgo{flex:none;width:56px;height:100%;border:0;border-left:1px solid rgba(255,255,255,.12);border-radius:0 999px 999px 0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer;display:grid;place-items:center}
+.hsres{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:90;max-height:min(70vh,520px);overflow:auto;padding:8px;border-radius:16px;background:#16161b;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.hsr{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.hsr:hover,.hsr[aria-selected=true]{background:rgba(255,255,255,.08)}
+.hsr img{flex:none;width:64px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#333}
+.hsr b{display:block;font:700 14px/1.3 Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.hsr small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsi{flex:none;width:64px;height:36px;display:grid;place-items:center;font-size:18px;border-radius:6px;background:rgba(255,255,255,.08)}
+.hsi.ch{background:#ff6600;color:#fff;font:900 16px Sora,sans-serif}
+.hicon{flex:none;width:42px;height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;display:grid;place-items:center;cursor:pointer;font-size:18px;padding:0}
+.hicon:hover{background:rgba(255,255,255,.14)}
+.hsopen{display:none}
+header#top .menu{flex:0 1 auto!important;white-space:nowrap}header#top .menu a{flex:none}
+.hsearch{flex:1 1 300px;max-width:440px;min-width:160px}
+@media(min-width:1181px){header#top nav{flex-wrap:nowrap!important}header#top .chsw,header#top .hr,header#top .logo,header#top .hamb,header#top .menu{flex-shrink:0}}
+@media(min-width:1181px) and (max-width:1300px){header#top .chsw a{padding:0 9px}}
+header#top #share,header#top .clock{display:none!important}
+@media(max-width:1700px){header#top .a11yl{display:none}header#top nav{gap:12px}}
+@media(max-width:1500px){header#top .menu a[href="#community"],header#top .menu a[href="#originals"]{display:none}}
+@media(max-width:1180px){.hsearch{display:none}.hsopen{display:grid!important}
+ header#top.hs-on .hsearch{display:flex;position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:95;height:48px;margin:0;max-width:none;background:#16161b}
+ header#top.hs-on::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:94}}
+@media(max-width:980px){.hsearch{display:none}.hsopen{display:grid}
+ header#top.hs-on .hsearch{display:flex;position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:95;height:48px;margin:0;background:#16161b;flex-basis:auto}
+ header#top.hs-on::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:94}}
+.thseg{display:flex;gap:4px;flex-wrap:wrap}.thseg button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:700 13px Inter,sans-serif;cursor:pointer}
+.thseg button.on{background:#0f0f0f;color:#fff;border-color:transparent}html:not(.light) .thseg button.on{background:#fff;color:#0f0f0f}
+
+/* ===== TEMA CHIARO (stile YouTube): pagina bianca, testi scuri, player nero ===== */
+html.light{color-scheme:light!important;--bg:#ffffff;--ink:#0f0f0f;--mute:#606060;--glass:#ffffff;--line:rgba(0,0,0,.1);--card:#ffffff;--card2:#f2f2f2;--or2:#e65c00}
+html.light body{background:#ffffff!important;color:#0f0f0f}
+html.light.ch-azione body,html.light.ch-news body,html.light.ch-avventura body{background:#ffffff!important}
+html.light header#top{background:rgba(255,255,255,.96)!important;border-bottom:1px solid rgba(0,0,0,.08)!important}
+html.light header#top .menu a,html.light header#top .more summary{color:#0f0f0f}
+html.light header#top .menu a:hover{background:rgba(0,0,0,.05)}
+html.light header#top .logo img{content:url(logo.png)}
+html.light .glass{background:#ffffff;border-color:rgba(0,0,0,.09);box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px -14px rgba(0,0,0,.18)}
+html.light .hsearch{background:#fff;border-color:#ccc}html.light .hsgo{background:#f8f8f8;border-left-color:#ccc}
+html.light .hsres{background:#fff;border-color:rgba(0,0,0,.1);box-shadow:0 12px 40px rgba(0,0,0,.18)}
+html.light .hsr:hover,html.light .hsr[aria-selected=true]{background:#f2f2f2}
+html.light .hsi{background:#f2f2f2}html.light .hsi.ch{background:#ff6600}
+html.light .hicon{border-color:rgba(0,0,0,.12);background:#fff}html.light .hicon:hover{background:#f2f2f2}
+@media(max-width:1180px){html.light header#top.hs-on .hsearch{background:#fff}}
+html.light .chsw{background:#f2f2f2!important;border-color:rgba(0,0,0,.06)!important}
+html.light .chsw a:not(.on){color:#0f0f0f}
+html.light .chsw a[href*="azione"]:not(.on){color:#b00321}html.light .chsw a[href*="news"]:not(.on){color:#8a6d12}html.light .chsw a[href*="avventura"]:not(.on){color:#11703c}
+html.light .tabbar{background:rgba(255,255,255,.96)!important;border-color:rgba(0,0,0,.08)!important}
+html.light .tabbar a{color:#0f0f0f}
+html.light .drawer .dpanel,html.light .drawer>div{background:#fff}
+html.light .odchips button,html.light .odmodes button,html.light .days button{background:#f2f2f2;border-color:transparent;color:#0f0f0f}
+html.light .odchips button.on,html.light .odmodes button.on{background:#0f0f0f;color:#fff}
+html.light .odc{background:transparent}
+html.light .ech{background:#f9f9f9}
+html.light .eb{background:#f2f2f2;border-color:rgba(0,0,0,.06);color:#0f0f0f}
+html.light .eb small,html.light .eb span{color:#606060}
+html.light .eb.past{opacity:.7}
+html.light .eb.on:not(.oth){color:#fff;background:linear-gradient(135deg,var(--or),color-mix(in srgb,var(--or) 75%,#000))!important;border-color:transparent!important}html.light .eb.on:not(.oth) b{color:#fff}html.light .eb.on:not(.oth) small,html.light .eb.on:not(.oth) span{color:rgba(255,255,255,.85)}
+html.light .eb.oth.on{color:#fff;background:linear-gradient(135deg,#5f5f66,#3a3a40)!important;border-color:transparent!important}html.light .eb.oth.on b{color:#fff}html.light .eb.oth.on small,html.light .eb.oth.on span{color:rgba(255,255,255,.85)}
+html.light .eruler i{color:#606060}
+html.light .msgbox{background:#fff;color:#0f0f0f}
+html.light .footer,html.light footer{color:#0f0f0f}
+/* pagina video: bianca come YouTube, player nero */
+html.light .odm.watch{background:#ffffff}
+html.light .odm.watch .odhd{background:rgba(255,255,255,.96);border-bottom-color:rgba(0,0,0,.08)}
+html.light .odm.watch .odhd b{color:#e65c00}html.light .odm.watch .odhd small{color:#606060}
+html.light .odm.watch #odx{background:#f2f2f2;color:#0f0f0f;border-color:transparent}
+html.light .wpg,html.light .wrel{color:#0f0f0f}
+html.light .wt{color:#0f0f0f}
+html.light .wcr{color:#0f0f0f}html.light .wchn small{color:#606060}
+html.light .wbt{background:#f2f2f2;color:#0f0f0f}html.light .wbt:hover{background:#e5e5e5}
+html.light .wbt[aria-pressed=true]{background:#0f0f0f;color:#fff}
+html.light .wdesc{background:#f2f2f2}html.light .wmeta{color:#0f0f0f}html.light .wmeta span{color:#3f3f3f}html.light .wdesc p{color:#0f0f0f}
+html.light .wcats button{background:#fff;border-color:rgba(0,0,0,.15);color:#0f0f0f}html.light .wcats button:hover,html.light .wcats button[aria-pressed=true]{background:#0f0f0f;color:#fff}
+html.light .wair{color:#b84a00!important}html.light .wrights{color:#606060}
+html.light .wshr{background:#fff;border-color:rgba(0,0,0,.12)}html.light .wshr a,html.light .wshr button{background:#f2f2f2;color:#0f0f0f}
+html.light .wcom h2{color:#0f0f0f}
+html.light .wcf input,html.light .wcf textarea,html.light .wrf textarea{color:#0f0f0f;border-bottom-color:rgba(0,0,0,.2)}
+html.light .wcf input::placeholder,html.light .wcf textarea::placeholder,html.light .wrf textarea::placeholder{color:#606060}
+html.light .wcbar small{color:#606060}html.light .wcno{color:#0f0f0f}html.light .wcno:hover{background:#f2f2f2}
+html.light .wcgo:disabled{background:#f2f2f2;color:#909090}
+html.light .wch3 b{color:#0f0f0f}html.light .wch3 small{color:#606060}html.light .wcb p{color:#0f0f0f}html.light .wca button{color:#0f0f0f}html.light .wca button:hover{background:#f2f2f2}
+html.light .wcempty{color:#606060}
+html.light .wrelh h3{color:#0f0f0f}html.light .wrelh button{background:#f2f2f2;color:#0f0f0f}
+html.light .wri:hover,html.light .wri:focus-visible{background:#f2f2f2}html.light .wri .tx b{color:#0f0f0f}html.light .wri .tx small{color:#606060}html.light .wri .tx i{color:#b84a00}
+html.light .wri .th{background:#e5e5e5}
+
+/* --- regole generate: colori scuri del look 2026 riportati sul tema chiaro --- */
+html.light body{background:radial-gradient(1100px 520px at 70% -12%,rgba(255,102,0,.22),transparent 62%),radial-gradient(700px 500px at -8% 18%,rgba(255,102,0,.07),transparent 60%),#ffffff}
+html.light .glass{box-shadow:0 20px 60px -30px rgba(0,0,0,0.225)}
+html.light header#top{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.72));border-bottom:1px solid rgba(0,0,0,.06)}
+html.light header#top .menu a,html.light header#top .more summary{color:rgba(15,15,15,.78)}
+html.light header#top .menu a:hover,html.light header#top .more summary:hover{color:#0f0f0f}
+html.light header#top .menu a.cur{color:#0f0f0f}
+html.light header#top .share,html.light header#top .clock{background:rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,.08)}
+html.light .onair{background:linear-gradient(160deg,#f2f2f2,#ffffff 60%);border:1px solid rgba(0,0,0,.08)}
+html.light .brandline{color:#0f0f0f}
+html.light .oabar{background:rgba(0,0,0,0.1)}
+html.light .ghost{border:1px solid rgba(0,0,0,.16);background:rgba(0,0,0,0.06);color:#0f0f0f}
+html.light .ghost:hover{background:rgba(0,0,0,0.12)}
+html.light .oanext li{border-top:1px solid rgba(0,0,0,.07)}
+html.light .oanext time{color:#0f0f0f}
+html.light .rar{border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);color:#0f0f0f}
+html.light .odc .cat{background:rgba(255,255,255,.72);color:#0f0f0f}
+html.light .odc .du{background:rgba(255,255,255,.75);color:#0f0f0f}
+html.light .odc .pg{background:rgba(0,0,0,0.2)}
+html.light footer{border-top:1px solid rgba(0,0,0,.06)}
+@media(max-width:760px){html.light .tabbar{background:rgba(255,255,255,.92)!important;border:1px solid rgba(0,0,0,.08)!important;box-shadow:0 14px 40px rgba(0,0,0,0.175)}}
+@media(max-width:760px){html.light .tabbar button{color:rgba(15,15,15,.75)}}
+@media(max-width:760px){html.light .onair{background:linear-gradient(180deg,#ffffff,#ffffff)}}
+html.light .egrid{background:#ffffff}
+html.light .ech{background:#ffffff}
+html.light .eruler{background:#ffffff}
+html.light .eruler i{border-left:1px solid rgba(0,0,0,.12)}
+html.light .eruler i.h{border-color:rgba(0,0,0,.08)}
+html.light .eb{border:1px solid rgba(0,0,0,.07);background:#f2f2f2}
+html.light .eb:hover,html.light .eb:focus-visible{background:#f2f2f2}
+html.light .egoto{box-shadow:0 6px 18px rgba(0,0,0,0.15)}
+html.light .efas button:hover{color:#0f0f0f}
+html.light .epg .sl time{color:#0f0f0f}
+html.light .eth{background:linear-gradient(135deg,#f2f2f2,#f2f2f2)}
+html.light .eth span{background:rgba(255,255,255,.78);color:#0f0f0f}
+html.light .epg .sl li .lp{background:rgba(0,0,0,0.12)}
+html.light .ea{border:1px solid rgba(0,0,0,.16);background:rgba(0,0,0,0.06);color:#0f0f0f}
+html.light .cstats b{color:#0f0f0f}
+html.light .cq{background:linear-gradient(120deg,rgba(255,102,0,.28),rgba(255,102,0,.06) 55%),#ffffff}
+html.light .ctypes span{background:rgba(0,0,0,0.04)}
+html.light .commv2 .cform input:not([type]),html.light .commv2 .cform textarea{background:#ffffff}
+html.light .commv2 .post .av{color:#0f0f0f}
+html.light .commv2 .post .tp{background:rgba(0,0,0,0.07);color:#0f0f0f}
+html.light .ctt{color:#0f0f0f}
+html.light .ctt b{color:#0f0f0f}
+html.light .ctb{background:rgba(0,0,0,0.08);color:#0f0f0f}
+html.light .phero{background:radial-gradient(600px 300px at 90% 0%,rgba(255,102,0,.25),transparent 60%),#ffffff}
+html.light .pbadges span{background:rgba(0,0,0,0.06)}
+html.light .ptl2 li{background:rgba(0,0,0,0.04)}
+html.light .pprog2{background:rgba(0,0,0,0.08)}
+html.light .pform2 input:not([type=checkbox]):not([type=radio]),html.light .pform2 select,html.light .pform2 textarea{background:#ffffff!important}
+html.light .pfas b{color:#0f0f0f}
+html.light .pprev{background:rgba(0,0,0,0.04)}
+html.light .pprev img{background:#f2f2f2}
+@media(max-width:760px){html.light .slimbar .slup{background:rgba(0,0,0,0.1);color:#0f0f0f}}
+@media(max-width:760px){html.light .slimbar b{color:#0f0f0f}}
+html.light .chsw{background:rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,.08)}
+html.light .chsw a{color:rgba(15,15,15,.75)}
+html.light.ch-azione body{background:radial-gradient(1100px 520px at 70% -12%,rgba(217,4,41,.24),transparent 62%),radial-gradient(700px 500px at -8% 18%,rgba(255,102,0,.07),transparent 60%),#ffffff}
+html.light .oaother{background:rgba(0,0,0,0.05);border:1px solid rgba(0,0,0,.1)}
+html.light .eb.oth{background:#ffffff}
+html.light .hamb{border:1px solid rgba(0,0,0,.1);background:rgba(0,0,0,0.06)}
+html.light .dscrim{background:rgba(255,255,255,.55)}
+html.light .dpanel{background:#ffffff;border-right:1px solid rgba(0,0,0,.08);box-shadow:20px 0 60px rgba(0,0,0,0.15)}
+html.light .dx{background:rgba(0,0,0,0.08);color:#0f0f0f}
+html.light .dnav a i{background:rgba(0,0,0,0.06)}
+html.light .dnav a:hover,html.light .dnav a:focus-visible{background:rgba(0,0,0,0.06)}
+html.light .dfoot button:hover,html.light .dfoot a:hover{background:rgba(0,0,0,0.06)}
+html.light .odtl{color:rgba(15,15,15,.75)}
+html.light .odtr{background:rgba(0,0,0,0.14)}
+html.light .odbf{background:rgba(0,0,0,0.22)}
+html.light .odb{background:rgba(0,0,0,0.07);color:#0f0f0f}
+html.light .odb:hover{background:rgba(0,0,0,0.14)}
+html.light .odst{color:rgba(15,15,15,.8)}
+html.light .odst.err a{color:#0f0f0f}
+html.light .odst.nx{color:#0f0f0f}
+html.light .odst button{background:rgba(0,0,0,0.15);color:#0f0f0f}
+html.light .cded select{background:#ffffff}
+html.light .dedto b{color:#0f0f0f}
+html.light .cmine .pill.mute{background:rgba(0,0,0,0.08)}
+html.light .cfans .av{color:#0f0f0f}
+html.light .chero{background:radial-gradient(600px 300px at 0% 0%,rgba(255,102,0,.22),transparent 60%),#ffffff}
+html.light .cnums div{background:rgba(0,0,0,0.04)}
+html.light .cch small{color:#0f0f0f}
+html.light .ctl2 li::before{background:#ffffff}
+html.light .hxs{background:#ffffff}
+html.light .hxsl::before{background:linear-gradient(90deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.72) 40%,rgba(255,255,255,.1) 100%),linear-gradient(0deg,rgba(255,255,255,.75),transparent 55%)}
+html.light .hxin{color:#0f0f0f}
+html.light .hxmeta span{background:rgba(0,0,0,0.14)}
+html.light .hxnav{border:1px solid rgba(0,0,0,.2);background:rgba(255,255,255,.6);color:#0f0f0f}
+html.light .hxdots i{background:rgba(0,0,0,0.3)}
+html.light .hxbtns .ghost{background:rgba(0,0,0,0.14);color:#0f0f0f;border:1px solid rgba(0,0,0,.22)}
+html.light .hxjump{background:linear-gradient(var(--bg,#ffffff) 70%,transparent)}
+html.light #odadd{border:1px solid rgba(0,0,0,.2);background:rgba(0,0,0,0.08);color:#0f0f0f}
+html.light .hxalert{background:#ffffff;color:#0f0f0f;box-shadow:0 14px 40px rgba(0,0,0,0.15)}
+html.light .hxalert button+button{color:#0f0f0f}
+@media(max-width:760px){html.light .hxsl::before{background:linear-gradient(0deg,rgba(255,255,255,.96) 25%,rgba(255,255,255,.55) 65%,rgba(255,255,255,.15))}}
+html.light .pdsum>div{border:1px solid var(--line,rgba(0,0,0,.08))}
+html.light .pdbar2{background:linear-gradient(var(--bg,#ffffff) 75%,transparent)}
+html.light .pdch{border:1px solid var(--line,rgba(0,0,0,.08))}
+html.light .idsweep{background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--ac) 38%,transparent) 48%,transparent 62%),radial-gradient(120% 90% at 0% 100%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 60%),linear-gradient(0deg,rgba(255,255,255,.65),transparent 50%)}
+html.light .idthumb{box-shadow:0 18px 50px rgba(0,0,0,0.15),0 0 0 2px color-mix(in srgb,var(--ac) 70%,transparent)}
+html.light .idmeta span{background:rgba(0,0,0,0.14)}
+html.light .idbar{background:rgba(0,0,0,0.12)}
+html.light .psrem{border:1px solid rgba(0,0,0,.3);background:rgba(0,0,0,0.1);color:#0f0f0f}
+html.light .bmst i:nth-child(2){background:#ffffff}
+html.light .bmn{background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.18)}
+html.light .brk .bt{background:#ffffff!important}
+html.light .brk .btm{color:rgba(15,15,15,.65);border-left:1px solid rgba(0,0,0,.12)}
+html.light .brkbar{background:#ffffff;border:1px solid rgba(0,0,0,.08)}
+html.light .brkbar a{color:#0f0f0f;border:1px solid rgba(0,0,0,.25)}
+html.light .bkc{background:#ffffff;color:#0f0f0f}
+html.light .bkc.brand{background:#ffffff}
+html.light .bkg{background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--bk) 40%,transparent),transparent 60%),repeating-linear-gradient(135deg,rgba(0,0,0,0.03) 0 2px,transparent 2px 14px)}
+html.light .evh{background:radial-gradient(120% 140% at 0% 0%,rgba(255,178,26,.28),transparent 55%),linear-gradient(135deg,#ffffff,#ffffff);color:#0f0f0f}
+html.light .evh-cd span{background:rgba(0,0,0,0.07);border:1px solid rgba(0,0,0,.1)}
+html.light .evh-b button{border:1px solid rgba(0,0,0,.22);background:rgba(0,0,0,0.08);color:#0f0f0f}
+html.light .pbrk .pmq{color:#0f0f0f}
+html.light .trshade{background:radial-gradient(120% 90% at 50% 40%,transparent 30%,rgba(255,255,255,.7)),linear-gradient(0deg,rgba(255,255,255,.85),transparent 45%)}
+html.light .trend{background:radial-gradient(80% 70% at 50% 50%,rgba(255,255,255,.35),rgba(255,255,255,.85))}
+html.light .prstage{background:#ffffff}
+html.light .prth{background:#ffffff center/cover}
+html.light .prth i{background:rgba(255,255,255,.65);color:#0f0f0f}
+html.light .wkd{border:1px solid var(--line,rgba(0,0,0,.08))}
+html.light .wkimg{background:#ffffff center/cover}
+html.light .wxc strong{color:#0f0f0f}
+html.light .tdf{border:1px solid var(--line,rgba(0,0,0,.08))}
+html.light .tdimg{background:#ffffff center/cover}
+html.light .tdimg i{background:rgba(255,255,255,.72);color:#0f0f0f}
+html.light .tdf ul{border-top:1px solid var(--line,rgba(0,0,0,.08))}
+html.light .tdp-tv li.now{background:color-mix(in srgb,var(--ac) 22%,rgba(0,0,0,0.06))}
+html.light .esrch{border:1px solid var(--line,rgba(0,0,0,.1))}
+html.light .esres{border:1px solid var(--line,rgba(0,0,0,.1));box-shadow:0 18px 50px rgba(0,0,0,0.113)}
+html.light .epgd{color:#0f0f0f}
+html.light .epgd::backdrop{background:rgba(255,255,255,.72)}
+html.light .epgdw{background:#ffffff;border:1px solid rgba(0,0,0,.1);box-shadow:0 30px 80px rgba(0,0,0,0.15)}
+html.light .epgx{background:rgba(255,255,255,.6);color:#0f0f0f}
+html.light .epgdv{background:#ffffff center/cover}
+html.light .epgdv::after{background:linear-gradient(180deg,transparent 45%,rgba(255,255,255,.95))}
+html.light .epgdv.nov{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--ac) 35%,#ffffff),#ffffff)}
+html.light .epgpv{background:rgba(255,255,255,.62);color:#0f0f0f}
+html.light .epgpv:hover{background:rgba(255,255,255,.8)}
+html.light .epgdw.az .epgch{color:#0f0f0f}
+html.light .epgdv.pv .epgch{background:rgba(255,255,255,.7);color:#0f0f0f}
+html.light .epgdb .lp{background:rgba(0,0,0,0.12)}
+html.light .epgtags em{background:rgba(0,0,0,0.08)}
+html.light .epgact .ea{border:1px solid rgba(0,0,0,.18);color:#0f0f0f}
+html.light .epgdw.az .epgact .ea.main{color:#0f0f0f}
+html.light #pdflt .gflab{color:var(--mute,#606060)}
+html.light.ch-news body{background:radial-gradient(1100px 520px at 70% -12%,rgba(212,175,55,.2),transparent 62%),#ffffff}
+html.light .art{color:#0f0f0f;background:#ffffff}
+html.light .artbg{background:radial-gradient(90% 70% at 100% 0%,rgba(212,175,55,.22),transparent 60%),repeating-linear-gradient(90deg,rgba(0,0,0,0.025) 0 1px,transparent 1px 60px),linear-gradient(180deg,#ffffff,#ffffff)}
+html.light .arthd{background:rgba(255,255,255,.35)}
+html.light .alist li{background:rgba(0,0,0,0.06)}
+html.light .atab td{border-bottom:1px solid rgba(0,0,0,.08)}
+html.light .nwa{border:1px solid var(--line,rgba(0,0,0,.08))}
+html.light.ch-avventura body{background:radial-gradient(1100px 520px at 70% -12%,rgba(23,138,75,.24),transparent 62%),radial-gradient(700px 500px at -8% 18%,rgba(233,180,76,.07),transparent 60%),#ffffff}
+html.light .epgdw.av .epgch{color:#0f0f0f}
+html.light .epgdw.av .epgact .ea.main{color:#0f0f0f}
 </style>
 </body>
 </html>
