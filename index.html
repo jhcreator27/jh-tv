@@ -1310,7 +1310,7 @@ instB.addEventListener("click",async()=>{if(deferredInst){deferredInst.prompt();
 document.getElementById("instclose").addEventListener("click",()=>instP.classList.remove("on"));
 instP.addEventListener("click",e=>{if(e.target===instP)instP.classList.remove("on")});
 const offbar=document.createElement("div");offbar.className="offbar";offbar.setAttribute("role","status");offbar.textContent="Sei offline: la diretta riparte quando torna la connessione";document.body.appendChild(offbar);
-const netUpd=()=>offbar.classList.toggle("on",!navigator.onLine);addEventListener("online",()=>{netUpd();if(playing&&mode!=="intro")prog()});addEventListener("offline",netUpd);netUpd();
+const netUpd=()=>offbar.classList.toggle("on",!navigator.onLine);addEventListener("online",()=>{netUpd();if(playing&&(mode!=="intro"||tv.querySelector(".svc.int")))svcShow("ripresa",()=>{mode="prog";prog()})});addEventListener("offline",()=>{netUpd();if(playing&&!tv.classList.contains("mini"))svcShow("torniamo",null,{off:1})});netUpd();
 // --- Collegamento playlist dalla Regia (scheda "Impostazioni", cella B2) ---
 async function loadSettings(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Impostazioni&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
  const rows=parseCSV(t);let auto=false,newList="";for(const row of rows){const k=String(row[0]||""),v=String(row[1]||"").trim();
@@ -1770,10 +1770,10 @@ function intHTML(o){o=o||{};let N=null;try{N=tpNext()}catch(e){}const p=N&&N.p;c
  const ticks=Array.from({length:12},(_,k)=>`<line x1="50" y1="${k%3?8:5}" x2="50" y2="${k%3?12:14}" transform="rotate(${k*30} 50 50)"/>`).join("");
  return`<div class="int${o.err?" err":""}${chCls()}" role="status" aria-label="${o.err?"Interruzione momentanea":"Intervallo"}${p?" — riprende alle "+N.at+" con "+esc(t):""}">
  <div class="intsky"><i></i><i></i><i></i><i></i><i></i></div>
- <div class="inttop"><img src="logo-bug.png" alt="${esc(CHS[CH].name)}"><span class="intlab">${o.err?"CI SCUSIAMO PER L'INTERRUZIONE":"INTERVALLO"}</span></div>
+ <div class="inttop"><img src="logo-bug.png" alt="${esc(CHS[CH].name)}"><span class="intlab">${o.err?"TORNIAMO TRA POCO":p?"BREVE INTERVALLO":"TRASMISSIONE IN PREPARAZIONE"}</span></div>
  <div class="intmid"><svg class="intclk" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" class="f"/><g class="tk">${ticks}</g><line class="hh" x1="50" y1="50" x2="50" y2="27"/><line class="mm" x1="50" y1="50" x2="50" y2="15"/><line class="ss" x1="50" y1="56" x2="50" y2="12"/><circle cx="50" cy="50" r="2.6" class="c"/></svg>
   <div class="inttxt">${o.err?`<small>IL PROGRAMMA NON È PARTITO</small><h2>${esc(o.title||"")}</h2><p>${o.auto?"Riproviamo da soli tra un minuto.":"Il prossimo programma partirà regolarmente."}</p><div class="intbtn"><button data-retry="1">↻ Riprova ora</button>${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener">Video originale ↗</a>`:""}</div>`
-  :`<small>LE TRASMISSIONI RIPRENDERANNO${p?" ALLE "+esc(N.at):""}</small>${p?`<h2>${esc(t)}</h2>`:""}<p class="intin">tra <b class="intleft">--</b></p>`}
+  :p?`<small>LE TRASMISSIONI RIPRENDERANNO ALLE ${esc(N.at)}</small><h2>${esc(t)}</h2><p class="intin">tra <b class="intleft">--</b></p>`:`<small>STIAMO PREPARANDO IL PROSSIMO PROGRAMMA</small><h2>Tra pochi istanti</h2>`}
   ${later?`<ol class="intlater"><small>PIÙ TARDI</small>${later}</ol>`:""}</div></div>
  <div class="inttip"><span>💡</span><em>${esc(INT_TIPS[Math.floor(Date.now()/60000)%INT_TIPS.length])}</em></div></div>`}
 let intT=null;function intTick(){clearInterval(intT);let k=0;const run=()=>{const box=tv.querySelector(".int");if(!box||mode!=="filler"){clearInterval(intT);return}const d=new Date(),h=d.getHours()%12,m=d.getMinutes(),sec=d.getSeconds();
@@ -2029,7 +2029,7 @@ function psPromo(T,after){killPlayer();mode="intro";tv.classList.remove("yt","ha
  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);psCur=null;after()};const tm=setTimeout(go,ms);skipFn=go}
 function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();(isEvent(s0.p)&&s0.off<300?f=>evCount10(s0.p,()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],f)):f=>chain([[sigla(),"Salta sigla ›"]],f))(()=>ident(prog,true))}else prog()}
 async function prog(){const s=slot();curKey=s.key;if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
- tv.innerHTML=`<div id="ytp"></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><img class="bug" src="logo-bug.png" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':""}
+ tv.innerHTML=`<div id="ytp"><div class="svload" role="status"><div><div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div><small>PROGRAMMA IN CARICAMENTO</small><b>${esc(String(s.p[1]||"").replace(/^(🎄|✝)\s*/,""))}</b></div></div></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><img class="bug" src="logo-bug.png" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':""}
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.nextAt)}</small><b>${esc(s.next[1])}</b></div>
  <button class="pbtn vmb${muted?" vmon":""}" data-vm="1" aria-label="${muted?"Attiva audio (M)":"Togli audio (M)"}">${muted?'🔇<span class="vmt">Attiva audio</span>':"🔊"}</button><input class="vol" type="range" min="0" max="100" value="${VOL}" aria-label="Volume" data-vol="1" style="--v:${VOL}%">
@@ -2301,7 +2301,7 @@ let stuckN=0,stuckKey="",stuckT=null;
 function stuck(plist){if(mode!=="prog")return;const s=slot();const url=plist?"https://www.youtube.com/playlist?list="+encodeURIComponent(plist):(s.p[3]?"https://www.youtube.com/watch?v="+encodeURIComponent(s.p[3]):"https://www.youtube.com/playlist?list="+JH_LIST);
  if(stuckKey!==s.key){stuckKey=s.key;stuckN=0}stuckN++;killPlayer();mode="filler";curKey=s.key;tv.classList.remove("yt","hasbrk");
  tv.innerHTML=intHTML({err:1,url,title:s.p[1],auto:stuckN<=3})+`${mini}${sndBtn()}`;drawBrk();updNow();intTick();
- clearTimeout(stuckT);if(stuckN<=3)stuckT=setTimeout(()=>{if(mode==="filler"&&slot().key===stuckKey){mode="prog";prog()}},60000)}
+ clearTimeout(stuckT);if(stuckN<=3)stuckT=setTimeout(()=>{if(mode==="filler"&&slot().key===stuckKey)svcShow("ripresa",()=>{mode="prog";prog()})},60000)}
 let uiT=null;function showUI(){tv.classList.add("ui");clearTimeout(uiT);if(A11Y.simple)return;uiT=setTimeout(()=>{if(mode==="prog"&&isPlaying())tv.classList.remove("ui")},3200)}
 const isPlaying=()=>{try{const st=player&&player.getPlayerState&&player.getPlayerState();return st===1||st===3}catch(e){return false}};
 function syncPP(){const b=tv.querySelector("[data-pp]");if(!b)return;const p=isPlaying();b.textContent=p?"❚❚":"▶";b.setAttribute("aria-label",p?"Pausa":"Riprendi");if(!p)tv.classList.add("ui");else showUI();liveCheck()}
@@ -2334,6 +2334,7 @@ let tpT=null;function tpTick(){clearInterval(tpT);const run=()=>{if(mode!=="fill
  const c=tv.querySelector(".fgc");if(c){const tot=Math.max(60,Math.min(1800,(tv._tpTot=tv._tpTot&&tv._tpKey===N.at?tv._tpTot:(tv._tpKey=N.at,Math.max(L,60)))));c.style.strokeDashoffset=String(100-Math.min(100,(1-L/tot)*100))}
  const lab=tv.querySelector(".tpl");if(lab&&L<=600&&lab.lastChild.textContent!=="TRA POCO"){lab.lastChild.textContent="TRA POCO"}};run();tpT=setInterval(run,1000)}
 function transition(){const s=slot();
+ if(!brkPending&&!s.gap&&!isSpot(s.p)){const sq=svcSeq();if(sq){svcChain(sq,transition);return}}
  if(brkPending){brkPending=false;if(BRK&&BRK.ty.video)chain([["breaking_news_apertura.mp4","Salta ›"]],()=>brkCard(prog));else brkCard(prog);return}
  if(s.gap){prog();return}
  if(isSpot(s.p)){adBumper("open",prog);return}
@@ -2341,11 +2342,49 @@ function transition(){const s=slot();
  if(isEvent(s.p)){const go2=()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],idp);if(evCdKey===s.key)go2();else evCount10(s.p,go2)}
  else if(isPrime(s.p))chain([["sigla_prima_serata.mp4","Salta sigla ›"]],idp);
  else{const pp=promoDue();const st=()=>clip("stacco_a_seguire.mp4",idp,"Salta ›");if(pp){promoAt=Date.now();psPromo(pp,st)}else if(todayDue()){tdAt=Date.now();todayPromo(st)}else if(weekDue()){wkAt=Date.now();weekPromo(st)}else{const tr=trailerDue(s.p);if(tr){trAt=Date.now();trPromo(tr,st)}else st()}}}
+/* ===== Schermate di servizio televisivo: inizio e fine trasmissioni, buongiorno e buonanotte, interruzioni ===== */
+const SVC={
+ inizio:{c:"am",lab:"INIZIO TRASMISSIONI",ms:7000},
+ buongiorno:{c:"am",lab:"BUONGIORNO",ms:11000},
+ grazie:{c:"pm",lab:"GRAZIE PER AVERCI SEGUITO",ms:7000},
+ buonanotte:{c:"pm",lab:"BUONANOTTE",ms:9000},
+ fine:{c:"pm",lab:"FINE TRASMISSIONI",ms:7000},
+ notturna:{c:"pm",lab:"PROGRAMMAZIONE NOTTURNA",ms:12000},
+ torniamo:{c:"int",lab:"TORNIAMO TRA POCO",ms:0},
+ restate:{c:"int",lab:"RESTATE CON NOI",ms:2600},
+ ripresa:{c:"go",lab:"RIPRESA DELLE TRASMISSIONI",ms:3600}};
+const svT=q=>String(q[1]||"").replace(/^(🎄|✝)\s*/,"").replace(/^Replica · /,"");
+const svNext=(from,to,max)=>(PAL||[]).filter(q=>q&&q[1]&&!isSpot(q)&&q[5]>=from&&q[5]<to).slice(0,max);
+let SVWX=null;function svWeather(){if(SVWX)return Promise.resolve(SVWX);return Promise.race([fetch("https://api.open-meteo.com/v1/forecast?latitude=38.1157&longitude=13.3615&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FRome&forecast_days=1").then(r=>r.json()).then(j=>{const d=j.daily;SVWX={c:d.weather_code[0],mx:Math.round(d.temperature_2m_max[0]),mn:Math.round(d.temperature_2m_min[0])};return SVWX}),new Promise(r=>setTimeout(()=>r(null),1500))]).catch(()=>null)}
+function svcHTML(k,o){o=o||{};const S=SVC[k],n=CHS[CH].name,d=new Date(),nm=d.getHours()*60+d.getMinutes();const date=DAYS[d.getDay()]+" "+d.getDate()+" "+MESI[d.getMonth()];let h="",sub="",x="";
+ const li=L=>`<ol class="svl">${L.map(q=>`<li><time>${hhmm(((q[5]%1440)+1440)%1440)}</time><span>${esc(svT(q))}</span></li>`).join("")}</ol>`;
+ if(k==="inizio"){h="Inizio trasmissioni";sub=`${date} · la programmazione di oggi comincia ora`}
+ else if(k==="buongiorno"){h=`Buongiorno da ${esc(n)}`;sub=date;let F=[];try{F=todayPlan().filter(f=>f.state!=="past"&&/Mattina|Pomeriggio|Prima serata/.test(f.name))}catch(e){}
+  x=(o.wx?`<div class="svwx"><i aria-hidden="true">${WMO(o.wx.c)[0]}</i><b>Palermo</b><span>${esc(WMO(o.wx.c)[1])} · ${o.wx.mn}° / ${o.wx.mx}°</span></div>`:"")+(F.length?`<div class="svtoday"><small>OGGI IN ONDA</small>${F.map(f=>`<div><em>${esc(f.name)}</em><time>${hhmm(f.main[5])}</time><b>${esc(svT(f.main))}</b></div>`).join("")}</div>`:"")}
+ else if(k==="grazie"){h="Grazie per averci seguito";sub=`La serata di ${esc(n)} finisce qui`}
+ else if(k==="buonanotte"){h=`Buonanotte da ${esc(n)}`;const m=svNext(420,600,1)[0];sub=m?`Alle ${hhmm(m[5])} la nuova giornata comincia con «${esc(svT(m))}»`:"Ci rivediamo domattina alle 07:00"}
+ else if(k==="fine"){h="Fine trasmissioni";sub="Termina la programmazione della giornata. La notte continua con le repliche"}
+ else if(k==="notturna"){h="Programmazione notturna";sub=`Fino alle 07:00 su ${esc(n)}`;const L=svNext(nm,420,6);x=L.length?li(L):""}
+ else if(k==="torniamo"){h="Torniamo tra poco";sub=o.off?"Manca la connessione: la trasmissione riprende da sola appena torna la rete":"Stiamo ripristinando il segnale";x='<div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div>'}
+ else if(k==="restate"){h="Restate con noi";sub="Stiamo per riprendere la trasmissione";x='<div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div>'}
+ else if(k==="ripresa"){h="Ripresa delle trasmissioni";let q=null;try{q=slot().p}catch(e){}sub=q&&q[1]?`Si riprende con «${esc(svT(q))}»`:`Bentornati su ${esc(n)}`}
+ const star=S.c==="pm"?`<div class="svstars" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="--x:${(i*37)%100}%;--y:${(i*53)%62}%;--d:${(i%7)*.4}s"></i>`).join("")}</div>`:"";
+ return`<div class="svc ${S.c}${chCls()}" role="status" aria-label="${esc(S.lab)}: ${esc(sub.replace(/<[^>]+>/g,""))}"><div class="svbg" aria-hidden="true"></div>${star}
+ <div class="svin"><img class="svlogo" src="logo-bug.png" alt="${esc(n)}"><span class="svlab">${CHNUM[CH]} · ${esc(n.toUpperCase())}</span><h2>${h}</h2><p>${sub}</p>${x}</div>
+ <div class="svft"><span class="svclk">${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}</span><span>${esc(date)}</span></div>${S.ms?'<div class="svbar"><i></i></div>':""}</div>`}
+function svcShow(k,after,o){const S=SVC[k];killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");tv.innerHTML=svcHTML(k,o)+(S.ms?`<button class="skip" data-skip="1">Salta ›</button>`:"")+sndBtn();updNow();
+ if(!S.ms){skipFn=null;return}const b=tv.querySelector(".svbar i");if(b)b.style.animationDuration=S.ms+"ms";let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after&&after()};const tm=setTimeout(go,S.ms);skipFn=go}
+function svcChain(L,end){const step=i=>{if(i>=L.length){end&&end();return}const k=L[i];if(k==="buongiorno")svWeather().then(wx=>svcShow(k,()=>step(i+1),{wx}));else svcShow(k,()=>step(i+1))};step(0)}
+function svcSeq(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),k=d.toDateString();let D={};try{D=JSON.parse(localStorage.getItem("jh_svc")||"{}")}catch(e){}
+ const mark=t=>{D[t]=k;try{localStorage.setItem("jh_svc",JSON.stringify(D))}catch(e){}};
+ if(m>=415&&m<600&&D.am!==k){mark("am");return["inizio","buongiorno"]}
+ if(m>=30&&m<240&&D.pm!==k){mark("pm");return["grazie","buonanotte","fine","notturna"]}return null}
+
 function finishing(){try{if(mode!=="prog"||!player||!player.getDuration||String(curKey).includes(SPOT.vid))return false;const p=String(curKey).split("|");if(!p[3]||p[7]==="1")return false;const d=player.getDuration(),c=player.getCurrentTime();const st=player.getPlayerState();return d>0&&(st===1||st===3)&&d-c<=150&&d-c>0}catch(e){return false}}
 setInterval(()=>{refreshPal();renderPal();if(!playing){if(mode==="off")poster();return}if((mode==="prog"||mode==="filler")&&slot().key!==curKey&&!(finishing()&&!slot().p[7]))transition()},15000);
 
 tv.addEventListener("click",e=>{
- if(e.target.closest("[data-retry]")){prog();return}
+ if(e.target.closest("[data-retry]")){svcShow("restate",()=>{mode="prog";prog()});return}
  if(e.target.closest("[data-psrem]")&&psCur){const b=e.target.closest("[data-psrem]");const on=remToggle({vid:psCur.it.vid,at:psCur.at,t:psCur.it.title,ch:CH});b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.textContent=on?"🔔 Ti avviso io":"🔔 Ricordamelo";try{hxSync()}catch(err){}return}
  if(e.target.closest("[data-shield]")){if(tv.classList.contains("ui")&&!matchMedia("(hover:none)").matches){try{isPlaying()?player.pauseVideo():player.playVideo()}catch(err){}}showUI();return}
  if(e.target.closest("[data-pp]")){try{isPlaying()?player.pauseVideo():player.playVideo()}catch(err){}showUI();return}
@@ -3800,6 +3839,47 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .eb.gdim{opacity:.22;filter:grayscale(1)}
 @media(max-width:760px){#pdflt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}#pdflt::-webkit-scrollbar{display:none}#pdflt button{flex:none}#pdflt .gfhint{display:none}}
 html.tvmode #pdflt button{min-height:52px;font-size:18px}
+/* ===== Schermate di servizio ===== */
+.svc{position:absolute;inset:0;overflow:hidden;color:#fff;display:grid;grid-template-rows:1fr auto;isolation:isolate;font-family:Sora,system-ui,sans-serif;--ac:var(--or,#ff6600)}
+.svbg{position:absolute;inset:0;z-index:-2}
+.svc.am .svbg{background:radial-gradient(70% 60% at 50% 105%,rgba(255,170,60,.85),rgba(255,102,0,.35) 40%,transparent 70%),linear-gradient(180deg,#0c1530 0%,#2a2350 45%,#7a3b2a 100%);animation:svsun 14s ease-out both}
+@keyframes svsun{from{filter:brightness(.6) saturate(.8)}to{filter:none}}
+.svc.pm .svbg{background:radial-gradient(60% 50% at 80% 10%,rgba(120,150,255,.22),transparent 60%),linear-gradient(180deg,#04060f 0%,#0b1230 60%,#141a3a 100%)}
+.svc.int .svbg{background:radial-gradient(60% 60% at 50% 50%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),#0b0b0f;animation:svpulse 3s ease-in-out infinite}
+@keyframes svpulse{50%{filter:brightness(1.35)}}
+.svc.go .svbg{background:linear-gradient(115deg,#0b0b0f 30%,color-mix(in srgb,var(--ac) 55%,#0b0b0f) 50%,#0b0b0f 70%);background-size:300% 100%;animation:svsweep 3.6s ease-in-out both}
+@keyframes svsweep{from{background-position:100% 0}to{background-position:0 0}}
+.svstars{position:absolute;inset:0;z-index:-1}.svstars i{position:absolute;left:var(--x);top:var(--y);width:2px;height:2px;border-radius:50%;background:#fff;opacity:.3;animation:svtw 3s var(--d) ease-in-out infinite}
+@keyframes svtw{50%{opacity:1}}
+.svin{align-self:center;justify-self:center;display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(6px,1.6cqh,14px);padding:clamp(16px,4cqw,48px);max-width:min(92cqw,980px);animation:svin .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes svin{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.svlogo{height:clamp(40px,13cqh,120px);filter:drop-shadow(0 8px 24px rgba(0,0,0,.45))}
+.svlab{font-weight:800;letter-spacing:.28em;font-size:clamp(10px,2.4cqh,20px);padding:.5em 1.1em;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.svc.int .svlab,.svc.go .svlab{background:var(--ac);color:var(--on-or,#1b0d00);border-color:transparent}
+.svin h2{margin:0;font-weight:800;line-height:1.05;letter-spacing:-.01em;font-size:clamp(22px,min(8cqh,6.4cqw),76px);text-wrap:balance}
+.svin p{display:block!important;color:#fff!important;margin:0;font-size:clamp(12px,min(3.2cqh,2.6cqw),26px);opacity:.85;max-width:44ch;line-height:1.4}
+.svl{list-style:none;margin:clamp(4px,1.4cqh,14px) 0 0;padding:0;display:grid;gap:clamp(3px,.9cqh,8px);text-align:left;min-width:min(80cqw,520px)}
+.svl li{display:flex;gap:14px;align-items:baseline;padding:clamp(4px,1cqh,9px) 14px;border-radius:10px;background:rgba(255,255,255,.07);font-size:clamp(11px,min(2.8cqh,2.4cqw),20px)}
+.svl time{font-weight:800;color:#9fb4ff;font-variant-numeric:tabular-nums}
+.svl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svwx{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.25);font-size:clamp(11px,min(2.8cqh,2.4cqw),20px)}.svwx i{font-style:normal;font-size:1.4em}
+.svtoday{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.4cqw,14px);width:min(86cqw,860px);margin-top:clamp(4px,1.4cqh,12px)}
+.svtoday>small{grid-column:1/-1;font-weight:800;letter-spacing:.2em;font-size:clamp(9px,2cqh,15px);opacity:.75}
+.svtoday div{display:grid;gap:2px;padding:clamp(8px,1.8cqh,16px);border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);text-align:left;min-width:0}
+.svtoday em{font-style:normal;font-weight:800;font-size:clamp(9px,1.9cqh,14px);letter-spacing:.12em;text-transform:uppercase;color:#ffcf9a}
+.svtoday time{font-weight:800;font-size:clamp(14px,3.6cqh,28px)}
+.svtoday b{font-size:clamp(11px,2.6cqh,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svdots{display:flex;gap:10px;margin-top:6px}.svdots i{width:12px;height:12px;border-radius:50%;background:var(--ac);animation:svdot 1.2s ease-in-out infinite}.svdots i:nth-child(2){animation-delay:.2s}.svdots i:nth-child(3){animation-delay:.4s}
+@keyframes svdot{0%,100%{transform:scale(.6);opacity:.4}50%{transform:none;opacity:1}}
+.svft{display:flex;justify-content:space-between;padding:0 clamp(14px,3cqw,36px) clamp(12px,3cqh,28px);font-size:clamp(11px,2.4cqh,18px);opacity:.8;font-weight:600}
+.svclk{font-weight:800;font-variant-numeric:tabular-nums}
+.svbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.1)}.svbar i{display:block;height:100%;width:0;background:var(--ac);animation:gxbar 5s linear both}
+@keyframes gxbar{from{width:0}to{width:100%}}
+.tv .svc~.snd{bottom:auto!important;top:clamp(12px,3cqw,36px)!important;right:clamp(12px,3cqw,36px)!important;left:auto!important;transform:none!important}
+@container (max-aspect-ratio:1/1){.svtoday{grid-template-columns:1fr}.svl{min-width:80cqw}}
+@media(prefers-reduced-motion:reduce){.svc *,.svc .svbg{animation:none!important}}
+.svload{position:absolute;inset:0;display:grid;place-items:center;background:#0b0b0f;color:#fff;font:700 clamp(12px,2.6cqh,18px) Sora,sans-serif;letter-spacing:.2em;text-align:center}
+.svload div{display:grid;gap:10px;justify-items:center}.svload b{font-size:clamp(14px,3.4cqh,24px);letter-spacing:0;max-width:80cqw}.svload small{opacity:.7}
 /* ===== JH NEWS: terzo canale, oro #D4AF37 ===== */
 html.ch-news{--or:#d4af37;--on-or:#1b1300}
 html.ch-news .chsw a.on{background:#d4af37;color:#1b1300}
