@@ -14,6 +14,15 @@
 <meta name="apple-mobile-web-app-title" content="JH TV">
 <meta name="description" content="JH TV, la televisione di JH STUDIOS: diretta gratuita e palinsesto.">
 <meta name="theme-color" content="#0b0b0b">
+<link rel="canonical" href="https://jhtv.eu/">
+<meta property="og:site_name" content="JH TV">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jhtv.eu/">
+<meta property="og:title" content="JH TV · la televisione di JH STUDIOS">
+<meta property="og:description" content="Diretta gratuita 24 ore su 24, palinsesto, On Demand e JH Originals. Da Palermo, su telefono, computer e Smart TV.">
+<meta property="og:image" content="https://jhtv.eu/screen-wide.jpg">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
@@ -1600,7 +1609,7 @@ function wpRender(){const it=WP.it;if(!it)return;const cr=wpCreator(it),n=(LIB||
  WP.views=WP.likes=undefined;document.getElementById("wviews").textContent="… visualizzazioni";document.getElementById("wlk").textContent="Mi piace";
  document.getElementById("wshr").hidden=true;wpFavPaint();wpAir();wpRenderRel();wpComments();wpStats();
  document.title=document.getElementById("wt").textContent+" · JH TV On Demand"}
-const wpUrl=v=>{const u=new URL(location.href);u.search=CH==="jhtv"?"":u.search;u.hash="#guarda/"+v;return u.href};
+const wpUrl=v=>{const u=new URL(location.href);if(/github\.io$/.test(u.hostname)){u.hostname="jhtv.eu";u.pathname="/"}u.search=CH==="jhtv"?"":u.search;u.hash="#guarda/"+v;return u.href};
 function wpEnter(vid,pushed){const m=document.getElementById("odm");if(!m.classList.contains("on")||!odCur||odCur.vid!==vid)return false;
  WP.vid=vid;WP.it=odCur;WP.viewed=false;WP.relBy="";m.classList.add("watch");m.scrollTop=0;
  document.getElementById("wpg").hidden=false;document.getElementById("wrelbox").hidden=false;

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /regia.html
+Disallow: /studio.html
+Sitemap: https://jhtv.eu/sitemap.xml
