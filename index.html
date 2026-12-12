@@ -679,7 +679,7 @@ footer b{color:var(--ink)}
 <section class="band apx" id="apexframe" aria-labelledby="apxh"><div class="wrap">
   <a class="apxback" href="#originals">‹ JH Originals</a>
   <header class="apxhero"><div class="apxbg" aria-hidden="true"></div>
-   <div class="apxid"><span class="apxmk" aria-hidden="true"></span><div><span class="apxkick">JH ORIGINALS · CINEMA BREVE</span><h2 id="apxh">APEX<br>FRAME</h2></div></div>
+   <div class="apxid"><div><span class="apxkick">JH ORIGINALS · CINEMA BREVE</span><h2 id="apxh"><img class="apxlg" src="apexframe-logo-white.png" width="1056" height="288" alt="APEX FRAME · Film Production"></h2></div></div>
    <p class="apxlead">I cortometraggi di APEX FRAME su JH TV: ogni sera in onda come «Il corto della sera», e qui quando vuoi.</p>
    <div class="apxcta"><button type="button" class="apxplay" id="apxplay" hidden>▶ Guarda l'ultimo corto</button><button type="button" class="apxghost" id="apxshare">↗ Condividi la pagina</button></div>
   </header>
@@ -1774,7 +1774,7 @@ document.getElementById("apexframe").addEventListener("click",e=>{const o=e.targ
  const r=e.target.closest("[data-apxrem]");if(r){const on=remToggle({vid:r.dataset.v,at:+r.dataset.apxrem,t:r.dataset.t,ch:"jhtv"});r.setAttribute("aria-pressed",on);r.textContent=on?"🔔 Avviso attivo":"🔔 Ricordamelo";return}
  if(e.target.closest("#apxshare")){const u=new URL("#apexframe",location.href).href;const txt="APEX FRAME su JH TV: i cortometraggi, ogni sera in onda e sempre on demand.\n"+u;if(navigator.share)navigator.share({title:"APEX FRAME · JH TV",text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>toast("Link copiato")).catch(()=>{})}});
 setInterval(()=>{if(curPage==="apexframe")renderApex()},60000);
-document.querySelector(".apxmk").innerHTML=APXMARK;
+
 
 // ================= JH ORIGINALS =================
 const ORIGINALS=[
@@ -1790,7 +1790,7 @@ function origData(){ORIG={};const extra=[];for(const it of (LIB||[])){if(it.tipo
   if(f)(ORIG[f.key]=ORIG[f.key]||[]).push(e);else extra.push(e)}
  Object.values(ORIG).forEach(a=>a.sort((x,y)=>x.ep-y.ep));return extra}
 function renderOrig(){const extra=origData();const g=document.getElementById("ogrid");
- const AX=apxItems();g.innerHTML=(AX.length?`<a class="oc apxoc" href="#apexframe" aria-label="APEX FRAME: ${AX.length===1?"1 cortometraggio":AX.length+" cortometraggi"}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(AX[AX.length-1].vid)}/hqdefault.jpg" alt=""><span class="apxlogo" aria-hidden="true">${APXMARK}<b>APEX<br>FRAME</b></span><span class="bd">PAGINA DEDICATA</span></div><div class="tx"><b>APEX FRAME</b><p>Il cinema breve di APEX FRAME: cortometraggi in onda ogni sera su JH TV.</p><div class="meta">${AX.length===1?"1 corto":AX.length+" corti"} · Apri la pagina ›</div></div></a>`:"")+ORIGINALS.map(o=>{const eps=ORIG[o.key]||[];return`<button class="oc" data-orig="${esc(o.key)}"><div class="th"><img loading="lazy" src="${eps[0]?"https://i.ytimg.com/vi/"+esc(eps[0].vid)+"/hqdefault.jpg":o.promo+".jpg"}" alt=""><span class="bd${eps.length?"":" soon"}">${eps.length?"JH ORIGINALS":"PROSSIMAMENTE"}</span></div><div class="tx"><b>${esc(o.name)}</b><p>${esc(o.desc)}</p><div class="meta">${eps.length?(eps.length===1?"1 episodio":eps.length+" episodi")+" · Guarda ora ›":"Guarda il promo ›"}</div></div></button>`}).join("")
+ const AX=apxItems();g.innerHTML=(AX.length?`<a class="oc apxoc" href="#apexframe" aria-label="APEX FRAME: ${AX.length===1?"1 cortometraggio":AX.length+" cortometraggi"}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(AX[AX.length-1].vid)}/hqdefault.jpg" alt=""><span class="apxlogo" aria-hidden="true"><img src="apexframe-logo-white.png" alt=""></span><span class="bd">PAGINA DEDICATA</span></div><div class="tx"><b>APEX FRAME</b><p>Il cinema breve di APEX FRAME: cortometraggi in onda ogni sera su JH TV.</p><div class="meta">${AX.length===1?"1 corto":AX.length+" corti"} · Apri la pagina ›</div></div></a>`:"")+ORIGINALS.map(o=>{const eps=ORIG[o.key]||[];return`<button class="oc" data-orig="${esc(o.key)}"><div class="th"><img loading="lazy" src="${eps[0]?"https://i.ytimg.com/vi/"+esc(eps[0].vid)+"/hqdefault.jpg":o.promo+".jpg"}" alt=""><span class="bd${eps.length?"":" soon"}">${eps.length?"JH ORIGINALS":"PROSSIMAMENTE"}</span></div><div class="tx"><b>${esc(o.name)}</b><p>${esc(o.desc)}</p><div class="meta">${eps.length?(eps.length===1?"1 episodio":eps.length+" episodi")+" · Guarda ora ›":"Guarda il promo ›"}</div></div></button>`}).join("")
  +extra.map(it=>`<button class="oc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><span class="bd">JH ORIGINALS</span></div><div class="tx"><b>${esc(it.title)}</b><p>${esc(it.sub||"Una produzione JH STUDIOS")}</p><div class="meta">${esc(odFmt(it.dur))} · Guarda ora ›</div></div></button>`).join("")}
 document.getElementById("ogrid").addEventListener("click",e=>{const d=e.target.closest("[data-od]");if(d){odOpen(d.dataset.od);return}const b=e.target.closest("[data-orig]");if(!b)return;
  const o=ORIGINALS.find(x=>x.key===b.dataset.orig),eps=ORIG[o.key]||[];
@@ -4121,8 +4121,8 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
  .tv.yt:not(.mini) .pctl .jhb:not(.b-onair):not(.b-vm14) .jhbt{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){.pbtn.vmb.vmon{animation:none}}
-/* ===== APEX FRAME: identità grafica (nero, bianco caldo, lime #D7FF3A, Bebas Neue) ===== */
-.apx{--ax:#d7ff3a;--ab:#060608;--aw:#f2f0ea;background:var(--ab)!important;color:var(--aw)}
+/* ===== APEX FRAME: identità grafica ufficiale (logo bianco, bianco e nero, Bebas Neue) ===== */
+.apx{--ax:#ffffff;--ab:#000000;--aw:#ffffff;background:var(--ab)!important;color:var(--aw)}
 .apx .wrap{position:relative}
 .apxback{display:inline-flex;align-items:center;gap:6px;color:var(--aw);opacity:.7;text-decoration:none;font:600 14px Inter,sans-serif;margin-bottom:14px}.apxback:hover{opacity:1;color:var(--ax)}
 .apxhero{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:clamp(24px,6vw,72px) clamp(20px,5vw,64px);min-height:clamp(320px,52vw,520px);display:flex;flex-direction:column;justify-content:flex-end;gap:18px;border:1px solid rgba(242,240,234,.12)}
@@ -4131,7 +4131,7 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .apxhero::after{content:"";position:absolute;inset:14px;border:2px solid transparent;border-image:linear-gradient(var(--ax),var(--ax)) 1;clip-path:polygon(0 0,40px 0,40px 2px,2px 2px,2px 40px,0 40px,0 calc(100% - 40px),2px calc(100% - 40px),2px calc(100% - 2px),40px calc(100% - 2px),40px 100%,0 100%,0 0,100% 0,100% 40px,calc(100% - 2px) 40px,calc(100% - 2px) 2px,calc(100% - 40px) 2px,calc(100% - 40px) 0,100% 0,100% 100%,calc(100% - 40px) 100%,calc(100% - 40px) calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) calc(100% - 40px),100% calc(100% - 40px),100% 100%);pointer-events:none;opacity:.9}
 .apxid{display:flex;align-items:flex-end;gap:clamp(12px,2.4vw,24px)}
 .apxmk{display:block;width:clamp(56px,9vw,96px);color:var(--aw);flex:none}.apxmk svg{width:100%;height:auto;display:block}
-.apxkick{display:block;font:800 12px Inter,sans-serif;letter-spacing:.22em;color:var(--ax);margin-bottom:6px}
+.apxkick{display:block;font:800 12px Inter,sans-serif;letter-spacing:.22em;color:var(--ax);opacity:.75;margin-bottom:14px}
 .apx h2{margin:0;font:400 clamp(64px,13vw,150px)/.86 "Bebas Neue",Sora,sans-serif;letter-spacing:.02em;color:var(--aw)}
 .apxlead{margin:0;max-width:46ch;font:500 clamp(15px,1.6vw,18px)/1.5 Inter,sans-serif;color:rgba(242,240,234,.82)}
 .apxcta{display:flex;flex-wrap:wrap;gap:10px}
@@ -4142,7 +4142,7 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .apxh3{margin:38px 0 14px;font:400 clamp(30px,4vw,44px)/1 "Bebas Neue",Sora,sans-serif;letter-spacing:.04em;color:var(--aw);display:flex;align-items:baseline;gap:10px}.apxh3 small{font:800 14px Inter,sans-serif;color:var(--ax)}
 .apxairl{display:grid;gap:8px}
 .apxa{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:14px 16px;border-radius:6px;background:rgba(242,240,234,.05);border-left:3px solid rgba(242,240,234,.2)}
-.apxa.live{border-left-color:var(--ax);background:rgba(215,255,58,.08)}
+.apxa.live{border-left-color:var(--ax);background:rgba(255,255,255,.08)}
 .apxa .w{display:flex;flex-direction:column;font:400 28px/1 "Bebas Neue",Sora,sans-serif;letter-spacing:.04em;min-width:96px}.apxa .w b{font:800 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ax);margin-bottom:4px}
 .apxa .n{font:700 16px Inter,sans-serif;display:flex;flex-direction:column;gap:2px;min-width:0}.apxa .n small{font-weight:500;font-size:12.5px;opacity:.6}
 .apxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
@@ -4157,8 +4157,11 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .apxc:focus-visible{outline:2px solid var(--ax);outline-offset:4px}
 .apxnone{opacity:.7}
 .apxoc .th{position:relative}.apxoc .th img{filter:grayscale(1) brightness(.5)}
-.apxlogo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;color:#f2f0ea}.apxlogo svg{width:56px}.apxlogo b{font:400 34px/.86 "Bebas Neue",Sora,sans-serif;letter-spacing:.03em;text-align:left}
-.apxoc{text-decoration:none;color:inherit}.apxoc .bd{background:#d7ff3a!important;color:#0a0a0a!important}.apxoc .th{background:#060608}
+.apxlogo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;color:#fff}.apxoc .th .apxlogo img{position:static!important;inset:auto!important;width:78%!important;max-width:340px;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;transform:none!important;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))!important}
+.apx h2 .apxlg{display:block;width:clamp(260px,56vw,640px);height:auto;filter:drop-shadow(0 4px 24px rgba(0,0,0,.55))}
+.apxbg{filter:grayscale(1) contrast(1.2) brightness(.5)!important}
+.apxc .th img{filter:grayscale(1) contrast(1.1)}.apxlogo svg{width:56px}.apxlogo b{font:400 34px/.86 "Bebas Neue",Sora,sans-serif;letter-spacing:.03em;text-align:left}
+.apxoc{text-decoration:none;color:inherit}.apxoc .bd{background:#fff!important;color:#000!important}.apxoc .th{background:#060608}
 @media(max-width:600px){.apxa{grid-template-columns:1fr auto}.apxa .n{grid-column:1/-1;order:3}.apxhero::after{inset:8px}}
 @media(prefers-reduced-motion:reduce){.apxc .th img{transition:none}}
 /* ===== Categorie: filtri per genere nella Guida TV ===== */
