@@ -1070,7 +1070,7 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
  return out}
 function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])return AUTO_CACHE[k];
  const EPOCH=ch!=="jhtv"?new Date(2026,11,1):new Date(2026,11,7);let start=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(start>EPOCH)start=new Date(EPOCH);
- const Q={},SER={},FN=["ragazzi e giovani","film fantasy","documentari e report","film","nerd","fede"];for(const it of LIB){if(!it.on||!it.vid||!(it.dur>0))continue;if(/^apex frame\b/i.test(it.title)){if(ch==="jhtv")(Q.__apx=Q.__apx||[]).push(it);continue}let f=it.f;if(ch!=="news"&&/news|notizi|telegiornal/i.test(f||""))continue;if(f==="mattina")f="documentari e report";else if(f==="pomeriggio"||f==="prima serata"||f==="seconda serata")f="film";
+ const Q={},SER={},FN=["ragazzi e giovani","film fantasy","documentari e report","film","nerd","fede"];for(const it of LIB){if(!it.on||!it.vid||!(it.dur>0))continue;if(/^apex frame\b/i.test(it.title)&&!/document|report/i.test((it.cats||[]).join(","))){if(ch==="jhtv")(Q.__apx=Q.__apx||[]).push(it);continue}let f=it.f;if(ch!=="news"&&/news|notizi|telegiornal/i.test(f||""))continue;if(f==="mattina")f="documentari e report";else if(f==="pomeriggio"||f==="prima serata"||f==="seconda serata")f="film";
   const qn=it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":(FN.includes(f)?f:"film");it.q=qn;
   const m=it.title.match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?|episodio|puntata)\s*(\d+)/i);
   if(m){const key=qn+"|"+m[1].trim().toLowerCase();if(!SER[key]){SER[key]={id:"s:"+key,eps:[],i:0};(Q[qn]=Q[qn]||[]).push(SER[key])}SER[key].eps.push(Object.assign({},it,{ep:+m[2]}))}
