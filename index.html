@@ -537,6 +537,104 @@ footer b{color:var(--ink)}
 .odhd{display:flex;align-items:center;gap:12px;color:#fff;margin:0 0 10px}.odhd div{flex:1;min-width:0}.odhd b{display:block;font:800 18px Sora,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.odhd small{opacity:.75}
 .odhd button,.odft a{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font:700 14px Inter,sans-serif;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .odft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;color:rgba(255,255,255,.7);font-size:12px;flex-wrap:wrap}
+/* ===== Pagina video On Demand (stile YouTube, identità JH TV) ===== */
+.odm.watch{display:block;overflow-y:auto;overscroll-behavior:contain;background:#0b0b0b;padding:0;-webkit-overflow-scrolling:touch}
+.odm.watch .odbox{width:min(1440px,100%);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:24px;align-items:start;padding:0 20px 40px}
+.odm.watch .wcol{grid-column:1;grid-row:2;min-width:0}
+.odm.watch .odhd{grid-column:1/-1;position:sticky;top:0;z-index:5;margin:0 -20px 14px;padding:max(10px,env(safe-area-inset-top)) 20px 10px;background:rgba(11,11,11,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.08)}
+.odm.watch .odhd b{font-size:15px;color:#ff6600;letter-spacing:.02em}.odm.watch .odhd small{font-size:12px}
+.odm.watch #odadd{display:none}
+.odm.watch .odhb{flex:none!important}
+.wshr[hidden]{display:none}
+.odm.watch .odft{display:none}
+.odm.watch .wrel{grid-column:2;grid-row:2;min-width:0}
+.wpg{color:#f6f1ec;margin-top:6px}
+.wt{font:800 clamp(19px,2.3vw,24px)/1.25 Sora,sans-serif;margin:8px 0 12px;color:#fff;overflow-wrap:anywhere}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
+.wch{display:flex;align-items:center;gap:12px;min-width:0}
+.wav{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 17px Sora,sans-serif;background:#ff6600;box-shadow:0 0 0 2px rgba(255,102,0,.35)}
+.wav.sm{width:36px;height:36px;font-size:15px}
+.wav.jh{background:#0b0b0b url(logo-bug.png) center/70% no-repeat;box-shadow:0 0 0 2px #ff6600}
+.wchn{min-width:0}.wcr{display:block;max-width:100%;background:none;border:0;padding:0;color:#fff;font:800 16px Inter,sans-serif;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcr:hover,.wcr:focus-visible{color:#ff6600}
+.wchn small{display:block;color:#b8ada3;font-size:12.5px}
+.wact{display:flex;gap:8px;flex-wrap:wrap}
+.wbt{min-height:42px;border-radius:999px;border:0;background:rgba(255,255,255,.1);color:#fff;font:700 14px Inter,sans-serif;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,transform .1s}
+.wbt:hover{background:rgba(255,255,255,.18)}.wbt:active{transform:scale(.96)}
+.wbt[aria-pressed=true]{background:#ff6600;color:#0b0b0b}
+.wbt b{font-weight:800}
+.wdesc{margin-top:14px;background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.5}
+.wmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:#fff}.wmeta span{color:#d8cfc6}
+.wcats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+.wcats button{min-height:30px;border-radius:999px;border:1px solid rgba(255,102,0,.5);background:rgba(255,102,0,.12);color:#ffb47f;font:700 12.5px Inter,sans-serif;padding:0 11px;cursor:pointer}
+.wcats button:hover,.wcats button[aria-pressed=true]{background:#ff6600;color:#0b0b0b}
+.wdesc p{margin:6px 0;color:#efe8e1;overflow-wrap:anywhere}
+.wair{color:#ffb47f!important;font-weight:700}
+.wair button{background:none;border:0;color:#ff6600;font:800 14px Inter,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
+.wrights{display:block;color:#8f857c;font-size:11.5px;margin-top:6px}
+.wshr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:12px;border-radius:14px;background:#17130f;border:1px solid rgba(255,102,0,.35)}
+.wshr a,.wshr button{min-height:40px;border-radius:999px;border:0;background:rgba(255,255,255,.1);color:#fff;font:700 13.5px Inter,sans-serif;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.wshr a:hover,.wshr button:hover{background:#ff6600;color:#0b0b0b}
+.wcom{margin-top:22px}
+.wcom h2{font:800 18px Sora,sans-serif;margin:0 0 14px;color:#fff}
+.wcf{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}
+.wcfb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.wcf input,.wcf textarea,.wrf textarea{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.25);color:#fff;font:15px Inter,sans-serif;padding:6px 2px;outline:none;resize:none}
+.wcf input:focus,.wcf textarea:focus,.wrf textarea:focus{border-bottom-color:#ff6600}
+.wcf input::placeholder,.wcf textarea::placeholder,.wrf textarea::placeholder{color:#9d938a}
+.wcf #wcnome{font-size:13px;max-width:280px}
+.wcbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wcbar small{flex:1;min-width:160px;color:#9d938a;font-size:12px}
+.wcbar small.err{color:#ff8a7a}.wcbar small.ok{color:#9be29b}
+.wcno,.wcgo{min-height:38px;border-radius:999px;border:0;font:800 13.5px Inter,sans-serif;padding:0 16px;cursor:pointer}
+.wcno{background:transparent;color:#fff}.wcno:hover{background:rgba(255,255,255,.1)}
+.wcgo{background:#ff6600;color:#0b0b0b}.wcgo:disabled{background:rgba(255,255,255,.12);color:#8f857c;cursor:not-allowed}
+.wcf:not(.open) .wcbar,.wcf:not(.open) #wcnome{display:none}
+.wc{display:flex;gap:12px;margin:0 0 16px}
+.wcb{flex:1;min-width:0}
+.wch3{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px}.wch3 b{color:#fff}.wch3 small{color:#9d938a}
+.wch3 .jhv{color:#0b0b0b;background:#ff6600;border-radius:999px;padding:1px 8px;font:800 11px Inter,sans-serif}
+.wch3 .pend{color:#ffd28a;border:1px solid rgba(255,210,138,.45);border-radius:999px;padding:0 8px;font-size:11px}
+.wcb p{margin:3px 0 4px;color:#efe8e1;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.wcb p .at{color:#ffb47f;font-weight:700}
+.wca{display:flex;gap:4px}
+.wca button{min-height:32px;border-radius:999px;border:0;background:transparent;color:#e8e0d8;font:700 12.5px Inter,sans-serif;padding:0 10px;cursor:pointer}
+.wca button:hover{background:rgba(255,255,255,.1)}
+.wca button.rt{color:#ff8a3d}
+.wrep{margin-top:8px}
+.wrep .wc{margin-bottom:10px}.wrep .wav{width:28px;height:28px;font-size:12px}
+.wc.pin>.wcb>.wch3::before{content:"⭐ In evidenza";color:#ff8a3d;font-weight:800;font-size:11.5px;width:100%}
+.wrf{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.wcempty{color:#9d938a;font-size:14px;padding:6px 0 10px}
+.wrel{color:#f6f1ec}
+.wrelh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px}
+.wrelh h3{font:800 16px Sora,sans-serif;margin:0;color:#fff}
+.wrelh button{min-height:32px;border-radius:999px;border:0;background:rgba(255,255,255,.1);color:#fff;font:700 12.5px Inter,sans-serif;padding:0 12px;cursor:pointer}
+.wri{display:flex;gap:10px;width:100%;background:none;border:0;padding:6px;margin:0 0 4px;border-radius:12px;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.wri:hover,.wri:focus-visible{background:rgba(255,255,255,.07)}
+.wri .th{position:relative;flex:none;width:168px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#222}
+.wri .th img{width:100%;height:100%;object-fit:cover;display:block}
+.wri .th em{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.82);color:#fff;font:700 11.5px Inter,sans-serif;font-style:normal;padding:1px 5px;border-radius:5px}
+.wri .th .pg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.3)}.wri .th .pg i{display:block;height:100%;background:#ff6600}
+.wri .tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.wri .tx b{font:700 14px/1.3 Inter,sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wri .tx small{color:#b8ada3;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wri .tx i{font-style:normal;color:#ff8a3d;font:800 11px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+#odm .odbox:fullscreen{display:flex!important;flex-direction:column}
+.wcol{display:flex;flex-direction:column;min-width:0}
+#odm .odbox:fullscreen .wcol{flex:1;min-height:0}
+#odm .odbox:fullscreen .wpg,#odm .odbox:fullscreen .wrel{display:none!important}
+@media (max-width:1000px){
+ .odm.watch .odbox{grid-template-columns:minmax(0,1fr);padding:0 0 32px}
+ .odm.watch .odhd{margin:0 0 0;padding-left:14px;padding-right:14px}
+ .odm.watch .odv{border-radius:0}
+ .odm.watch .odctl{border-radius:0}
+ .odm.watch .wrel{grid-column:1;grid-row:3;padding:0 14px}
+ .wpg{padding:0 14px}
+ .odm.watch .oeps{padding:0 14px}
+ .wri .th{width:min(42vw,200px)}
+}
+@media (max-width:600px){.wact{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.wact::-webkit-scrollbar{display:none}.wbt{flex:none}.wt{font-size:18px}}
+@media (min-width:1600px){.odm.watch .odbox{grid-template-columns:minmax(0,1fr) 420px}.wt{font-size:26px}}
 </style>
 <style>
 .orig{background:#0b0b0b;color:#f6f1ec;position:relative;overflow:hidden}
@@ -582,6 +680,7 @@ footer b{color:var(--ink)}
 </div></section>
 <div class="odm" id="odm" role="dialog" aria-modal="true" aria-labelledby="odt"><div class="odbox">
   <div class="odhd"><div><b id="odt"></b><small id="ods"></small></div><div class="odhb"><button id="odadd" type="button" aria-pressed="false">＋ La mia lista</button><button id="odx" aria-label="Chiudi">✕ Chiudi</button></div></div>
+  <div class="wcol">
   <div class="odv"><div id="odp"></div></div>
   <div class="odctl" id="odctl" aria-label="Controlli del player JH TV">
     <div class="odtl"><span id="odcur">0:00</span><div class="odtr" id="odtr" role="slider" tabindex="0" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="odbf" id="odbf"></i><i class="odpl" id="odpl"></i><b class="odkn" id="odkn"></b><em class="odtip" id="odtip">0:00</em></div><span id="oddur">0:00</span></div>
@@ -601,6 +700,42 @@ footer b{color:var(--ink)}
   </div>
   <div class="oeps" id="oeps" hidden></div>
   <div class="odft"><span>I diritti di video e film appartengono ai rispettivi canali.</span><a id="odyt" href="#" target="_blank" rel="noopener">Apri su YouTube ↗</a></div>
+  <section class="wpg" id="wpg" hidden aria-label="Dettagli del video">
+    <h1 class="wt" id="wt"></h1>
+    <div class="wrow">
+      <div class="wch"><span class="wav" id="wav" aria-hidden="true"></span><div class="wchn"><button type="button" class="wcr" id="wcr"></button><small id="wcrs"></small></div></div>
+      <div class="wact" role="group" aria-label="Azioni">
+        <button type="button" class="wbt" id="wlike" aria-pressed="false"><span aria-hidden="true">👍</span> <b id="wlk">Mi piace</b></button>
+        <button type="button" class="wbt" id="wshare"><span aria-hidden="true">↗</span> Condividi</button>
+        <button type="button" class="wbt" id="wfav" aria-pressed="false"><span aria-hidden="true" id="wfavi">☆</span> <b id="wfavt">Preferiti</b></button>
+      </div>
+    </div>
+    <div class="wdesc" id="wdesc">
+      <div class="wmeta"><b id="wviews">… visualizzazioni</b><span id="wdate"></span><span id="wdur"></span></div>
+      <div class="wcats" id="wcats"></div>
+      <p id="wsub"></p>
+      <p class="wair" id="wair" hidden></p>
+      <small class="wrights">I diritti del video appartengono al rispettivo canale o casa di produzione. JH TV lo propone dal player ufficiale di YouTube.</small>
+    </div>
+    <div class="wshr" id="wshr" hidden role="dialog" aria-label="Condividi">
+      <a id="wsw" target="_blank" rel="noopener">WhatsApp</a><a id="wst" target="_blank" rel="noopener">Telegram</a><a id="wsf" target="_blank" rel="noopener">Facebook</a><a id="wsx" target="_blank" rel="noopener">X</a><button type="button" id="wscp">📋 Copia link</button>
+    </div>
+    <section class="wcom" aria-labelledby="wch2">
+      <h2 id="wch2"><span id="wcn">0</span> commenti</h2>
+      <form class="wcf" id="wcf" novalidate>
+        <span class="wav sm" id="wcav" aria-hidden="true">?</span>
+        <div class="wcfb">
+          <input id="wcnome" maxlength="30" autocomplete="nickname" placeholder="Il tuo nome o nickname" aria-label="Il tuo nome o nickname">
+          <textarea id="wctx" rows="1" maxlength="500" placeholder="Aggiungi un commento…" aria-label="Scrivi un commento"></textarea>
+          <input id="wchp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+          <div class="wcbar"><small id="wcnote" role="status">Ogni commento viene letto dalla redazione prima di essere pubblicato.</small><button type="button" class="wcno" id="wccan">Annulla</button><button type="submit" class="wcgo" id="wcsend">Commenta</button></div>
+        </div>
+      </form>
+      <div class="wcl" id="wcl"></div>
+    </section>
+  </section>
+  </div>
+  <aside class="wrel" id="wrelbox" hidden aria-label="Contenuti correlati"><div class="wrelh"><h3 id="wrelt">Guarda anche</h3><button type="button" id="wrelx" hidden>Tutti i suggerimenti</button></div><div id="wrel"></div></aside>
 </div></div>
 <section class="band commv2" id="community"><div class="wrap">
   <div class="cmh">
@@ -982,7 +1117,7 @@ function dirOk(d){d=String(d||"").toLowerCase();if(/non autorizzat|bloccat/.test
 const dkey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 const isXmasDay=d=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
 const isEasterDay=d=>{const e=easter(d.getFullYear());const x=(new Date(d.getFullYear(),d.getMonth(),d.getDate())-e)/864e5;return x>=-7&&x<=2};
-function parseLib(rows){return rows.slice(1).map((r,i)=>({id:i,title:String(r[0]||"").trim(),sub:String(r[1]||"").trim(),vid:vidId(r[2]),dur:toSec(r[3]),f:String(r[4]||"").trim().toLowerCase(),tipo:String(r[5]||"Normale").trim().toLowerCase(),gen:String(r[8]||"").trim(),dir:String(r[9]||"").trim(),ev:/^s[iì]$/i.test(String(r[10]||"").trim()),on:!/^no$/i.test(String(r[6]||"").trim())&&dirOk(r[9]),note:String(r[7]||"").trim()})).map(it=>{it.prio=!!(it.ev||it.tipo==="originals"||/anteprima|prima visione|novit[aà]|nuova produzione/i.test(it.note+" "+it.sub));it.cats=catParse(it.gen,it);it.gen=it.cats.join(" · ");return it})
+function parseLib(rows){return rows.slice(1).map((r,i)=>({id:i,title:String(r[0]||"").trim(),sub:String(r[1]||"").trim(),vid:vidId(r[2]),dur:toSec(r[3]),f:String(r[4]||"").trim().toLowerCase(),tipo:String(r[5]||"Normale").trim().toLowerCase(),gen:String(r[8]||"").trim(),dir:String(r[9]||"").trim(),ev:/^s[iì]$/i.test(String(r[10]||"").trim()),on:!/^no$/i.test(String(r[6]||"").trim())&&dirOk(r[9]),note:String(r[7]||"").trim(),cr:String(r[11]||"").trim(),pub:String(r[12]||"").trim()})).map(it=>{it.prio=!!(it.ev||it.tipo==="originals"||/anteprima|prima visione|novit[aà]|nuova produzione/i.test(it.note+" "+it.sub));it.cats=catParse(it.gen,it);it.gen=it.cats.join(" · ");return it})
  .filter(x=>x.title&&x.vid&&x.on).map(x=>Object.assign(x,{dur:x.dur||3600}))}
 async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
  const L=parseLib(parseCSV(t));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};if(AUTO)refreshPal();try{renderOrig();renderApex();renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}catch(e){}}
@@ -1230,8 +1365,9 @@ function renderWall(){const w=document.getElementById("cwall"),f=cFilt;const L=C
  document.getElementById("cmore").hidden=L.length<=cShow}
 async function loadComm(){try{const r=await fetch(COMM_CSV+"&t="+Date.now());if(!r.ok)throw 0;const t=await r.text();if(/^\s*</.test(t))throw 0;
  CPOSTS=parseCSV(t).slice(1).map(x=>{const p={d:cDate(x[0]),nome:String(x[1]||"").trim(),tipo:String(x[2]||"").trim()||"Messaggio",msg:String(x[3]||"").trim(),rep:String(x[4]||"").trim(),pin:/^s[iì]/i.test(String(x[5]||"").trim())};
-   const m=p.msg.match(/^\[Dedica per (.+?) · (.+?)\]\s*/);if(m){p.tipo="Dedica";p.per=m[1];p.prog=m[2];p.msg=p.msg.slice(m[0].length)}return p})
-  .filter(p=>p.nome&&p.msg&&!/^#/.test(p.nome)).sort((a,b)=>(b.pin-a.pin)||((b.d||0)-(a.d||0)));renderWall();commExtras()}
+   const m=p.msg.match(/^\[Dedica per (.+?) · (.+?)\]\s*/);if(m){p.tipo="Dedica";p.per=m[1];p.prog=m[2];p.msg=p.msg.slice(m[0].length)}
+   const vv=p.msg.match(/^\[Video ([\w-]{11})(?: · risposta a (.+?))?\]\s*/);if(vv){p.vid=vv[1];p.par=vv[2]||"";p.msg=p.msg.slice(vv[0].length);p.tipo="Commento a un programma";const vi=(LIB||[]).find(x=>x.vid===p.vid);if(vi)p.prog=String(vi.title).replace(/^🎄\s*/,"")}return p})
+  .filter(p=>p.nome&&p.msg&&!/^#/.test(p.nome)).sort((a,b)=>(b.pin-a.pin)||((b.d||0)-(a.d||0)));renderWall();commExtras();try{if(WP.vid)wpComments()}catch(e){}}
  catch(e){if(!CPOSTS.length)document.getElementById("cwall").innerHTML='<div class="empty glass">I messaggi non si caricano in questo momento. Riprova tra poco.</div>'}}
 document.getElementById("cchips").addEventListener("click",e=>{const b=e.target.closest("[data-cf]");if(!b)return;cFilt=b.dataset.cf;cShow=6;document.querySelectorAll("#cchips [data-cf]").forEach(x=>x.setAttribute("aria-selected",x===b));renderWall()});
 function commExtras(){try{commMine();commFans()}catch(e){}const wk=Date.now()-7*864e5;const sal=CPOSTS.filter(p=>p.tipo==="Saluto in diretta"&&p.d&&p.d>=wk);
@@ -1247,7 +1383,7 @@ document.getElementById("cqbtn").addEventListener("click",()=>{setCtipo("Rispost
 document.querySelector(".ctypes").addEventListener("change",()=>{const v=document.querySelector('input[name=ctipo]:checked').value;const H={"Saluto in diretta":"I saluti approvati passano anche nella striscia sotto la diretta.","Proposta per JH TV":"Un'idea per un programma, una rubrica o un miglioramento del canale.","Commento a un programma":"Scrivi il titolo del programma e cosa ne pensi.","Risposta alla domanda":"Rispondi alla domanda della settimana: le risposte migliori vanno in evidenza."};document.getElementById("chelp").textContent=H[v]||""});
 function setQuestion(q){const box=document.getElementById("cq");q=String(q||"").trim();box.hidden=!q;document.getElementById("cqopt").hidden=!q;document.getElementById("cqchip").hidden=!q;if(q)document.getElementById("cqt").textContent=q}
 function parsePrefill(url,keys){try{const u=new URL(url);const m=u.pathname.match(/\/forms\/d\/e\/([^/]+)/);if(!m)return null;const out={form:m[1]};u.searchParams.forEach((v,k)=>{if(!/^entry\.\d+$/.test(k))return;const V=v.trim().toUpperCase();for(const [field,words] of Object.entries(keys))if(words.some(w=>V===w||V.startsWith(w)))out[field]=k});return out}catch(e){return null}}
-function enableComm(){if(!COMM.form)return;const b=document.getElementById("csend");b.disabled=false;b.textContent="Invia alla redazione"}
+function enableComm(){if(!COMM.form)return;const b=document.getElementById("csend");b.disabled=false;b.textContent="Invia alla redazione";try{wpFormState()}catch(e){}}
 function enableCand(){if(!CAND.form)return;[["jsend","Invia la candidatura"],["psend","Proponi il programma"],["asend","Richiedi informazioni"]].forEach(([id,t])=>{const b=document.getElementById(id);if(b&&b.disabled){b.disabled=false;b.textContent=t}})}
 document.getElementById("cmore").addEventListener("click",()=>{cShow+=6;renderWall()});
 const cmsg=document.getElementById("cmsg");cmsg.addEventListener("input",()=>{document.getElementById("ccnt").textContent=cmsg.value.length+"/500"});
@@ -1404,7 +1540,7 @@ function odOpen(vid,fb){document.getElementById("oeps").hidden=true;const it=(LI
  document.getElementById("odt").textContent=String(it.title).replace(/^🎄\s*(Natale su JH TV · )?/,"");document.getElementById("ods").textContent=it.sub||"";
  document.getElementById("odyt").href="https://www.youtube.com/watch?v="+vid;
  const m=document.getElementById("odm");m.classList.add("on");document.body.style.overflow="hidden";
- const start=(odProg()[vid]||{}).t||0;document.getElementById("odp").outerHTML='<div id="odp"></div>';
+ const start=(odProg()[vid]||{}).t||0;(document.getElementById("odp")?document.getElementById("odp").outerHTML='<div id="odp"></div>':document.querySelector("#odm .odv").innerHTML='<div id="odp"></div>');
  const mk=()=>{odUI.reset();odPl=new YT.Player("odp",{host:"https://www.youtube-nocookie.com",videoId:vid,playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,rel:0,playsinline:1,modestbranding:1,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",start:Math.max(0,start-3)},
   events:{onReady:e=>{odUI.attach(ytAdapter(e.target));try{e.target.playVideo()}catch(err){}},onStateChange:e=>odUI.state(e.data),onError:e=>odUI.error(e.data,vid)}});
   clearInterval(odT);odT=setInterval(()=>{try{if(odPl&&odPl.getCurrentTime){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(vid,t,d)}}catch(err){}},5000)};
@@ -1412,10 +1548,130 @@ function odOpen(vid,fb){document.getElementById("oeps").hidden=true;const it=(LI
  setTimeout(()=>document.getElementById("odx").focus(),300)}
 function odClose(){clearInterval(odT);odUI.detach();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{const v=document.getElementById("odp");if(v&&v.tagName==="VIDEO"){v.pause();v.outerHTML='<div id="odp"></div>'}}catch(e){}try{if(odPl&&odCur){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(odCur.vid,t,d)}odPl&&odPl.destroy()}catch(e){}odPl=null;
  document.getElementById("odm").classList.remove("on");document.body.style.overflow="";renderOD();if(odWasLive){if(mode==="intro"){const v=tv.querySelector("video.intro");if(v)v.play().catch(()=>{})}else goLive()}}
-document.getElementById("odx").addEventListener("click",odClose);
-document.getElementById("odm").addEventListener("click",e=>{if(e.target.id==="odm")odClose()});
+document.getElementById("odx").addEventListener("click",()=>odClose());
+document.getElementById("odm").addEventListener("click",e=>{if(e.target.id==="odm"&&!e.target.classList.contains("watch"))odClose()});
 document.addEventListener("keydown",e=>{if((e.key==="Escape"||e.keyCode===10009||e.keyCode===461)&&document.getElementById("odm").classList.contains("on")){e.preventDefault();odClose()}});
 setInterval(()=>{if(LIB&&!document.getElementById("odlist").querySelector(".odgrid")&&!document.getElementById("odq").value)renderOD()},1500);
+
+/* ===== Pagina dedicata di ogni video On Demand (#guarda/ID): visualizzazioni, Mi piace, commenti, condivisione, preferiti, correlati ===== */
+const WP={vid:"",it:null,pushed:false,viewed:false,want:"",relBy:"",cats:null};
+const WNS="https://abacus.jasoncameron.dev",WNSP="jhtv-eu";
+const wpNum=n=>{try{return new Intl.NumberFormat("it-IT",{notation:n>=10000?"compact":"standard",maximumFractionDigits:1}).format(n)}catch(e){return String(n)}};
+async function wpCount(op,k){try{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),5000);const r=await fetch(WNS+"/"+op+"/"+WNSP+"/"+k,{signal:ac.signal,cache:"no-store"});clearTimeout(t);if(r.status===404)return 0;if(!r.ok)return null;const j=await r.json();return typeof j.value==="number"?j.value:null}catch(e){return null}}
+const wpLS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"")??d}catch(e){return d}};
+const wpSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function wpCreator(it){if(it.cr)return it.cr;const s=String(it.sub||"");const m=s.match(/(?:^|·)\s*(?:dal canale|da)\s+([^·]+?)\s*$/i);if(m)return m[1].replace(/\s*\(@[\w.-]+\)$/,"").trim();
+ if(it.tipo==="originals")return"JH STUDIOS";const c=s.match(/·\s*di e con\s+([^·]+)$/i);if(c)return c[1].trim();return"JH TV"}
+function wpDate(it){const m=String(it.pub||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1],12);const g=String(it.pub||"").match(/Date\((\d+),(\d+),(\d+)/);if(g)return new Date(+g[1],+g[2],+g[3],12);return null}
+function wpAgo(d){const days=Math.floor((Date.now()-d)/864e5);if(days<1)return"oggi";if(days<2)return"ieri";if(days<7)return days+" giorni fa";if(days<30){const w=Math.floor(days/7);return w===1?"1 settimana fa":w+" settimane fa"}if(days<365){const m=Math.floor(days/30);return m===1?"1 mese fa":m+" mesi fa"}const y=Math.floor(days/365);return y===1?"1 anno fa":y+" anni fa"}
+const wpCats=it=>(it.cats&&it.cats.length?it.cats:[]).filter(Boolean);
+function wpNextAir(vid){const now=Date.now();for(let dd=0;dd<7;dd++){let L=[];try{L=buildToday(dd?epgDay(dd):null,"jhtv")}catch(e){}const d0=epgDay(dd);d0.setHours(0,0,0,0);
+  for(const p of L){if(p[3]===vid&&p[5]>=0){const at=d0.getTime()+p[5]*60000;if(at+((p[6]||600)*1000)>now)return{at,live:at<=now,dd}}}}return null}
+function wpRelated(it){const cr=wpCreator(it).toLowerCase(),c0=wpCats(it),p=odProg();const xmas=isXmasDay(new Date());
+ const pool=(LIB||[]).filter(x=>x.on&&x.vid&&x.vid!==it.vid&&!(odCatOf(x)==="natale"&&!xmas));
+ if(WP.relBy==="creator")return pool.filter(x=>wpCreator(x).toLowerCase()===cr);
+ if(WP.relBy)return pool.filter(x=>wpCats(x).includes(WP.relBy));
+ const h=s=>{let n=0;for(const ch of s+it.vid)n=(n*31+ch.charCodeAt(0))%997;return n/997};
+ return pool.map(x=>{const cx=wpCats(x);let sc=cx.filter(c=>c0.includes(c)).length*3+(cx[0]&&cx[0]===c0[0]?2:0)+(wpCreator(x).toLowerCase()===cr&&cr!=="jh tv"?4:0)+(x.f===it.f?1:0)+(x.tipo==="originals"?.8:0)+h(x.vid)*1.5;if(p[x.vid])sc-=1.5;return[sc,x]})
+  .sort((a,b)=>b[0]-a[0]).slice(0,14).map(a=>a[1])}
+function wpRenderRel(){const it=WP.it;if(!it)return;const L=wpRelated(it),p=odProg();
+ document.getElementById("wrelt").textContent=WP.relBy==="creator"?"Altri video di "+wpCreator(it):WP.relBy?"Categoria: "+WP.relBy:"Guarda anche";document.getElementById("wrelx").hidden=!WP.relBy;
+ document.querySelectorAll("#wcats [data-wcat]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wcat===WP.relBy));
+ document.getElementById("wrel").innerHTML=L.length?L.map(x=>{const pr=p[x.vid];const pct=pr&&pr.d?Math.min(100,pr.t/pr.d*100):0;const c=wpCats(x)[0]||odLabel(odCatOf(x));
+  return`<button type="button" class="wri" data-wgo="${esc(x.vid)}"><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt=""><em>${esc(odFmt(x.dur))}</em>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</span><span class="tx"><b>${esc(String(x.title).replace(/^🎄\s*/,""))}</b><small>${esc(wpCreator(x))}</small><i>${esc(x.tipo==="originals"?"JH Originals":c)}</i></span></button>`}).join(""):'<p class="wcempty">Nessun altro contenuto, per ora.</p>'}
+async function wpStats(){const v=WP.vid;const [vw,lk,ul]=await Promise.all([wpCount("get","v-"+v),wpCount("get","l-"+v),wpCount("get","u-"+v)]);if(v!==WP.vid)return;
+ WP.views=vw;WP.likes=lk==null?null:Math.max(0,lk-(ul||0));wpPaintStats()}
+function wpPaintStats(){const liked=wpLS("jh_likes",[]).includes(WP.vid);const b=document.getElementById("wlike");b.setAttribute("aria-pressed",liked);b.setAttribute("aria-label",(liked?"Ti piace":"Mi piace")+(WP.likes!=null?" · "+WP.likes:""));
+ document.getElementById("wlk").textContent=WP.likes?wpNum(WP.likes):"Mi piace";
+ document.getElementById("wviews").textContent=WP.views==null?"Visualizzazioni non disponibili":wpNum(WP.views)+(WP.views===1?" visualizzazione":" visualizzazioni")}
+function wpFavPaint(){const on=myList().includes(WP.vid);const b=document.getElementById("wfav");b.setAttribute("aria-pressed",on);document.getElementById("wfavi").textContent=on?"★":"☆";document.getElementById("wfavt").textContent=on?"Nei preferiti":"Preferiti"}
+function wpAir(){const box=document.getElementById("wair");let a=null;try{a=wpNextAir(WP.vid)}catch(e){}if(!a){box.hidden=true;return}box.hidden=false;const d=new Date(a.at);
+ box.innerHTML=a.live?'📺 In onda adesso su JH TV · <button type="button" data-wlive="1">Guarda la diretta</button>':"📺 Prossimo passaggio in TV: "+(a.dd===0?"oggi":a.dd===1?"domani":GGL[d.getDay()].toLowerCase()+" "+d.getDate())+" alle "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function wpRender(){const it=WP.it;if(!it)return;const cr=wpCreator(it),n=(LIB||[]).filter(x=>x.on&&wpCreator(x)===cr).length;
+ document.getElementById("odt").textContent="JH TV · On Demand";document.getElementById("ods").textContent=it.tipo==="originals"?"JH Originals":(wpCats(it)[0]||odLabel(odCatOf(it)));
+ document.getElementById("wt").textContent=String(it.title).replace(/^🎄\s*(Natale su JH TV · )?/,"");
+ const av=document.getElementById("wav");if(/^jh /i.test(cr)){av.className="wav jh";av.textContent=""}else{av.className="wav";av.style.background=avCol(cr);av.textContent=((cr.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase()}
+ document.getElementById("wcr").textContent=cr;document.getElementById("wcr").title="Altri video di "+cr;
+ document.getElementById("wcrs").textContent=(/^jh /i.test(cr)?(it.tipo==="originals"?"Produzione JH STUDIOS":"Selezione JH TV"):it.tipo==="originals"?"JH Originals · creator indipendente":"Creator / casa di produzione")+" · "+n+(n===1?" video":" video")+" su JH TV";
+ const d=wpDate(it);document.getElementById("wdate").textContent=d?"Pubblicato "+wpAgo(d)+" · "+d.getDate()+" "+MM[d.getMonth()]+" "+d.getFullYear():"Nel catalogo On Demand";
+ document.getElementById("wdur").textContent="⏱ "+odFmt(it.dur);
+ const cs=wpCats(it);document.getElementById("wcats").innerHTML=(it.tipo==="originals"?'<button type="button" data-wcat="" aria-pressed="false" data-orig="1">JH Originals</button>':"")+cs.map(c=>`<button type="button" data-wcat="${esc(c)}" aria-pressed="false">${esc((typeof CATIC!=="undefined"&&CATIC[c]?CATIC[c]+" ":"")+c)}</button>`).join("");
+ document.getElementById("wsub").textContent=it.sub||"";
+ WP.views=WP.likes=undefined;document.getElementById("wviews").textContent="… visualizzazioni";document.getElementById("wlk").textContent="Mi piace";
+ document.getElementById("wshr").hidden=true;wpFavPaint();wpAir();wpRenderRel();wpComments();wpStats();
+ document.title=document.getElementById("wt").textContent+" · JH TV On Demand"}
+const wpUrl=v=>{const u=new URL(location.href);u.search=CH==="jhtv"?"":u.search;u.hash="#guarda/"+v;return u.href};
+function wpEnter(vid,pushed){const m=document.getElementById("odm");if(!m.classList.contains("on")||!odCur||odCur.vid!==vid)return false;
+ WP.vid=vid;WP.it=odCur;WP.viewed=false;WP.relBy="";m.classList.add("watch");m.scrollTop=0;
+ document.getElementById("wpg").hidden=false;document.getElementById("wrelbox").hidden=false;
+ const h="#guarda/"+vid;if(location.hash!==h){if(/^#guarda\//.test(location.hash))history.replaceState(null,"",h);else{history.pushState(null,"",h);WP.pushed=true}}
+ wpRender();return true}
+const _odOpenBase=odOpen,_odCloseBase=odClose;
+odOpen=function(vid,fb){_odOpenBase(vid,fb);const it=(LIB||[]).find(x=>x.vid===vid);if(it)wpEnter(vid);else{document.getElementById("odm").classList.remove("watch");document.getElementById("wpg").hidden=true;document.getElementById("wrelbox").hidden=true}};
+odClose=function(keep){const was=document.getElementById("odm").classList.contains("watch");_odCloseBase();const m=document.getElementById("odm");m.classList.remove("watch");document.getElementById("wpg").hidden=true;document.getElementById("wrelbox").hidden=true;
+ WP.vid="";WP.it=null;if(keep||!was)return;
+ if(/^#guarda\//.test(location.hash)){if(WP.pushed){WP.pushed=false;history.back()}else{history.replaceState(null,"","#ondemand");try{route()}catch(e){}}}};
+function wpGo(vid){odClose(1);setTimeout(()=>{const S=typeof SERIES!=="undefined"&&Object.keys(SERIES).find(k=>SERIES[k].eps.some(e=>e.vid===vid));if(S)odOpenSeries(S,vid);else odOpen(vid)},60)}
+function wpWant(vid){WP.want=vid;const go=()=>{if(WP.want!==vid)return;if(!LIB){setTimeout(go,400);return}WP.want="";if(WP.vid===vid)return;if(!LIB.some(x=>x.vid===vid)){toast("Questo video non è più nel catalogo");history.replaceState(null,"","#ondemand");return}
+  const pushedBefore=WP.pushed;if(document.getElementById("odm").classList.contains("on"))odClose(1);setTimeout(()=>{odOpen(vid);WP.pushed=pushedBefore},60)};go()}
+window.addEventListener("hashchange",()=>{if(/^#guarda\//.test(location.hash))return;
+ if(document.getElementById("odm").classList.contains("watch")){WP.pushed=false;odClose(1)}});
+/* visualizzazione: conta una volta ogni 12 ore per dispositivo, dopo 10 secondi di visione */
+setInterval(()=>{if(!WP.vid||WP.viewed||!odPl||!odPl.getCurrentTime)return;let t=0;try{t=odPl.getCurrentTime();if(odPl.getPlayerState()!==1)return}catch(e){return}if(t<10&&!(odProg()[WP.vid]))return;
+ WP.viewed=true;const seen=wpLS("jh_views",{}),v=WP.vid;if(seen[v]&&Date.now()-seen[v]<12*36e5)return;seen[v]=Date.now();
+ for(const k in seen)if(Date.now()-seen[k]>7*864e5)delete seen[k];wpSet("jh_views",seen);
+ wpCount("hit","v-"+v).then(n=>{if(n!=null&&WP.vid===v){WP.views=n;wpPaintStats()}})},2000);
+/* azioni */
+document.getElementById("wlike").addEventListener("click",async()=>{const v=WP.vid;if(!v)return;const L=wpLS("jh_likes",[]);const on=L.includes(v);
+ if(on)L.splice(L.indexOf(v),1);else L.unshift(v);wpSet("jh_likes",L.slice(0,300));if(WP.likes!=null)WP.likes=Math.max(0,WP.likes+(on?-1:1));wpPaintStats();
+ if(!on)try{toast("Ti piace questo video")}catch(e){}
+ const r=await wpCount("hit",(on?"u-":"l-")+v);if(r==null&&WP.vid===v){try{toast("Il Mi piace verrà salvato appena torna la connessione")}catch(e){}}});
+document.getElementById("wfav").addEventListener("click",()=>{if(!WP.vid)return;const added=myToggle(WP.vid);wpFavPaint();try{toast(added?"Aggiunto ai preferiti · lo trovi in «La mia lista»":"Tolto dai preferiti")}catch(e){}});
+document.getElementById("wshare").addEventListener("click",async()=>{if(!WP.it)return;const u=wpUrl(WP.vid),t=document.getElementById("wt").textContent,txt="Guarda «"+t+"» su JH TV On Demand";
+ if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title:t,text:txt,url:u});return}catch(e){if(e&&e.name==="AbortError")return}}
+ const s=document.getElementById("wshr");s.hidden=!s.hidden;const E=encodeURIComponent;
+ document.getElementById("wsw").href="https://wa.me/?text="+E(txt+"\n"+u);document.getElementById("wst").href="https://t.me/share/url?url="+E(u)+"&text="+E(txt);
+ document.getElementById("wsf").href="https://www.facebook.com/sharer/sharer.php?u="+E(u);document.getElementById("wsx").href="https://x.com/intent/post?text="+E(txt)+"&url="+E(u)});
+document.getElementById("wscp").addEventListener("click",()=>{const u=wpUrl(WP.vid);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copiato")).catch(()=>{prompt("Copia il link:",u)})});
+document.getElementById("wcr").addEventListener("click",()=>{WP.relBy=WP.relBy==="creator"?"":"creator";wpRenderRel();if(matchMedia("(max-width:1000px)").matches)document.getElementById("wrelbox").scrollIntoView({behavior:"smooth",block:"start"})});
+document.getElementById("wcats").addEventListener("click",e=>{const b=e.target.closest("[data-wcat]");if(!b)return;if(b.dataset.orig){odClose();setTimeout(()=>{location.hash="#originals"},80);return}WP.relBy=WP.relBy===b.dataset.wcat?"":b.dataset.wcat;wpRenderRel();if(matchMedia("(max-width:1000px)").matches)document.getElementById("wrelbox").scrollIntoView({behavior:"smooth",block:"start"})});
+document.getElementById("wrelx").addEventListener("click",()=>{WP.relBy="";wpRenderRel()});
+document.getElementById("wrel").addEventListener("click",e=>{const b=e.target.closest("[data-wgo]");if(b)wpGo(b.dataset.wgo)});
+document.getElementById("wair").addEventListener("click",e=>{if(e.target.closest("[data-wlive]")){odClose();setTimeout(()=>{try{toLive()}catch(err){}},120)}});
+/* commenti: passano dal modulo della Community e la redazione li approva (scheda Community, con il codice [Video …] all'inizio) */
+function wpMine(){return wpLS("jh_wc_my",[]).filter(m=>m.vid===WP.vid)}
+function wpComments(){const v=WP.vid;if(!v)return;const P=(typeof CPOSTS!=="undefined"?CPOSTS:[]).filter(p=>p.vid===v);
+ const top=P.filter(p=>!p.par).sort((a,b)=>(b.pin-a.pin)||((b.d||0)-(a.d||0))),reps=P.filter(p=>p.par);
+ const kids=new Map();top.forEach(t=>kids.set(t,[]));const orphan=[];
+ reps.forEach(r=>{const cands=top.filter(t=>cnorm(t.nome)===cnorm(r.par)&&(!t.d||!r.d||t.d<=r.d));const t=cands.sort((a,b)=>(b.d||0)-(a.d||0))[0];if(t)kids.get(t).push(r);else orphan.push(r)});
+ const mine=wpMine().filter(m=>!P.some(p=>cnorm(p.nome)===cnorm(m.nome)&&cnorm(p.msg).slice(0,40)===cnorm(m.msg).slice(0,40)));
+ const one=(p,isRep,pend)=>`<div class="wc${p.pin&&!isRep?" pin":""}"><span class="wav${isRep?"":" sm"}" style="background:${avCol(p.nome)}" aria-hidden="true">${esc((p.nome[0]||"?").toUpperCase())}</span><div class="wcb"><div class="wch3"><b>@${esc(p.nome)}</b><small>${esc(pend?"adesso":cWhen(p.d))}</small>${pend?'<span class="pend">In attesa di approvazione · lo vedi solo tu</span>':""}</div><p>${p.par?`<span class="at">@${esc(p.par)}</span> `:""}${esc(p.msg)}</p>${pend?"":`<div class="wca"><button type="button" data-wrep="${esc(p.nome)}">Rispondi</button></div>`}<div class="wrep">${isRep?"":(kids.get(p)||[]).sort((a,b)=>(a.d||0)-(b.d||0)).map(r=>one(r,1)).join("")+(p.rep?`<div class="wc"><span class="wav jh" aria-hidden="true"></span><div class="wcb"><div class="wch3"><b>JH TV</b><span class="jhv">✓ Redazione</span></div><p><span class="at">@${esc(p.nome)}</span> ${esc(p.rep)}</p></div></div>`:"")+mine.filter(m=>m.par&&cnorm(m.par)===cnorm(p.nome)).map(m=>one({nome:m.nome,msg:m.msg,par:m.par},1,1)).join("")}</div></div></div>`;
+ const pendTop=mine.filter(m=>!m.par||!top.some(t=>cnorm(t.nome)===cnorm(m.par)));
+ const html=pendTop.map(m=>one({nome:m.nome,msg:m.msg,par:m.par},0,1)).join("")+top.map(t=>one(t,0)).join("")+orphan.map(r=>one(r,0)).join("");
+ const n=P.length+P.filter(p=>p.rep).length;document.getElementById("wcn").textContent=n;document.getElementById("wch2").lastChild.textContent=n===1?" commento":" commenti";
+ document.getElementById("wcl").innerHTML=html||'<p class="wcempty">Ancora nessun commento. Scrivi tu il primo e fai sapere a creator e spettatori cosa ne pensi!</p>';wpFormState()}
+function wpFormState(){const b=document.getElementById("wcsend");if(!b)return;const ok=!!(typeof COMM!=="undefined"&&COMM.form);b.disabled=!ok;b.textContent=ok?"Commenta":"Commenti in arrivo a breve";document.querySelectorAll(".wrf .wcgo").forEach(x=>{x.disabled=!ok})}
+function wpCheck(nome,msg){if(nome.length<2)return"Scrivi un nome o un nickname (almeno 2 lettere).";if(msg.length<2)return"Il commento è vuoto.";if(BAD.test(nome+" "+msg))return"Il commento contiene parole non ammesse dal regolamento.";
+ if(LINKY.test(msg)||LINKY.test(nome))return"Niente link o indirizzi email nei commenti, per favore.";if(PHONE.test(msg))return"Sembra che ci sia un numero di telefono: toglilo per la tua privacy.";
+ const last=+(wpLS("jh_wc_last",0))||0;if(Date.now()-last<45000)return"Hai appena commentato: aspetta qualche secondo prima del prossimo.";return""}
+async function wpPost(msg,par,note){const nome=document.getElementById("wcnome").value.trim();const err=wpCheck(nome,msg);const say=(t,c)=>{note.textContent=t;note.className=c||""};
+ if(err){say(err,"err");if(/nome/.test(err)){document.getElementById("wcf").classList.add("open");document.getElementById("wcnome").focus()}return false}
+ if(!COMM.form){say("I commenti si attivano a breve: torna a trovarci!","err");return false}
+ const v=WP.vid,body="[Video "+v+(par?" · risposta a "+par:"")+"] "+msg;const fd=new URLSearchParams();fd.append(COMM.nome,nome);fd.append(COMM.tipo,"Commento a un programma");fd.append(COMM.msg,body);if(COMM.ok)fd.append(COMM.ok,"Accetto");
+ try{await fetch("https://docs.google.com/forms/d/e/"+COMM.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd})}catch(e){say("Invio non riuscito: controlla la connessione e riprova.","err");return false}
+ wpSet("jh_wc_last",Date.now());try{localStorage.setItem("jh_comm_nick",nome)}catch(e){}const my=wpLS("jh_wc_my",[]);my.unshift({vid:v,nome,msg,par:par||"",at:Date.now()});wpSet("jh_wc_my",my.slice(0,40));
+ say("Grazie! Il commento è arrivato alla redazione: comparirà dopo l'approvazione.","ok");wpComments();return true}
+(()=>{const f=document.getElementById("wcf"),tx=document.getElementById("wctx"),nm=document.getElementById("wcnome");
+ const grow=el=>{el.style.height="auto";el.style.height=Math.min(220,el.scrollHeight)+"px"};
+ tx.addEventListener("focus",()=>{f.classList.add("open");try{const k=localStorage.getItem("jh_comm_nick");if(k&&!nm.value)nm.value=k}catch(e){}});tx.addEventListener("input",()=>grow(tx));
+ nm.addEventListener("input",()=>{const a=document.getElementById("wcav");const n=nm.value.trim();a.textContent=(n[0]||"?").toUpperCase();a.style.background=n?avCol(n):""});
+ document.getElementById("wccan").addEventListener("click",()=>{tx.value="";grow(tx);f.classList.remove("open");document.getElementById("wcnote").className=""});
+ f.addEventListener("submit",async e=>{e.preventDefault();if(document.getElementById("wchp").value)return;const b=document.getElementById("wcsend");b.disabled=true;const ok=await wpPost(tx.value.trim(),"",document.getElementById("wcnote"));b.disabled=false;wpFormState();if(ok){tx.value="";grow(tx)}});
+ document.getElementById("wcl").addEventListener("click",e=>{const r=e.target.closest("[data-wrep]");if(r){const host=r.closest(".wcb");let box=host.querySelector(":scope>.wrf");if(box){box.remove();return}
+   document.querySelectorAll("#wcl .wrf").forEach(x=>x.remove());host.querySelector(".wca").insertAdjacentHTML("afterend",`<div class="wrf"><textarea rows="1" maxlength="500" aria-label="Rispondi a ${esc(r.dataset.wrep)}" placeholder="Rispondi a @${esc(r.dataset.wrep)}…"></textarea><div class="wcbar"><small role="status"></small><button type="button" class="wcno" data-wrx="1">Annulla</button><button type="button" class="wcgo" data-wrs="${esc(r.dataset.wrep)}">Rispondi</button></div></div>`);
+   const t=host.querySelector(".wrf textarea");t.addEventListener("input",()=>grow(t));t.focus();if(!nm.value.trim()){f.classList.add("open");try{const k=localStorage.getItem("jh_comm_nick");if(k)nm.value=k}catch(err){}}wpFormState();return}
+  if(e.target.closest("[data-wrx]")){e.target.closest(".wrf").remove();return}
+  const s=e.target.closest("[data-wrs]");if(s){const box=s.closest(".wrf");s.disabled=true;wpPost(box.querySelector("textarea").value.trim(),s.dataset.wrs,box.querySelector("small")).then(ok=>{s.disabled=false;if(ok)setTimeout(()=>box.remove(),1800)})}})})();
 
 
 // --- Film e serie: catalogo per genere ---
@@ -1436,7 +1692,7 @@ document.getElementById("odfsv").addEventListener("click",e=>{const s=e.target.c
 function odOpenSeries(k,vid){const S=SERIES[k];if(!S)return;const p=odProg();
  const ep=vid?S.eps.find(e=>e.vid===vid):(S.eps.find(e=>p[e.vid])||S.eps[0]);odOpen(ep.vid);
  const box=document.getElementById("oeps");box.hidden=false;box.innerHTML=S.eps.map(e=>`<button class="${e.vid===ep.vid?"on":""}" data-sep="${esc(e.vid)}" data-sk="${esc(k)}">Ep. ${e.ep}${p[e.vid]?" ·  in corso":""}</button>`).join("")}
-document.getElementById("oeps").addEventListener("click",e=>{const b=e.target.closest("[data-sep]");if(b){odClose();setTimeout(()=>odOpenSeries(b.dataset.sk,b.dataset.sep),50)}});
+document.getElementById("oeps").addEventListener("click",e=>{const b=e.target.closest("[data-sep]");if(b){odClose(1);setTimeout(()=>odOpenSeries(b.dataset.sk,b.dataset.sep),50)}});
 /* ===== APEX FRAME: pagina dedicata negli Originals e corto della sera nel palinsesto ===== */
 const APXMARK='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14V4h10M34 4h10v10M44 34v10H34M14 44H4V34" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 12 37 36H11z" fill="#d7ff3a"/></svg>';
 const apxItems=()=>(LIB||[]).filter(it=>it.on&&it.vid&&/^apex frame\b/i.test(it.title));
@@ -2084,7 +2340,7 @@ setInterval(()=>{if(mode!=="prog"||!tv.classList.contains("yt"))return;const d=n
 const PAGES={top:{t:"Diretta",els:[".herov2","#home"]},jhtv:{t:"Guida TV",els:["#jhtv"]},ondemand:{t:"On Demand",els:["#ondemand"]},originals:{t:"JH Originals",els:["#originals"]},apexframe:{t:"APEX FRAME · JH Originals",els:["#apexframe"]},community:{t:"Community",els:["#community"]},proponi:{t:"Proponi il tuo programma",els:["#proponi"]},chisiamo:{t:"Chi siamo",els:["#chisiamo"]},lavora:{t:"Lavora con noi",els:["#lavora"]},pubblicita:{t:"Pubblicità",els:["#pubblicita"]},legale:{t:"Note legali e diritti",els:["#legale"]}};
 const PALIAS={film:"ondemand",replay:"ondemand",tv:"top",home:"top","":"top"};let curPage="";
 function toLive(){if(curPage!=="top")location.hash="#top";setTimeout(()=>{try{box.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}},80)}
-function route(){const h=decodeURIComponent((location.hash||"#top").slice(1));if(h==="messaggio")return;const pg=PAGES[h]?h:(PALIAS[h]!=null?PALIAS[h]:"top");
+function route(){const h=decodeURIComponent((location.hash||"#top").slice(1));if(h==="messaggio")return;const gm=h.match(/^guarda\/([\w-]{11})/);if(gm)setTimeout(()=>wpWant(gm[1]),0);const pg=gm?"ondemand":PAGES[h]?h:(PALIAS[h]!=null?PALIAS[h]:"top");
  const changed=pg!==curPage;curPage=pg;document.body.dataset.page=pg;
  for(const k in PAGES)PAGES[k].els.forEach(sel=>{const el=document.querySelector(sel);if(el)el.classList.toggle("pgoff",k!==pg)});
  document.querySelectorAll("header#top .menu > a").forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+pg));
