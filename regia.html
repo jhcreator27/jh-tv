@@ -35,7 +35,7 @@ h2{font:800 22px Sora,sans-serif;margin:8px 0 12px}h3{font:800 16px Sora,sans-se
 /* multiview */
 .mon{display:grid;gap:12px}
 .mhead{display:flex;align-items:center;gap:10px}.mhead b{font:800 16px Sora,sans-serif}.mhead .ch{padding:3px 8px;border-radius:6px;font:900 10px Sora,sans-serif;letter-spacing:.12em;background:var(--or);color:#0b0b0b}
-.mhead .ch.az{background:var(--red);color:#fff}.mhead a{margin-left:auto;font-weight:700;font-size:13px;text-decoration:none}
+.mhead .ch.az{background:var(--red);color:#fff}.mhead .ch.av{background:#178a4b;color:#fff}.mhead a{margin-left:auto;font-weight:700;font-size:13px;text-decoration:none}
 .screen{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:3px solid var(--red);box-shadow:0 0 0 1px rgba(217,4,41,.4),0 18px 40px -20px rgba(217,4,41,.6)}
 .screen img{width:100%;height:100%;object-fit:cover;display:block}.screen img.lg{object-fit:contain;padding:22%;opacity:.5}
 .screen .pgm{position:absolute;left:10px;top:10px;background:var(--red);color:#fff;font:900 11px Sora,sans-serif;letter-spacing:.12em;padding:4px 8px;border-radius:5px}
@@ -140,7 +140,7 @@ button.pri,.btn.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{
     <div class="grid4" id="libkpi"></div>
     <div class="grid2" style="margin-top:14px">
       <div class="card"><h3>Programmi per fascia (attivi, con link)</h3><div class="bars" id="fasce"></div></div>
-      <div class="card"><h3>Diritti</h3><div class="bars" id="diritti"></div><h3 style="margin-top:16px">JH Azione</h3><div class="bars" id="azione"></div></div>
+      <div class="card"><h3>Diritti</h3><div class="bars" id="diritti"></div><h3 style="margin-top:16px">JH Azione</h3><div class="bars" id="azione"></div><h3 style="margin-top:16px">JH Avventura</h3><div class="bars" id="avventura"></div></div>
     </div>
     <h2 style="margin-top:22px">Da sistemare nella Libreria</h2>
     <div class="f"><label><input type="checkbox" id="onlylink" > Solo link mancanti</label></div>
@@ -177,7 +177,7 @@ button.pri,.btn.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{
     <h2>Collegamenti rapidi</h2>
     <div class="links">
       <a class="lk" href="./" target="_blank"><i>📺</i><span><b>JH TV</b><small>Il sito in diretta</small></span></a>
-      <a class="lk" href="./?ch=azione" target="_blank"><i>⚡</i><span><b>JH Azione</b><small>Il secondo canale</small></span></a>
+      <a class="lk" href="./?ch=azione" target="_blank"><i>⚡</i><span><b>JH Azione</b><small>Il secondo canale</small></span></a><a class="lk" href="./?ch=avventura" target="_blank"><i>🧭</i><span><b>JH Avventura</b><small>Il quarto canale</small></span></a>
       <a class="lk" data-gid="5" target="_blank"><i>📚</i><span><b>Libreria</b><small>Programmi, durate, fasce, diritti</small></span></a>
       <a class="lk" data-gid="0" target="_blank"><i>🗓️</i><span><b>Palinsesto</b><small>Serate speciali con data</small></span></a>
       <a class="lk" data-gid="2" target="_blank"><i>🔴</i><span><b>Breaking News</b><small>Notizia in sovrimpressione sul sito</small></span></a>
@@ -218,22 +218,22 @@ document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.cl
 if(location.hash){const b=document.querySelector('.tabs [data-p="'+location.hash.slice(1)+'"]');b&&b.click()}
 
 /* ===== collegamento al motore del palinsesto (stesso codice del sito) ===== */
-let R=null,ROWS=[];const CHN={jhtv:"JH TV",azione:"JH Azione"};
+let R=null,ROWS=[];const CHN={jhtv:"JH TV",azione:"JH Azione",avventura:"JH Avventura"};const CHT={jhtv:["","JH TV","./"],azione:["az","AZIONE","./?ch=azione"],avventura:["av","AVVENTURA","./?ch=avventura"]};
 function ends(L){return L.map((p,j)=>{const nx=j+1<L.length?L[j+1][5]:null;let e=p[6]?p[5]+p[6]/60:(nx!=null?nx:p[5]+90);if(nx!=null)e=Math.min(e,nx);if(nx==null&&!p[6])e=Math.max(e,1440);return e})}
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()+n.getSeconds()/60};
 function libByVid(){const m={};(R.lib()||[]).forEach(it=>{if(it.vid)m[it.vid]=it});return m}
 function waitEngine(){return new Promise(res=>{let n=0;const iv=setInterval(()=>{n++;try{const w=$("eng").contentWindow;const r=w&&w.__regia;if(r&&r.lib()&&r.lib().length&&(r.auto()||n>16)){clearInterval(iv);res(r)}}catch(e){}if(n>80){clearInterval(iv);res(null)}},500)})}
 
 function renderAir(){const box=$("multi");const nm=nowMin();const LB=libByVid();let html="";const evs=[];
- for(const ch of ["jhtv","azione"]){let L=[];try{L=R.build(null,ch)}catch(e){}if(!L.length)continue;const E=ends(L);let i=-1;L.forEach((p,j)=>{if(p[5]<=nm&&E[j]>nm)i=j});
+ for(const ch of ["jhtv","azione","avventura"]){let L=[];try{L=R.build(null,ch)}catch(e){}if(!L.length)continue;const E=ends(L);let i=-1;L.forEach((p,j)=>{if(p[5]<=nm&&E[j]>nm)i=j});
   const cur=i>=0?L[i]:null,gap=!cur||!cur[3];const nx=L.slice(i+1).slice(0,3);
   const rem=cur?(E[i]-nm)*60:0,pct=cur?Math.min(100,(nm-cur[5])/(E[i]-cur[5])*100):0;
   const vm=cur&&LB[cur[3]]&&LB[cur[3]].tipo==="adulti";
-  html+=`<div class="card mon"><div class="mhead"><span class="ch ${ch==="azione"?"az":""}">${ch==="azione"?"AZIONE":"JH TV"}</span><b>${CHN[ch]}</b><a href="${ch==="azione"?"./?ch=azione":"./"}" target="_blank">Apri ↗</a></div>
+  html+=`<div class="card mon"><div class="mhead"><span class="ch ${CHT[ch][0]}">${CHT[ch][1]}</span><b>${CHN[ch]}</b><a href="${CHT[ch][2]}" target="_blank">Apri ↗</a></div>
    <div class="screen ${gap?"gap":""}">${cur?thumb(cur[3]):thumb("")}<span class="pgm">${gap?"RIEMPITIVO":"PGM · IN ONDA"}</span>${cur?`<span class="cd">−${mmss(rem)}</span>`:""}
     <div class="lt"><small>${cur?esc(cur[0])+" – "+hhmm(E[i]):""}${vm?' · VM 14':""}${cur&&cur[7]?' · DIRETTA':""}</small><b>${esc(cur?cur[1]:"Nessun programma")}</b><span>${esc(cur?cur[2]||"":"")}</span></div><div class="pb"><i style="width:${pct.toFixed(1)}%"></i></div></div>
    <div class="pvw">${nx.map((p,k)=>`<div class="pv">${k===0?'<span class="tag">PVW · A SEGUIRE</span>':""}${thumb(p[3])}<div class="t"><small>${esc(p[0])}</small><b>${esc(p[1])}</b></div></div>`).join("")}</div></div>`;
-  const prime=L.find(p=>p[5]>=(ch==="azione"?1260:1200)&&p[3]);if(prime&&prime[5]>nm)evs.push({w:CHN[ch]+" · Prima serata",t:prime[0],title:prime[1],at:prime[5]});
+  const prime=L.find(p=>p[5]>=(ch!=="jhtv"?1260:1200)&&p[3]);if(prime&&prime[5]>nm)evs.push({w:CHN[ch]+" · Prima serata",t:prime[0],title:prime[1],at:prime[5]});
   const ss=L.find(p=>/Seconda serata/.test(p[2]||""));if(ss&&ss[5]>nm)evs.push({w:CHN[ch]+" · Seconda serata",t:ss[0],title:ss[1],at:ss[5]});
   const ang=L.find(p=>p[7]);if(ang&&E[L.indexOf(ang)]>nm)evs.push({w:"JH TV · Diretta",t:ang[0],title:ang[1],at:ang[5]});
   if(i>=0&&L[i+1])evs.push({w:CHN[ch]+" · Prossimo cambio",t:L[i+1][0],title:L[i+1][1],at:L[i+1][5]})}
@@ -244,14 +244,14 @@ setInterval(tickEv,1000);
 
 function renderPal(){const LB=libByVid();let rows="",warns=[];const today=new Date();
  for(let k=0;k<7;k++){const d=new Date(today);d.setDate(d.getDate()+k);d.setHours(12,0,0,0);const lab=k===0?"Oggi":k===1?"Domani":GG[d.getDay()][0].toUpperCase()+GG[d.getDay()].slice(1,3)+" "+d.getDate();
-  const cells=["jhtv","azione"].map(ch=>{let L=[];try{L=R.build(d,ch).filter(p=>p[5]>=0)}catch(e){}const E=ends(L);let prog=0,fill=0,rep=0,early=0;const seen={};let dup=0;
+  const cells=["jhtv","azione","avventura"].map(ch=>{let L=[];try{L=R.build(d,ch).filter(p=>p[5]>=0)}catch(e){}const E=ends(L);let prog=0,fill=0,rep=0,early=0;const seen={};let dup=0;
    L.forEach((p,j)=>{const len=Math.max(0,Math.min(E[j],1440)-p[5]);if(p[3]){prog++;if(/^Replica/.test(p[1]))rep++;const it=LB[p[3]];if(it&&it.tipo==="adulti"&&p[5]>=420&&p[5]<1350){early++;warns.push({lv:"bad",t:`${lab} · ${CHN[ch]}: «${p[1]}» (Adulti) alle ${p[0]}, prima delle 22:30`})}
     if(seen[p[3]]!=null&&p[5]-seen[p[3]]<240){dup++}seen[p[3]]=p[5]}else fill+=len});
-   const prime=L.find(p=>p[5]>=(ch==="azione"?1260:1200)&&p[3]);if(!prime)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: nessun programma in prima serata`});
+   const prime=L.find(p=>p[5]>=(ch!=="jhtv"?1260:1200)&&p[3]);if(!prime)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: nessun programma in prima serata`});
    if(fill>240)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: ${Math.round(fill/60)} ore di riempitivo con la playlist`});
    return{prog,fill,rep,prime:prime?prime[0]+" "+prime[1]:"—",dup}});
   rows+=`<tr><td><b>${lab}</b></td>${cells.map(c=>`<td class="num">${c.prog}</td><td class="num"><span class="pill ${c.fill>240?"bad":c.fill>90?"warn":"ok"}">${Math.round(c.fill)} min</span></td><td class="num">${c.rep}</td><td>${esc(c.prime)}</td>`).join("")}</tr>`}
- $("paltab").innerHTML=`<tr><th rowspan="2">Giorno</th><th colspan="4">JH TV</th><th colspan="4">JH Azione</th></tr><tr>${"<th>Programmi</th><th>Riempitivo</th><th>Repliche</th><th>Prima serata</th>".repeat(2)}</tr>`+rows;
+ $("paltab").innerHTML=`<tr><th rowspan="2">Giorno</th><th colspan="4">JH TV</th><th colspan="4">JH Azione</th><th colspan="4">JH Avventura</th></tr><tr>${"<th>Programmi</th><th>Riempitivo</th><th>Repliche</th><th>Prima serata</th>".repeat(3)}</tr>`+rows;
  $("palwarn").innerHTML=warns.length?warns.map(w=>`<div class="iss"><div class="n">${w.lv==="bad"?"⛔":"⚠️"}</div><div><b>${esc(w.t)}</b></div></div>`).join(""):'<div class="card">Nessun problema nel palinsesto dei prossimi 7 giorni 👏</div>';
  $("n_pal").textContent=warns.length||""}
 
@@ -267,6 +267,8 @@ function renderLib(){const act=ROWS.filter(r=>r.on);const nolink=act.filter(r=>!
  const ACT=/azione|thriller|fantascienza|sci-fi|guerra(?! e politica)|crime|western|avventura/i;const az=act.filter(r=>r.vid&&ACT.test(r.gen)&&(r.sheet||0)>=3000&&!/ragazzi|fede/i.test(r.f)&&!/natale|pasqua/i.test(r.tipo));
  const azN=az.filter(r=>!/adulti/i.test(r.tipo)).length,azA=az.length-azN;
  $("azione").innerHTML=`<div class="br ${azN<10?"low":""}"><span>Di giorno e prima serata</span><div class="tr"><i style="width:${Math.min(100,azN/14*100)}%"></i></div><b>${azN}</b></div><div class="br"><span>Adulti · dopo le 22:30</span><div class="tr"><i style="width:${Math.min(100,azA/8*100)}%"></i></div><b>${azA}</b></div><p class="muted" style="font-size:12px;margin:6px 0 0">Per riempire bene la giornata di JH Azione servono almeno 10–12 film «Normale».</p>`;
+ const av=act.filter(r=>r.vid&&/avventur/i.test(r.gen+" "+r.sub)&&(r.sheet||0)>=3000&&!/fede/i.test(r.f)&&!/natale|pasqua/i.test(r.tipo));const avN=av.filter(r=>!/adulti/i.test(r.tipo)).length,avA=av.length-avN;
+ $("avventura").innerHTML=`<div class="br ${avN<10?"low":""}"><span>Di giorno e prima serata</span><div class="tr"><i style="width:${Math.min(100,avN/14*100)}%"></i></div><b>${avN}</b></div><div class="br"><span>Adulti · dopo le 22:30</span><div class="tr"><i style="width:${Math.min(100,avA/8*100)}%"></i></div><b>${avA}</b></div><p class="muted" style="font-size:12px;margin:6px 0 0">Entrano in JH Avventura i film di almeno 50 minuti con la categoria «Avventura» o «Azione e avventura» (colonna I). Servono almeno 10–12 film «Normale».</p>`;
  renderIss()}
 function renderIss(){const only=$("onlylink").checked;const L=ROWS.filter(r=>r.on).map(r=>{const w=[];if(!r.vid&&!r.list)w.push(["bad","Manca il link"]);if(r.sheet==null&&r.vid)w.push(["bad","Durata mancante"]);if(/stimat/i.test(r.note))w.push(["warn","Durata stimata"]);
   if(/titolo da completare/i.test(r.note)||/…$/.test(r.title))w.push(["warn","Titolo da completare"]);if(/indica il canale|canale da verificare/i.test(r.note))w.push(["warn","Canale da indicare"]);if(/Film|fantasy/i.test(r.f)&&!r.gen)w.push(["warn","Genere mancante"]);

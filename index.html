@@ -134,7 +134,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 <header class="band" id="top" style="padding-bottom:0"><nav class="wrap">
   <button class="hamb" id="hamb" type="button" aria-label="Apri il menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
   <a class="logo" href="#top" aria-label="JH TV, torna alla diretta"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
-  <nav class="chsw" aria-label="Canali"><a href="./" data-ch="jhtv">JH TV</a><a href="./?ch=azione" data-ch="azione"><i>⚡</i>Azione</a><a href="./?ch=news" data-ch="news"><i>◆</i>News</a></nav>
+  <nav class="chsw" aria-label="Canali"><a href="./" data-ch="jhtv">JH TV</a><a href="./?ch=azione" data-ch="azione"><i>⚡</i>Azione</a><a href="./?ch=news" data-ch="news"><i>◆</i>News</a><a href="./?ch=avventura" data-ch="avventura"><i>🧭</i>Avventura</a></nav>
   <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Guida TV</a><a href="#ondemand">On Demand</a><a href="#originals">Originals</a><a href="#community">Community</a></div>
   <div class="hr"><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass a11yb" id="a11yb" aria-label="Accessibilità" aria-haspopup="dialog"><span aria-hidden="true">Aa</span><span class="a11yl">&nbsp;Accessibilità</span></button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
@@ -142,7 +142,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
   <div class="dscrim" data-dclose="1"></div>
   <aside class="dpanel" role="dialog" aria-modal="true" aria-label="Menu di JH TV">
     <div class="dhead"><img src="logo-bug.png" alt="JH TV"><b>Menu</b><button class="dx" type="button" data-dclose="1" aria-label="Chiudi il menu">✕</button></div>
-    <div class="dch"><a href="./#top" data-ch="jhtv"><b>JH TV</b><small>Generalista</small></a><a href="./?ch=azione#top" data-ch="azione"><b>⚡ JH Azione</b><small>Film d'azione</small></a><a href="./?ch=news#top" data-ch="news"><b>◆ JH NEWS</b><small>Notiziari JH</small></a></div>
+    <div class="dch"><a href="./#top" data-ch="jhtv"><b>JH TV</b><small>Generalista</small></a><a href="./?ch=azione#top" data-ch="azione"><b>⚡ JH Azione</b><small>Film d'azione</small></a><a href="./?ch=news#top" data-ch="news"><b>◆ JH NEWS</b><small>Notiziari JH</small></a><a href="./?ch=avventura#top" data-ch="avventura"><b>🧭 JH Avventura</b><small>Film d'avventura</small></a></div>
     <nav class="dnav" aria-label="Sezioni">
       <h4>Guarda</h4>
       <a href="#top" data-pg="top"><i>📺</i><span><b>Diretta</b><small>Il canale in onda ora</small></span></a>
@@ -431,15 +431,15 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
   </div>
    <div class="esrch" role="search"><span aria-hidden="true">⌕</span><input id="esq" type="search" placeholder="Cerca un programma, un film, un genere…" aria-label="Cerca nel palinsesto dei prossimi 7 giorni" autocomplete="off" aria-controls="esres" aria-expanded="false"><kbd>/</kbd><div class="esres" id="esres" hidden></div></div>
   <div class="egrid" id="egrid">
-    <div class="ech" aria-hidden="true"><div class="echc"><span class="echl"><img src="logo-bug.png" alt=""><em class="echb" id="ech1b"></em></span><b id="ech1n">JH TV</b><small id="echnow"></small></div><div class="echc oth"><span class="echl"><img src="logo-bug.png" alt=""><em class="echb" id="ech2b"></em></span><b id="ech2n">JH Azione</b><small id="echnow2"></small></div><div class="echc oth"><span class="echl"><img src="logo-bug.png" alt=""><em class="echb" id="ech3b"></em></span><b id="ech3n">JH NEWS</b><small id="echnow3"></small></div></div>
-    <div class="escroll" id="escroll" tabindex="-1"><div class="ein" id="ein"><div class="eruler" id="eruler"></div><div class="erow" id="erow"></div><div class="erow erow2" id="erow2"></div><div class="erow erow3" id="erow3"></div><div class="enow" id="enow" hidden><span></span></div></div></div>
+    <div class="ech" aria-hidden="true"><div class="echc"><span class="echl"><img src="logo-bug.png" alt=""><em class="echb" id="ech1b"></em></span><b id="ech1n">JH TV</b><small id="echnow"></small></div><div class="echc oth"><span class="echl"><img src="logo-bug.png" alt=""><em class="echb" id="ech2b"></em></span><b id="ech2n">JH Azione</b><small id="echnow2"></small></div><div class="echc oth"><span class="echl"><img src="logo-bug.png" alt=""><em class="echb" id="ech3b"></em></span><b id="ech3n">JH NEWS</b><small id="echnow3"></small></div><div class="echc oth"><span class="echl"><img src="logo-bug.png" alt=""><em class="echb" id="ech4b"></em></span><b id="ech4n">JH Avventura</b><small id="echnow4"></small></div></div>
+    <div class="escroll" id="escroll" tabindex="-1"><div class="ein" id="ein"><div class="eruler" id="eruler"></div><div class="erow" id="erow"></div><div class="erow erow2" id="erow2"></div><div class="erow erow3" id="erow3"></div><div class="erow erow4" id="erow4"></div><div class="enow" id="enow" hidden><span></span></div></div></div>
     <button class="egoto" id="egoto" type="button">● Ora</button>
   </div>
   <div class="efas" id="efas" role="group" aria-label="Vai alla fascia"><button data-fas="m">Mattina</button><button data-fas="p">Pomeriggio</button><button data-fas="s">Sera</button><button data-fas="n1">Notte</button></div>
   <div class="pday">
     <div class="pdsum" id="pdsum"></div>
     <div class="pdbar2">
-      <div class="pdch" role="tablist" aria-label="Canale"><button type="button" role="tab" data-pch="jhtv"><em>1</em>JH TV</button><button type="button" role="tab" data-pch="azione"><em>2</em>JH Azione</button><button type="button" role="tab" data-pch="news"><em>3</em>JH NEWS</button></div>
+      <div class="pdch" role="tablist" aria-label="Canale"><button type="button" role="tab" data-pch="jhtv"><em>1</em>JH TV</button><button type="button" role="tab" data-pch="azione"><em>2</em>JH Azione</button><button type="button" role="tab" data-pch="news"><em>3</em>JH NEWS</button><button type="button" role="tab" data-pch="avventura"><em>4</em>JH Avventura</button></div>
       <div class="pdflt" id="pdflt" role="group" aria-label="Filtra per genere"></div>
     </div>
     <ol class="sl" id="sl"></ol>
@@ -1012,6 +1012,7 @@ footer b{color:var(--ink)}
   <div class="cchs">
     <a class="cch" href="./#top"><span class="cchl">JH TV</span><b>JH TV</b><p>Il canale generalista: ragazzi al mattino, film fantasy a pranzo, documentari al pomeriggio, la prima serata a tema e la domenica dedicata alla fede.</p><small id="cnow1">In onda ora…</small><span class="go">Guarda ›</span></a>
     <a class="cch az" href="./?ch=azione#top"><span class="cchl">⚡ AZIONE</span><b>JH Azione</b><p>Il canale tematico: film d'azione, thriller, guerra, western e arti marziali, uno dopo l'altro, 24 ore su 24.</p><small id="cnow2">In onda ora…</small><span class="go">Guarda ›</span></a>
+    <a class="cch av" href="./?ch=avventura#top"><span class="cchl">🧭 AVVENTURA</span><b>JH Avventura</b><p>Il canale tematico dei film d'avventura: esploratori, mondi lontani, tesori e grandi imprese, uno dopo l'altro, 24 ore su 24.</p><small id="cnow4">In onda ora…</small><span class="go">Guarda ›</span></a>
   </div>
 
   <h3 class="chh">L'universo JH NETWORK</h3>
@@ -1038,6 +1039,7 @@ footer b{color:var(--ink)}
     <li><time>Dicembre 2026</time><b>Nasce JH TV</b><small>La diretta con il palinsesto curato dalla Regia, le sigle e le grafiche JH STUDIOS.</small></li>
     <li><time>Dicembre 2026</time><b>Guida TV, On Demand e Community</b><small>Il palinsesto ora per ora, i programmi da rivedere e lo spazio per gli spettatori.</small></li>
     <li><time>Dicembre 2026</time><b>App e Smart TV</b><small>JH TV si installa sul telefono e si guarda sul televisore di casa.</small></li>
+    <li><time>12 dicembre 2026</time><b>Arriva JH Avventura</b><small>Il quarto canale, dedicato ai film d'avventura.</small></li>
     <li><time>6 dicembre 2026</time><b>Arriva JH Azione</b><small>Il secondo canale, dedicato ai film d'azione.</small></li>
   </ol>
 
@@ -1117,10 +1119,11 @@ let RAW=null;
 // ================= PALINSESTO AUTOMATICO A ROTAZIONE (scheda "Libreria") =================
 let AUTO=false,LIB=null,AUTO_CACHE={},LIBSIG="",ONLYAUTH=false;
 /* ===== Canali: JH TV (generalista) e JH Azione (tematico) ===== */
-const CHS={jhtv:{name:"JH TV",sub:"la televisione di JH STUDIOS",url:"./"},azione:{name:"JH Azione",sub:"il canale d'azione di JH TV",url:"./?ch=azione"},news:{name:"JH NEWS",sub:"l'informazione di JH STUDIOS",url:"./?ch=news"}};
-const CHNUM={jhtv:1,azione:2,news:3},CHORD=["jhtv","azione","news"];
-const chCls=c=>{c=c||CH;return c==="azione"?" az":c==="news"?" nw":""};
-const CH=(()=>{try{const c=new URLSearchParams(location.search).get("ch");return c==="azione"||c==="news"?c:"jhtv"}catch(e){return"jhtv"}})(),CH2=CH==="jhtv"?"azione":"jhtv",CHNEXT=CHORD[(CHORD.indexOf(CH)+1)%3];
+const CHS={jhtv:{name:"JH TV",sub:"la televisione di JH STUDIOS",url:"./"},azione:{name:"JH Azione",sub:"il canale d'azione di JH TV",url:"./?ch=azione"},news:{name:"JH NEWS",sub:"l'informazione di JH STUDIOS",url:"./?ch=news"},avventura:{name:"JH Avventura",sub:"il canale dell'avventura di JH TV",url:"./?ch=avventura"}};
+const CHNUM={jhtv:1,azione:2,news:3,avventura:4},CHORD=["jhtv","azione","news","avventura"];
+const CHBADGE={jhtv:"",azione:"AZIONE",news:"NEWS",avventura:"AVVENTURA"};
+const chCls=c=>{c=c||CH;return c==="azione"?" az":c==="news"?" nw":c==="avventura"?" av":""};
+const CH=(()=>{try{const c=new URLSearchParams(location.search).get("ch");return c==="azione"||c==="news"||c==="avventura"?c:"jhtv"}catch(e){return"jhtv"}})(),CH2=CH==="jhtv"?"azione":"jhtv",CHNEXT=CHORD[(CHORD.indexOf(CH)+1)%CHORD.length];
 /* ===== Categorie dei contenuti (colonna I della Libreria, una o più separate da virgola) ===== */
 const CATS=["Film cristiani","Cortometraggi","Sport","Live e dirette","Azione","Azione e avventura","Avventura","Animazione","Commedia","Crime","Documentari","Drammatico","Famiglia","Fantasy","Storia","Horror","Kids","Korean Drama","Musica","Mistero","Reality","Romantico","Sci-Fi & Fantasy","Fantascienza","Soap Opera","Thriller","Film TV","Guerra","Guerra e politica","Western"];
 const CATIC={"Film cristiani":"✝","Cortometraggi":"🎬","Sport":"⚽","Live e dirette":"🔴","Azione":"💥","Azione e avventura":"🧭","Avventura":"🗺️","Animazione":"🎨","Commedia":"😄","Crime":"🕵️","Documentari":"🎥","Drammatico":"🎭","Famiglia":"👨‍👩‍👧","Fantasy":"🧙","Storia":"🏛️","Horror":"👻","Kids":"🧸","Korean Drama":"🇰🇷","Musica":"🎵","Mistero":"🔍","Reality":"📺","Romantico":"❤️","Sci-Fi & Fantasy":"🪐","Fantascienza":"🚀","Soap Opera":"💬","Thriller":"🔪","Film TV":"📼","Guerra":"🎖️","Guerra e politica":"🌍","Western":"🤠"};
@@ -1131,6 +1134,8 @@ function catParse(s,it){const out=[];String(s||"").split(/\s*[,;|]\s*/).forEach(
  return out}
 let GSEL=new Set();try{GSEL=new Set(JSON.parse(localStorage.getItem("jh_gsel")||"[]").filter(c=>CATS.includes(c)))}catch(e){}
 const ACT=/azione|thriller|fantascienza|sci-fi|guerra(?! e politica)|crime|western|avventura/i;
+/* JH Avventura: film con la categoria «Avventura» o «Azione e avventura» (o «avventura» nel sottotitolo) */
+const ADV=/avventur/i;
 const REGIAM=(()=>{try{return new URLSearchParams(location.search).has("regia")}catch(e){return false}})();
 if(REGIAM)window.__regia={lib:()=>LIB,auto:()=>AUTO,build:(d,ch)=>buildToday(d,ch),act:ACT};
 function dirOk(d){d=String(d||"").toLowerCase();if(/non autorizzat|bloccat/.test(d))return false;if(!ONLYAUTH)return true;return /propri|autorizzazione|creative|licenz/.test(d)}
@@ -1183,7 +1188,7 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
    const e=D.splice(k,1)[0];D.push(e);pushIt(cur(e))}
   if(t<END){out.push({t,title:"JH NEWS · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(END-t)*60});t=END}
   Q.__nrot=rot;Q.__carry=t-1440;return out}
- if(ch==="azione"){ // JH Azione: rotazione continua, uno dopo l'altro 24 ore su 24 (gli «Adulti» solo tra le 22:30 e le 07:00)
+ if(ch==="azione"||ch==="avventura"){ // JH Azione e JH Avventura: rotazione continua, uno dopo l'altro 24 ore su 24 (gli «Adulti» solo tra le 22:30 e le 07:00)
   const R=Q.azr||[];let t=Q.__carry!=null?Math.max(420,Q.__carry):420;const END=1860;let g=0;
   const ok=(e,strict)=>{const it=cur(e);if(it.tipo==="adulti"&&(t<ADULT_FROM||t>=END))return false;const ky=it.vid||("art:"+it.art);if(strict&&out.some(x=>(x.vid||x.list)===ky&&t-x.t<(ch==="news"?45:360)))return false;return true};
   while(t<END&&g++<200){let k=R.findIndex(e=>ok(e,true));if(k<0)k=R.findIndex(e=>ok(e,false)&&(ch==="news"&&R.length<3||!(out.length&&(out[out.length-1].vid||out[out.length-1].list)===(cur(e).vid||("art:"+cur(e).art)))));if(k<0)break;
@@ -1232,12 +1237,13 @@ function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])r
   else (Q[qn]=Q[qn]||[]).push(it)}
  if(ch==="news"){const NW=[],DOCF=[],DOCA=[];for(const qn in Q)Q[qn].forEach(e=>{const it=e.eps?e.eps[0]:e;const txt=(it.f||"")+" "+(it.gen||"")+" "+(it.q||"");if(/news|notizi|tg\b|telegiornal|informazion/i.test(txt))NW.push(e);else if(qn==="documentari e report")(it.tipo==="adulti"?DOCA:DOCF).push(e)});for(const k in Q)delete Q[k];const AR=ARTS.map(a=>({id:"art:"+a.id,title:a.title,sub:"JH NEWS · "+(a.rub||"Notizie"),vid:"",art:a.id,dur:a.dur,tipo:""}));Q.nwnews=AR.slice().reverse().concat(NW.slice().reverse());Q.nwdocs=DOCF.concat(DOCA);Q.__newsOwn=Q.nwnews.length>0}
  if(ch==="azione"){const az=[],aza=[];for(const qn in Q)if(!["natale","pasqua","ragazzi e giovani","fede"].includes(qn)&&qn!=="documentari e report"&&qn!=="nerd")Q[qn].forEach(e=>{const it=e.eps?e.eps[0]:e;if(!ACT.test(it.gen||""))return;if(it.dur<3000)return;(it.tipo==="adulti"?aza:az).push(e)});for(const k in Q)delete Q[k];const azr=[];const n=Math.max(az.length,aza.length);for(let i=0;i<n;i++){if(az[i])azr.push(az[i]);if(aza[i])azr.push(aza[i])}Q.azr=azr}
+ if(ch==="avventura"){const av=[],ava=[];for(const qn in Q)if(!["natale","pasqua","fede"].includes(qn))Q[qn].forEach(e=>{const it=e.eps?e.eps[0]:e;if(!ADV.test((it.gen||"")+" "+(it.sub||"")))return;if(it.dur<3000)return;(it.tipo==="adulti"?ava:av).push(e)});for(const k in Q)delete Q[k];const azr=[];const n=Math.max(av.length,ava.length);for(let i=0;i<n;i++){if(av[i])azr.push(av[i]);if(ava[i])azr.push(ava[i])}Q.azr=azr}
  Object.values(SER).forEach(s=>s.eps.sort((a,b)=>a.ep-b.ep||(/seconda/i.test(a.title)?1:-1)));
  if(ch==="jhtv"){const SL=Object.values(SER);SL.forEach(x=>x.q=x.eps[0].q);for(const k in Q)Q[k]=Q[k].filter(e=>!e.eps);Q.__ser=SL}
  const target=new Date(d.getFullYear(),d.getMonth(),d.getDate());let cur=new Date(start),res=null,n=0;
  while(cur<=target&&n++<4000){const kk=ch+"|"+dkey(cur);const plan=planDay(cur,Q,ch);if(!AUTO_CACHE[kk])AUTO_CACHE[kk]=plan;res=AUTO_CACHE[kk];cur.setDate(cur.getDate()+1)}
  return res||[]}
-function itemsFor(d,ch){ch=ch||CH;if(ch==="azione"||ch==="news")return LIB&&LIB.length?autoItems(d,ch):[{t:420,title:CHS[ch].name,sub:CHS[ch].sub,vid:"",list:JH_LIST,dur:0}];
+function itemsFor(d,ch){ch=ch||CH;if(ch==="azione"||ch==="news"||ch==="avventura")return LIB&&LIB.length?autoItems(d,ch):[{t:420,title:CHS[ch].name,sub:CHS[ch].sub,vid:"",list:JH_LIST,dur:0}];
  if(!RAW&&AUTO&&LIB&&LIB.length)return autoItems(d,"jhtv");if(!RAW)return PAL0.map(p=>({t:toMin(p[0]),title:p[1],sub:p[2],vid:"",list:"",dur:0}));
  const items=RAW.slice(1).map(r=>({g:String(r[0]||"").trim().toLowerCase(),t:toMin(r[1]),title:String(r[2]||"").trim(),sub:String(r[3]||"").trim(),vid:vidId(r[4]),list:listId(r[4]),dur:toSec(r[6])})).filter(x=>x.t!==null&&x.title);
  const isDay=g=>{const m=g.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m&&+m[1]===d.getDate()&&+m[2]===d.getMonth()+1&&+m[3]===d.getFullYear()};
@@ -1271,7 +1277,7 @@ function crLives(){return(CRV.live||[]).map(x=>{const d=new Date(x.start);return
 async function loadDirette(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Dirette&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
  const L=parseCSV(t).slice(1).map(r=>({on:/^s[iì]/i.test(String(r[0]||"").trim()),g:String(r[1]||"").trim().toLowerCase(),t:toMin(r[2]),dur:toSec(r[3])||3600,title:String(r[4]||"").trim(),sub:String(r[5]||"").trim(),vid:vidId(r[6]),ch:String(r[7]||"").trim().toLowerCase(),od:!/^no$/i.test(String(r[8]||"").trim())})).filter(x=>x.on&&x.vid&&x.t!=null&&x.title);
  const sig=JSON.stringify(L);if(sig===DIRSIG)return;DIRSIG=sig;DIRS=L;try{if(LIB)odxRefresh()}catch(e){}try{refreshPal();renderPal()}catch(e){}}catch(e){}}
-function dirOn(x,ch){const c=x.ch;if(!c||/tutt/.test(c))return true;if(ch==="azione")return/azion/.test(c);if(ch==="news")return/news/.test(c);return!/azion|news/.test(c)}
+function dirOn(x,ch){const c=x.ch;if(!c||/tutt/.test(c))return true;if(ch==="azione")return/azion/.test(c);if(ch==="news")return/news/.test(c);if(ch==="avventura")return/avventur/.test(c);return!/azion|news|avventur/.test(c)}
 function dirDay(g,d){if(!g||g==="oggi"){const n=new Date();return d.getDate()===n.getDate()&&d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}
  const m=g.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return+m[1]===d.getDate()&&+m[2]===d.getMonth()+1&&+m[3]===d.getFullYear();return dayMatch(g,d)}
 function mergeLive(all,d,ch){const DIRS2=DIRS.concat(crLives());if(!DIRS2.length)return all;const y=new Date(d);y.setDate(d.getDate()-1);const L=[];
@@ -1324,9 +1330,9 @@ function renderPal(){const sl=document.getElementById("sl");const d0=new Date();
  try{const oth=(ch,rid,nid,bid,nowid)=>{const L2=buildToday(selDay>0?d0:null,ch);const E2=epgEnds(L2);let cur2=-1;if(selDay===0)L2.forEach((p,j)=>{if(p[5]<=nowM&&E2[j]>nowM)cur2=j});
    document.getElementById(rid).innerHTML=L2.map((p,j)=>{if(isSpot(p))return"";const a=Math.max(0,p[5]),b=Math.min(1440,E2[j]);if(b<=a)return"";const w=(b-a)*EPX-4;const c=selDay>0?"":(j===cur2?"on":E2[j]<=nowM?"past":"");const pc=c==="on"?Math.min(100,(nowM-p[5])/(E2[j]-p[5])*100):0;
     return `<button class="eb oth ${c}${GSEL.size&&!gMatch(p)?" gdim":""}${vmOf(p[3])?" vm14":""}${w<120?" sm":""}" style="left:${a*EPX}px;width:${w}px" data-dch="${ch}" data-j="${j}" title="${esc(CHS[ch].name+" · "+p[0]+" · "+p[1])}"><small>${esc(p[0])}${c==="on"?' <em>IN ONDA</em>':""}</small><b>${esc(p[1])}</b>${w>220?`<span>${esc(p[2]||"")}</span>`:""}${c==="on"?`<i class="ebp" style="width:${pc.toFixed(1)}%"></i>`:""}</button>`}).join("");
-   document.getElementById(nowid).textContent=cur2>=0?"ora: "+L2[cur2][1]:"";document.getElementById(nid).textContent=CHS[ch].name;document.getElementById(bid).textContent=ch==="jhtv"?"":ch==="news"?"NEWS":"AZIONE"};
-  oth(CH2,"erow2","ech2n","ech2b","echnow2");if(CH3)oth(CH3,"erow3","ech3n","ech3b","echnow3");
-  document.getElementById("ech1n").textContent=CHS[CH].name;document.getElementById("ech1b").textContent=CH==="jhtv"?"":CH==="news"?"NEWS":"AZIONE"}catch(e){}
+   document.getElementById(nowid).textContent=cur2>=0?"ora: "+L2[cur2][1]:"";document.getElementById(nid).textContent=CHS[ch].name;document.getElementById(bid).textContent=CHBADGE[ch]||"";document.getElementById(bid).dataset.ch=ch};
+  oth(CH2,"erow2","ech2n","ech2b","echnow2");if(CH3)oth(CH3,"erow3","ech3n","ech3b","echnow3");if(CH4)oth(CH4,"erow4","ech4n","ech4b","echnow4");
+  document.getElementById("ech1n").textContent=CHS[CH].name;document.getElementById("ech1b").textContent=CHBADGE[CH]||"";document.getElementById("ech1b").dataset.ch=CH}catch(e){}
  const en=document.getElementById("enow");if(selDay===0){en.hidden=false;en.style.left=(nowM*EPX)+"px";en.firstChild.textContent=hhmm(Math.floor(nowM));document.getElementById("echnow").textContent=cur>=0?"ora: "+L[cur][1]:""}else{en.hidden=true;document.getElementById("echnow").textContent=""}
  document.getElementById("egoto").hidden=selDay!==0;
  if(epgDayShown!==selDay||!epgTouched){if(epgDayShown!==selDay)epgTouched=false;epgDayShown=selDay;const sc=document.getElementById("escroll");const x=selDay===0?Math.max(0,(nowM-45)*EPX):360*EPX-20;sc.scrollLeft=x;requestAnimationFrame(()=>{if(!epgTouched)sc.scrollLeft=x})}
@@ -1339,7 +1345,7 @@ function renderPal(){const sl=document.getElementById("sl");const d0=new Date();
  document.querySelectorAll("[data-pch]").forEach(b=>{const on=b.dataset.pch===lch;b.setAttribute("aria-selected",on);b.classList.toggle("on",on)});
  const dayStart=new Date(d0);dayStart.setHours(0,0,0,0);
  // sintesi
- try{const dn=d0.getDay();const th=lch==="jhtv"?(dn===0?"Domenica: fede, ragazzi al mattino e il film della sera":(THEMES[dn]||[""])[0]+(dn===6?" · Sabato nerd e fantasy":"")):"Film d'azione a rotazione, tutto il giorno";
+ try{const dn=d0.getDay();const th=lch==="jhtv"?(dn===0?"Domenica: fede, ragazzi al mattino e il film della sera":(THEMES[dn]||[""])[0]+(dn===6?" · Sabato nerd e fantasy":"")):lch==="avventura"?"Film d'avventura a rotazione, tutto il giorno":"Film d'azione a rotazione, tutto il giorno";
   const prime=LL.find(q=>q[3]&&!q[7]&&q[5]>=1200&&q[5]<1380&&q[6]>=3000);const late=LL.find(q=>q[3]&&!q[7]&&q[5]>=1380&&q[6]>=3000&&q!==prime);
   const nFilm=LL.filter(q=>q[6]>=3600).length,nProg=LL.filter(q=>!isSpot(q)).length,hrs=Math.round(LL.reduce((a,q)=>a+(q[6]||0),0)/3600);
   const card=(lab,q)=>q?`<div class="pdpick"><small>${lab} · ${hhmm(((q[5]%1440)+1440)%1440)}</small><b>${esc(String(q[1]).replace(/^🎄\s*/,""))}</b><span>${esc(q[2]||"")}</span></div>`:"";
@@ -2094,7 +2100,7 @@ setInterval(()=>{if(mode!=="filler"||!playing)return;try{const N=tpNext();if(!is
  if(N.left<=10.5&&N.left>0){const k="ev|"+N.p.join("|");if(evCdKey===k)return;evCdKey=k;evCount10(N.p,()=>{mode="prog";evCdKey=slot().key;transition()})}}catch(e){}},500);
 
 /* ===== Identità grafica: Intervallo, la grafica di attesa ===== */
-const INT_TIPS=["Con 🔔 Ricordamelo nella Guida TV ti avvisiamo 5 minuti prima del tuo programma.","Premi 1 o 2 sulla tastiera per passare da JH TV a JH Azione.","Hai un video da proporre? Apri «Proponi il tuo programma» dal menu.","Saluta tutti nella Community di JH: i messaggi scorrono in onda.","Il timer 🌙 sotto il player spegne la TV da sola, come quella di casa.","Su JH Azione trovi film d'azione a rotazione, giorno e notte."];
+const INT_TIPS=["Con 🔔 Ricordamelo nella Guida TV ti avvisiamo 5 minuti prima del tuo programma.","Premi 1, 2, 3 o 4 sulla tastiera per cambiare canale: JH TV, JH Azione, JH NEWS e JH Avventura.","Hai un video da proporre? Apri «Proponi il tuo programma» dal menu.","Saluta tutti nella Community di JH: i messaggi scorrono in onda.","Il timer 🌙 sotto il player spegne la TV da sola, come quella di casa.","Su JH Azione trovi film d'azione a rotazione, giorno e notte."];
 function intHTML(o){o=o||{};let N=null;try{N=tpNext()}catch(e){}const p=N&&N.p;const t=p?String(p[1]).replace(/^(🎄|✝)\s*/,""):"";
  const later=N?N.after.map(q=>`<li><time>${hhmm(((q[5]%1440)+1440)%1440)}</time><span>${esc(String(q[1]).replace(/^(🎄|✝)\s*/,""))}</span></li>`).join(""):"";
  const ticks=Array.from({length:12},(_,k)=>`<line x1="50" y1="${k%3?8:5}" x2="50" y2="${k%3?12:14}" transform="rotate(${k*30} 50 50)"/>`).join("");
@@ -2125,7 +2131,7 @@ function trailerHTML(P,inline){const it=P.it,p=P.p,v=esc(p[3]);const t=String(it
  return`<div class="trl${chCls()}${inline?" inl":""}" role="region" aria-label="Promo: ${esc(t)}, ${esc(whenTxt(P))}">
   ${[1,2,3].map(k=>`<div class="trf f${k}" style="background-image:url(https://i.ytimg.com/vi/${v}/hq${k}.jpg),url(https://i.ytimg.com/vi/${v}/hqdefault.jpg)"></div>`).join("")}
   <div class="trshade"></div>
-  <div class="trcap c1">${esc(it.gen?("Un "+(it.gen.toLowerCase()==="azione"?"film d'azione":it.gen.toLowerCase())):"Un programma")} che non puoi perdere</div>
+  <div class="trcap c1">${esc(it.gen?(CH==="avventura"?"Un film d'avventura":"Un "+(it.gen.toLowerCase()==="azione"?"film d'azione":it.gen.toLowerCase())):"Un programma")} che non puoi perdere</div>
   <div class="trcap c2">${esc(it.sub||p[2]||"Solo su "+CHS[CH].name)}</div>
   <div class="trend"><img src="logo-bug.png" alt=""><small>PROSSIMAMENTE SU ${esc(CHS[CH].name.toUpperCase())}</small><h2>${esc(t)}</h2><b class="trwhen">${esc(whenTxt(P))}</b><div class="idmeta">${meta.map(x=>`<span${x==="VM 14"?' class="vm"':""}>${esc(x)}</span>`).join("")}</div>
    <button type="button" class="psrem trrem" data-trrem="1" aria-pressed="${remHas(p[3],P.at)}">${remHas(p[3],P.at)?"🔔 Ti avviso io":"🔔 Ricordamelo"}</button></div>
@@ -2214,7 +2220,7 @@ function weekPromo(after){killPlayer();mode="intro";tv.classList.remove("yt","ha
 function bugMode(p){try{if(!p)return"standard";if(p[7])return LIVEST[p[3]]===false?"differita":"onair";if(isEvent(p))return"evento";if(/^Replica/.test(p[1]))return"replica";if(vmOf(p[3]))return"vm14";if(isXmasDay(new Date())&&/^🎄/.test(p[1]))return"natale"}catch(e){}return"standard"}
 const BUGTAG={onair:"LIVE",differita:"DIFFERITA",diretta:"DIRETTA",evento:"SPECIALE",replica:"REPLICA",vm14:"VM 14",natale:"NATALE"};
 function bugHTML(p){const m=bugMode(p);const tag=BUGTAG[m];const name=CHS[CH].name;
- return`<span class="pbug jhb b-${m}${m==="onair"&&LIVEST[p[3]]?" ok":""}${chCls()}" data-bug="${m}" role="img" aria-label="${esc(name)}${m==="onair"?" LIVE, in diretta":tag?" · "+tag.toLowerCase():""}"><img src="logo-bug.png" alt="">${CH==="azione"?`<span class="jhbch">AZIONE</span>`:CH==="news"?`<span class="jhbch nw">NEWS</span>`:""}${tag?`<span class="jhbt"><em>${tag}</em></span>`:""}</span>`}
+ return`<span class="pbug jhb b-${m}${m==="onair"&&LIVEST[p[3]]?" ok":""}${chCls()}" data-bug="${m}" role="img" aria-label="${esc(name)}${m==="onair"?" LIVE, in diretta":tag?" · "+tag.toLowerCase():""}"><img src="logo-bug.png" alt="">${CH==="azione"?`<span class="jhbch">AZIONE</span>`:CH==="avventura"?`<span class="jhbch av">AVVENTURA</span>`:CH==="news"?`<span class="jhbch nw">NEWS</span>`:""}${tag?`<span class="jhbt"><em>${tag}</em></span>`:""}</span>`}
 
 /* JH TV LIVE: il bollino LIVE si accende solo se YouTube conferma che lo streaming è davvero in diretta */
 function liveVerify(){try{const s=slot();if(!s.p||!s.p[7]||!player||!player.getVideoData)return;const v=player.getVideoData();if(!v||v.video_id!==s.p[3])return;
@@ -2389,7 +2395,7 @@ function tlTick(){const tl=tv.querySelector(".ptl");if(!tl)return;const s=slot()
 if(s.p[3]&&!s.p[7]&&player&&player.getCurrentTime&&s.key===curKey){try{const D=s.p[6]||player.getDuration()||1;lv=Math.min(100,s.off/D*100);ph=Math.min(lv,player.getCurrentTime()/D*100)}catch(e){}}
  tl.querySelector(".lv").style.width=lv+"%";tl.querySelector(".ph").style.width=ph+"%";tl.querySelector(".kn").style.left=ph+"%";tl.classList.toggle("shift",lv-ph>.4)}
 setInterval(()=>{if(mode==="prog")tlTick()},1000);
-function fasciaName(){const d=new Date(),g=d.getDay(),n=d.getHours()*60+d.getMinutes();if(CH==="azione")return n>=1350||n<420?"JH Azione · Seconda serata":n>=1260?"JH Azione · Prima serata":"JH Azione";if(CH==="news")return n<420?"JH NEWS · Notte":n<720?"JH NEWS · Mattina":n<1140?"JH NEWS · Pomeriggio":"JH NEWS · Sera";if(n<420||n>=1410)return"Notte · Repliche";
+function fasciaName(){const d=new Date(),g=d.getDay(),n=d.getHours()*60+d.getMinutes();if(CH==="avventura")return n>=1350||n<420?"JH Avventura · Seconda serata":n>=1260?"JH Avventura · Prima serata":"JH Avventura";if(CH==="azione")return n>=1350||n<420?"JH Azione · Seconda serata":n>=1260?"JH Azione · Prima serata":"JH Azione";if(CH==="news")return n<420?"JH NEWS · Notte":n<720?"JH NEWS · Mattina":n<1140?"JH NEWS · Pomeriggio":"JH NEWS · Sera";if(n<420||n>=1410)return"Notte · Repliche";
  if(g===6)return"Sabato nerd e fantasy";if(g===0)return"Domenica · Fede";
  return n<720?"Ragazzi e giovani":n<900?"Film fantasy":n<1200?"Documentari e report":"Prima serata · Film"}
 setInterval(()=>{if(mode!=="prog"||!tv.classList.contains("yt"))return;const d=new Date();const c=tv.querySelector(".tclk");if(c)c.textContent=hhmm(d.getHours()*60+d.getMinutes());
@@ -2427,7 +2433,7 @@ window.addEventListener("hashchange",route);route();
 function chiUpdate(){try{if(!LIB||!LIB.length)return;const L=LIB.filter(it=>it.vid);document.getElementById("cn2").textContent=L.length;
  const ch=new Set();L.forEach(it=>{const m=String(it.sub||"").match(/da (.+)$/);if(m)ch.add(m[1].split(/ e | · /)[0].trim().toLowerCase())});document.getElementById("cn3").textContent=ch.size||"—";
  const nowOf=c=>{const A=buildToday(null,c);const n=new Date(),m=n.getHours()*60+n.getMinutes();let i=0;A.forEach((p,j)=>{if(p[5]<=m)i=j});return A[i]?A[i][1]:""};
- document.getElementById("cnow1").textContent="In onda ora: "+nowOf("jhtv");document.getElementById("cnow2").textContent="In onda ora: "+nowOf("azione")}catch(e){}}
+ document.getElementById("cnow1").textContent="In onda ora: "+nowOf("jhtv");document.getElementById("cnow2").textContent="In onda ora: "+nowOf("azione");const c4=document.getElementById("cnow4");if(c4)c4.textContent="In onda ora: "+nowOf("avventura")}catch(e){}}
 setTimeout(chiUpdate,2500);setInterval(chiUpdate,60000);
 /* Canale attivo: marchio, selettore e "ora sull'altro canale" */
 (function(){try{if(localStorage.getItem("jh_bugw")!=="0")document.documentElement.classList.add("bug-white")}catch(e){document.documentElement.classList.add("bug-white")}})();
@@ -2436,6 +2442,9 @@ setTimeout(chiUpdate,2500);setInterval(chiUpdate,60000);
  if(CH==="azione"){document.title="JH Azione · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Azione <span>· il canale d\'azione di JH TV</span>';
   const o=document.getElementById("oaOther");o.href="./";document.getElementById("oaOtherL").textContent="Ora su JH TV";
   const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Azione"}
+ if(CH==="avventura"){document.title="JH Avventura · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Avventura <span>· il canale dell\'avventura di JH TV</span>';
+  const o=document.getElementById("oaOther");o.href="./";document.getElementById("oaOtherL").textContent="Ora su JH TV";
+  const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Avventura"}
  const keep=()=>{const q=CH==="azione"?"?ch=azione":"";document.querySelectorAll('a[href^="./?app=1"]').forEach(a=>{})};keep()})();
 function otherNow(){try{if(!LIB||!LIB.length)return;const L=buildToday(null,CH2);if(!L.length)return;const n=new Date(),m=n.getHours()*60+n.getMinutes();let i=0;L.forEach((p,j)=>{if(p[5]<=m)i=j});
  document.getElementById("oaOtherT").textContent=L[i][1];document.getElementById("oaOther").hidden=false}catch(e){}}
@@ -2509,7 +2518,7 @@ setInterval(()=>{if(!sleepAt)return;const d=sleepAt-Date.now();sleepBtn();
  if(d<=0){sleepAt=0;sleepEnd=false;sleepBtn();try{if(player&&player.pauseVideo)player.pauseVideo()}catch(e){}poster();toast("🌙 Buonanotte! La TV si è spenta");if(pdOpen==="sleep")pdRender()}},5000);
 document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
  if(k==="i"||k==="I"){e.preventDefault();if(pdOpen!=="info")pdToggle("info");pdp.scrollIntoView({block:"nearest",behavior:"smooth"})}
- else if(k==="1"&&CH!=="jhtv")zap("jhtv");else if(k==="2"&&CH!=="azione")zap("azione");else if(k==="3"&&CH!=="news")zap("news");
+ else if(k==="1"&&CH!=="jhtv")zap("jhtv");else if(k==="2"&&CH!=="azione")zap("azione");else if(k==="3"&&CH!=="news")zap("news");else if(k==="4"&&CH!=="avventura")zap("avventura");
  else if(k==="PageUp"||k==="PageDown"||k==="ChannelUp"||k==="ChannelDown"||e.keyCode===427||e.keyCode===428){if(tvFocus()||curPage==="top"&&scrollY<innerHeight){e.preventDefault();zap()}}
  else if(k==="Escape"&&pdOpen)pdToggle(pdOpen)});
 try{if(new URLSearchParams(location.search).get("play")==="1"){history.replaceState(null,"",location.pathname+location.search.replace(/[?&]play=1/,"").replace(/^&/,"?")+location.hash);const go=()=>{try{if(!playing)start()}catch(e){}};setTimeout(go,900)}}catch(e){}
@@ -2530,7 +2539,7 @@ function tonight(ch){ch=ch||CH;try{const n=new Date(),m=n.getHours()*60+n.getMin
  let q=pick(buildToday(null,ch),m),day=0;if(!q){const t=new Date();t.setDate(t.getDate()+1);q=pick(buildToday(t,ch),-1);day=1}
  if(!q)return null;const d=new Date();d.setDate(d.getDate()+day);d.setHours(0,0,0,0);const at=d.getTime()+q[5]*60000;
  const it=(LIB||[]).find(x=>x.vid===q[3])||{vid:q[3],title:q[1],sub:q[2],dur:q[6]};
- const th=ch==="jhtv"?(d.getDay()===0?"Il film della domenica":(THEMES[d.getDay()]||[""])[0]):"Prima serata d'azione";
+ const th=ch==="jhtv"?(d.getDay()===0?"Il film della domenica":(THEMES[d.getDay()]||[""])[0]):ch==="avventura"?"Prima serata d'avventura":"Prima serata d'azione";
  return{q,it,day,at,live:!day&&q[5]<=m,th}}catch(e){return null}}
 function remList(){let L=[];try{L=JSON.parse(localStorage.getItem("jh_rems")||"[]")}catch(e){}try{const o=JSON.parse(localStorage.getItem("jh_rem")||"null");if(o){L.push(o);localStorage.removeItem("jh_rem")}}catch(e){}return L}
 const remSave=L=>{try{localStorage.setItem("jh_rems",JSON.stringify(L.slice(-40)))}catch(e){}};
@@ -2779,7 +2788,7 @@ function icsFor(p,at,lch){const d=new Date(at),e=new Date(at+Math.max(1800,p[6]|
  const url=new URL(CHS[lch].url,location.href).href;
  return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JH TV//Palinsesto//IT","BEGIN:VEVENT","UID:"+at+"-"+(p[3]||"jh")+"@jhtv","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(e),"SUMMARY:"+clean(p[1])+" su "+CHS[lch].name,"DESCRIPTION:"+clean(p[2])+" - Guarda su "+url,"URL:"+url,"BEGIN:VALARM","TRIGGER:-PT5M","ACTION:DISPLAY","DESCRIPTION:Sta per iniziare su "+CHS[lch].name,"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n")}
 /* ===== EPG: scheda programma (Program Details), anteprima (Program Preview), ricerca (Search Program) ===== */
-const CH3=CHORD.find(c=>c!==CH&&c!==CH2)||"";
+const CH3=CHORD.find(c=>c!==CH&&c!==CH2)||"",CH4=CHORD.find(c=>c!==CH&&c!==CH2&&c!==CH3)||"";
 function epgDay(dd){const d=new Date();d.setDate(d.getDate()+dd);d.setHours(12,0,0,0);return d}
 function epgList(ch,dd){if(dd===0&&ch===CH)return PAL;return buildToday(dd>0?epgDay(dd):null,ch)}
 const efasName=t=>{t=((t%1440)+1440)%1440;return t<360?"Notte":t<720?"Mattina":t<1080?"Pomeriggio":t<1200?"Preserale":t<1350?"Prima serata":"Seconda serata"};
@@ -2838,7 +2847,7 @@ function epgClick(e){const zt=e.target.closest("[data-zapto]");if(zt){zap(zt.dat
  {const gb=e.target.closest(".eb[data-dch]");if(gb){epgDetail(gb.dataset.dch,selDay,+gb.dataset.j);return}}const o=e.target.closest("[data-od]");if(o){e.stopPropagation();odOpen(o.dataset.od);return}
  if(e.target.closest("[data-watch]")){if(!playing)start();toLive();return}
  const li=e.target.closest("#sl li[data-j]");if(li&&!e.target.closest("button")&&palLast){epgDetail(palLast.lch,selDay,+li.dataset.j)}}
-["pointerdown","wheel","touchstart","keydown"].forEach(ev=>document.getElementById("escroll").addEventListener(ev,()=>{epgTouched=true},{passive:true}));document.getElementById("sl").addEventListener("click",epgClick);document.getElementById("erow").addEventListener("click",epgClick);document.getElementById("erow2").addEventListener("click",epgClick);document.getElementById("erow3").addEventListener("click",epgClick);
+["pointerdown","wheel","touchstart","keydown"].forEach(ev=>document.getElementById("escroll").addEventListener(ev,()=>{epgTouched=true},{passive:true}));document.getElementById("sl").addEventListener("click",epgClick);document.getElementById("erow").addEventListener("click",epgClick);document.getElementById("erow2").addEventListener("click",epgClick);document.getElementById("erow3").addEventListener("click",epgClick);document.getElementById("erow4").addEventListener("click",epgClick);
 document.getElementById("sl").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("li[data-j]")&&palLast){e.preventDefault();epgDetail(palLast.lch,selDay,+e.target.dataset.j)}});
 document.getElementById("egoto").addEventListener("click",()=>{const n=new Date(),m=n.getHours()*60+n.getMinutes();document.getElementById("escroll").scrollTo({left:Math.max(0,(m-45)*EPX),behavior:"smooth"})});
 document.getElementById("efas").addEventListener("click",e=>{const b=e.target.closest("[data-fas]");if(!b)return;const k=b.dataset.fas;const st={m:360,p:720,s:1080,n1:1410}[k];document.getElementById("escroll").scrollTo({left:st*EPX-20,behavior:"smooth"});
@@ -3937,7 +3946,7 @@ html.ch-azione .oalab{background:#d90429}
 :root{--jhtv:#ff6600;--jhaz:#d90429}
 html.ch-azione{--or:#d90429;--on-or:#fff}
 html.ch-azione .chsw a.on{background:#d90429;color:#fff}
-html:not(.ch-azione) .chsw a.on{background:#ff6600;color:#fff}
+html:not(.ch-azione):not(.ch-avventura) .chsw a.on{background:#ff6600;color:#fff}
 .chsw a[href*="azione"]:not(.on){color:light-dark(#b00321,#ff5a6e)}
 /* Channel bug: JH TV Standard (programmazione ordinaria) e varianti */
 .jhb.b-standard{padding:3px!important}
@@ -4051,8 +4060,8 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .tdp-tv .d i{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--ac);margin-right:.4em;vertical-align:middle;animation:jhblive 1.4s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.tdnow i,.tdp-tv .d i{animation:none}}
 /* ===== EPG: griglia a 3 canali, ricerca, scheda programma ===== */
-.ein{height:302px}.erow3{top:212px}
-.ech{grid-template-rows:88px 88px 88px!important}
+.ein{height:392px}.erow3{top:212px}.erow4{top:302px}
+.ech{grid-template-rows:88px 88px 88px 88px!important}
 .echc.oth+.echc.oth{border-top:1px solid var(--line)}
 .esrch{position:relative;display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:0 14px;min-height:48px;border-radius:999px;background:var(--card);border:1px solid var(--line,rgba(255,255,255,.1));transition:border-color .2s,box-shadow .2s}
 .esrch:focus-within{border-color:var(--or);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 25%,transparent)}
@@ -4269,6 +4278,46 @@ html.ch-news .kick{background:linear-gradient(135deg,#d4af37,#a8862a);color:#1b1
 html.tvmode .rar{display:none}html.tvmode .rtrack{grid-auto-columns:22vw}
 html.tvmode .odc:focus .th{transform:scale(1.05);box-shadow:0 0 0 4px var(--or)}
 html.hc .onair,html.hc .odc .th{border:2px solid #fff}
+/* ===== JH AVVENTURA: identità grafica (verde esploratore #178A4B e sabbia #E9B44C) — generata dalle regole di JH Azione ===== */
+html.ch-avventura .chsw a.on{background:linear-gradient(135deg,#178a4b,#e9b44c);color:#fff}
+html.ch-avventura .tv.yt .tstrip{border-bottom-color:#178a4b;background:linear-gradient(90deg,#06190f,#0b0b0b 55%)}
+html.ch-avventura .tv.yt .tfas{color:#5ee08f}
+html.ch-avventura .kick{background:linear-gradient(135deg,#178a4b,#e9b44c)}
+html.ch-avventura .onair::before{background:radial-gradient(circle,rgba(23,138,75,.32),transparent 65%)}
+html.ch-avventura body{background:radial-gradient(1100px 520px at 70% -12%,rgba(23,138,75,.24),transparent 62%),radial-gradient(700px 500px at -8% 18%,rgba(233,180,76,.07),transparent 60%),#07070a}
+html.ch-avventura .oaother small{color:var(--or)}
+html.ch-avventura .eb.on:not(.oth){background:linear-gradient(135deg,#178a4b,#0d5730)}
+html.ch-avventura .eb.oth.on{background:linear-gradient(135deg,#8a4006,#4a2203)}
+html.ch-avventura .dch a.on{border-color:#178a4b;background:linear-gradient(160deg,rgba(23,138,75,.25),var(--card) 70%)}
+.cch.av{background:linear-gradient(160deg,rgba(23,138,75,.2),var(--card) 60%);border-color:rgba(23,138,75,.45)}
+.cch.av .cchl{background:#178a4b;color:#fff}
+html.ch-avventura .tv.yt .tnum{background:#178a4b;color:#fff}
+html.ch-avventura .pdeck button.on{background:#178a4b;border-color:#178a4b;color:#fff}
+html.ch-avventura .pdsh{background:linear-gradient(135deg,rgba(23,138,75,.22),rgba(23,138,75,.04)),var(--card)!important;border-color:rgba(23,138,75,.45)!important}
+.pdch button.on{background:var(--or);color:var(--on-or,#1b0d00)}.pdch button[data-pch="avventura"].on{background:#178a4b;color:#fff}
+.pdch button[data-pch="avventura"] em{background:#178a4b;color:#fff}
+html.ch-avventura .tv.yt .tstrip{background:#000!important}
+html.ch-avventura .tv.yt:not(.mini) .pctl .pbug{filter:drop-shadow(0 0 0 #178a4b)}
+.idn.av{--ac:#178a4b}
+html.ch-avventura .oaimg.noimg{background:linear-gradient(135deg,#178a4b,#062012)}
+html.ch-avventura .oalab{background:#178a4b}
+.idn.av .psmore span.o small{color:#e9b44c}
+.bmp.av{--ac:#178a4b}
+.evc.av{--ac:#34d399}
+.int.av{--ac:#178a4b;background:linear-gradient(180deg,#08120c 0%,#0d2a1a 55%,#1e4d2c 90%)}
+.trl.av{--ac:#178a4b}
+.jhb.av .jhbt em:first-child{color:#5ee08f}
+.wkp-tv.av{--ac:#178a4b}
+html.ch-avventura{--or:#178a4b;--on-or:#fff}
+html.ch-avventura .chsw a.on{background:#178a4b;color:#fff}
+.chsw a[href*="avventura"]:not(.on){color:light-dark(#11703c,#5ee08f)}
+.esc.av{background:#178a4b;color:#fff}
+.epgdw.av{--ac:#178a4b}.epgdw.nw{--ac:#d4af37}
+.epgdw.av .epgch{color:#fff}
+.epgact .ea.main{background:var(--ac);border-color:transparent;color:#000}.epgdw.av .epgact .ea.main{color:#fff}
+.cch.av .cchl{background:#178a4b;color:#fff}
+.jhbch.av{color:#5ee08f}
+.echb[data-ch="avventura"]{background:#178a4b!important;color:#fff!important}
 </style>
 </body>
 </html>
