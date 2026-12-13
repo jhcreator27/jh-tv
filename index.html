@@ -1219,7 +1219,10 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
  }else{ // da lunedì a venerdì
   // serie TV: appuntamento fisso ogni giorno alla stessa ora, una puntata nuova al giorno, subito prima della prima serata
   const SR=(Q.__ser||[]).filter(e=>!KIDQ.includes(e.q));const S=SR.reduce((a,e)=>a+Math.ceil(cur(e).dur/60),0);const ss=SR.length?Math.max(1080,Math.floor((1200-S)/15)*15):1200;
-  t=fill(RAG,t,720,null,30);t=fill(FAN,Math.max(t,720),900,xmas,40);t=fill(DOC,Math.max(t,900),ss);
+  t=fill(RAG,t,720,null,30);t=fill(FAN,Math.max(t,720),900,xmas,40);
+  // venerdì pomeriggio: appuntamento fisso con un film di fede alle 15 (gira la stessa rotazione della domenica)
+  if(wd===5){const ff=takeIf(FEDE,it=>it.dur>=3000,Math.max(t,900),ss);if(ff)t=put(ff,Math.max(t,900),"","Il film di fede del venerdì")}
+  t=fill(DOC,Math.max(t,900),ss);
   if(SR.length){t=Math.max(t,ss);SR.forEach(e=>{const it=cur(e);out.push({t,title:it.title,sub:"Serie · ogni giorno feriale alle "+hhmm(ss)+" · "+it.sub,vid:it.vid,list:"",dur:it.dur});t=Math.ceil(t+it.dur/60);e.i++})}
   t=Math.max(t,1200);
   const th=THEMES[wd];const pp=takePrio(FILM,t,1410,3);const pf=pp||th&&(takeIf(FILM,it=>th[1].test(it.gen||""),t,1410)||takeIf(FILM,()=>true,t,1410));if(pf)t=put(pf,t,"",pp?"In evidenza":th[0]);
