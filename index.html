@@ -1402,8 +1402,8 @@ function buildToday(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Da
  if(d.getDay()===0&&ch==="jhtv")all=withAngelus(all);
  if(ch!=="jhtv"){let pe=-1e9;all=all.filter(x=>{if(x.t<pe-1)return false;pe=x.t+(x.dur?x.dur/60:0);return true})}
  if(ch==="jhtv")all=gapFill(all,d);
- all=withSpots(all);
- return all.map(x=>[hhmm(((x.t%1440)+1440)%1440),x.title,x.sub,x.vid,x.list,x.t,x.dur,x.live?1:0])}
+ all=withSpots(all);all=withPromos(all);
+ return all.map(x=>[hhmm(Math.floor(((x.t%1440)+1440)%1440)),x.title,x.sub,x.vid,x.list,x.t,x.dur,x.live?1:0])}
 /* Palinsesto continuo: i minuti liberi tra un programma e l'altro si riempiono con contenuti brevi («pillole») */
 function gapFill(all,d){const pool=(LIB||[]).filter(it=>it.on&&it.vid&&it.dur>0&&it.dur<=900&&!/episodio|\bep\.|puntata/i.test(it.title)&&it.tipo!=="adulti"&&it.tipo!=="natale"&&!/news|notizi/.test(it.f||""));if(!pool.length)return all;
  const dn=Math.floor(d.getTime()/864e5);let k=0;const out=[];
@@ -1434,11 +1434,26 @@ setInterval(loadDirette,60000);setTimeout(loadDirette,0);
 /* Pubblicità JH TV: uno spot circa ogni 60 minuti, nelle pause tra un programma e l'altro (non interrompe mai un programma) */
 const SPOT={vid:"Q5Cn1NxBUBU",title:"Pubblicità",sub:"JH TV – La televisione di JH STUDIOS"};
 const spotDur=()=>{let d=0;try{d=+localStorage.getItem("jh_spot_dur")||0}catch(e){}return d>5&&d<600?d:60};
-const isSpot=p=>!!p&&(Array.isArray(p)?p[3]:p.vid)===SPOT.vid;
+/* Spot promozionale ufficiale JH TV (video di 8 secondi, ospitato sul sito): va in onda nelle pause, prima del programma successivo */
+const PROMO={src:"spot_jhtv.mp4",sec:8,title:"Spot JH TV",sub:"JH TV – La televisione di JH STUDIOS",list:"clip:spot",gapMin:30};
+const isPromo=p=>!!p&&(Array.isArray(p)?p[4]:p.list)===PROMO.list;
+const isSpot=p=>!!p&&((Array.isArray(p)?p[3]:p.vid)===SPOT.vid||isPromo(p));
 function withSpots(all){const sd=spotDur(),sm=Math.ceil(sd/60);const out=[];let last=-1e9;
  all.forEach((x,k)=>{out.push(x);if(x.live&&!x.dur)return;const nx=all[k+1];if(!nx||!x.dur)return;const end=x.t+x.dur/60;const at=Math.ceil(end);
   if(x.live)last=end;
   if(nx.t-at>=sm&&end-last>=50){out.push({t:at,title:SPOT.title,sub:SPOT.sub,vid:SPOT.vid,list:"",dur:sd,spot:1});last=at}});
+ return out}
+/* Spot JH TV nel palinsesto: alla fine di ogni pausa, subito prima del programma successivo (mai dentro un programma, mai due di fila).
+   Frequenza equilibrata: al massimo uno ogni 30 minuti, ma sempre prima delle prime visioni e delle produzioni Originals. */
+function promoMust(x){if(!x||!x.vid)return false;if(/^Prima visione/.test(x.sub||""))return true;try{const it=(LIB||[]).find(i=>i.vid===x.vid);if(!it)return false;if(it.tipo==="originals")return true;const m=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m){const d=new Date();return +m[1]===d.getDate()&&+m[2]===d.getMonth()+1&&+m[3]===d.getFullYear()}}catch(e){}return false}
+function withPromos(all){const S=PROMO.sec/60;const out=[];let last=-1e9;
+ for(let k=0;k<all.length;k++){const x=all[k],nx=all[k+1];out.push(x);if(!nx||isSpot(nx)||isPromo(x))continue;if(x.live&&!x.dur)continue;
+  const must=promoMust(nx)||(nx.vid&&nx.t>=1200&&nx.t<=1230);if(!must&&nx.t-last<PROMO.gapMin)continue;
+  let end=x.t+(x.dur||0)/60;if(!x.dur)continue;
+  /* se la pausa è troppo corta ma prima c'è la playlist di riempimento, la si accorcia di 8 secondi */
+  if(nx.t-end<S+.02&&!x.vid&&x.list&&!x.live&&x.dur>PROMO.sec+60){out[out.length-1]=Object.assign({},x,{dur:Math.max(60,Math.round((nx.t-S-x.t)*60)-1)});end=x.t+out[out.length-1].dur/60}
+  if(nx.t-end<S+.02)continue;
+  out.push({t:nx.t-S,title:PROMO.title,sub:PROMO.sub,vid:"",list:PROMO.list,dur:PROMO.sec,promo:1});last=nx.t}
  return out}
 /* Domenica: Angelus in diretta da Vatican News (interrompe la programmazione) */
 const ANGELUS={t:720,dur:20*60,title:"✝ Angelus · in diretta",sub:"Da Piazza San Pietro · da Vatican News",vid:"r6_6NNEwFgg",list:"",live:true};
@@ -2543,7 +2558,7 @@ function psPromo(T,after){killPlayer();mode="intro";tv.classList.remove("yt","ha
  tv.innerHTML=psHTML(T)+`<button class="skip" data-skip="1">Salta ›</button>${sndBtn()}`;tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();
  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);psCur=null;after()};const tm=setTimeout(go,ms);skipFn=go}
 function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();(isEvent(s0.p)&&s0.off<300?f=>evCount10(s0.p,()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],f)):f=>chain([[sigla(),"Salta sigla ›"]],f))(()=>ident(prog,true))}else prog()}
-async function prog(){const s=slot();curKey=s.key;try{const d0=new Date();d0.setHours(0,0,0,0);HOLD=s.p&&s.p[6]&&!s.p[7]?{key:s.key,end:d0.getTime()+s.p[5]*60000+s.p[6]*1000}:null}catch(e){HOLD=null}if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
+async function prog(){const s0=slot();if(isPromo(s0.p)&&!s0.gap){promoPlay(s0);return}const s=s0;curKey=s.key;try{const d0=new Date();d0.setHours(0,0,0,0);HOLD=s.p&&s.p[6]&&!s.p[7]?{key:s.key,end:d0.getTime()+s.p[5]*60000+s.p[6]*1000}:null}catch(e){HOLD=null}if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
  tv.innerHTML=`<div id="ytp"><div class="svload" role="status"><div><div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div><small>PROGRAMMA IN CARICAMENTO</small><b>${esc(String(s.p[1]||"").replace(/^(🎄|✝)\s*/,""))}</b></div></div></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><div class="tvbug${chCls()}" aria-hidden="true"><img src="logo-bug.png" alt="">${CHBADGE[CH]?`<em>${CHBADGE[CH]}</em>`:""}</div><img class="bug" src="logo-bug.png" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':CH==="avventura"?'<span class="chbug av">AVVENTURA</span>':""}
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.upAt)}</small><b>${esc(s.up[1])}</b></div>
@@ -2981,10 +2996,26 @@ let tpT=null;function tpTick(){clearInterval(tpT);const run=()=>{if(mode!=="fill
  el.textContent=L>=3600?Math.floor(L/3600)+"h "+String(Math.floor(L%3600/60)).padStart(2,"0"):String(Math.floor(L/60)).padStart(2,"0")+":"+String(L%60).padStart(2,"0");
  const c=tv.querySelector(".fgc");if(c){const tot=Math.max(60,Math.min(1800,(tv._tpTot=tv._tpTot&&tv._tpKey===N.at?tv._tpTot:(tv._tpKey=N.at,Math.max(L,60)))));c.style.strokeDashoffset=String(100-Math.min(100,(1-L/tot)*100))}
  const lab=tv.querySelector(".tpl");if(lab&&L<=600&&lab.lastChild.textContent!=="TRA POCO"){lab.lastChild.textContent="TRA POCO"}};run();tpT=setInterval(run,1000)}
+let promoDone="",promoT=null;
+function promoPlay(s,after){killPlayer();clearTimeout(promoT);mode="promo";curKey=s.key;promoDone=s.key;tv.classList.remove("yt","hasbrk");
+ tv.innerHTML=`<video class="intro promo" src="${PROMO.src}" playsinline autoplay preload="auto"${muted?" muted":""}></video><span class="promol" aria-hidden="true">${esc(CHS[CH].name)} · SPOT</span>${sndBtn()}`;updNow();
+ const v=tv.querySelector("video");v.muted=muted;try{v.volume=(VOL||100)/100}catch(e){}const off=Math.max(0,s.off||0);
+ let done=false;const go=()=>{if(done)return;done=true;clearTimeout(promoT);if(!playing)return;if(after){mode="prog";after();return}
+  /* se lo spot finisce qualche istante prima dell'orario, si aspetta l'inizio esatto del programma successivo */
+  mode="promowait";const n=slot();const wait=isPromo(n.p)&&n.key===s.key&&!n.gap?Math.max(150,(PROMO.sec-n.off)*1000+150):0;promoT=setTimeout(()=>{if(mode!=="promowait")return;mode="prog";transition()},wait)};
+ if(off>=PROMO.sec-.5){go();return}
+ v.addEventListener("loadedmetadata",()=>{if(off>.5){try{v.currentTime=off}catch(e){}}},{once:true});
+ v.addEventListener("ended",go);v.addEventListener("error",go);promoT=setTimeout(go,(PROMO.sec-off+4)*1000);
+ v.play().catch(()=>{if(!v.muted){setMute(true);v.muted=true;v.play().catch(go)}else go()})}
+/* lo spot dura pochi secondi: un controllo ogni secondo lo fa partire puntuale (senza interrompere il programma in corso) */
+setInterval(()=>{if(!playing||(mode!=="prog"&&mode!=="filler"))return;const s=slot();if(!isPromo(s.p)||s.gap||s.key===curKey||promoDone===s.key)return;if(typeof holdOn==="function"&&holdOn())return;transition()},1000);
 function transition(){const s=slot();
  if(!brkPending&&!s.gap&&!isSpot(s.p)){const sq=svcSeq();if(sq){svcChain(sq,transition);return}}
  if(brkPending){brkPending=false;if(BRK&&BRK.ty.video)chain([["breaking_news_apertura.mp4","Salta ›"]],()=>brkCard(prog));else brkCard(prog);return}
+ if(isPromo(s.p)){promoPlay(s);return}
  if(s.gap){prog();return}
+ /* lo spot previsto prima di questo programma è saltato (il video precedente è durato di più): va in onda adesso, prima della presentazione */
+ {const pv=PAL[s.i-1];if(pv&&isPromo(pv)&&promoDone!==pv.join("|")&&s.off<120&&!s.p[7]){promoPlay({key:pv.join("|"),p:pv,off:0},transition);return}}
  if(isSpot(s.p)){adBumper("open",prog);return}
  const idp=()=>ident(prog);
  if(isEvent(s.p)){const go2=()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],idp);if(evCdKey===s.key)go2();else evCount10(s.p,go2)}
@@ -5130,6 +5161,8 @@ html.ch-news .oa2 .oachl b{color:#1b1300}
  .oatrack{grid-auto-columns:78%;margin:0 calc(-1*max(5vw,16px));padding:4px max(5vw,16px) 10px;scroll-padding:0 max(5vw,16px)}}
 @media(prefers-reduced-motion:reduce){.oa2 .oalab i::after{animation:none}.oa2 .oabar i,.octh,.oa2 .oadet{transition:none;animation:none}}
 html.hc #onair.oa2,html.hc .oc{border:2px solid #fff}
+.tv video.promo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.tv .promol{position:absolute;right:12px;top:10px;z-index:3;padding:4px 9px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font:800 10.5px/1 Inter,sans-serif;letter-spacing:.14em;pointer-events:none}
 </style>
 
 </body>

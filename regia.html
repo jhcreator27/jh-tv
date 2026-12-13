@@ -346,7 +346,7 @@ $("catpick").addEventListener("change",e=>{const c=e.target.value;if(e.target.ch
 $("catclose").addEventListener("click",()=>$("catdlg").close());
 $("catcopy").addEventListener("click",()=>{const t=catCode();if(!t)return;navigator.clipboard.writeText(t).then(()=>{$("catcopy").textContent="✓ Copiato: incollalo nella cella";setTimeout(()=>$("catcopy").textContent="📋 Copia categorie",2200)}).catch(()=>{})});
 (async()=>{try{await loadRows();renderLib();renderCat();renderVid()}catch(e){$("libkpi").innerHTML='<div class="card">Non riesco a leggere il foglio della Regia.</div>'}
- R=await waitEngine();if(!R){$("multi").innerHTML='<div class="card load">Non riesco a collegarmi al palinsesto del sito. Ricarica la pagina.</div>';return}
+ R=await waitEngine();if(R&&R.build){const B0=R.build;R.build=(d,c)=>B0(d,c).filter(p=>p[4]!=="clip:spot")}if(!R){$("multi").innerHTML='<div class="card load">Non riesco a collegarmi al palinsesto del sito. Ricarica la pagina.</div>';return}
  renderAir();renderPal();setInterval(renderAir,15000);setInterval(()=>{if(document.querySelector("#p_pal.on"))renderPal()},120000)})();
 }
 </script>
