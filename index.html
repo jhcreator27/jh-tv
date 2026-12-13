@@ -1337,6 +1337,7 @@ function jh3Day(d,S){const dn=dnum(d),wd=d.getDay(),W=Math.floor((dn-dnum(JH3_ST
  fill("mattina",RAG,["documentari e report","film fantasy"],720,wd===0?0:30);
  if(wd===0){ // domenica: la giornata della fede (alle 12:00 l'Angelus in diretta, 20 minuti riservati)
   anchor(720);t=Math.max(t,740);
+  if(xq){fill("fede",["fede"],["documentari e report"],960,20);one("speciale 2",[xq],1200,{},xq==="natale"?"Il pomeriggio di Natale":"Il pomeriggio di Pasqua")}
   fill("fede",["fede"],["documentari e report"],1200,20);anchor(1200);
   one("film della domenica",["fede"],1410,{only:it=>it.dur>=4500},"Il film della domenica")||one("film della domenica",["fede"],1410,{},"Il film della domenica");
   fill("fede sera",["fede"],["film"].concat(X),1410,30);
@@ -1344,12 +1345,14 @@ function jh3Day(d,S){const dn=dnum(d),wd=d.getDay(),W=Math.floor((dn-dnum(JH3_ST
   if(xq)one("speciale",[xq],900,{},xq==="natale"?"Speciale Natale":"Speciale Pasqua");
   fill("mezzogiorno",["film fantasy","nerd"],["film"].concat(X),900,40);
   fill("pomeriggio",["nerd","film fantasy"],["documentari e report","film"],1200,15);anchor(1200);
-  fill("prima serata",["film fantasy","nerd"],["film"].concat(X),1410,30,{brand:"Sabato fantasy"});
+  if(xq)one("speciale 2",[xq],1410,{},xq==="natale"?"Natale in prima serata":"Pasqua in prima serata");
+  fill("prima serata",["film fantasy","nerd"],["film"].concat(X),1410,30,{brand:xq?"":"Sabato fantasy"});
  }else{ // da lunedì a venerdì
   const SR=S.ser.filter(e=>!KIDQ.includes(e.q)),SD=SR.reduce((a,e)=>a+Math.ceil(e.eps[e.i%e.eps.length].dur/60),0),ss=SR.length?Math.max(1080,Math.floor((1200-SD)/15)*15):1200;
   if(xq)one("speciale",[xq],900,{},xq==="natale"?"Speciale Natale":"Speciale Pasqua");
   fill("mezzogiorno",["film fantasy"],["film","nerd"].concat(X),900,40);
   if(wd===5){anchor(900);one("fede del venerdì",["fede"],ss,{only:it=>it.dur>=3000},"Il film di fede del venerdì")}
+  if(xq){fill("pomeriggio",["documentari e report"],["nerd","fede"],1020,15);one("speciale 2",[xq],ss,{},xq==="natale"?"Il pomeriggio di Natale":"Il pomeriggio di Pasqua")}
   fill("pomeriggio",["documentari e report"],["nerd","fede"],ss,15);
   if(SR.length){anchor(ss);serie(SR,"ogni giorno feriale alle "+hhmm(ss))}
   anchor(1200);const th=THEMES[wd];
