@@ -4403,6 +4403,19 @@ html.light .tv.yt:not(.isfs):not(.mini) .pctl :is(.ptxt b,.pbtn:not(.vmon),.pnex
 html.light .tv.yt:not(.isfs):not(.mini) .pctl .ptxt small{color:#606060!important;opacity:1!important}
 html.light .tv.yt:not(.isfs):not(.mini) .pctl .lbadge{color:#0f0f0f!important;border-color:rgba(0,0,0,.25)!important;background:transparent!important}
 html.light .tv.yt:not(.isfs):not(.mini) .pctl .pbtn:not(.vmon):hover{background:rgba(0,0,0,.06)!important}
+/* ===== SCHERMO INTERO (v3): nessuna fascia sopra, video 16:9 il più grande possibile.
+   Il logo sta nell'angolo in alto a destra dello schermo, nello spazio libero accanto o sopra il video:
+   mai sopra l'immagine, perché YouTube vieta elementi davanti al player.
+   Il video prende la misura più grande tra: lasciare al logo una colonna a destra (--Lx) o una riga sopra (--Ly). ===== */
+.tv.yt.yt.isfs:not(.hasbrk){--top:0px;--bar:clamp(56px,7vh,84px)}
+.tv.yt.yt.isfs:not(.hasbrk) :is(iframe,.tvbug){--S:clamp(28px,4.2vh,52px);--Lx:84px;--Ly:calc(var(--S) + 34px);--H:calc(100dvh - var(--bar));
+ --vw:max(min(calc(100vw - 2 * var(--Lx)),calc(var(--H) * 16 / 9)),min(100vw,calc((var(--H) - var(--Ly)) * 16 / 9)));--vh:calc(var(--vw) * 9 / 16);
+ --mx:calc((100vw - var(--vw)) / 2);--my:max(calc((var(--H) - var(--vh)) / 2),clamp(0px,calc((var(--Lx) - var(--mx)) * 1000),var(--Ly)))}
+.tv.yt.yt.isfs:not(.hasbrk) iframe{width:var(--vw)!important;height:var(--vh)!important;left:var(--mx)!important;top:var(--my)!important;border-radius:0!important}
+.tv.yt.yt.isfs:not(.hasbrk) .tvbug{top:10px;right:max(10px,calc(var(--mx) / 2 - 38px));width:68px;height:auto;flex-direction:column;justify-content:flex-start;gap:5px;align-items:center}
+.tv.yt.yt.isfs:not(.hasbrk) .tvbug img{height:var(--S);width:auto}
+.tv.yt.yt.isfs:not(.hasbrk) .tvbug em{font-size:9px;letter-spacing:.1em;white-space:nowrap}
+.tv.yt.yt.isfs .pctl{background:transparent!important}
 </style>
 
 <style id="lightgen">
