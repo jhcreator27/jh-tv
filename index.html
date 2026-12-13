@@ -2413,7 +2413,7 @@ function psPromo(T,after){killPlayer();mode="intro";tv.classList.remove("yt","ha
  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);psCur=null;after()};const tm=setTimeout(go,ms);skipFn=go}
 function start(){playing=true;wake(true);if(!intro){intro=true;const s0=slot();(isEvent(s0.p)&&s0.off<300?f=>evCount10(s0.p,()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],f)):f=>chain([[sigla(),"Salta sigla ›"]],f))(()=>ident(prog,true))}else prog()}
 async function prog(){const s=slot();curKey=s.key;try{const d0=new Date();d0.setHours(0,0,0,0);HOLD=s.p&&s.p[6]&&!s.p[7]?{key:s.key,end:d0.getTime()+s.p[5]*60000+s.p[6]*1000}:null}catch(e){HOLD=null}if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
- tv.innerHTML=`<div id="ytp"><div class="svload" role="status"><div><div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div><small>PROGRAMMA IN CARICAMENTO</small><b>${esc(String(s.p[1]||"").replace(/^(🎄|✝)\s*/,""))}</b></div></div></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><img class="bug" src="logo-bug.png" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':CH==="avventura"?'<span class="chbug av">AVVENTURA</span>':""}
+ tv.innerHTML=`<div id="ytp"><div class="svload" role="status"><div><div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div><small>PROGRAMMA IN CARICAMENTO</small><b>${esc(String(s.p[1]||"").replace(/^(🎄|✝)\s*/,""))}</b></div></div></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><div class="tvbug${chCls()}" aria-hidden="true"><img src="logo-bug.png" alt="">${CHBADGE[CH]?`<em>${CHBADGE[CH]}</em>`:""}</div><img class="bug" src="logo-bug.png" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':CH==="avventura"?'<span class="chbug av">AVVENTURA</span>':""}
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.upAt)}</small><b>${esc(s.up[1])}</b></div>
  <button class="pbtn vmb${muted?" vmon":""}" data-vm="1" aria-label="${muted?"Attiva audio (M)":"Togli audio (M)"}">${muted?'🔇<span class="vmt">Attiva audio</span>':"🔊"}</button><input class="vol" type="range" min="0" max="100" value="${VOL}" aria-label="Volume" data-vol="1" style="--v:${VOL}%">
@@ -2691,7 +2691,7 @@ function stuck(plist){if(mode!=="prog")return;const s=slot();const url=plist?"ht
  clearTimeout(stuckT);if(stuckN<=3)stuckT=setTimeout(()=>{if(mode==="filler"&&slot().key===stuckKey)svcShow("ripresa",()=>{mode="prog";prog()})},60000)}
 let uiT=null;function showUI(){tv.classList.add("ui");clearTimeout(uiT);if(A11Y.simple)return;uiT=setTimeout(()=>{if(mode==="prog"&&isPlaying())tv.classList.remove("ui")},3200)}
 const isPlaying=()=>{try{const st=player&&player.getPlayerState&&player.getPlayerState();return st===1||st===3}catch(e){return false}};
-function syncPP(){const b=tv.querySelector("[data-pp]");if(!b)return;const p=isPlaying();b.textContent=p?"❚❚":"▶";b.setAttribute("aria-label",p?"Pausa":"Riprendi");if(!p)tv.classList.add("ui");else showUI();liveCheck()}
+function syncPP(){const b=tv.querySelector("[data-pp]");if(!b)return;const p=isPlaying();tv.classList.toggle("pp-paused",!p);b.textContent=p?"❚❚":"▶";b.setAttribute("aria-label",p?"Pausa":"Riprendi");if(!p)tv.classList.add("ui");else showUI();liveCheck()}
 function liveCheck(){const lb=tv.querySelector("[data-live]");if(!lb||!player||!player.getCurrentTime)return;const s=slot();let behind=false;
  try{if(s.p[3]&&!s.p[7]&&s.key===curKey)behind=Math.abs(player.getCurrentTime()-s.off)>12;if(player.getPlayerState()===2)behind=true}catch(e){}
  lb.classList.toggle("behind",behind);lb.innerHTML=behind?'↻ <span class="lbx">TORNA </span>LIVE':"● LIVE"}
@@ -4367,6 +4367,26 @@ html.ch-avventura .chsw a.on{background:#178a4b;color:#fff}
 .cch.av .cchl{background:#178a4b;color:#fff}
 .jhbch.av{color:#5ee08f}
 .echb[data-ch="avventura"]{background:#178a4b!important;color:#fff!important}
+</style>
+<style id="tvmode">
+/* ===== MODALITÀ TV (13/12/2026): logo di rete semitrasparente in alto a destra, interfaccia pulita.
+   Il logo sta nella fascia nera sopra l'immagine e non copre mai il player YouTube (le regole YouTube vietano elementi sopra il player). ===== */
+.tv .tvbug{display:none}
+.tv.yt.yt:not(.mini):not(.hasbrk){--top:clamp(30px,6.2cqw,58px)}
+.tv.yt.yt.isfs:not(.hasbrk){--top:clamp(40px,6vh,72px)}
+.tv.yt:not(.mini):not(.hasbrk) .tvbug{display:flex;align-items:center;gap:.55em;position:absolute;top:0;right:clamp(10px,2.2cqw,30px);height:var(--top);z-index:6;pointer-events:none;user-select:none}
+.tv.yt .tvbug img{height:64%;width:auto;filter:brightness(0) invert(1);opacity:.55}
+.tv.yt .tvbug em{font:800 clamp(9px,1.5cqw,15px)/1 Sora,system-ui,sans-serif;font-style:normal;letter-spacing:.2em;color:#fff;opacity:.5}
+.tv.yt .tvbug.az em{color:#ff6b78;opacity:.7}.tv.yt .tvbug.nw em{color:#e6c35a;opacity:.75}.tv.yt .tvbug.av em{color:#5ee08f;opacity:.7}
+.tv.yt:not(.mini):not(.hasbrk) .bug,.tv.yt:not(.mini):not(.hasbrk) .chbug{display:none!important}
+.tv.yt:not(.mini):not(.hasbrk) .tstrip{display:none!important}
+/* niente barre di avanzamento né pausa durante la diretta: come un televisore */
+.tv.yt:not(.mini) .pctl .ptl{display:none!important}
+.tv.yt:not(.mini):not(.pp-paused) .pctl [data-pp]{display:none!important}
+.tv.yt:not(.mini) .pctl{padding-top:0!important}
+.tv.yt.yt:not(.mini){background:#000!important}
+.tv.yt.yt:not(.mini) .pctl{background:#000!important;color:#fff}
+.tv.yt.yt:not(.mini):not(.hasbrk) .pctl .jhb{display:none!important}
 </style>
 <style id="lightgen">
 /* ===== Ricerca in alto e pulsanti icona (tutti i temi) ===== */
