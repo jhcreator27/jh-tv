@@ -379,6 +379,13 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
       <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
       <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14M19 19a10 10 0 0 0 0-14"/></symbol>
       <symbol id="i-cc" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M10.5 10.3a2.2 2.2 0 1 0 0 3.4M17 10.3a2.2 2.2 0 1 0 0 3.4"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
+      <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4.5h4.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+      <symbol id="i-bellon" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="m9.5 11.5 2 2 3.5-3.5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     </defs></svg>
     <div class="pdeck jhbar" id="pdeck" role="toolbar" aria-label="Comandi del televisore">
@@ -402,21 +409,19 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
     <div class="cticker" id="cticker" hidden><span class="ctl">👋 Saluti in diretta</span><div class="ctm"><div class="ctt" id="ctt"></div></div><a class="ctb" href="#community" id="ctbtn">Manda il tuo</a></div>
     <div class="credit" id="credit">I diritti di video e film appartengono ai rispettivi canali.</div>
   </div>
-  <aside class="onair" id="onair" aria-labelledby="oaT">
+  <aside class="onair oa2" id="onair" aria-labelledby="oaT">
     <h1 class="brandline">JH TV <span>· la televisione di JH STUDIOS</span></h1>
-    <div class="oaimg" id="oaI" aria-hidden="true"><span class="oalab"><i></i><em id="oaL">ORA IN ONDA</em></span><img id="oaB" class="oabug" src="logo-bug.png" alt=""></div>
-    <span class="kick"><i></i>In onda ora</span>
-    <h2 id="oaT">JH TV</h2>
-    <div class="oameta" id="oaM"></div>
-    <p id="oaS">Canale sempre acceso, gratis, su ogni schermo.</p>
-    <div class="oabar" aria-hidden="true"><i id="oaP"></i></div>
-    <div class="oatime"><span id="oaA"></span><span id="oaR"></span></div>
-    <div class="oabtns"><button class="cta" id="oaWatch" type="button">▶&nbsp; Guarda ora</button><button class="ghost" id="oaGuide" type="button">☰&nbsp; Guida TV</button></div>
-    <h3 class="oah">A seguire</h3>
-    <ol class="oanext" id="oaN"></ol>
-    <a class="oaother" id="oaOther" href="./?ch=azione"><small id="oaOtherL">Ora su JH Azione</small><b id="oaOtherT">Il canale d'azione di JH TV</b><span>Cambia canale ›</span></a>
-    <a class="oaall" href="#jhtv">Palinsesto completo ›</a>
+    <div class="oabg" id="oaBg" aria-hidden="true"></div>
+    <div class="oabody" id="oaBody">
+      <div class="oaimg noimg" id="oaI"><span class="oalab"><i></i><em>ORA IN ONDA</em></span></div>
+      <div class="oainfo"><h2 id="oaT">JH TV</h2><p class="oaplot">Canale sempre acceso, gratis, su ogni schermo.</p></div>
+    </div>
+    <section class="oaup" id="oaUp" aria-labelledby="oaUpH" hidden></section>
   </aside>
+  <section class="oaoth" id="oaOth" aria-labelledby="oaOthH" hidden>
+    <div class="oaothh"><h2 id="oaOthH">Ora sugli altri canali</h2></div>
+    <div class="oatrack" id="oaO" role="list"></div>
+  </section>
 </div></section>
 
 <section class="band homev2" id="home" aria-label="Da guardare su JH TV"><div class="wrap">
@@ -1176,7 +1181,7 @@ function dirOk(d){d=String(d||"").toLowerCase();if(/non autorizzat|bloccat/.test
 const dkey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 const isXmasDay=d=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
 const isEasterDay=d=>{const e=easter(d.getFullYear());const x=(new Date(d.getFullYear(),d.getMonth(),d.getDate())-e)/864e5;return x>=-7&&x<=2};
-function parseLib(rows){return rows.slice(1).map((r,i)=>({id:i,title:String(r[0]||"").trim(),sub:String(r[1]||"").trim(),vid:vidId(r[2]),dur:toSec(r[3]),f:String(r[4]||"").trim().toLowerCase(),tipo:String(r[5]||"Normale").trim().toLowerCase(),gen:String(r[8]||"").trim(),dir:String(r[9]||"").trim(),ev:/^s[iì]$/i.test(String(r[10]||"").trim()),on:!/^no$/i.test(String(r[6]||"").trim())&&dirOk(r[9]),note:String(r[7]||"").trim(),cr:String(r[11]||"").trim(),pub:String(r[12]||"").trim()})).map(it=>{it.prio=!!(it.ev||it.tipo==="originals"||/anteprima|prima visione|novit[aà]|nuova produzione/i.test(it.note+" "+it.sub));it.cats=catParse(it.gen,it);it.gen=it.cats.join(" · ");return it})
+function parseLib(rows){return rows.slice(1).map((r,i)=>({id:i,title:String(r[0]||"").trim(),sub:String(r[1]||"").trim(),vid:vidId(r[2]),dur:toSec(r[3]),f:String(r[4]||"").trim().toLowerCase(),tipo:String(r[5]||"Normale").trim().toLowerCase(),gen:String(r[8]||"").trim(),dir:String(r[9]||"").trim(),ev:/^s[iì]$/i.test(String(r[10]||"").trim()),on:!/^no$/i.test(String(r[6]||"").trim())&&dirOk(r[9]),note:String(r[7]||"").trim(),cr:String(r[11]||"").trim(),pub:String(r[12]||"").trim(),plot:String(r[13]||"").trim(),cast:String(r[14]||"").trim(),yr:String(r[15]||"").trim()})).map(it=>{it.prio=!!(it.ev||it.tipo==="originals"||/anteprima|prima visione|novit[aà]|nuova produzione/i.test(it.note+" "+it.sub));it.cats=catParse(it.gen,it);it.gen=it.cats.join(" · ");return it})
  .filter(x=>x.title&&x.vid&&x.on).map(x=>Object.assign(x,{dur:x.dur||3600}))}
 async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
  const RR=parseCSV(t);BLOCKVID=new Set(RR.slice(1).filter(r=>/^no$/i.test(String(r[6]||"").trim())||!dirOk(r[9])).map(r=>vidId(r[2])).filter(Boolean));const L=parseLib(RR);const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};odxBuild(true);if(AUTO||CH!=="jhtv")refreshPal();try{renderOrig();renderApex();renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}catch(e){}}
@@ -2522,28 +2527,100 @@ setTimeout(chiUpdate,2500);setInterval(chiUpdate,60000);
 (function(){document.documentElement.classList.add("ch-"+CH);document.querySelectorAll(".chsw a").forEach(a=>{const on=a.dataset.ch===CH;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page")});
  if(CH==="news"){document.title="JH NEWS · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH NEWS <span>· l\'informazione di JH STUDIOS</span>'}
  if(CH==="azione"){document.title="JH Azione · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Azione <span>· il canale d\'azione di JH TV</span>';
-  const o=document.getElementById("oaOther");o.href="./";document.getElementById("oaOtherL").textContent="Ora su JH TV";
   const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Azione"}
  if(CH==="avventura"){document.title="JH Avventura · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Avventura <span>· il canale dell\'avventura di JH TV</span>';
-  const o=document.getElementById("oaOther");o.href="./";document.getElementById("oaOtherL").textContent="Ora su JH TV";
   const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Avventura"}
  const keep=()=>{const q=CH==="azione"?"?ch=azione":"";document.querySelectorAll('a[href^="./?app=1"]').forEach(a=>{})};keep()})();
-function otherNow(){try{if(!LIB||!LIB.length)return;const L=buildToday(null,CH2);if(!L.length)return;const n=new Date(),m=n.getHours()*60+n.getMinutes();let i=0;L.forEach((p,j)=>{if(p[5]<=m)i=j});
- document.getElementById("oaOtherT").textContent=L[i][1];document.getElementById("oaOther").hidden=false}catch(e){}}
-setInterval(otherNow,30000);setTimeout(otherNow,2500);
-function renderOnAir(){try{if(!PAL||!PAL.length)return;const s=slot();const T=document.getElementById("oaT");if(!T)return;
- const cur=s.gap?s.next:s.p;T.textContent=cur[1];document.getElementById("oaS").textContent=s.gap?("Tra poco, alle "+s.nextAt):(cur[2]||"JH TV");
- document.querySelector("#onair .kick").lastChild.textContent=s.gap?"Tra poco":"In onda ora";
- document.getElementById("oaP").style.width=(s.gap?0:s.pct)+"%";
- try{const I=document.getElementById("oaI"),v=cur[3];I.style.backgroundImage=v?`url(https://i.ytimg.com/vi/${v}/hqdefault.jpg)`:"";I.classList.toggle("noimg",!v);document.getElementById("oaL").textContent=s.gap?"TRA POCO":cur[7]?"IN DIRETTA":/^Replica · /.test(cur[1])?"REPLICA":"ORA IN ONDA";
-  const it=(LIB||[]).find(x=>x.vid===v)||{};document.getElementById("oaM").innerHTML=[it.gen,cur[6]?Math.round(cur[6]/60)+" min":"",vmOf(v)?"VM 14":""].filter(Boolean).map(m=>`<span${m==="VM 14"?' class="vm"':""}>${esc(m)}</span>`).join("")}catch(e){}
- const st=((cur[5]%1440)+1440)%1440;document.getElementById("oaA").textContent=hhmm(Math.floor(st))+" – "+s.nextAt;
- document.getElementById("oaR").textContent=s.gap?"inizia tra "+Math.max(1,Math.round(s.gapMin))+" min":(s.rem>=1?"ancora "+Math.round(s.rem)+" min":"sta finendo");
- const out=[];for(let k=1;k<=8&&k<PAL.length&&out.length<3;k++){const p=PAL[(s.i+k)%PAL.length];if(s.gap&&k===1)continue;if(isSpot(p))continue;out.push(`<li><time>${hhmm(Math.floor(((p[5]%1440)+1440)%1440))}</time><div><b>${esc(p[1])}</b><small>${esc(p[2]||"")}</small></div></li>`)}
- document.getElementById("oaN").innerHTML=out.slice(0,3).join("")}catch(e){}}
-setInterval(renderOnAir,15000);setTimeout(renderOnAir,600);setTimeout(renderOnAir,3000);
-document.getElementById("oaWatch").addEventListener("click",()=>{if(!playing&&typeof start==="function")start();const b=document.getElementById("fs");setTimeout(()=>{b&&b.click()},playing?0:400)});
-document.getElementById("oaGuide").addEventListener("click",()=>{if(mode==="prog"||mode==="filler"){document.getElementById("tvbox").scrollIntoView({block:"center",behavior:"smooth"});openGuide()}else location.hash="#jhtv"});
+/* ===== Ora in onda v2 (13/12/2026): scheda cinematografica, A seguire con conto alla rovescia, Ora sugli altri canali. Tutto letto da palinsesto e Libreria ===== */
+const OA={k:"",ok:"",det:false,col:{}};
+const oaClean=t=>String(t||"").replace(/^(🎄|✝)\s*/,"").replace(/^Replica · /,"");
+const oaSvg=(id)=>`<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const oaMin=m=>((m%1440)+1440)%1440;
+function oaItem(v){if(!v)return{};return(LIB||[]).find(x=>x.vid===v)||(typeof odFind==="function"&&odFind(v))||{}}
+function oaYear(p,it){if(it.yr&&/\d{4}/.test(it.yr))return it.yr.match(/\d{4}/)[0];const m=String(p[1]||"").match(/\((1[89]\d\d|20\d\d)\)/);return m?m[1]:""}
+function oaCreator(p,it){if(it.cr)return it.cr;const m=String(p[2]||it.sub||"").match(/\bda\s+(.+)$/i);return m?m[1].trim():""}
+function oaRas(p){try{if(p[7])return"Diretta";if(/^Replica · /.test(p[1]))return"Replica · "+fasciaName();if(CH!=="jhtv")return fasciaName();const dn=new Date().getDay();if(dn===5&&oaMin(p[5])>=900&&oaMin(p[5])<1080&&/fede/i.test(oaItem(p[3]).gen||""))return"Il film di fede del venerdì";if(isPrime(p))return dn===0?"Il film della domenica":(THEMES[dn]||["Prima serata"])[0];return fasciaName()}catch(e){return CHS[CH].name}}
+function oaDur(sec){const m=Math.round((sec||0)/60);if(!m)return"";return m>=60?Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":""):m+" min"}
+function oaAt(p,afterIdx){const d0=new Date();d0.setHours(0,0,0,0);let at=d0.getTime()+p[5]*60000;if(afterIdx&&at<Date.now()-3600000)at+=86400000;return at}
+function oaCd(ms){const s=Math.max(0,Math.round(ms/1000));if(s<60)return"tra pochi secondi";if(s<600){return"tra "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}const m=Math.round(s/60);return m<60?"tra "+m+" min":"tra "+Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"")}
+/* il programma da mostrare (salta la pubblicità) e quelli che seguono */
+function oaState(){const s=slot();let cur=s.gap?s.next:s.p,soon=s.gap;let i=s.gap?s.i+1:s.i;
+ if(cur&&isSpot(cur)){soon=true;let j=i+1;while(j<PAL.length&&isSpot(PAL[j]))j++;if(j<PAL.length){cur=PAL[j];i=j}else{cur=s.up;i=PAL.indexOf(s.up)}}
+ const ups=[];for(let j=i+1;j<PAL.length&&ups.length<3;j++){const q=PAL[j];if(q&&q[1]&&!isSpot(q))ups.push(q)}
+ return{s,cur,soon,i,ups}}
+function oaTint(v){const el=document.getElementById("onair");const set=c=>{if(c)el.style.setProperty("--tint",`rgb(${c.join(" ")})`);else el.style.removeProperty("--tint")};
+ if(!v)return set(null);if(OA.col[v]!==undefined)return set(OA.col[v]);
+ const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{const c=document.createElement("canvas");c.width=16;c.height=9;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,45,480,270,0,0,16,9);const d=x.getImageData(0,0,16,9).data;
+  let r=0,g=0,b=0,w=0;for(let k=0;k<d.length;k+=4){const R=d[k],G=d[k+1],B=d[k+2],mx=Math.max(R,G,B),sat=mx-Math.min(R,G,B);const wt=(mx>35?1:.1)*(1+sat/12);r+=R*wt;g+=G*wt;b+=B*wt;w+=wt}
+  let col=[r/w,g/w,b/w];const mx=Math.max(...col)||1,mn=Math.min(...col);/* più saturo e luminoso, per un bagliore leggibile */col=col.map(q=>Math.round(Math.min(255,((q-mn)*1.6+mn)*(190/mx))));
+  OA.col[v]=(Math.max(...col)-Math.min(...col))<28?null:col;set(OA.col[v])}catch(e){OA.col[v]=null;set(null)}};im.onerror=()=>{OA.col[v]=null;set(null)};im.src=`https://i.ytimg.com/vi/${v}/hqdefault.jpg`}
+function oaDetails(p,it,od){const rows=[["Trama",it.plot],["Cast",it.cast],["Genere",it.gen],["Anno",oaYear(p,it)],["Durata",oaDur(p[6]||it.dur)],["Rassegna",oaRas(p)],["Canale originale",oaCreator(p,it)],["Pubblicato",it.pub]].filter(r=>r[1]);
+ return`<dl>${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl>${it.tipo==="adulti"?'<p class="oavm">Contenuto consigliato a un pubblico dai 14 anni in su.</p>':""}${od?`<a class="oalink" href="#guarda/${esc(p[3])}">Apri la pagina del programma ${oaSvg("chev")}</a>`:""}`}
+function oaRender(force){try{if(!PAL||!PAL.length)return;const box=document.getElementById("oaBody");if(!box)return;const st=oaState(),p=st.cur;if(!p)return;
+ const it=oaItem(p[3]),od=!!(p[3]&&typeof odFind==="function"&&odFind(p[3]));const key=[CH,p.join("|"),st.soon,LIBSIG.length,(ODX||[]).length].join("#");
+ if(key!==OA.k||force){if(key.split("#")[1]!==String(OA.k).split("#")[1])OA.det=false;OA.k=key;
+  const t=oaClean(p[1]),v=p[3],live=!!p[7],rep=/^Replica · /.test(p[1]);const lab=st.soon?"TRA POCO":live?"IN DIRETTA":rep?"REPLICA":"ORA IN ONDA";
+  const yr=oaYear(p,it),dur=oaDur(p[6]||it.dur),cr=oaCreator(p,it);const fav=v&&myList().includes(v);
+  const chips=[it.gen&&it.gen.split(" · ")[0],yr,dur,it.tipo==="adulti"?"VM 14":""].filter(Boolean);
+  const plot=it.plot||"";
+  box.innerHTML=`<div class="oaimg${v?"":" noimg"}" id="oaI"${v?` style="background-image:url(https://i.ytimg.com/vi/${esc(v)}/hqdefault.jpg)"`:""}>
+   <span class="oalab${st.soon?" soon":""}"><i></i><em>${lab}</em></span>
+   <span class="oachl" aria-label="Canale ${esc(CHS[CH].name)}"><img src="logo-bug.png" alt=""><b>${CHBADGE[CH]||"TV"}</b></span></div>
+  <div class="oainfo"><p class="oaras">${esc(oaRas(p))}</p><h2 id="oaT">${esc(t)}</h2>
+   ${chips.length?`<p class="oameta">${chips.map(c=>`<span${c==="VM 14"?' class="vm" title="Vietato ai minori di 14 anni"':""}>${esc(c)}</span>`).join("")}</p>`:""}
+   ${plot?`<p class="oaplot">${esc(plot)}</p>`:""}
+   ${it.cast?`<p class="oacast"><span>Con</span> ${esc(it.cast)}</p>`:""}
+   ${cr?`<p class="oacr">© ${esc(cr)} · diritti del proprietario originale</p>`:""}
+   <div class="oaprog"><div class="oabar" role="progressbar" aria-label="Avanzamento del programma" aria-valuemin="0" aria-valuemax="100"><i id="oaP"></i></div>
+    <p class="oatime"><span id="oaA"></span><span id="oaR"></span></p></div>
+   <div class="oaact"><button type="button" class="oacta" data-oa="live">${oaSvg("play")}<span>Guarda in diretta</span></button>
+    <div class="oaic">${od&&!live?`<button type="button" data-oa="start">${oaSvg("restart")}<span>Dall'inizio</span></button>`:""}
+     ${v?`<button type="button" data-oa="fav" aria-pressed="${fav}">${oaSvg(fav?"check":"plus")}<span>La mia lista</span></button>`:""}
+     <button type="button" data-oa="det" aria-expanded="${OA.det}" aria-controls="oaD">${oaSvg("info")}<span>Dettagli</span></button>
+     <button type="button" data-oa="share">${oaSvg("share")}<span>Condividi</span></button>
+     <button type="button" data-oa="guide">${oaSvg("guide")}<span>Guida TV</span></button></div></div>
+   <div class="oadet" id="oaD"${OA.det?"":" hidden"}>${oaDetails(p,it,od)}</div></div>`;
+  document.getElementById("oaBg").style.backgroundImage=v?`url(https://i.ytimg.com/vi/${v}/hqdefault.jpg)`:"";oaTint(v);
+  const up=document.getElementById("oaUp"),n=st.ups[0];
+  if(!n)up.hidden=true;else{const nv=n[3],at=oaAt(n,true),key2=nv||n[1],on=remHas(key2,at),nit=oaItem(nv);
+   up.hidden=false;up.innerHTML=`<h3 id="oaUpH">A seguire</h3><div class="oanx"><div class="oanxth${nv?"":" noimg"}"${nv?` style="background-image:url(https://i.ytimg.com/vi/${esc(nv)}/mqdefault.jpg)"`:""}><time>${hhmm(oaMin(n[5]))}</time></div>
+    <div class="oanxt"><b>${esc(oaClean(n[1]))}</b><small>${esc([nit.gen&&nit.gen.split(" · ")[0],oaDur(n[6]||nit.dur)].filter(Boolean).join(" · ")||n[2]||"")}</small><span class="oacd" id="oaCd" data-at="${at}" aria-live="off"></span></div>
+    <button type="button" class="oarem" data-oa="rem" data-at="${at}" data-v="${esc(key2)}" data-t="${esc(oaClean(n[1]))}" aria-pressed="${on}" aria-label="${on?"Promemoria attivo, tocca per toglierlo":"Imposta un promemoria per "+esc(oaClean(n[1]))}">${oaSvg(on?"bellon":"bell")}</button></div>
+    ${st.ups.length>1?`<ol class="oapoi">${st.ups.slice(1).map(q=>`<li><time>${hhmm(oaMin(q[5]))}</time><span>${esc(oaClean(q[1]))}</span></li>`).join("")}</ol>`:""}`}}
+  oaTick()}catch(e){console.warn("oa",e)}}
+function oaTick(){try{const st=oaState(),s=st.s,p=st.cur;const P=document.getElementById("oaP");if(!P)return;
+ const pct=st.soon?0:Math.round(s.pct);P.style.width=pct+"%";P.parentNode.setAttribute("aria-valuenow",pct);
+ const a=oaMin(p[5]);const endTxt=st.soon?hhmm(oaMin(a+Math.round((p[6]||0)/60)))||"":s.nextAt;
+ document.getElementById("oaA").textContent=hhmm(a)+" – "+(st.soon&&p[6]?hhmm(oaMin(a+Math.round(p[6]/60))):s.nextAt);
+ document.getElementById("oaR").textContent=st.soon?"inizia "+oaCd(oaAt(p,true)-Date.now()):(s.rem>=1?"ancora "+Math.round(s.rem)+" min":"sta finendo");
+ const cd=document.getElementById("oaCd");if(cd){const ms=+cd.dataset.at-Date.now();cd.textContent=ms>0?"Inizia "+oaCd(ms):"Sta iniziando";cd.classList.toggle("hot",ms<600000)}}catch(e){}}
+/* Ora sugli altri canali: tutti e quattro, quello che stai guardando per primo */
+function oaChNow(c){try{const L=buildToday(null,c);if(!L.length)return null;const E=epgEnds(L);const n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
+ let j=L.findIndex((q,k)=>q[5]<=m&&E[k]>m);let soon=false;if(j<0||isSpot(L[j])){const k=L.findIndex((q,x)=>x>(j<0?-1:j)&&q[5]>=(j<0?m:L[j][5])&&!isSpot(q));if(k<0)return null;j=k;soon=true}
+ const q=L[j];const pct=soon?0:Math.min(100,Math.max(0,(m-q[5])/(E[j]-q[5])*100));return{q,soon,pct,end:E[j]}}catch(e){return null}}
+function oaOthers(){try{if(!LIB||!LIB.length)return;const box=document.getElementById("oaO");if(!box)return;const ord=[CH].concat(CHORD.filter(c=>c!==CH));
+ const H=ord.map(c=>{const r=oaChNow(c);if(!r)return"";const q=r.q,v=q[3],me=c===CH,od=v&&typeof odFind==="function"&&odFind(v);
+  return`<article class="oc c-${c}${me?" me":""}" role="listitem"><button type="button" class="ocb" ${me?'data-oa="live"':`data-zapto="${c}"`} aria-label="${me?"Stai guardando":"Passa a"} ${esc(CHS[c].name)}: ${esc(oaClean(q[1]))}">
+   <span class="octh${v?"":" noimg"}"${v?` style="background-image:url(https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg)"`:""}><span class="occh"><em>${CHNUM[c]}</em>${esc(CHS[c].name)}</span><span class="ocst">${me?"Stai guardando":r.soon?"Tra poco":"In onda"}</span></span>
+   <span class="octx"><b>${esc(oaClean(q[1]))}</b><small>${hhmm(oaMin(q[5]))} – ${hhmm(oaMin(Math.round(r.end)))}${q[2]?" · "+esc(q[2]):""}</small><span class="ocbar"><i style="width:${Math.round(r.pct)}%"></i></span></span></button>
+   ${od?`<a class="ocod" href="#guarda/${esc(v)}" aria-label="Rivedi On Demand: ${esc(oaClean(q[1]))}" title="Rivedi On Demand">${oaSvg("restart")}</a>`:""}</article>`}).join("");
+ if(H!==OA.ok){OA.ok=H;const f=document.activeElement&&box.contains(document.activeElement)?[...box.querySelectorAll("button,a")].indexOf(document.activeElement):-1;box.innerHTML=H;if(f>=0){const el=box.querySelectorAll("button,a")[f];if(el)el.focus({preventScroll:true})}}
+ document.getElementById("oaOth").hidden=!H}catch(e){}}
+document.getElementById("onair").addEventListener("click",e=>{const b=e.target.closest("[data-oa]");if(!b)return;const k=b.dataset.oa;const st=oaState(),p=st.cur;
+ if(k==="live"){if(!playing&&typeof start==="function")start();document.getElementById("tvbox").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}
+ if(k==="start"){try{const o=odProg();delete o[p[3]];localStorage.setItem("jh_od",JSON.stringify(o))}catch(e){}location.hash="#guarda/"+p[3];return}
+ if(k==="fav"){const on=myToggle(p[3]);toast(on?"Aggiunto a «La mia lista»":"Tolto da «La mia lista»");b.setAttribute("aria-pressed",on);b.querySelector("use").setAttribute("href",on?"#i-check":"#i-plus");try{deckSync()}catch(e){}return}
+ if(k==="det"){OA.det=!OA.det;b.setAttribute("aria-expanded",OA.det);document.getElementById("oaD").hidden=!OA.det;return}
+ if(k==="share"){oaShare(p);return}
+ if(k==="guide"){location.hash="#jhtv";return}
+ if(k==="rem"){const on=remToggle({vid:b.dataset.v,at:+b.dataset.at,t:b.dataset.t,ch:CH});b.setAttribute("aria-pressed",on);b.querySelector("use").setAttribute("href",on?"#i-bellon":"#i-bell");b.setAttribute("aria-label",on?"Promemoria attivo, tocca per toglierlo":"Imposta un promemoria per "+b.dataset.t)}});
+document.getElementById("oaO").addEventListener("click",e=>{const z=e.target.closest("[data-zapto]");if(z){zap(z.dataset.zapto);return}const l=e.target.closest('[data-oa="live"]');if(l){if(!playing&&typeof start==="function")start();document.getElementById("tvbox").scrollIntoView({block:"center",behavior:"smooth"})}});
+async function oaShare(p){const v=p[3],od=v&&odFind(v);const u=od?wpUrl(v):"https://jhtv.eu/"+(CH!=="jhtv"?"?ch="+CH:"");const t=oaClean(p[1]);const txt=`Ora in onda su ${CHS[CH].name}: ${t}`;
+ try{if(navigator.share){await navigator.share({title:t,text:txt,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(txt+"\n"+u);toast("Link copiato: incollalo dove vuoi")}catch(e){toast(u)}}
+setInterval(()=>oaRender(),15000);setInterval(oaTick,1000);setInterval(oaOthers,20000);setTimeout(oaRender,600);setTimeout(oaRender,3000);setTimeout(oaOthers,1500);setTimeout(oaOthers,4000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){oaRender();oaOthers()}});
+function renderOnAir(){oaRender();oaOthers()}
 const ROWS=[["originals","JH Originals","Le produzioni di JH STUDIOS"],["film","Film","In prima serata dalle 20"],["documentari e report","Documentari e report","Inchieste, storia e attualità"],["ragazzi e giovani","Ragazzi e giovani","Scuola, scienza e animazione"],["film fantasy","Film fantasy",""],["nerd","Nerd","Fumetti, giochi e cultura pop"],["fede","Fede","La domenica di JH TV"],["autori","Autori indipendenti",""]];
 let rowsSig="";
 function railHTML(id,title,sub,cards,cat){if(!cards.length)return"";return`<div class="rail" data-rail="${id}"><div class="rh"><div><h3>${title}</h3>${sub?`<small>${esc(sub)}</small>`:""}</div>${cat!=null?`<button class="rmore" data-cat="${esc(cat)}">Vedi tutti ›</button>`:""}</div><div class="rwrap"><button class="rar l" data-sc="-1" aria-label="Indietro" tabindex="-1">‹</button><div class="rtrack">${cards.join("")}</div><button class="rar r" data-sc="1" aria-label="Avanti" tabindex="-1">›</button></div></div>`}
@@ -2641,9 +2718,9 @@ setInterval(()=>{if(!sleepAt)return;const d=sleepAt-Date.now();sleepBtn();
  if(d<=0){sleepAt=0;sleepEnd=false;sleepBtn();try{if(player&&player.pauseVideo)player.pauseVideo()}catch(e){}poster();toast("Buonanotte! La TV si è spenta");if(pdOpen==="sleep")pdRender()}},5000);
 setInterval(deckSync,4000);document.addEventListener("fullscreenchange",()=>setTimeout(deckSync,50));
 /* Navigazione con telecomando e frecce (Smart TV): ci si muove tra i comandi della barra e del pannello */
-const navEls=()=>[...pdeck.querySelectorAll("button"),...(pdp.hidden?[]:pdp.querySelectorAll("button,a,summary"))].filter(x=>x.offsetParent!==null&&!x.disabled);
+const navEls=()=>[...pdeck.querySelectorAll("button"),...(pdp.hidden?[]:pdp.querySelectorAll("button,a,summary")),...document.querySelectorAll("#onair button,#onair a,#oaOth a,#oaOth button")].filter(x=>x.offsetParent!==null&&!x.disabled);
 const BACK=new Set([8,461,10009,27]);
-document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,kc=e.keyCode;const inBar=pdeck.contains(document.activeElement)||pdp.contains(document.activeElement);
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,kc=e.keyCode;const inBar=pdeck.contains(document.activeElement)||pdp.contains(document.activeElement)||!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#onair,#oaOth"));
  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(k)){
   if(inBar){const L=navEls();const i=L.indexOf(document.activeElement);if(i<0)return;e.preventDefault();
    const a=document.activeElement.getBoundingClientRect();const cx=a.left+a.width/2,cy=a.top+a.height/2;
@@ -2685,7 +2762,7 @@ function remList(){let L=[];try{L=JSON.parse(localStorage.getItem("jh_rems")||"[
 const remSave=L=>{try{localStorage.setItem("jh_rems",JSON.stringify(L.slice(-40)))}catch(e){}};
 const remHas=(vid,at)=>remList().some(r=>r.vid===vid&&r.at===at);
 function remToggle(o){const L=remList();const i=L.findIndex(r=>r.vid===o.vid&&r.at===o.at);if(i>=0){L.splice(i,1);remSave(L);toast("Promemoria tolto");return false}
- L.push(o);remSave(L);try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}toast("🔔 Ti avviso 5 minuti prima, se JH TV è aperta");return true}
+ L.push(o);remSave(L);try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}toast("Promemoria attivo: ti avviso 5 minuti prima, se JH TV è aperta");return true}
 const remGet=()=>null;
 /* Slider "In evidenza" */
 let HXS=[],hxSig="",hxIdx=0,hxTimer=null,hxPause=0;const hxRM=matchMedia("(prefers-reduced-motion: reduce)");
@@ -4840,5 +4917,128 @@ html.light.ch-avventura body{background:radial-gradient(1100px 520px at 70% -12%
 html.light .epgdw.av .epgch{color:#0f0f0f}
 html.light .epgdw.av .epgact .ea.main{color:#0f0f0f}
 </style>
+<style id="onair2">
+/* ===== Ora in onda v2: scheda cinematografica (sempre scura, come una TV) ===== */
+html{--chc:#ff6600}html.ch-azione{--chc:#d90429}html.ch-news{--chc:#d4af37}html.ch-avventura{--chc:#178a4b}
+#onair.oa2{--tint:var(--chc);position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:0;padding:16px;border-radius:22px;background:#0b0b0d;border:1px solid rgba(255,255,255,.08);color:#f4f1ed;color-scheme:dark;transition:--tint .8s}
+#onair.oa2::before{content:"";position:absolute;inset:-30% -40% auto -20%;height:80%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tint) 55%,transparent),transparent);opacity:.55;z-index:-1;transition:background .8s;pointer-events:none}
+#onair.oa2 .oabg{position:absolute;inset:-60px;z-index:-2;background:#0b0b0d center/cover no-repeat;filter:blur(46px) saturate(1.5) brightness(.55);opacity:.55;transform:scale(1.1);transition:background-image .6s}
+#onair.oa2 .oabg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,.35),rgba(11,11,13,.85) 55%,#0b0b0d)}
+#onair.oa2 .brandline{color:rgba(255,255,255,.92);margin:0 0 12px}
+#onair.oa2 .brandline span{color:rgba(255,255,255,.55)}
+.oa2 .oaimg{position:relative;aspect-ratio:16/9;border-radius:14px;margin:0;background:#151518 center/cover no-repeat;overflow:hidden;box-shadow:0 18px 40px -18px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06)}
+.oa2 .oaimg::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent 45%),linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%)}
+.oa2 .oaimg.noimg{background:linear-gradient(135deg,var(--chc),#120800 75%)}
+.oa2 .oalab{position:absolute;left:10px;top:10px;bottom:auto;z-index:1;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:999px;background:var(--chc);color:#fff;font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+html.ch-news .oa2 .oalab{color:#1b1300}html.ch-news .oa2 .oalab i{background:#1b1300}
+html .oa2 .oalab.soon{background:rgba(0,0,0,.7);backdrop-filter:blur(8px);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}html .oa2 .oalab.soon i{background:var(--chc)}
+.oa2 .oalab i{position:relative;width:8px;height:8px;border-radius:50%;background:#fff;animation:none}
+.oa2 .oalab i::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:oaping 1.6s cubic-bezier(0,0,.2,1) infinite}
+@keyframes oaping{0%{transform:scale(1);opacity:.8}80%,100%{transform:scale(2.6);opacity:0}}
+.oa2 .oachl{position:absolute;right:10px;bottom:10px;z-index:1;display:flex;align-items:center;gap:6px;color:#fff}
+.oa2 .oachl img{height:20px;width:auto;filter:brightness(0) invert(1);opacity:.9}
+.oa2 .oachl b{font:800 10px/1 Inter,sans-serif;letter-spacing:.14em;padding:3px 6px;border-radius:5px;background:var(--chc)}
+html.ch-news .oa2 .oachl b{color:#1b1300}
+.oa2 .oachl b:empty{display:none}
+.oa2 .oainfo{padding:14px 2px 0;display:flex;flex-direction:column;min-width:0}
+.oa2 .oaras{margin:0;font:800 11.5px/1.2 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--chc) 70%,#fff)}
+#onair.oa2 h2{font:800 clamp(21px,1.9vw,28px)/1.12 Sora,Inter,sans-serif;letter-spacing:-.01em;margin:6px 0 0;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.oa2 .oameta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0}
+.oa2 .oameta span{font:700 12px/1 Inter,sans-serif;padding:5px 9px;border-radius:6px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.88)}
+.oa2 .oameta .vm{background:#d90429;color:#fff}
+.oa2 .oaplot{margin:10px 0 0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.75);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.oa2 .oacast{margin:6px 0 0;font-size:13px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oa2 .oacast span{color:rgba(255,255,255,.45)}
+.oa2 .oacr{margin:6px 0 0;font-size:11.5px;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oa2 .oaprog{margin-top:14px}
+.oa2 .oabar{height:4px;margin:0;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+.oa2 .oabar i{display:block;height:100%;width:0;background:var(--chc);border-radius:4px;transition:width 1s linear;box-shadow:0 0 10px var(--chc)}
+.oa2 .oatime{display:flex;justify-content:space-between;margin:7px 0 0;font:600 12.5px Inter,sans-serif;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
+.oa2 .oatime span:last-child{color:rgba(255,255,255,.85)}
+.oa2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.oa2 .oaact{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.oa2 .oacta{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#fff;color:#0b0b0d;font:800 15px Inter,sans-serif;cursor:pointer;transition:transform .15s,background .15s}
+.oa2 .oacta svg{fill:currentColor;stroke:none}
+.oa2 .oacta:hover{background:var(--chc);color:#fff}html.ch-news .oa2 .oacta:hover{color:#1b1300}
+.oa2 .oaic{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:4px}
+.oa2 .oaic button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px;padding:6px 2px;border:0;border-radius:10px;background:transparent;color:rgba(255,255,255,.88);font:600 11.5px/1.1 Inter,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.oa2 .oaic button:hover{background:rgba(255,255,255,.08);color:#fff}
+.oa2 .oaic button[aria-pressed=true],.oa2 .oaic button[aria-expanded=true]{color:color-mix(in srgb,var(--chc) 75%,#fff)}
+.oa2 :is(button,a):focus-visible{outline:3px solid var(--chc);outline-offset:2px}
+.oa2 .oacta:focus-visible{outline-color:#fff;box-shadow:0 0 0 6px var(--chc)}
+.oa2 .oadet{margin-top:10px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);animation:oafade .25s ease}
+.oa2 .oadet dl{margin:0;display:grid;gap:8px}.oa2 .oadet dl div{display:grid;grid-template-columns:96px 1fr;gap:10px}
+.oa2 .oadet dt{font:700 11px/1.5 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5)}.oa2 .oadet dd{margin:0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.88)}
+.oa2 .oavm{margin:10px 0 0;font-size:12.5px;color:#ff8a95}
+.oa2 .oalink{display:inline-flex;align-items:center;gap:4px;margin-top:10px;color:#fff;font:700 13px Inter,sans-serif;text-decoration:none;border-bottom:1px solid var(--chc)}.oa2 .oalink svg{width:16px;height:16px}
+@keyframes oafade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* A seguire */
+.oa2 .oaup{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.09)}
+#onair.oa2 .oaup h3{margin:0 0 10px;font:800 11.5px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.oa2 .oanx{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:12px;align-items:center}
+.oa2 .oanxth{position:relative;aspect-ratio:16/9;border-radius:9px;background:#1a1a1e center/cover no-repeat;overflow:hidden}
+.oa2 .oanxth.noimg{background:linear-gradient(135deg,color-mix(in srgb,var(--chc) 70%,#000),#111)}
+.oa2 .oanxth time{position:absolute;left:5px;bottom:5px;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.75);color:#fff;font:800 12px/1.2 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.oa2 .oanxt b{display:block;font:700 14px/1.25 Inter,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oa2 .oanxt small{display:block;margin-top:2px;font-size:12px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oa2 .oacd{display:inline-block;margin-top:5px;font:700 12px Inter,sans-serif;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums}.oa2 .oacd.hot{color:color-mix(in srgb,var(--chc) 75%,#fff)}
+.oa2 .oarem{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;cursor:pointer}
+.oa2 .oarem:hover{background:rgba(255,255,255,.08)}.oa2 .oarem[aria-pressed=true]{background:var(--chc);border-color:var(--chc)}
+.oa2 .oapoi{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.oa2 .oapoi li{display:flex;gap:10px;font-size:13px;color:rgba(255,255,255,.7);min-width:0}.oa2 .oapoi time{flex:none;width:42px;font-weight:700;color:rgba(255,255,255,.9);font-variant-numeric:tabular-nums}.oa2 .oapoi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Ora sugli altri canali */
+.oaoth{grid-column:1/-1;min-width:0;margin-top:clamp(6px,1.4vw,14px)}
+.oaothh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.oaothh h2{margin:0;font:800 clamp(17px,1.5vw,20px)/1.2 Sora,Inter,sans-serif}
+.oaothall{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid light-dark(rgba(0,0,0,.14),rgba(255,255,255,.16));color:inherit;font:700 13px Inter,sans-serif;text-decoration:none}
+.oaothall svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.oaothall:hover{border-color:#ff6600;color:#ff6600}
+.oatrack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,calc((100% - 36px)/4));gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 10px;margin:0 -4px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.oc{--cc:#ff6600;position:relative;scroll-snap-align:start;border-radius:14px;background:#0f0f12;color:#f4f1ed;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.oc.c-azione{--cc:#d90429}.oc.c-news{--cc:#d4af37}.oc.c-avventura{--cc:#178a4b}
+.oc.me{box-shadow:0 0 0 2px var(--cc)}
+.ocb{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.octh{position:relative;display:block;aspect-ratio:16/9;background:#18181c center/cover no-repeat;transition:transform .3s}
+.octh::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent 55%)}
+.octh.noimg{background:linear-gradient(135deg,var(--cc),#0b0b0d 80%)}
+.ocb:hover .octh{transform:scale(1.03)}
+.occh{position:absolute;left:8px;top:8px;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);font:800 12px/1 Inter,sans-serif;color:#fff}
+.occh em{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--cc);font-style:normal;font-size:12px}
+.oc.c-news .occh em{color:#1b1300}
+.ocst{position:absolute;left:10px;bottom:8px;z-index:1;font:800 10.5px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.ocst::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--cc);vertical-align:1px}
+.octx{display:block;padding:10px 12px 12px}
+.octx b{display:block;font:700 14px/1.25 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.octx small{display:block;margin-top:3px;font-size:12px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.ocbar{display:block;height:3px;margin-top:9px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.ocbar i{display:block;height:100%;background:var(--cc)}
+.ocod{position:absolute;right:8px;top:8px;z-index:2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);color:#fff;font:700 11.5px Inter,sans-serif;text-decoration:none}
+.ocod svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ocod:hover{background:var(--cc)}
+.oc :is(button,a):focus-visible{outline:3px solid var(--cc);outline-offset:-3px;border-radius:14px}
+.oc .ocod:focus-visible{outline-offset:2px;border-radius:999px}
+@media(min-width:1051px){.herov2 .hero{grid-template-rows:auto 1fr}.herov2 .hero>.screen{grid-column:1;grid-row:1}#onair.oa2{grid-column:2;grid-row:1/span 2}.oaoth{grid-column:1;grid-row:2;align-self:start;margin-top:0}.oatrack{grid-auto-columns:minmax(230px,calc((100% - 24px)/3))}}
+/* Tablet: copertina a sinistra, informazioni a destra */
+@media(min-width:761px) and (max-width:1050px){
+ #onair.oa2{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;padding:18px}
+ #onair.oa2>*{grid-column:auto!important;grid-row:auto!important}
+ #onair.oa2 .brandline,#onair.oa2 .oaup{grid-column:1/-1!important}
+ #onair.oa2 .oabody{grid-column:1/-1!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}
+ .oa2 .oainfo{padding-top:0}
+ .oatrack{grid-auto-columns:minmax(250px,40%)}}
+/* Smartphone */
+@media(max-width:760px){
+ #onair.oa2{border-radius:0;border:0;padding:14px max(5vw,16px) 16px}
+ #onair.oa2 .oaimg{display:none}
+ #onair.oa2 :is(.oaras,.oacast,.oacr,.oavm){display:block}#onair.oa2 .oaplot{display:-webkit-box}#onair.oa2 :is(.oameta,.oatime){display:flex}
+ .oa2 .oainfo{padding-top:0}
+ #onair.oa2 h2{font-size:21px}
+ .oa2 .oaic span{font-size:10.5px}
+ .oa2 .oanx{grid-template-columns:96px minmax(0,1fr) auto}
+ .oa2 .oapoi{display:none}
+ .oaoth{padding:0 max(5vw,16px);margin-top:16px}
+ .oatrack{grid-auto-columns:78%;margin:0 calc(-1*max(5vw,16px));padding:4px max(5vw,16px) 10px;scroll-padding:0 max(5vw,16px)}}
+@media(prefers-reduced-motion:reduce){.oa2 .oalab i::after{animation:none}.oa2 .oabar i,.octh,.oa2 .oadet{transition:none;animation:none}}
+html.hc #onair.oa2,html.hc .oc{border:2px solid #fff}
+</style>
+
 </body>
 </html>
