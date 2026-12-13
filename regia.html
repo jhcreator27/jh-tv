@@ -134,6 +134,11 @@ button.pri,.btn.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{
     <div class="tbl"><table id="paltab"><tr><td class="load">Calcolo in corso…</td></tr></table></div>
     <h2 style="margin-top:22px">Segnalazioni</h2>
     <div class="issues" id="palwarn"></div>
+    <h2 style="margin-top:22px">Storico JH TV · passaggi di ogni titolo</h2>
+    <p class="muted" style="margin-top:-6px">Il palinsesto si genera da solo dalla Libreria: nessun titolo torna in onda prima di 7 giorni, chi aspetta da più tempo passa per primo. I contenuti aggiunti oggi entrano da domani.</p>
+    <div class="grid4" id="histkpi"></div>
+    <input id="histq" type="search" placeholder="Cerca un titolo…" style="margin:12px 0;width:100%;max-width:360px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;font:inherit">
+    <div class="tbl"><table id="histtab"><tr><td class="load">Calcolo in corso…</td></tr></table></div>
   </section>
 
   <section class="pane" id="p_lib">
@@ -253,8 +258,18 @@ function renderPal(){const LB=libByVid();let rows="",warns=[];const today=new Da
   rows+=`<tr><td><b>${lab}</b></td>${cells.map(c=>`<td class="num">${c.prog}</td><td class="num"><span class="pill ${c.fill>240?"bad":c.fill>90?"warn":"ok"}">${Math.round(c.fill)} min</span></td><td class="num">${c.rep}</td><td>${esc(c.prime)}</td>`).join("")}</tr>`}
  $("paltab").innerHTML=`<tr><th rowspan="2">Giorno</th><th colspan="4">JH TV</th><th colspan="4">JH Azione</th><th colspan="4">JH Avventura</th></tr><tr>${"<th>Programmi</th><th>Riempitivo</th><th>Repliche</th><th>Prima serata</th>".repeat(3)}</tr>`+rows;
  $("palwarn").innerHTML=warns.length?warns.map(w=>`<div class="iss"><div class="n">${w.lv==="bad"?"⛔":"⚠️"}</div><div><b>${esc(w.t)}</b></div></div>`).join(""):'<div class="card">Nessun problema nel palinsesto dei prossimi 7 giorni 👏</div>';
- $("n_pal").textContent=warns.length||""}
+ $("n_pal").textContent=warns.length||"";renderHist()}
 
+function renderHist(){if(!R.hist)return;let H=[];try{H=R.hist(8)}catch(e){return}const d0=new Date();const dn=Math.floor(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),12).getTime()/864e5);
+ const fd=n=>{const d=new Date(n*864e5);return n===dn?"oggi":n===dn+1?"domani":n===dn-1?"ieri":GG[d.getDay()].slice(0,3)+" "+d.getDate()+"/"+(d.getMonth()+1)};
+ const rows=H.map(h=>{const past=h.days.filter(x=>x<=dn),fut=h.days.filter(x=>x>dn);return{...h,last:past.length?past[past.length-1]:null,next:fut.length?fut[0]:null,n28:past.filter(x=>dn-x<28).length}});
+ const wait=rows.filter(r=>r.last==null&&r.next==null),w7=rows.filter(r=>r.last!=null&&dn-r.last<7),nx=rows.filter(r=>r.next!=null);
+ const k=(v,l,c)=>`<div class="kpi ${c||""}"><b>${v}</b><small>${l}</small></div>`;
+ $("histkpi").innerHTML=k(rows.length,"titoli nel palinsesto JH TV","ok")+k(w7.length,"andati in onda negli ultimi 7 giorni","ok")+k(nx.length,"in programma nei prossimi 7 giorni","ok")+k(wait.length,"in attesa del primo passaggio",wait.length>rows.length/2?"warn":"ok");
+ const q=($("histq").value||"").trim().toLowerCase();
+ const L=rows.filter(r=>!q||r.title.toLowerCase().includes(q)).sort((a,b)=>(a.next??1e9)-(b.next??1e9)||(a.last??-1e9)-(b.last??-1e9));
+ $("histtab").innerHTML="<tr><th>Titolo</th><th>Fascia</th><th>Ultimo passaggio</th><th>Prossimo passaggio</th><th>Passaggi (28 gg)</th></tr>"+L.map(r=>`<tr><td><b>${esc(r.title)}</b></td><td>${esc(r.q)}</td><td>${r.last!=null?fd(r.last):'<span class="pill warn">mai</span>'}</td><td>${r.next!=null?fd(r.next):'<span class="muted">nei giorni successivi</span>'}</td><td class="num">${r.n28}</td></tr>`).join("")}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="histq")renderHist()});
 async function loadRows(){const r=await fetch(CSV+"&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw new Error("foglio");
  ROWS=parseCSV(t).slice(1).map((x,i)=>({n:i+2,title:(x[0]||"").trim(),sub:x[1]||"",link:(x[2]||"").trim(),vid:vidId(x[2]),list:/list=/.test(x[2]||""),raw:String(x[3]||"").trim(),sheet:toSec(x[3]),f:(x[4]||"").trim(),tipo:(x[5]||"Normale").trim(),on:!/^no$/i.test(String(x[6]||"").trim()),note:(x[7]||"").trim(),gen:(x[8]||"").trim(),dir:(x[9]||"").trim()})).filter(r=>r.title)}
 function renderLib(){const act=ROWS.filter(r=>r.on);const nolink=act.filter(r=>!r.vid&&!r.list),est=act.filter(r=>/stimat/i.test(r.note)),tit=act.filter(r=>/titolo da completare|…$/.test(r.note+" "+r.title)),can=act.filter(r=>/indica il canale|canale da verificare/i.test(r.note));

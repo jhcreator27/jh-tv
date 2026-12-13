@@ -1278,7 +1278,99 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
  for(const k in Q){if(k.startsWith("__"))continue;const q=Q[k];if(q.length>1&&q.every(e=>used.has(e.id)))q.push(q.shift())}
  used.forEach(id=>{LAST[id]=dn});
  return out}
+/* ===== JH TV · motore del palinsesto v3 (attivo dal 14/12/2026) =====
+   Regole: 24/7 senza buchi · nessun titolo ripetuto nell'arco di 7 giorni (le repliche solo se il catalogo non basta, segnate «Replica») ·
+   tutto il catalogo a rotazione: chi non va in onda da più tempo passa per primo · priorità a prime visioni, novità e Originals ·
+   equilibrio di generi, durate e fasce · orari diversi ogni settimana · un contenuto aggiunto oggi (colonna M = oggi) entra dal giorno dopo,
+   così il programma in onda non cambia mai · storico dei passaggi calcolato giorno per giorno (stesso risultato su tutti i dispositivi). */
+const JH3_START=new Date(2026,11,14);
+const dnum=d=>Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);
+const pubDn=it=>{const m=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?dnum(new Date(+m[3],+m[2]-1,+m[1])):-1e9};
+function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+let JH3=null;
+function jh3State(){if(JH3&&JH3.sig===LIBSIG)return JH3;
+ const FN=["ragazzi e giovani","film fantasy","documentari e report","film","nerd","fede"],items=[],SER={},apx=[],seen=new Set();
+ for(const it of LIB){if(!it.on||!it.vid||!(it.dur>0))continue;
+  if(/^apex frame\b/i.test(it.title)&&!/document|report/i.test((it.cats||[]).join(","))){apx.push(it);continue}
+  let f=it.f;if(/news|notizi|telegiornal/i.test(f||""))continue;if(f==="mattina")f="documentari e report";else if(f==="pomeriggio"||f==="prima serata"||f==="seconda serata")f="film";
+  const q=it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":(FN.includes(f)?f:"film");
+  const m=it.title.match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?|episodio|puntata)\s*(\d+)/i);
+  if(m){const key=q+"|"+m[1].trim().toLowerCase();if(!SER[key])SER[key]={q,eps:[],i:0};SER[key].eps.push(Object.assign({},it,{ep:+m[2]}));continue}
+  if(seen.has(it.vid))continue;seen.add(it.vid);items.push({it,q,key:it.vid,pub:pubDn(it),c:(it.cats||[])[0]||""})}
+ const ser=Object.values(SER);ser.forEach(s=>s.eps.sort((a,b)=>a.ep-b.ep||(/seconda/i.test(a.title)?1:-1)));
+ JH3={sig:LIBSIG,items,ser,apx,hist:{},plans:{},day:dnum(JH3_START)-1,carry:null};
+ /* lo storico parte dalla settimana precedente (vecchio motore), così il 14/12 non ripete ciò che è appena andato in onda */
+ try{const byV={};items.forEach(x=>byV[x.key]=x);for(let i=7;i>=1;i--){const d=new Date(JH3_START);d.setDate(d.getDate()-i);const dn=dnum(d);
+  (autoItems(d,"jhtv")||[]).forEach(p=>{if(!p.vid||!byV[p.vid]||/^Replica/.test(p.title))return;const h=JH3.hist[p.vid]||(JH3.hist[p.vid]={n:0,days:[]});h.last=dn;h.at=dn*1440+p.t;h.n++;h.days.push(dn)})}}catch(e){}
+ return JH3}
+function jh3Day(d,S){const dn=dnum(d),wd=d.getDay(),W=Math.floor((dn-dnum(JH3_START))/7),H=S.hist;
+ const xq=isXmasDay(d)?"natale":isEasterDay(d)?"pasqua":null;
+ const out=[],today=new Set(),dayCats={};let t=S.carry!=null?Math.max(420,S.carry):420,prevCat="",slot="";
+ const avail=x=>x.pub<dn&&(x.q!=="natale"||xq==="natale")&&(x.q!=="pasqua"||xq==="pasqua");
+ const put=(x,lab,brand,rep)=>{const it=x.it;out.push({t,title:(lab||"")+it.title,sub:(brand?brand+" · ":"")+it.sub,vid:it.vid,list:"",dur:it.dur});today.add(x.key);
+  if(!rep){const h=H[x.key]||(H[x.key]={n:0,days:[]});h.last=dn;h.at=dn*1440+t;h.n++;h.days.push(dn);if(h.days.length>16)h.days.shift();h.slot=slot;h.t=t}
+  prevCat=x.c;if(x.c)dayCats[x.c]=(dayCats[x.c]||0)+1;t=c5(t+it.dur/60+1)};
+ /* sceglie il programma migliore per questo momento della giornata */
+ const pick=(prim,alt,end,soft,o)=>{o=o||{};let best=null,bs=-1e9;const rem=end-t;
+  for(const x of S.items){if(!avail(x)||today.has(x.key))continue;const isP=prim.includes(x.q);if(!isP&&!alt.includes(x.q))continue;
+   const it=x.it,h=H[x.key];if(h&&dn*1440+t-h.at<10080)continue;         // niente ripetizioni nei 7 giorni (7×24 ore esatte)
+   if(it.tipo==="adulti"&&!(o.adult&&t>=ADULT_FROM))continue;            // tutela minori: VM 14 solo dopo le 22:30
+   if(o.only&&!o.only(it))continue;const m=it.dur/60;if(m>rem+(rem>=20?soft:0))continue;
+   let s=h?Math.min(60,dn-h.last):80;                                     // chi non va in onda da più tempo passa per primo
+   if(isP)s+=25;if(it.prio)s+=40;if(!h&&dn-x.pub<=7)s+=90;else if(dn-x.pub<=14&&h&&h.n<2)s+=10;
+   if(x.c&&x.c===prevCat)s-=30;if(x.c)s-=8*(dayCats[x.c]||0);           // varietà di generi
+   if(h32(x.key+"|"+W)%7===wd)s+=12;if(h&&h.slot===slot)s-=20;if(h&&Math.abs(((h.at%1440)-t))<90)s-=10;           // giorni e orari diversi ogni settimana
+   const left=rem-Math.ceil(m+1);if(left>=10&&left<20)s-=10;             // evita avanzi di tempo difficili da riempire
+   if(o.match&&o.match(it))s+=35;s+=h32(x.key+"|"+dn)%7;
+   if(s>bs){bs=s;best=x}}return best};
+ const label=(x,brand)=>{const h=H[x.key];return !h&&dn-x.pub<=3?"Prima visione":x.it.prio&&brand!=null?"In evidenza":brand||""};
+ const fill=(name,prim,alt,end,soft,o)=>{slot=name;o=o||{};let first=true,g=0;
+  while(end-t>=20&&g++<40){const x=pick(prim,alt,end,soft,first?o:Object.assign({},o,{match:null}));if(!x)break;put(x,"",label(x,first?o.brand:""));first=false}
+  /* casi straordinari: se il catalogo non basta, replica (segnata) di un titolo non trasmesso nelle ultime 48 ore */
+  let g2=0;while(end-t>=30&&g2++<8){let best=null,bl=1e9;for(const x of S.items){if(!avail(x)||today.has(x.key))continue;if(!prim.includes(x.q)&&!alt.includes(x.q))continue;const h=H[x.key];if(!h||dn-h.last<2)continue;if(x.it.tipo==="adulti"&&!(o.adult&&t>=ADULT_FROM))continue;if(x.it.dur/60>end-t)continue;if(h.last<bl){bl=h.last;best=x}}if(!best)break;put(best,"Replica · ","",true)}};
+ const one=(name,q,end,o,brand)=>{slot=name;const x=pick(q,[],end,0,o);if(x)put(x,"",label(x,brand)||brand);return x};
+ /* appuntamenti a orario fisso: se avanza tempo prima, lo copre un programma breve o la playlist JH TV */
+ const anchor=T=>{if(T-t>=10){fill("raccordo",["documentari e report","ragazzi e giovani","nerd"],["film fantasy","film"],T,0)}if(T-t>=10)out.push({t,title:"JH TV · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(T-t)*60});t=Math.max(t,T)};
+ const serie=(list,txt)=>list.forEach(e=>{const it=e.eps[e.i%e.eps.length];out.push({t,title:it.title,sub:"Serie · "+txt+" · "+it.sub,vid:it.vid,list:"",dur:it.dur});t=Math.ceil(t+it.dur/60);e.i++});
+ const RAG=["ragazzi e giovani","nerd"],X=xq?[xq]:[];
+ serie(S.ser.filter(e=>KIDQ.includes(e.q)),"ogni mattina alle 07:00");
+ fill("mattina",RAG,["documentari e report","film fantasy"],720,wd===0?0:30);
+ if(wd===0){ // domenica: la giornata della fede (alle 12:00 l'Angelus in diretta, 20 minuti riservati)
+  anchor(720);t=Math.max(t,740);
+  fill("fede",["fede"],["documentari e report"],1200,20);anchor(1200);
+  one("film della domenica",["fede"],1410,{only:it=>it.dur>=4500},"Il film della domenica")||one("film della domenica",["fede"],1410,{},"Il film della domenica");
+  fill("fede sera",["fede"],["film"].concat(X),1410,30);
+ }else if(wd===6){ // sabato: nerd e fantasy
+  if(xq)one("speciale",[xq],900,{},xq==="natale"?"Speciale Natale":"Speciale Pasqua");
+  fill("mezzogiorno",["film fantasy","nerd"],["film"].concat(X),900,40);
+  fill("pomeriggio",["nerd","film fantasy"],["documentari e report","film"],1200,15);anchor(1200);
+  fill("prima serata",["film fantasy","nerd"],["film"].concat(X),1410,30,{brand:"Sabato fantasy"});
+ }else{ // da lunedì a venerdì
+  const SR=S.ser.filter(e=>!KIDQ.includes(e.q)),SD=SR.reduce((a,e)=>a+Math.ceil(e.eps[e.i%e.eps.length].dur/60),0),ss=SR.length?Math.max(1080,Math.floor((1200-SD)/15)*15):1200;
+  if(xq)one("speciale",[xq],900,{},xq==="natale"?"Speciale Natale":"Speciale Pasqua");
+  fill("mezzogiorno",["film fantasy"],["film","nerd"].concat(X),900,40);
+  if(wd===5){anchor(900);one("fede del venerdì",["fede"],ss,{only:it=>it.dur>=3000},"Il film di fede del venerdì")}
+  fill("pomeriggio",["documentari e report"],["nerd","fede"],ss,15);
+  if(SR.length){anchor(ss);serie(SR,"ogni giorno feriale alle "+hhmm(ss))}
+  anchor(1200);const th=THEMES[wd];
+  fill("prima serata",["film"],["film fantasy"].concat(X),1410,30,{brand:th?th[0]:"",match:th?(it=>th[1].test(it.gen||"")):null});
+ }
+ if(S.apx.length){const A=S.apx[dn%S.apx.length];t=Math.max(t,1320);out.push({t,title:A.title,sub:"APEX FRAME · Il corto della sera · "+A.sub,vid:A.vid,list:"",dur:A.dur});t=c5(t+A.dur/60+1)}
+ // 23:30 → 07:00: seconda serata (VM 14), poi il resto del catalogo che in settimana non ha ancora trovato spazio
+ one("seconda serata",["film"],1860,{adult:true,only:it=>it.tipo==="adulti"},"Seconda serata");
+ one("seconda serata",["documentari e report"],1860,{adult:true,only:it=>it.tipo==="adulti"},"Seconda serata · Inchiesta");
+ fill("notte",["film","documentari e report"],["film fantasy","fede","ragazzi e giovani","nerd"].concat(X),1860,20,{adult:true});
+ if(1860-t>=10){out.push({t,title:"Notte su JH TV",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(1860-t)*60});t=1860}
+ S.carry=t-1440;return out}
+function jh3Items(d){const S=jh3State(),target=dnum(d);
+ if(S.plans[target])return S.plans[target];
+ let n=0;while(S.day<target&&n++<1000){const nd=new Date(JH3_START);nd.setDate(nd.getDate()+(S.day+1-dnum(JH3_START)));S.day=dnum(nd);S.plans[S.day]=jh3Day(nd,S)}
+ return S.plans[target]||[]}
+/* storico per la Regia: ultimi passaggi e prossimi, per ogni titolo */
+function jh3Hist(days){const t=new Date();t.setDate(t.getDate()+(days||7));jh3Items(t);const S=JH3;return S.items.map(x=>({title:x.it.title,vid:x.key,q:x.q,pub:x.it.pub,days:(S.hist[x.key]||{days:[]}).days.slice()}))}
+if(REGIAM)window.__regia.hist=n=>jh3Hist(n);
 function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])return AUTO_CACHE[k];
+ if(ch==="jhtv"&&dnum(d)>=dnum(JH3_START))return(AUTO_CACHE[k]=jh3Items(d));
  const EPOCH=ch!=="jhtv"?new Date(2026,11,1):new Date(2026,11,7);let start=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(start>EPOCH)start=new Date(EPOCH);
  const Q={},SER={},FN=["ragazzi e giovani","film fantasy","documentari e report","film","nerd","fede"];for(const it of LIB){if(!it.on||!it.vid||!(it.dur>0))continue;if(/^apex frame\b/i.test(it.title)&&!/document|report/i.test((it.cats||[]).join(","))){if(ch==="jhtv")(Q.__apx=Q.__apx||[]).push(it);continue}let f=it.f;if(ch!=="news"&&/news|notizi|telegiornal/i.test(f||""))continue;if(f==="mattina")f="documentari e report";else if(f==="pomeriggio"||f==="prima serata"||f==="seconda serata")f="film";
   const qn=it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":(FN.includes(f)?f:"film");it.q=qn;
