@@ -1451,7 +1451,7 @@ function withPromos(all){const S=PROMO.sec/60;const out=[];let last=-1e9;
   const must=promoMust(nx)||(nx.vid&&nx.t>=1200&&nx.t<=1230);if(!must&&nx.t-last<PROMO.gapMin)continue;
   let end=x.t+(x.dur||0)/60;if(!x.dur)continue;
   /* se la pausa è troppo corta ma prima c'è la playlist di riempimento, la si accorcia di 8 secondi */
-  if(nx.t-end<S+.02&&!x.vid&&x.list&&!x.live&&x.dur>PROMO.sec+60){out[out.length-1]=Object.assign({},x,{dur:Math.max(60,Math.round((nx.t-S-x.t)*60)-1)});end=x.t+out[out.length-1].dur/60}
+  if(nx.t-end<S+.02&&!x.vid&&x.list&&!x.live&&x.dur>PROMO.sec+60){out[out.length-1]=Object.assign({},x,{dur:Math.max(60,Math.floor((nx.t-S-x.t)*60)-2)});end=x.t+out[out.length-1].dur/60}
   if(nx.t-end<S+.02)continue;
   out.push({t:nx.t-S,title:PROMO.title,sub:PROMO.sub,vid:"",list:PROMO.list,dur:PROMO.sec,promo:1});last=nx.t}
  return out}
