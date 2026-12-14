@@ -141,6 +141,8 @@ html.tvmode .tv .pctl{opacity:1;transform:none;pointer-events:auto}
       <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></symbol>
       <symbol id="i-mega" viewBox="0 0 24 24"><path d="M4 10v4h3l8 5V5L7 10z"/><path d="M18.5 9.5a4 4 0 0 1 0 5"/></symbol>
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+      <symbol id="i-odsearch" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="13" height="10" rx="2"/><path d="m7.5 7.5 3.5 2-3.5 2z"/><circle cx="16.5" cy="15.5" r="4"/><path d="m19.5 18.5 2.5 2.5"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 </defs></svg>
 <a class="skip" href="#tv" id="skip">Vai alla diretta</a>
@@ -762,7 +764,7 @@ footer b{color:var(--ink)}
   <div class="odhead2">
     <div class="odtitle"><span class="odkick">JH TV · Su richiesta</span><h2>On Demand</h2><p class="odcount" id="odCount">Tutto quello che va in onda, da guardare quando vuoi.</p></div>
     <div class="odtools2">
-      <label class="odsrch"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="odq" type="search" placeholder="Cerca film, programmi, creator…" aria-label="Cerca nell'On Demand" autocomplete="off"><button type="button" id="odqx" hidden aria-label="Cancella la ricerca"><svg aria-hidden="true"><use href="#i-close"/></svg></button></label>
+      <label class="odsrch"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="odq" type="search" placeholder="Cerca film, dirette, canali, creator…" aria-label="Cerca su JH TV" autocomplete="off"><button type="button" id="odqx" hidden aria-label="Cancella la ricerca"><svg aria-hidden="true"><use href="#i-close"/></svg></button><button type="button" id="odMic" class="odmic" hidden aria-pressed="false" aria-label="Cerca con la voce"><svg aria-hidden="true"><use href="#i-mic"/></svg></button></label><div class="odsug" id="odSug" hidden></div>
       <button type="button" class="odrnd" id="odRand"><svg aria-hidden="true"><use href="#i-shuffle"/></svg><span>Sorprendimi</span></button>
     </div>
   </div>
@@ -771,6 +773,7 @@ footer b{color:var(--ink)}
   <div id="odexpv"></div>
   <div id="odcatv" hidden>
 
+  <div class="odquick" id="odQuick" hidden aria-live="polite"></div>
   <div class="odmodes" id="odmodes" role="tablist" aria-label="Organizza il catalogo per"><span>Sfoglia per</span><button type="button" role="tab" data-odmode="cat" class="on" aria-selected="true">Categoria</button><button type="button" role="tab" data-odmode="gen" aria-selected="false">Genere</button><button type="button" role="tab" data-odmode="prod" aria-selected="false">Casa di produzione</button></div>
   <div class="odchips" id="odchips" role="tablist" aria-label="Categorie"></div>
   <div class="odfilt"><label class="odsort"><span>Ordina</span><select id="odSort" aria-label="Ordina il catalogo"><option value="">Consigliati</option><option value="new">Più recenti</option><option value="az">Dalla A alla Z</option><option value="short">Più brevi</option><option value="long">Più lunghi</option></select></label><div class="oddurf" id="odDurF" role="group" aria-label="Durata"><button type="button" data-odd="" class="on" aria-pressed="true">Tutte le durate</button><button type="button" data-odd="s" aria-pressed="false">Meno di 30 min</button><button type="button" data-odd="m" aria-pressed="false">30–90 min</button><button type="button" data-odd="l" aria-pressed="false">Oltre 90 min</button></div></div>
@@ -1159,7 +1162,7 @@ footer b{color:var(--ink)}
   <p style="font-size:13px;color:var(--mute);margin:0">Copia il testo e incollalo nel canale WhatsApp. Su Telegram scegli il canale JH Television dall'elenco.</p>
 </div></div>
 
-<nav class="tabbar tb5" aria-label="Navigazione principale"><button type="button" data-tab="home" class="on"><svg aria-hidden="true"><use href="#i-home"/></svg>Home</button><button type="button" data-tab="top"><svg aria-hidden="true"><use href="#i-tv"/></svg>Dirette TV</button><button type="button" data-tab="ondemand"><svg aria-hidden="true"><use href="#i-grid"/></svg>On Demand</button><button type="button" data-tab="cerca"><svg aria-hidden="true"><use href="#i-search"/></svg>Cerca</button><button type="button" data-tab="profilo"><svg aria-hidden="true"><use href="#i-user"/></svg>Profilo</button></nav>
+<nav class="tabbar tb5" aria-label="Navigazione principale"><button type="button" data-tab="home" class="on"><svg aria-hidden="true"><use href="#i-home"/></svg>Home</button><button type="button" data-tab="top"><svg aria-hidden="true"><use href="#i-tv"/></svg>Dirette TV</button><button type="button" data-tab="ondemand"><svg aria-hidden="true"><use href="#i-odsearch"/></svg>Cerca e guarda</button><button type="button" data-tab="profilo"><svg aria-hidden="true"><use href="#i-user"/></svg>Profilo</button></nav>
 <section class="band legal" id="legale"><div class="wrap">
   <h2>Note legali e diritti</h2>
   <p class="lead">Come JH TV usa i contenuti di altri autori, e cosa fare se sei titolare di un video.</p>
@@ -2761,6 +2764,7 @@ document.getElementById("ondemand").addEventListener("click",e=>{const b=e.targe
   if(a==="play"){odOpen(v)}else if(a==="info")location.hash="#guarda/"+v;else if(a==="ser"){phSeries();odOpenSeries(k)}else if(a==="live")phGoLive(b.dataset.ch);
   else if(a==="odcat"||a==="cat"){odMode="cat";odCat=k;odSetView("cat")}else if(a==="odgen"||a==="gen"){odMode="gen";odCat=k;odSetView("cat")}else if(a==="odprod"){odMode="prod";odCat=k;odSetView("cat")}
   else if(a==="odv")odSetView(k);else if(a==="odspot"){odSpotI=+k;odSpot()}
+  else if(a==="sqguide"){palCh=k===CH?"":k;location.hash="#jhtv";return}
   else if(a==="odmy"){const on=myToggle(v);toast(on?"Aggiunto a «La mia lista»":"Tolto da «La mia lista»");odSpot();if(odV==="exp")odExp()}
   if(["odcat","cat","odgen","gen","odprod"].includes(a))document.querySelector(".odseg").scrollIntoView({block:"start",behavior:"smooth"});return}
  const d=e.target.closest("#odmyv [data-od]");if(d)odOpen(d.dataset.od)});
@@ -2771,6 +2775,41 @@ document.getElementById("odSort").addEventListener("change",e=>{odSortV=e.target
 document.getElementById("odDurF").addEventListener("click",e=>{const b=e.target.closest("[data-odd]");if(!b)return;odDurV=b.dataset.odd;document.querySelectorAll("#odDurF button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});renderOD()});
 setInterval(()=>{if(curPage==="ondemand"&&LIB){if(!document.getElementById("odCount").dataset.ok){document.getElementById("odCount").dataset.ok=1;odRefresh3()}}},1000);
 setInterval(()=>{if(curPage==="ondemand"&&LIB&&odV==="exp"&&!document.hidden)odExp()},60000);
+/* ===== Ricerca unica (14/12/2026): un solo pulsante «Cerca e guarda»; la ricerca dell'On Demand trova anche dirette, palinsesto, canali, creator e sezioni ===== */
+const SR_PAGES=[["Guida TV","#jhtv","guide","Il palinsesto ora per ora"],["JH Originals","#originals","star","Le produzioni di JH STUDIOS"],["APEX FRAME","#apexframe","film","Il cortometraggio e il progetto"],["Community","#community","chat","Saluti, proposte, commenti"],["Proponi il tuo programma","#proponi","film","Spazio agli autori indipendenti"],["Chi siamo","#chisiamo","info","Identità, redazione e missione"],["Lavora con noi","#lavora","brief","Candidature e collaborazioni"],["Pubblicità","#pubblicita","mega","Sponsor e attività commerciali"],["Note legali e diritti","#legale","shield","Contenuti, privacy, rimozioni"],["Profilo","#profilo","user","Lista, cronologia e impostazioni"],["Dirette TV","#top","tv","I 4 canali in onda ora"],["Home","#home","home","In evidenza e novità"]];
+const srNorm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const srRecent=()=>{try{return JSON.parse(localStorage.getItem("jh_srch")||"[]")}catch(e){return[]}};
+function srSave(q){q=String(q||"").trim();if(q.length<2)return;const L=srRecent().filter(x=>srNorm(x)!==srNorm(q));L.unshift(q);try{localStorage.setItem("jh_srch",JSON.stringify(L.slice(0,8)))}catch(e){}}
+function srQuick(){const box=document.getElementById("odQuick");if(!box)return;const q=srNorm(document.getElementById("odq").value.trim());if(q.length<2){box.hidden=true;box.innerHTML="";return}
+ const has=t=>srNorm(t).includes(q);const sec=[];const n=new Date(),m=n.getHours()*60+n.getMinutes();
+ /* in onda e in programma oggi sui 4 canali */
+ const tv=[];CHORD.forEach(c=>{let L=[];try{L=buildToday(null,c)}catch(e){}const E=epgEnds(L);L.forEach((p,i)=>{if(isSpot(p)||!p[1]||E[i]<=m||!has(p[1]+" "+p[2]))return;tv.push({c,p,on:p[5]<=m})})});
+ tv.sort((a,b)=>(b.on-a.on)||(a.p[5]-b.p[5]));
+ if(tv.length)sec.push(`<div class="sqs"><h4>In TV oggi</h4>${tv.slice(0,6).map(x=>`<button type="button" class="sqi" ${x.on?`data-pa="live" data-ch="${x.c}"`:`data-pa="sqguide" data-k="${x.c}"`}><span class="sqb c-${x.c}">${CHNUM[x.c]}</span><span><b>${esc(oaClean(x.p[1]))}</b><small>${x.on?"In onda ora":"Alle "+x.p[0]} · ${esc(CHS[x.c].name)}</small></span><em>${x.on?"Guarda":"Guida"}</em></button>`).join("")}</div>`);
+ const ch=CHORD.filter(c=>has(CHS[c].name+" "+(CHCAT[c]||"")));if(ch.length)sec.push(`<div class="sqs"><h4>Canali</h4>${ch.map(c=>`<button type="button" class="sqi" data-pa="live" data-ch="${c}"><span class="sqb c-${c}">${CHNUM[c]}</span><span><b>${esc(CHS[c].name)}</b><small>${esc(CHS[c].sub)}</small></span><em>Guarda</em></button>`).join("")}</div>`);
+ const cr={};phOD().forEach(it=>{const c=wpCreator(it);if(c&&has(c))cr[c]=(cr[c]||0)+1});const C=Object.keys(cr).sort((a,b)=>cr[b]-cr[a]).slice(0,4);
+ if(C.length)sec.push(`<div class="sqs"><h4>Creator e case di produzione</h4>${C.map(c=>`<button type="button" class="sqi" data-pa="odprod" data-k="${esc(c)}"><span class="sqb av" style="background:${avCol(c)}">${esc(((c.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase())}</span><span><b>${esc(c)}</b><small>${cr[c]} titoli</small></span><em>Apri</em></button>`).join("")}</div>`);
+ const gn=CATS.filter(c=>has(c)).slice(0,4);if(gn.length)sec.push(`<div class="sqs"><h4>Generi</h4><div class="sqchips">${gn.map(c=>`<button type="button" data-pa="odgen" data-k="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>`);
+ const pg=SR_PAGES.filter(x=>has(x[0])).slice(0,4);if(pg.length)sec.push(`<div class="sqs"><h4>Sezioni</h4>${pg.map(x=>`<a class="sqi" href="${x[1]}"><span class="sqb pg"><svg aria-hidden="true"><use href="#i-${x[2]}"/></svg></span><span><b>${esc(x[0])}</b><small>${esc(x[3])}</small></span><em>Apri</em></a>`).join("")}</div>`);
+ box.hidden=!sec.length;box.innerHTML=sec.join("")}
+/* suggerimenti quando il campo è vuoto: ricerche recenti e generi più presenti */
+function srSug(show){const box=document.getElementById("odSug");if(!box)return;const q=document.getElementById("odq").value.trim();if(!show||q){box.hidden=true;return}
+ const R=srRecent();const n={};phOD().forEach(it=>(it.cats||[]).forEach(c=>{n[c]=(n[c]||0)+1}));const G=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,8);
+ box.innerHTML=(R.length?`<div class="sgh"><b>Ricerche recenti</b><button type="button" data-sg="clear">Cancella</button></div><div class="sqchips">${R.map(r=>`<button type="button" data-sgq="${esc(r)}">${esc(r)}</button>`).join("")}</div>`:"")+(G.length?`<div class="sgh"><b>Prova a cercare</b></div><div class="sqchips">${G.map(g=>`<button type="button" data-sgq="${esc(g)}">${esc(g)}</button>`).join("")}</div>`:"");box.hidden=!box.innerHTML}
+(function(){const q=document.getElementById("odq"),sug=document.getElementById("odSug");let st=null;
+ q.addEventListener("input",()=>{document.getElementById("ondemand").classList.toggle("odsearching",!!q.value.trim());srQuick();srSug(document.activeElement===q);clearTimeout(st);st=setTimeout(()=>srSave(q.value),1500)});
+ q.addEventListener("focus",()=>srSug(true));q.addEventListener("blur",()=>setTimeout(()=>{if(!sug.contains(document.activeElement))sug.hidden=true},180));
+ q.addEventListener("keydown",e=>{if(e.key==="Enter"){srSave(q.value);q.blur()}if(e.key==="Escape"){q.value="";q.dispatchEvent(new Event("input"));q.blur()}});
+ sug.addEventListener("mousedown",e=>e.preventDefault());
+ sug.addEventListener("click",e=>{const c=e.target.closest("[data-sg]");if(c){try{localStorage.removeItem("jh_srch")}catch(x){}srSug(true);return}const b=e.target.closest("[data-sgq]");if(!b)return;q.value=b.dataset.sgq;srSave(q.value);q.dispatchEvent(new Event("input"));sug.hidden=true});
+ /* ricerca vocale, dove il browser la supporta */
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=document.getElementById("odMic");
+ if(SR&&mic){mic.hidden=false;let rec=null;mic.addEventListener("click",()=>{if(rec){rec.stop();return}try{rec=new SR();rec.lang="it-IT";rec.interimResults=true;rec.maxAlternatives=1;mic.classList.add("on");mic.setAttribute("aria-pressed","true");toast("Parla pure: ti ascolto");
+  rec.onresult=ev=>{let t="";for(const r of ev.results)t+=r[0].transcript;q.value=t.trim();q.dispatchEvent(new Event("input"))};
+  rec.onend=()=>{mic.classList.remove("on");mic.setAttribute("aria-pressed","false");if(q.value)srSave(q.value);rec=null};rec.onerror=()=>{toast("Ricerca vocale non disponibile");};rec.start()}catch(e){rec=null;mic.classList.remove("on")}})}
+ /* la barra di ricerca in alto (computer) porta qui: una sola ricerca per tutta la piattaforma */
+ const hq=document.getElementById("hsq");if(hq){const go=()=>{const v=hq.value;hq.value="";hq.blur();if(curPage!=="ondemand")location.hash="#ondemand";setTimeout(()=>{odSetView("cat",1);if(v){q.value=v;q.dispatchEvent(new Event("input"))}q.focus()},curPage==="ondemand"?0:120)};
+  hq.addEventListener("focus",go);const f=document.getElementById("hsearch");if(f)f.addEventListener("submit",e=>{e.preventDefault();go()})}})();
 /* ===== HOME stile Pluto TV (14/12/2026): carosello di locandine, sezioni orizzontali, tutto letto da palinsesto e catalogo reali ===== */
 const PH={sig:"",live:"",act:-1,bgOn:0};
 const phT=t=>String(t||"").replace(/^(🎄|✝)\s*/,"");
@@ -3479,7 +3518,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea")||e
  else if((k==="escape"||(k==="arrowdown"&&tvFocus()))&&tv.querySelector(".tvg")){e.preventDefault();closeGuide()}});
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const t=b.dataset.tab;
  if(t==="share"){document.getElementById("share").click();return}
- if(t==="cerca"){document.body.classList.add("hsearching");const hd=document.querySelector("header#top");window.scrollTo({top:0});setTimeout(()=>{hd.classList.add("hs-on");document.getElementById("hsq").focus()},40);return}
+ if(t==="ondemand"&&curPage==="ondemand"){window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>{const q=document.getElementById("odq");q.focus()},250);return}
  if(location.hash==="#"+t)window.scrollTo({top:0,behavior:"smooth"});else location.hash="#"+t});
 const tabs=[...document.querySelectorAll(".tabbar [data-tab]")];const tio=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){return}})},{rootMargin:"-45% 0px -45% 0px"});
 
@@ -5743,6 +5782,30 @@ header#top .hamb,header#top .chsw,header#top #themeb,header#top #a11yb,header#to
 @media(max-width:1024px){header#top #hsopen,header#top .menu{display:none!important}}
 @media(max-width:600px){.pfgrid,.pfch{grid-template-columns:1fr 1fr;gap:8px}.pft{flex-direction:column;align-items:flex-start;gap:8px;min-height:0}.pft small{display:none}.pfc small{max-width:120px}}
 </style>
+<style id="srchcss">
+/* ===== Ricerca unica ===== */
+.odtools2{position:relative}
+.odmic{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.odmic[hidden]{display:none!important}.odmic.on{background:#ff6600;animation:micp 1.2s ease-in-out infinite}
+@keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(255,102,0,.5)}50%{box-shadow:0 0 0 8px rgba(255,102,0,0)}}
+.odsug{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:20;padding:14px;border-radius:18px;background:#121215;border:1px solid #2a2a2e;box-shadow:0 24px 50px -20px rgba(0,0,0,.9);max-width:560px}
+.sgh{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}.sgh b{font:800 11.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)}.sgh button{border:0;background:none;color:#ff8a33;font:700 12.5px Inter,sans-serif;cursor:pointer}
+.sqchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.sqchips button{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid #3a3a3e;background:#0b0b0d;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer}.sqchips button:hover{border-color:#ff6600}
+.odquick{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:0 0 18px}
+.sqs{padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.sqs h4{margin:0 0 8px;font:800 11.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.sqi{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 8px;border:0;border-radius:12px;background:transparent;color:#fff;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
+.sqi:hover,.sqi:focus-visible{background:rgba(255,255,255,.07);outline:none}.sqi:focus-visible{box-shadow:0 0 0 2px #ff6600 inset}
+.sqi>span:nth-child(2){flex:1;min-width:0}.sqi b{display:block;font:700 14px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sqi small{display:block;font-size:12px;color:rgba(255,255,255,.6)}
+.sqi em{font-style:normal;font:800 12px Inter,sans-serif;color:#ff8a33;flex:none}
+.sqb{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font:900 16px Sora,sans-serif;color:#fff;background:#ff6600}
+.sqb.c-azione{background:#d90429}.sqb.c-news{background:#d4af37;color:#1b1300}.sqb.c-avventura{background:#178a4b}.sqb.av{border-radius:50%}.sqb.pg{background:#0b0b0b;color:#ff6600;border:1px solid #2a2a2e}.sqb svg{width:19px;height:19px}
+@media(min-width:1025px){header#top #hsq{cursor:pointer}}
+.odsrch input:focus,.odsrch input:focus-visible{outline:none!important;box-shadow:none!important}
+.odsrch input::-webkit-search-cancel-button,.odsrch input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+#ondemand.odsearching .odspot{display:none!important}
+</style>
+
 
 
 
