@@ -134,6 +134,13 @@ html.tvmode .tv .pctl{opacity:1;transform:none;pointer-events:auto}
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
       <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
       <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c2.5 0 4 1.3 5.5 4.5S15 17 17.5 17H21"/><path d="M3 17h3.5c1.3 0 2.3-.4 3.2-1.2M14.3 8.2c.9-.8 1.9-1.2 3.2-1.2H21"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9l-5 4z"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 18-7-6 17-3-7z"/><path d="m12 14 9-10"/></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></symbol>
+      <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></symbol>
+      <symbol id="i-mega" viewBox="0 0 24 24"><path d="M4 10v4h3l8 5V5L7 10z"/><path d="M18.5 9.5a4 4 0 0 1 0 5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 </defs></svg>
 <a class="skip" href="#tv" id="skip">Vai alla diretta</a>
@@ -171,7 +178,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
   <button class="hamb" id="hamb" type="button" aria-label="Apri il menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
   <a class="logo" href="#home" aria-label="JH TV, torna alla Home"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
   <nav class="chsw" aria-label="Canali"><a href="./" data-ch="jhtv">JH TV</a><a href="./?ch=azione" data-ch="azione"><i>⚡</i>Azione</a><a href="./?ch=news" data-ch="news"><i>◆</i>News</a><a href="./?ch=avventura" data-ch="avventura"><i>🧭</i>Avventura</a></nav>
-  <div class="menu"><a href="#top">Diretta</a><a href="#jhtv">Guida TV</a><a href="#ondemand">On Demand</a><a href="#originals">Originals</a><a href="#community">Community</a></div>
+  <div class="menu"><a href="#home">Home</a><a href="#top">Dirette TV</a><a href="#jhtv">Guida TV</a><a href="#ondemand">On Demand</a><a href="#profilo">Profilo</a></div>
   <form class="hsearch" id="hsearch" role="search" autocomplete="off"><input id="hsq" type="search" placeholder="Cerca film, programmi, creator…" aria-label="Cerca su JH TV" aria-controls="hsres" aria-expanded="false" enterkeyhint="search"><button type="submit" class="hsgo" aria-label="Cerca"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><div class="hsres" id="hsres" role="listbox" hidden></div></form>
   <div class="hr"><button type="button" class="hicon hsopen" id="hsopen" aria-label="Cerca"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="hicon" id="themeb" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><span aria-hidden="true" id="themei">☀️</span></button><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass a11yb" id="a11yb" aria-label="Accessibilità" aria-haspopup="dialog"><span aria-hidden="true">Aa</span><span class="a11yl">&nbsp;Accessibilità</span></button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
@@ -391,7 +398,7 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
   <header class="phhead">
     <span class="phsp" aria-hidden="true"></span>
     <a class="phlogo" href="#home" aria-label="JH TV, torna alla Home"><img src="logo-bug.png" alt="JH TV" width="96" height="96"></a>
-    <button class="phmenu" type="button" data-pa="menu" aria-label="Apri il menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <span class="phsp" aria-hidden="true"></span>
   </header>
   <nav class="phtabs" id="phTabs" aria-label="Categorie della Home"></nav>
   <section class="phhero" aria-roledescription="carousel" aria-label="In evidenza su JH TV">
@@ -833,7 +840,7 @@ footer b{color:var(--ink)}
   <aside class="wrel" id="wrelbox" hidden aria-label="Contenuti correlati"><div class="wrelh"><h3 id="wrelt">Guarda anche</h3><button type="button" id="wrelx" hidden>Tutti i suggerimenti</button></div><div id="wrel"></div></aside>
 </div></div>
 <section class="band prof" id="profilo" aria-labelledby="profH"><div class="wrap">
-  <div class="profhd"><span class="profav" aria-hidden="true"><svg><use href="#i-user"/></svg></span><div><h2 id="profH">Il tuo profilo</h2><p class="lead">Lista, cronologia e preferenze restano salvate su questo dispositivo: nessun account, nessun dato inviato.</p></div></div>
+  <div class="profhd"><span class="profav" aria-hidden="true"><svg><use href="#i-user"/></svg></span><div><h2 id="profH">Il tuo JH TV</h2><p class="lead">Tutte le sezioni, i canali e le impostazioni in un solo posto. Lista, cronologia e preferenze restano su questo dispositivo: nessun account, nessun dato inviato.</p></div></div>
   <div id="profBody"></div>
 </div></section>
 <section class="band commv2" id="community"><div class="wrap">
@@ -1165,7 +1172,7 @@ footer b{color:var(--ink)}
     <div class="lg glass"><b>Nessuna affiliazione</b><p>JH TV non è affiliata, sponsorizzata o approvata da YouTube, da Google o dai canali di cui mostra i video. I marchi citati appartengono ai rispettivi proprietari.</p></div>
   </div>
 </div></section>
-<footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#chisiamo">Chi siamo</a> · <a href="#proponi">Proponi il tuo programma</a> · <a href="#pubblicita">Pubblicità</a> · <a href="#lavora">Lavora con noi</a> · <a href="#legale">Note legali e diritti</a></p><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener" style="color:inherit">WhatsApp</a> · <a href="https://t.me/jh_television" target="_blank" rel="noopener" style="color:inherit">Telegram</a><br>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
+<footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#legale">Note legali e diritti</a></p>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
 <script src="gfx.js" defer></script>
 <script src="cr.js" defer></script>
@@ -2858,16 +2865,25 @@ setInterval(()=>{if(curPage==="home"&&!document.hidden){phHero();phRows()}},3000
 function renderProfile(){const b=document.getElementById("profBody");if(!b)return;const p=odProg();const card=(it,o)=>phCard({vid:it.vid,title:it.title,it},o);
  const cont=Object.keys(p).map(v=>({it:odFind(v),p:p[v]})).filter(x=>x.it).sort((a,c)=>c.p.at-a.p.at);const my=myList().map(v=>odFind(v)).filter(Boolean);
  const rem=(typeof remList==="function"?remList():[]).filter(r=>r.at>Date.now()).sort((a,c)=>a.at-c.at);const th=(()=>{try{return localStorage.getItem("jh_theme")||"light"}catch(e){return"light"}})();
- b.innerHTML=phRow("pmy","La mia lista",my.map(it=>card(it)))+phRow("pcont","Continua a guardare",cont.map(x=>card(x.it,{pct:x.p.d?x.p.t/x.p.d*100:0,lab:"Riprendi"})))+
- (!my.length&&!cont.length?'<p class="profempty">La tua lista e la cronologia sono vuote. Aggiungi un programma con «La mia lista» o guarda qualcosa On Demand: lo ritrovi qui.</p>':"")+
- (rem.length?`<section class="phrow"><div class="phrh"><h3>Promemoria</h3></div><ul class="profrem">${rem.map(r=>{const d=new Date(r.at);return`<li><time>${["Dom","Lun","Mar","Mer","Gio","Ven","Sab"][d.getDay()]} ${d.getDate()}/${d.getMonth()+1} · ${hhmm(d.getHours()*60+d.getMinutes())}</time><span>${esc(phT(r.t||""))}</span></li>`}).join("")}</ul></section>`:"")+
- `<section class="phrow"><div class="phrh"><h3>Preferenze</h3></div><div class="profset">
-  <div class="psr2"><span><b>Tema del sito</b><small>La Home resta sempre in stile cinema</small></span><span class="seg2">${[["light","Chiaro"],["dark","Scuro"],["auto","Auto"]].map(([v,l])=>`<button type="button" data-pf="theme:${v}" aria-pressed="${th===v}" class="${th===v?"on":""}">${l}</button>`).join("")}</span></div>
-  <div class="psr2"><span><b>Sottotitoli</b><small>Quando il video li ha</small></span><button type="button" class="tg2${A11Y&&A11Y.cc?" on":""}" data-pf="cc" role="switch" aria-checked="${!!(A11Y&&A11Y.cc)}"><i></i></button></div>
-  <div class="psr2"><span><b>Accessibilità</b><small>Testo più grande, contrasto, movimento ridotto</small></span><button type="button" class="pfb" data-pf="a11y">Apri</button></div>
-  ${cont.length?'<div class="psr2"><span><b>Cronologia On Demand</b><small>Cancella i video iniziati da questo dispositivo</small></span><button type="button" class="pfb" data-pf="clear">Cancella</button></div>':""}
- </div></section>`}
-document.getElementById("profilo").addEventListener("click",e=>{const pf=e.target.closest("[data-pf]");if(pf){const v=pf.dataset.pf;if(v.startsWith("theme:"))themeSet(v.slice(6));else if(v==="cc")setA11y("cc",!A11Y.cc);else if(v==="a11y"){try{a11yP.classList.add("on")}catch(e){}}else if(v==="clear"){if(confirm("Cancellare la cronologia On Demand di questo dispositivo?")){try{localStorage.removeItem("jh_od")}catch(e){}toast("Cronologia cancellata")}}renderProfile();return}
+ const canInst=!document.getElementById("inst").hidden;const live=(()=>{try{return phLive()}catch(e){return[]}})();
+ const tile=(href,ic,t,s)=>`<a class="pft" href="${href}"><span class="pfi"><svg aria-hidden="true"><use href="#i-${ic}"/></svg></span><span><b>${t}</b><small>${s}</small></span></a>`;
+ const act=(k,ic,t,s)=>`<button type="button" class="pft" data-pf="${k}"><span class="pfi"><svg aria-hidden="true"><use href="#i-${ic}"/></svg></span><span><b>${t}</b><small>${s}</small></span></button>`;
+ b.innerHTML=`<div class="pfstats"><span><b>${my.length}</b> nella tua lista</span><span><b>${cont.length}</b> da riprendere</span><span><b>${rem.length}</b> promemoria</span></div>
+ <section class="pfsec"><h3>Scopri</h3><div class="pfgrid">${tile("#jhtv","guide","Guida TV","Il palinsesto ora per ora")+tile("#originals","star","JH Originals","Le produzioni di JH STUDIOS")+tile("#apexframe","film","APEX FRAME","Il cortometraggio e il progetto")}</div></section>
+ `+
+ phRow("pmy","La mia lista",my.map(it=>card(it)))+phRow("pcont","Continua a guardare",cont.map(x=>card(x.it,{pct:x.p.d?x.p.t/x.p.d*100:0,lab:"Riprendi"})))+
+ (!my.length&&!cont.length?'<p class="profempty">La tua lista e la cronologia sono vuote: aggiungi un programma con «La mia lista» o guarda qualcosa On Demand, lo ritrovi qui.</p>':"")+
+ (rem.length?`<section class="pfsec"><h3>Promemoria</h3><ul class="profrem">${rem.map(r=>{const d=new Date(r.at);return`<li><time>${["Dom","Lun","Mar","Mer","Gio","Ven","Sab"][d.getDay()]} ${d.getDate()}/${d.getMonth()+1} · ${hhmm(d.getHours()*60+d.getMinutes())}</time><span>${esc(phT(r.t||""))}${r.ch&&CHS[r.ch]?" · "+esc(CHS[r.ch].name):""}</span></li>`}).join("")}</ul></section>`:"")+
+ `<section class="pfsec"><h3>Preferenze</h3><div class="profset">
+  <div class="psr2"><span><b>Tema</b><small>Home, Dirette TV e On Demand restano in stile cinema</small></span><span class="seg2">${[["light","Chiaro"],["dark","Scuro"],["auto","Auto"]].map(([v,l])=>`<button type="button" data-pf="theme:${v}" aria-pressed="${th===v}" class="${th===v?"on":""}">${l}</button>`).join("")}</span></div>
+  <div class="psr2"><span><b>Sottotitoli</b><small>Quando il video li ha</small></span><button type="button" class="tg2${A11Y&&A11Y.cc?" on":""}" data-pf="cc" role="switch" aria-checked="${!!(A11Y&&A11Y.cc)}" aria-label="Sottotitoli"><i></i></button></div>
+  <div class="psr2"><span><b>Accessibilità</b><small>Testo più grande, alto contrasto, movimento ridotto</small></span><button type="button" class="pfb" data-pf="a11y">Apri</button></div>
+ </div></section>
+ <section class="pfsec"><h3>Partecipa</h3><div class="pfgrid">${tile("#community","chat","Community","Saluti, proposte, commenti")+tile("#proponi","film","Proponi il tuo programma","Spazio agli autori indipendenti")}</div></section>
+ <section class="pfsec"><h3>App e condivisione</h3><div class="pfgrid">${(canInst?act("inst","download","Installa l'app","JH TV sulla schermata Home"):"")+act("share","share","Condividi JH TV","Invia il link a chi vuoi")}<a class="pft" href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener"><span class="pfi wa"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><span><b>Canale WhatsApp</b><small>Palinsesto e prima serata ogni giorno</small></span></a><a class="pft" href="https://t.me/jh_television" target="_blank" rel="noopener"><span class="pfi tg"><svg aria-hidden="true"><use href="#i-send"/></svg></span><span><b>Canale Telegram</b><small>Novità e dirette</small></span></a></div></section>
+ <section class="pfsec"><h3>JH TV</h3><div class="pfgrid">${tile("#chisiamo","info","Chi siamo","Identità, redazione e missione")+tile("#lavora","brief","Lavora con noi","Candidature e collaborazioni")+tile("#pubblicita","mega","Pubblicità","Sponsor e attività commerciali")+tile("#legale","shield","Note legali e diritti","Contenuti, privacy, rimozioni")}</div></section>
+ ${cont.length||my.length?`<section class="pfsec"><h3>I tuoi dati</h3><div class="profset">${cont.length?'<div class="psr2"><span><b>Cronologia On Demand</b><small>I video iniziati su questo dispositivo</small></span><button type="button" class="pfb" data-pf="clear">Cancella</button></div>':""}${my.length?'<div class="psr2"><span><b>La mia lista</b><small>I titoli salvati</small></span><button type="button" class="pfb" data-pf="clearlist">Svuota</button></div>':""}</div></section>`:""}`}
+document.getElementById("profilo").addEventListener("click",e=>{const pf=e.target.closest("[data-pf]");if(pf){const v=pf.dataset.pf;if(v.startsWith("theme:"))themeSet(v.slice(6));else if(v==="cc")setA11y("cc",!A11Y.cc);else if(v==="a11y"){try{a11yP.classList.add("on")}catch(e){}}else if(v==="clear"){if(confirm("Cancellare la cronologia On Demand di questo dispositivo?")){try{localStorage.removeItem("jh_od")}catch(e){}toast("Cronologia cancellata")}}else if(v==="clearlist"){if(confirm("Svuotare «La mia lista»?")){try{localStorage.removeItem("jh_mylist")}catch(e){}toast("Lista svuotata")}}else if(v==="inst"){document.getElementById("inst").click();return}else if(v==="share"){document.getElementById("share").click();return}renderProfile();return}
  const b=e.target.closest("[data-pa]");if(!b)return;if(b.dataset.pa==="play"){if(odFind(b.dataset.v))odOpen(b.dataset.v)}else if(b.dataset.pa==="live")phGoLive(b.dataset.ch)});
 function phHH(){const h=document.querySelector("header#top");document.documentElement.style.setProperty("--hh",(innerWidth>760&&h?h.offsetHeight:0)+"px")}addEventListener("resize",phHH);try{new ResizeObserver(phHH).observe(document.querySelector("header#top"))}catch(e){}
 setInterval(()=>{if(curPage==="home"&&LIB&&PH.sig!==LIBSIG){PH.rows="";PH.live="";phRender()}},1500);
@@ -3045,8 +3061,7 @@ function pdSet(){const t=(()=>{try{return localStorage.getItem("jh_theme")||"lig
  return`<div class="pdset">
  <div class="psr"><span><b>Sottotitoli</b><small>Quando il video li ha</small></span><button type="button" class="tg${A11Y&&A11Y.cc?" on":""}" data-set="cc" role="switch" aria-checked="${!!(A11Y&&A11Y.cc)}"><i></i></button></div>
  <div class="psr"><span><b>Audio all'avvio</b><small>Il browser parte senza audio: attivalo con un tocco</small></span><button type="button" class="pdpill" data-rc="mute">${ico(muted?"mute":"vol")} ${muted?"Attiva":"Disattiva"}</button></div>
- <div class="psr"><span><b>Tema del sito</b></span><span class="seg">${[["light","Chiaro"],["dark","Scuro"],["auto","Auto"]].map(([v,l])=>`<button type="button" data-set="theme:${v}" class="${t===v?"on":""}" aria-pressed="${t===v}">${l}</button>`).join("")}</span></div>
- <div class="psr"><span><b>Accessibilità</b><small>Testo più grande, contrasto, movimento ridotto</small></span><button type="button" class="pdpill" data-set="a11y">Apri</button></div>
+ <div class="psr"><span><b>Altre impostazioni</b><small>Tema, accessibilità, lista e cronologia</small></span><a class="pdpill" href="#profilo">Apri il Profilo</a></div>
  <details class="pskeys"><summary>Tasti rapidi e telecomando</summary>${pdKeys()}</details></div>`}
 function pdMore(){return`<div class="pdmore">${[["remote","remote","Telecomando"],["sleep","timer","Timer"],["fav","star","Preferiti"],["set","gear","Impostazioni"]].map(([k,i,l])=>`<button type="button" data-dk2="${k}">${ico(i)}<span>${l}</span></button>`).join("")}</div>`}
 function sleepLeft(){return sleepAt?Math.max(0,Math.ceil((sleepAt-Date.now())/60000)):0}
@@ -5545,8 +5560,8 @@ html.light .tabbar.tb5{background:rgba(12,12,12,.8)!important;border-color:rgba(
 .profempty{padding:18px;border-radius:14px;border:1px dashed var(--line,#ccc)}
 .profrem{list-style:none;margin:0;padding:0;display:grid;gap:6px}.profrem li{display:flex;gap:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line,#ddd)}.profrem time{font-weight:800;color:#ff6600;flex:none}
 .profset{display:grid;gap:2px}
-.psr2{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 4px;border-bottom:1px solid var(--line,#ddd)}.psr2 b{display:block}.psr2 small{display:block;font-size:13px;opacity:.7}
-.seg2{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:light-dark(#eee,#1b1b1b)}.seg2 button{min-height:36px;padding:0 11px;border:0;border-radius:999px;background:transparent;color:inherit;font:700 13px Inter,sans-serif;cursor:pointer}.seg2 button.on{background:#ff6600;color:#fff}
+.psr2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:14px 4px;border-bottom:1px solid var(--line,#ddd)}.psr2 b{display:block}.psr2 small{display:block;font-size:13px;opacity:.7}
+.seg2{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:light-dark(#eee,#1b1b1b)}.seg2 button{min-height:36px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:inherit;font:700 13px Inter,sans-serif;cursor:pointer}.seg2 button.on{background:#ff6600;color:#fff}
 .tg2{width:52px;height:32px;border-radius:999px;border:0;background:light-dark(#ccc,#3a3a3a);position:relative;cursor:pointer;flex:none}.tg2 i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}.tg2.on{background:#ff6600}.tg2.on i{left:23px}
 .pfb{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;font:700 13px Inter,sans-serif;cursor:pointer}
 body[data-page=home] header#top{color-scheme:dark;--ink:#f4f1ed;color:#f4f1ed}
@@ -5705,6 +5720,30 @@ body[data-page=ondemand] header#top .menu a{color:rgba(255,255,255,.78)!importan
  .odspot{grid-template-columns:1fr;padding:12px;border-radius:20px}.ostx h3{font-size:24px}.osbtn button{flex:1;justify-content:center;padding:0 12px}
  #ondemand.odx2 .odseg{width:auto;border-radius:16px}}
 </style>
+<style id="navclean">
+/* ===== Niente menu ad hamburger: le sezioni stanno nel Profilo, i comandi non si ripetono ===== */
+header#top .hamb,header#top .chsw,header#top #themeb,header#top #a11yb,header#top #share,header#top #inst,#drawer,#segui{display:none!important}
+.profhd h2{margin:0}
+.pfstats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.pfstats span{padding:8px 14px;border-radius:999px;border:1px solid var(--line,#ddd);font-size:13.5px}.pfstats b{color:#ff6600;font-weight:800}
+.pfsec{margin:0 0 26px}.pfsec h3{margin:0 0 10px;font:800 18px/1.2 Sora,Inter,sans-serif}
+.pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pft{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border-radius:16px;border:1px solid var(--line,#ddd);background:light-dark(#fff,rgba(255,255,255,.04));color:inherit;text-decoration:none;text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,transform .15s}
+.pft:hover,.pft:focus-visible{border-color:#ff6600;outline:none}.pft:focus-visible{box-shadow:0 0 0 3px rgba(255,102,0,.35)}.pft:active{transform:scale(.98)}
+.pfi{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#0b0b0b;color:#ff6600}
+.pfi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pfi.wa{color:#25d366}.pfi.tg{color:#2aabee}
+.pft b{display:block;font:700 14.5px Inter,sans-serif}.pft small{display:block;margin-top:2px;font-size:12.5px;opacity:.68}
+.pfch{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pfc{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 14px;border-radius:16px;border:0;color:#fff;text-align:left;font:inherit;cursor:pointer;background:linear-gradient(135deg,var(--cc),#0b0b0b 85%)}
+.pfc.c-jhtv{--cc:#ff6600}.pfc.c-azione{--cc:#d90429}.pfc.c-news{--cc:#b8952a}.pfc.c-avventura{--cc:#178a4b}
+.pfc>b{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.35);font:900 17px Sora,sans-serif}
+.pfc strong{display:block;font:800 15px Inter,sans-serif}.pfc small{display:block;font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.pfc:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.prof .phrow{margin-bottom:26px}.prof .phrh h3{color:inherit}
+@media(max-width:1024px){header#top #hsopen,header#top .menu{display:none!important}}
+@media(max-width:600px){.pfgrid,.pfch{grid-template-columns:1fr 1fr;gap:8px}.pft{flex-direction:column;align-items:flex-start;gap:8px;min-height:0}.pft small{display:none}.pfc small{max-width:120px}}
+</style>
+
 
 
 
