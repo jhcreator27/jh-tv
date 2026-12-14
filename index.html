@@ -499,12 +499,23 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
 .sl li.on{cursor:pointer}.sl li .lp{grid-column:2;height:4px;border-radius:4px;background:rgba(0,0,0,.18);overflow:hidden;margin-top:8px}.sl li .lp i{display:block;height:100%;background:#0b0b0b}
 @media(max-width:760px){.pal{grid-template-columns:1fr}}
 </style>
-<section class="band epg" id="jhtv"><div class="wrap">
+<section class="band epg g2" id="jhtv" data-gv="list"><div class="wrap">
   <div class="epgh">
-    <div><span class="ekick">Guida TV</span><h2>Il palinsesto di JH TV</h2><p>Tutti i programmi di oggi e dei prossimi giorni, ora per ora.</p></div>
-    <div class="days" id="days" role="tablist" aria-label="Giorni della settimana"></div>
+    <div><span class="ekick">Guida TV</span><h2>Il palinsesto di JH TV</h2><p id="gsub">Tutti i programmi di oggi e dei prossimi giorni, ora per ora.</p></div>
+    <div class="gclk" aria-live="off"><i></i><span id="gclk">--:--</span></div>
   </div>
-   <div class="esrch" role="search"><span aria-hidden="true">⌕</span><input id="esq" type="search" placeholder="Cerca un programma, un film, un genere…" aria-label="Cerca nel palinsesto dei prossimi 7 giorni" autocomplete="off" aria-controls="esres" aria-expanded="false"><kbd>/</kbd><div class="esres" id="esres" hidden></div></div>
+  <div class="gnowh"><h3>In onda adesso</h3><span>sui 4 canali</span></div>
+  <div class="gnow" id="gnow" role="list" aria-label="In onda adesso sui 4 canali"></div>
+  <div class="gbar" id="gbar">
+    <div class="days" id="days" role="tablist" aria-label="Giorni della settimana"></div>
+    <div class="gtools">
+      <div class="pdch" role="tablist" aria-label="Canale"><button type="button" role="tab" data-pch="jhtv"><em>1</em>JH TV</button><button type="button" role="tab" data-pch="azione"><em>2</em>JH Azione</button><button type="button" role="tab" data-pch="news"><em>3</em>JH NEWS</button><button type="button" role="tab" data-pch="avventura"><em>4</em>JH Avventura</button></div>
+    </div>
+  </div>
+  <div class="grow"><div class="gacts"><button type="button" class="gnowb" id="gjump" aria-label="Vai a ora"><i></i>Ora</button><div class="gview" id="gview" role="group" aria-label="Vista"><button type="button" data-gv="list" aria-pressed="true">Elenco</button><button type="button" data-gv="grid" aria-pressed="false">Griglia</button></div></div></div>
+   <div class="esrch" role="search"><span aria-hidden="true">⌕</span><input id="esq" type="search" placeholder="Cerca nel palinsesto…" aria-label="Cerca nel palinsesto dei prossimi 7 giorni" autocomplete="off" aria-controls="esres" aria-expanded="false"><kbd>/</kbd><div class="esres" id="esres" hidden></div></div>
+  <div class="gmine" id="gmine" hidden></div>
+  <div class="gprime" id="gprime" hidden></div>
   <div class="egrid" id="egrid">
     <div class="ech" aria-hidden="true"><div class="echc"><span class="echl"><img src="logo-bug.png" alt=""><em class="echb" id="ech1b"></em></span><b id="ech1n">JH TV</b><small id="echnow"></small></div><div class="echc oth"><span class="echl"><img src="logo-bug.png" alt=""><em class="echb" id="ech2b"></em></span><b id="ech2n">JH Azione</b><small id="echnow2"></small></div><div class="echc oth"><span class="echl"><img src="logo-bug.png" alt=""><em class="echb" id="ech3b"></em></span><b id="ech3n">JH NEWS</b><small id="echnow3"></small></div><div class="echc oth"><span class="echl"><img src="logo-bug.png" alt=""><em class="echb" id="ech4b"></em></span><b id="ech4n">JH Avventura</b><small id="echnow4"></small></div></div>
     <div class="escroll" id="escroll" tabindex="-1"><div class="ein" id="ein"><div class="eruler" id="eruler"></div><div class="erow" id="erow"></div><div class="erow erow2" id="erow2"></div><div class="erow erow3" id="erow3"></div><div class="erow erow4" id="erow4"></div><div class="enow" id="enow" hidden><span></span></div></div></div>
@@ -514,7 +525,6 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
   <div class="pday">
     <div class="pdsum" id="pdsum"></div>
     <div class="pdbar2">
-      <div class="pdch" role="tablist" aria-label="Canale"><button type="button" role="tab" data-pch="jhtv"><em>1</em>JH TV</button><button type="button" role="tab" data-pch="azione"><em>2</em>JH Azione</button><button type="button" role="tab" data-pch="news"><em>3</em>JH NEWS</button><button type="button" role="tab" data-pch="avventura"><em>4</em>JH Avventura</button></div>
       <div class="pdflt" id="pdflt" role="group" aria-label="Filtra per genere"></div>
     </div>
     <ol class="sl" id="sl"></ol>
@@ -3610,6 +3620,44 @@ setInterval(updNow,15000);
   if(k==="Back"||k==="GoBack"||c===10009||c===461){if(tv.querySelector(".tvg")){e.preventDefault();closeGuide()}}},true);
  setTimeout(()=>{const g=tv.querySelector("[data-go]");if(g)g.focus()},1500);
 })();
+
+/* ===== Guida TV v2: In onda adesso, Stasera in TV, I miei promemoria, vista Elenco/Griglia ===== */
+let GV="";try{GV=localStorage.getItem("jh_gview")||""}catch(e){}
+if(GV!=="list"&&GV!=="grid")GV=innerWidth>=1051?"grid":"list";
+function gvSet(v){GV=v;try{localStorage.setItem("jh_gview",v)}catch(e){}const sec=document.getElementById("jhtv");sec.dataset.gv=v;document.querySelectorAll("#gview [data-gv]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.gv===v)))}
+function gOn(ch){try{const L=buildToday(null,ch);if(!L.length)return null;const E=epgEnds(L);const n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
+ let j=L.findIndex((q,k)=>q[5]<=m&&E[k]>m&&!isSpot(q));let soon=false;if(j<0){j=L.findIndex(q=>q[5]>m&&!isSpot(q));if(j<0)return null;soon=true}
+ const q=L[j];const pct=soon?0:Math.min(100,Math.max(0,(m-q[5])/(E[j]-q[5])*100));return{ch,j,q,soon,pct,end:E[j],left:soon?Math.round(q[5]-m):Math.max(1,Math.round(E[j]-m))}}catch(e){return null}}
+const gTitle=p=>String(p[1]).replace(/^🎄\s*/,"");
+function gNow(){const box=document.getElementById("gnow");if(!box)return;const ord=[CH].concat(CHORD.filter(c=>c!==CH));
+ box.innerHTML=ord.map(ch=>{const o=gOn(ch);if(!o)return"";const q=o.q;const cls=chCls(ch).trim();
+  return`<div class="gn ${cls}${o.soon?" soon":""}" role="listitem"><button type="button" class="gnb" data-gnd="${ch}" data-gnj="${o.j}" aria-label="${esc(CHS[ch].name+": "+gTitle(q))}">${q[3]?`<img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q[3])}/mqdefault.jpg" onerror="this.remove()">`:""}<span class="gnc"><em>${CHNUM[ch]}</em>${esc(CHS[ch].name)}</span>${o.soon?"":`<span class="gnl"><i></i>IN ONDA</span>`}<span class="gnt"><small>${o.soon?"Tra "+(o.left<60?o.left+" min":Math.floor(o.left/60)+" h "+String(o.left%60).padStart(2,"0")+" min")+" · "+hhmm(Math.floor(((q[5]%1440)+1440)%1440)):"Fino alle "+hhmm(Math.floor(((o.end%1440)+1440)%1440))+" · "+o.left+" min"}</small><b>${esc(gTitle(q))}</b></span>${o.soon?"":`<i class="gnp"><u style="width:${o.pct.toFixed(1)}%"></u></i>`}</button>${o.soon?"":`<button type="button" class="gnw" data-gnw="${ch}" aria-label="Guarda ${esc(CHS[ch].name)}">▶</button>`}</div>`}).join("")}
+function gPrime(){const box=document.getElementById("gprime");if(!box)return;const d0=new Date();d0.setDate(d0.getDate()+selDay);d0.setHours(12,0,0,0);const base=new Date(d0);base.setHours(0,0,0,0);const now=Date.now();const R=[];
+ CHORD.forEach(ch=>{let L=[];try{L=ch===CH&&selDay===0?PAL:buildToday(selDay>0?d0:null,ch)}catch(e){}const E=epgEnds(L);
+  let best=-1;L.forEach((p,j)=>{if(isSpot(p)||p[5]<1170||p[5]>1380||!(p[6]>=3000))return;if(base.getTime()+E[j]*60000<now)return;if(best<0||Math.abs(p[5]-1230)<Math.abs(L[best][5]-1230))best=j});
+  if(best>=0)R.push({ch,j:best,p:L[best],at:base.getTime()+L[best][5]*60000})});
+ if(!R.length){box.hidden=true;return}R.sort((a,b)=>a.at-b.at);
+ const lab=selDay===0?"Stasera in TV":selDay===1?"Domani sera in TV":"In prima serata · "+GGL[d0.getDay()];
+ box.hidden=false;box.innerHTML=`<div class="gsh"><h3>${lab}</h3><span>${R.length} ${R.length===1?"scelta":"scelte"} della redazione</span></div><div class="gpr">${R.map(r=>{const p=r.p,ron=remHas(p[3]||p[1],r.at),fut=r.at>now;
+  return`<div class="gpc ${chCls(r.ch).trim()}"><button type="button" class="gpb" data-gpd="${r.ch}" data-gpj="${r.j}">${p[3]?`<img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(p[3])}/mqdefault.jpg" onerror="this.remove()">`:""}<span class="gpt"><small>${hhmm(((p[5]%1440)+1440)%1440)} · ${CHNUM[r.ch]} ${esc(CHS[r.ch].name)}</small><b>${esc(gTitle(p))}</b></span></button>${fut?`<button type="button" class="gpbell${ron?" on":""}" data-gprem="${r.ch}|${r.j}|${r.at}" aria-pressed="${ron}" aria-label="${ron?"Togli promemoria":"Ricordamelo"}: ${esc(gTitle(p))}">🔔</button>`:""}</div>`}).join("")}</div>`}
+function gMine(){const box=document.getElementById("gmine");if(!box)return;const now=Date.now();const L=remList().filter(r=>r.at>now-600000).sort((a,b)=>a.at-b.at);if(!L.length){box.hidden=true;box.innerHTML="";return}
+ const lab=at=>{const d=new Date(at),t=new Date();const k=Math.round((new Date(d).setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return(k===0?"Oggi":k===1?"Domani":GGL[d.getDay()]+" "+d.getDate())+" · "+hhmm(d.getHours()*60+d.getMinutes())};
+ box.hidden=false;box.innerHTML=`<div class="gsh"><h3>I miei promemoria</h3><span>${L.length} ${L.length===1?"programma":"programmi"} · ti avviso 5 minuti prima</span></div><div class="gmr">${L.map(r=>`<div class="gm"><span class="gmt"><small>${lab(r.at)}${r.ch&&CHS[r.ch]?" · "+esc(CHS[r.ch].name):""}</small><b>${esc(gTitle([0,r.t||"Programma"]))}</b></span><button type="button" data-gmx="${esc(r.vid)}|${r.at}" aria-label="Togli promemoria: ${esc(r.t||"")}">✕</button></div>`).join("")}</div>`}
+function gExtras(){try{gNow()}catch(e){}try{gPrime()}catch(e){}try{gMine()}catch(e){}
+ try{const n=new Date();document.getElementById("gclk").textContent=hhmm(n.getHours()*60+n.getMinutes());document.getElementById("gjump").hidden=selDay!==0;
+  const sub=document.getElementById("gsub");if(sub)sub.textContent=selDay===0?"Tutti i programmi di oggi e dei prossimi giorni, ora per ora.":"Palinsesto di "+(selDay===1?"domani":GGL[new Date(Date.now()+selDay*864e5).getDay()].toLowerCase())+": gli orari possono variare."}catch(e){}}
+const _rpG=renderPal;renderPal=function(){_rpG.apply(this,arguments);gExtras()};
+(()=>{const sec=document.getElementById("jhtv");
+ sec.addEventListener("click",e=>{
+  const gv=e.target.closest("#gview [data-gv]");if(gv){gvSet(gv.dataset.gv);return}
+  const d=e.target.closest("[data-gnd]");if(d){epgDetail(d.dataset.gnd,0,+d.dataset.gnj);return}
+  const w=e.target.closest("[data-gnw]");if(w){phGoLive(w.dataset.gnw);return}
+  const pd=e.target.closest("[data-gpd]");if(pd){epgDetail(pd.dataset.gpd,selDay,+pd.dataset.gpj);return}
+  const pr=e.target.closest("[data-gprem]");if(pr){const[ch,j,at]=pr.dataset.gprem.split("|");let L=[];try{const d0=new Date();d0.setDate(d0.getDate()+selDay);d0.setHours(12,0,0,0);L=ch===CH&&selDay===0?PAL:buildToday(selDay>0?d0:null,ch)}catch(err){}const p=L[+j];if(!p)return;const on=remToggle({vid:p[3]||p[1],at:+at,t:p[1],ch});pr.classList.toggle("on",on);pr.setAttribute("aria-pressed",on);try{hxSync()}catch(err){}renderPal();return}
+  const mx=e.target.closest("[data-gmx]");if(mx){const[v,at]=mx.dataset.gmx.split("|");remSave(remList().filter(r=>!(String(r.vid)===v&&String(r.at)===at)));toast("Promemoria tolto");try{hxSync()}catch(err){}renderPal();return}
+  if(e.target.closest("#gjump")){if(GV==="grid"){document.getElementById("egoto").click();return}const on=document.querySelector("#sl li.on")||[...document.querySelectorAll("#sl li[data-j]:not(.past)")][0];if(on){document.getElementById("sl").classList.add("showpast");on.scrollIntoView({behavior:"smooth",block:"center"});on.classList.add("flash");setTimeout(()=>on.classList.remove("flash"),1700)}}
+ });
+ gvSet(GV);gExtras();setInterval(()=>{if(curPage==="jhtv"||!curPage)gExtras()},30000)})();
 }
 
 </script>
@@ -5890,6 +5938,113 @@ header#top .hamb,header#top .chsw,header#top #themeb,header#top #a11yb,header#to
  .pharh.prev{left:max(1vw,6px)}.pharh.next{right:max(1vw,6px)}.pharh.prev svg{transform:rotate(180deg)}.pharh:hover{border-color:#ff6600}.pharh svg{width:22px;height:22px}}
 #ondemand.odx2 .pharr{display:none}
 @media(prefers-reduced-motion:reduce){.pgb{transition:none}}
+</style>
+<style id="g2css">/* ===== Guida TV v2 ===== */
+body[data-page=jhtv]{background:#050505}
+body[data-page=jhtv] header#top{color-scheme:dark;--ink:#f4f1ed;color:#f4f1ed}
+html.light body[data-page=jhtv] header#top{background:rgba(6,6,6,.86)!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
+body[data-page=jhtv] header#top .menu a{color:rgba(255,255,255,.78)!important}body[data-page=jhtv] header#top .menu a.cur,body[data-page=jhtv] header#top .menu a:hover{color:#fff!important}body[data-page=jhtv] header#top .hamb i{background:#fff!important}
+#jhtv.g2{--ink:#f4f1ed;--mute:rgba(255,255,255,.62);--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);--card:#101014;background:#050505!important;color:#f4f1ed!important;color-scheme:dark;padding-top:clamp(18px,3vw,34px)}
+#jhtv.g2 h2{font:800 clamp(30px,4vw,46px)/1.02 Sora,Inter,sans-serif;color:#fff;margin:6px 0 8px}
+#jhtv.g2 .ekick{color:#ff8a33;letter-spacing:.2em;font:800 11px Inter,sans-serif}
+.gclk{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font:800 15px Sora,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.gclk i{width:8px;height:8px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 0 rgba(255,59,48,.6);animation:gpulse 1.8s infinite}
+@keyframes gpulse{70%{box-shadow:0 0 0 8px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+.gnowh,.gsh{display:flex;align-items:baseline;gap:10px;margin:6px 0 10px}.gnowh h3,.gsh h3{margin:0;font:800 19px Sora,sans-serif;color:#fff;display:flex;align-items:center;gap:10px}
+.gnowh h3::before,.gsh h3::before{content:"";width:4px;height:18px;border-radius:3px;background:#ff6600}.gnowh span,.gsh span{color:var(--mute);font-size:13px}
+/* in onda adesso */
+.gnow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.gn{--cc:#ff6600;position:relative;border-radius:20px;overflow:hidden;background:#111;border:1px solid rgba(255,255,255,.1)}
+.gn.az{--cc:#d90429}.gn.nw{--cc:#d4af37}.gn.av{--cc:#178a4b}
+.gnb{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;aspect-ratio:16/10;padding:12px;border:0;background:#111;color:#fff;text-align:left;cursor:pointer;font:inherit}
+.gnb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.gnb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,.2) 35%,rgba(0,0,0,.88) 100%),linear-gradient(0deg,color-mix(in srgb,var(--cc) 26%,transparent),transparent 55%)}
+.gnb>*{position:relative;z-index:1}
+.gnc{position:absolute!important;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);font:800 11px Inter,sans-serif}
+.gnc em{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--cc);color:#fff;display:grid;place-items:center;font-size:11px}
+.gnl{position:absolute!important;top:10px;right:10px;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#e5192d;font:900 10px Inter,sans-serif;letter-spacing:.08em}
+.gnl i{width:6px;height:6px;border-radius:50%;background:#fff}
+.gnt small{display:block;color:rgba(255,255,255,.75);font-size:12px;margin-bottom:2px}.gnt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:800 15px/1.2 Sora,Inter,sans-serif}
+.gnp{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:9px;overflow:hidden}.gnp u{display:block;height:100%;background:var(--cc);text-decoration:none;border-radius:4px}
+.gnw{position:absolute;right:10px;bottom:30px;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#0b0b0b;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);display:grid;place-items:center;padding-left:3px}
+.gn.soon .gnb{aspect-ratio:16/8}.gn.soon .gnb img{opacity:.45}
+/* barra */
+.gbar{position:sticky;top:var(--hh,0px);z-index:40;margin:0 calc(-1*max(5vw,16px)) 14px;padding:10px max(5vw,16px) 10px;background:rgba(5,5,5,.88);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:10px}
+.g2 .days{padding:0;margin:0;gap:6px;display:flex;overflow-x:auto;scrollbar-width:none}.g2 .days::-webkit-scrollbar{display:none}
+.g2 .days button{min-width:62px;min-height:54px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff}
+.g2 .days button b{font-size:14px}.g2 .days button span{color:rgba(255,255,255,.6);font-size:11px}
+.g2 .days button[aria-selected=true]{background:#ff6600;border-color:#ff6600;color:#0b0b0b}.g2 .days button[aria-selected=true] span{color:rgba(0,0,0,.7)}
+.gtools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.g2 .pdch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.g2 .pdch::-webkit-scrollbar{display:none}
+.g2 .pdch button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px 0 6px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font:700 13px Inter,sans-serif;cursor:pointer}
+.g2 .pdch button em{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:#ff6600}
+.g2 .pdch button[data-pch=azione] em{background:#d90429}.g2 .pdch button[data-pch=news] em{background:#d4af37;color:#0b0b0b}.g2 .pdch button[data-pch=avventura] em{background:#178a4b}
+.g2 .pdch button.on,.g2 .pdch button[aria-selected=true]{background:#fff;color:#0b0b0b;border-color:#fff}
+.gacts{display:flex;gap:8px;align-items:center}.grow{display:flex;margin:0 0 10px}.grow .gacts{width:100%;justify-content:space-between}.grow .gview{flex:1;max-width:260px}.grow .gview button{flex:1}
+.gnowb{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:800 13px Inter,sans-serif;cursor:pointer}.gnowb[hidden]{display:none}
+.gnowb i{width:8px;height:8px;border-radius:50%;background:#ff3b30}
+.gview{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.gview button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.7);font:800 13px Inter,sans-serif;cursor:pointer}
+.gview button[aria-pressed=true]{background:#fff;color:#0b0b0b}
+#jhtv[data-gv=list] .egrid,#jhtv[data-gv=list] .efas{display:none}
+#jhtv[data-gv=grid] .sl,#jhtv[data-gv=grid] .pastbtn,#jhtv[data-gv=grid] .pdsum,#jhtv[data-gv=grid] .pdflt{display:none!important}
+/* stasera in tv / promemoria */
+.gprime,.gmine{margin:0 0 20px}
+.gpr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.gpc{--cc:#ff6600;position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#111}.gpc.az{--cc:#d90429}.gpc.nw{--cc:#d4af37}.gpc.av{--cc:#178a4b}
+.gpb{position:relative;display:flex;align-items:flex-end;width:100%;min-height:120px;padding:12px 56px 12px 12px;border:0;background:#111;color:#fff;text-align:left;cursor:pointer;font:inherit}
+.gpb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.gpb::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.2)),linear-gradient(0deg,color-mix(in srgb,var(--cc) 24%,transparent),transparent 60%);}
+.gpb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cc);z-index:2}
+.gpt{position:relative;z-index:1}.gpt small{display:block;color:rgba(255,255,255,.78);font-size:12px;font-weight:700;margin-bottom:3px}.gpt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:800 16px/1.2 Sora,Inter,sans-serif}
+.gpbell{position:absolute;right:10px;top:10px;z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.55);color:#fff;font-size:17px;cursor:pointer}.gpbell.on{background:#ff6600;border-color:#ff6600}
+.gmr{display:flex;flex-direction:column;gap:8px}
+.gm{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;background:rgba(255,102,0,.1);border:1px solid rgba(255,102,0,.35)}
+.gmt{flex:1;min-width:0}.gmt small{display:block;color:#ff8a33;font-weight:800;font-size:12px}.gmt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.gm button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:14px}
+/* elenco più moderno */
+.g2 .esrch{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;min-height:50px}
+.g2 .epg .sl li,.epg.g2 .sl li{border-radius:18px;background:#0e0e12;border:1px solid rgba(255,255,255,.08)}
+.epg.g2 .sl li:hover{border-color:rgba(255,255,255,.22)}
+.epg.g2 .sl li.on{background:linear-gradient(90deg,rgba(255,102,0,.28),rgba(255,102,0,.04) 70%),#0e0e12;box-shadow:0 0 0 1px rgba(255,102,0,.6),0 10px 30px rgba(255,102,0,.12)}
+.epg.g2 .sl li.egh{background:none;border:0;position:sticky;top:calc(var(--hh,0px) + 118px);z-index:5;backdrop-filter:none}
+.epg.g2 .pdsum{margin-bottom:12px}
+.epg.g2 .pdflt{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}.epg.g2 .pdflt::-webkit-scrollbar{display:none}
+@media(max-width:1050px){.gnow{grid-template-columns:repeat(4,minmax(220px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:calc(-1*max(5vw,16px));padding-right:max(5vw,16px)}.gnow::-webkit-scrollbar{display:none}.gn{scroll-snap-align:start}}
+@media(max-width:760px){.gnow{grid-template-columns:repeat(4,76%)}.gtools{gap:8px}.gview button{padding:0 11px}.epg.g2 .sl li.egh{top:calc(var(--hh,0px) + 110px)}.gbar{padding-top:8px}.gclk{font-size:13px;padding:6px 11px}}
+@media(prefers-reduced-motion:reduce){.gclk i{animation:none}}
+#jhtv.g2 .egrid{background:#0b0b0f!important;border-color:rgba(255,255,255,.1)!important}
+#jhtv.g2 .ech{background:#101015!important;border-color:rgba(255,255,255,.08)!important}
+#jhtv.g2 .ech b{color:#fff!important}#jhtv.g2 .ech small{color:rgba(255,255,255,.6)!important}
+#jhtv.g2 .eruler i,#jhtv.g2 .eruler{color:rgba(255,255,255,.55)!important}
+#jhtv.g2 .eb{background:#17171d!important;border:1px solid rgba(255,255,255,.08)!important;color:#fff!important}
+#jhtv.g2 .eb:hover,#jhtv.g2 .eb:focus-visible{background:#22222a!important}
+#jhtv.g2 .eb b{color:#fff!important}#jhtv.g2 .eb small,#jhtv.g2 .eb span{color:rgba(255,255,255,.62)!important}
+#jhtv.g2 .eb.past{opacity:.42!important}
+#jhtv.g2 .eb.on{background:linear-gradient(135deg,#ff6600,#c24f00)!important;border-color:transparent!important}
+#jhtv.g2 .eb.on small,#jhtv.g2 .eb.on span{color:rgba(255,255,255,.88)!important}
+#jhtv.g2 .eb.oth.on{background:linear-gradient(135deg,#34343d,#1f1f26)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+#jhtv.g2 .efas button,#jhtv.g2 .pastbtn{background:rgba(255,255,255,.06)!important;color:#fff!important;border-color:rgba(255,255,255,.14)!important}
+#jhtv.g2 .pdpick,#jhtv.g2 .pdsh{color:#fff}
+#jhtv.g2 .sample{color:rgba(255,255,255,.5)}
+#jhtv.g2 .pdbar2,#jhtv.g2 .pday{background:none!important;border:0!important;box-shadow:none!important}#jhtv[data-gv=grid] .pdbar2{display:none}
+#jhtv.g2 .eruler{background:#0b0b0f!important}#jhtv.g2 .eruler i.f{border-color:rgba(255,255,255,.12)!important}#jhtv.g2 .eruler i{background-image:none}
+
+.epg.g2 .sl li.on,.epg.g2 .sl li.on time,.epg.g2 .sl li.on b{color:#fff!important}.epg.g2 .sl li.on span,.epg.g2 .sl li.on time small{color:rgba(255,255,255,.72)!important}
+.epg.g2 .sl li.on .ea.main{background:#ff6600!important;color:#0b0b0b!important;border-color:#ff6600!important;opacity:1}
+.epg.g2 .sl li.on .eth span{color:#fff!important}
+.epg.g2 .sl .eact:empty{display:none}
+.epg.g2 .sl li.flash{animation:none;outline:2px solid #ff6600;outline-offset:2px}
+
+#jhtv.g2 .days button{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;color:#fff!important}
+#jhtv.g2 .days button span{color:rgba(255,255,255,.6)!important}
+#jhtv.g2 .days button[aria-selected=true]{background:#ff6600!important;border-color:#ff6600!important;color:#0b0b0b!important}
+#jhtv.g2 .days button[aria-selected=true] span{color:rgba(0,0,0,.7)!important}
+.epgh{position:relative}
+@media(max-width:760px){body[data-page=jhtv] header#top{position:static!important}.gclk{position:absolute;top:0;right:0}.epgh h2{padding-right:0}.epgh>div:first-child{padding-top:30px}
+ .g2 .pdch button:not(.on):not([aria-selected=true]){font-size:0;padding:0 6px;gap:0}.g2 .pdch button:not(.on):not([aria-selected=true]) em{font-size:12px}
+ .g2 .days button{min-height:48px}}
+
 </style>
 
 
