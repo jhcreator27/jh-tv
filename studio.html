@@ -82,6 +82,26 @@ dialog ol{padding-left:18px;color:var(--mut);font-size:13px;display:grid;gap:4px
 dialog .f{margin-bottom:10px}
 kbd{font:700 11px Sora;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--mut)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ===== Control Room v2 ===== */
+body{background:radial-gradient(1200px 500px at 85% -10%,rgba(212,175,55,.10),transparent 60%),var(--bg)}
+.top{box-shadow:0 10px 30px -20px #000}
+.pan{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--pan)}
+.btn{transition:transform .08s,border-color .15s}.btn:active:not(:disabled){transform:scale(.97)}
+.btn.big{box-shadow:0 10px 26px -12px rgba(224,38,27,.8)}.btn.big:disabled{box-shadow:none}
+.scr.pgmscr.on{box-shadow:0 0 0 3px rgba(224,38,27,.25),0 0 30px rgba(224,38,27,.35)}
+.strip{display:flex;gap:8px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+.sc{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;padding:4px 6px 4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--pan2);max-width:100%}
+.sc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .btn{min-height:32px;font-size:12px;padding:0 12px;border-radius:999px}
+.sc.red{border-color:var(--red);background:rgba(224,38,27,.16)}.sc.gold{border-color:rgba(212,175,55,.5)}.sc.pad{padding-right:12px}
+.qlist{display:grid;gap:8px}.qi{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--pan2);border:1px solid var(--line)}
+.qi b{display:block;font-size:13px;line-height:1.25}.qi small{color:var(--mut);font-size:11.5px}.qn{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-weight:900;font-size:12px}
+.qi .btn{min-height:36px;padding:0 12px}.qe{color:var(--mut);font-size:12.5px;margin:2px}
+.btn:disabled{opacity:.4}
+.mon{max-height:calc(100vh - 84px);overflow:auto;scrollbar-width:thin}
+@media(max-width:1200px){.mon{position:static;max-height:none;overflow:visible}}
+@media(max-width:760px){.btn{min-height:44px}.types button{min-height:42px}.strip{padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -94,6 +114,7 @@ kbd{font:700 11px Sora;border:1px solid var(--line);border-radius:5px;padding:1p
  <button class="btn ghost" id="setup" type="button" aria-label="Impostazioni di collegamento">⚙</button>
  <button class="btn red" id="clear" type="button" title="Rimuove le grafiche in onda (Esc due volte)">✕ CLEAR ALL</button>
 </header>
+<div class="strip" id="strip" aria-live="polite" hidden></div>
 
 <main class="grid">
  <!-- Notizie -->
@@ -162,10 +183,19 @@ kbd{font:700 11px Sora;border:1px solid var(--line);border-radius:5px;padding:1p
     <button class="btn red big" id="takeb" type="button">TAKE ON AIR <kbd style="color:#fff;border-color:rgba(255,255,255,.5)">Ctrl ↵</kbd></button>
    </div>
    <p class="warn" id="twarn" style="margin:10px 0 0"></p>
+   <button class="btn" id="enq" type="button" style="width:100%;margin-top:10px">＋ Metti in scaletta</button>
   </div>
   <div class="pan">
    <h2>In onda</h2>
    <div class="scr pgmscr" id="pgmscr"><span class="tag">PGM</span><span class="cd" id="cd" hidden></span><div id="pgmv"><div class="empty">Nessuna grafica in onda.<br>Sul canale va la programmazione normale.</div></div></div>
+  </div>
+  <div class="pan">
+   <h2>Scaletta <button class="btn gold" id="qnext" type="button" disabled>Prossima ▶</button></h2>
+   <div class="qlist" id="qlist"></div>
+  </div>
+  <div class="pan">
+   <h2>Già mandate in onda <button class="btn ghost" id="hclr" type="button">Svuota</button></h2>
+   <div class="qlist" id="hlist"></div>
   </div>
  </section>
 </main>
@@ -187,7 +217,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=(m,err)=>{const t=$("toast");t.textContent=m;t.classList.toggle("err",!!err);t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)};
 let CFG={key:""};try{CFG=JSON.parse(localStorage.getItem("jhcr")||"{}");CFG.key=CFG.key||""}catch(e){}
-let LINKED=false,ROWS=[],SEL=0,TYPE="notizia",ONAIR=null,TICK=true;
+let LINKED=false,ROWS=[],SEL=0,ONAIR=null,TICK=true;let TYPE="notizia";
+let TYPE0="notizia";
 const FIELDS={
  notizia:[["title","Titolo (headline)","input",90],["rub","Rubrica","input",0,"Es. Palermo, Sport, Politica"],["sum","Sommario","textarea",220],["body","Testo completo (per il servizio grafico)","textarea",0,"Paragrafi separati da una riga vuota. Elenchi con «- ». Tabelle con «|»."],["firma","Firma","input",0,"Redazione JH NEWS"],["scade","Scade il","input",0,"gg/mm/aaaa hh:mm (facoltativo)"]],
  mappa:[["title","Titolo","input",70],["extra","Luogo","input",0,"Es. Palermo, piazza Pretoria",1],["text","Didascalia","textarea",160]],
@@ -198,6 +229,8 @@ const FIELDS={
  breaking:[["title","Titolo dell'ultim'ora","input",90],["text","Testo","textarea",200],["tipo","Tipo","select",0,["ULTIM'ORA","EDIZIONE STRAORDINARIA","COMUNICAZIONE"]],["ore","Resta attiva per (ore)","select",0,["1","3","6","12","24"]]]
 };
 const DRAFTS={notizia:{}};let DRAFT=DRAFTS.notizia;
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+{const sv=LS.get("jhd",null);if(sv&&sv.D){Object.keys(sv.D).forEach(k=>{DRAFTS[k]=sv.D[k]||{}});if(FIELDS[sv.t])TYPE0=sv.t;DRAFT=DRAFTS[TYPE0]||DRAFTS.notizia}}
 function renderFields(){const F=FIELDS[TYPE];$("fields").innerHTML=F.map(([k,lab,kind,max,ph,geo])=>{const v=DRAFT[k]!=null?DRAFT[k]:"";const w=kind==="textarea"||k==="title"||geo?" w":"";
  const ctl=kind==="textarea"?`<textarea id="f_${k}" data-k="${k}" placeholder="${esc(typeof ph==="string"?ph:"")}">${esc(v)}</textarea>`:kind==="select"?`<select id="f_${k}" data-k="${k}">${ph.map(o=>`<option${o===v?" selected":""}>${esc(o)}</option>`).join("")}</select>`:`<input id="f_${k}" data-k="${k}" value="${esc(v)}" placeholder="${esc(ph||"")}">`;
  return`<div class="f${w}"><label for="f_${k}"><span>${esc(lab)}</span>${max?`<span class="cnt" data-cnt="${k}" data-max="${max}"></span>`:""}</label>${ctl}${geo?`<div class="acts" style="margin-top:4px"><button class="btn" type="button" id="geo">⌖ Trova sulla mappa</button><span class="hint" id="geoh">${DRAFT.coords?"Coordinate: "+esc(DRAFT.coords):"Cerca il luogo per piazzare il segnaposto"}</span></div>`:""}</div>`}).join("");
@@ -216,7 +249,7 @@ function canTake(){const g=gNow();if(!g.title&&!g.text)return"Scrivi almeno il t
  if(TYPE==="mappa"&&!DRAFT.coords)return"Trova il luogo sulla mappa prima di mandarla in onda.";
  if(TYPE!=="rettifica"&&!g.src)return"Inserisci la fonte.";
  if($("stato").value!=="Verificata"||!checks())return"Per andare in onda serve la verifica: spunta i 3 controlli e metti lo stato «Verificata».";return""}
-let pvT=null;function update(){counts();clearTimeout(pvT);pvT=setTimeout(()=>{const g=gNow();if(!g.title&&!g.text){$("pvw").innerHTML=`<div class="empty">Compila i campi: qui vedi la grafica come andrà in onda.</div>`}else JHGFX.mount($("pvw"),g,0)},180);
+let svT=null,pvT=null;function update(){counts();clearTimeout(svT);svT=setTimeout(()=>LS.set("jhd",{t:TYPE,D:DRAFTS}),600);clearTimeout(pvT);pvT=setTimeout(()=>{const g=gNow();if(!g.title&&!g.text){$("pvw").innerHTML=`<div class="empty">Compila i campi: qui vedi la grafica come andrà in onda.</div>`}else JHGFX.mount($("pvw"),g,0)},180);
  const w=canTake();$("twarn").textContent=w?"⚠ "+w:LINKED?"✓ Pronta per andare in onda":"Inserisci la chiave della regia (⚙) per mandarla in onda.";$("twarn").className="warn"+(w?"":LINKED?" ok":"");$("takeb").disabled=!!w||!LINKED;
  const st=$("stato").value;$("vwarn").textContent=st==="Verificata"?(checks()?"✓ Verifica completa":"Spunta tutti i controlli per confermare la verifica."):st==="Smentita"?"Notizia smentita: non andrà in onda e uscirà dalla rotazione.":"La notizia non va in onda finché non è verificata.";$("vwarn").className="warn"+(st==="Verificata"&&checks()?" ok":"");
  $("save").disabled=!LINKED||!DRAFT.title;$("verify").disabled=!LINKED||!DRAFT.title;$("arch").hidden=!SEL||!LINKED;$("tick").disabled=!LINKED;$("tick").setAttribute("aria-pressed",TICK);$("tick").textContent=TICK?"▶ Nel ticker":"⏸ Fuori dal ticker"}
@@ -229,7 +262,7 @@ $("fields").addEventListener("click",async e=>{if(e.target.id!=="geo")return;con
 
 /* collegamento in tempo reale (cr.js): firma con la chiave della regia */
 const pScade=t=>{const m=String(t||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\D+(\d{1,2})[:.](\d{2}))?/);return m?new Date(+m[3],+m[2]-1,+m[1],m[4]?+m[4]:23,m[5]?+m[5]:59).getTime():0};
-function setStat(){const s=$("stat");s.className="stat "+(LINKED?"ok":"ro");s.lastChild.textContent=LINKED?"Collegata a JH NEWS":"Solo anteprima";update()}
+function setStat(){renderQ();renderH();const s=$("stat");s.className="stat "+(LINKED?"ok":"ro");s.lastChild.textContent=LINKED?"Collegata a JH NEWS":"Solo anteprima";update()}
 async function link(k){try{await JHCR.setKey(k);LINKED=true;CFG.key=k;try{localStorage.setItem("jhcr",JSON.stringify({key:k}))}catch(e){}}catch(e){LINKED=false;toast("Chiave non valida",1)}setStat()}
 let SHEET=[],CRS={news:[],onair:null};
 function parseCSV(t){const R=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"){row.push(f);R.push(row);row=[];f=""}else if(c!=="\r")f+=c}if(f||row.length){row.push(f);R.push(row)}return R}
@@ -261,12 +294,34 @@ $("verify").addEventListener("click",()=>busy($("verify"),async()=>{const st=$("
  await pubNews(null,st==="Verificata"?"Verifica registrata: la notizia entra in rotazione":st==="Smentita"?"Registrata come smentita: tolta dalla rotazione":"Stato aggiornato")}));
 $("tick").addEventListener("click",()=>{TICK=!TICK;update();if(CUR&&LINKED&&DRAFT.title)pubNews(null,TICK?"In scorrimento nel ticker":"Tolta dal ticker").catch(e=>toast(e.message,1))});
 $("arch").addEventListener("click",()=>{if(!CUR||!confirm("Archiviare la notizia? Esce dalla rotazione e dal ticker."))return;busy($("arch"),async()=>{await pubNews({arch:true},"Notizia archiviata");fresh()})});
+const exNow=()=>({tipo:DRAFT.tipo,ore:DRAFT.ore,link:$("link").value.trim(),live:DRAFT.live,min:DRAFT.min});
+async function doTake(g,ex){if(g.type==="breaking"){await JHCR.publish("breaking",{title:g.title,text:g.text,tipo:ex.tipo,link:ex.link||"",exp:Date.now()+(+ex.ore||1)*3600e3})}
+ if(g.type==="collegamento"&&ex.live){await JHCR.publish("live",{id:JHCR.rid(),title:"In collegamento: "+g.title,place:g.extra,link:ex.live,min:+ex.min||30,start:Date.now()})}
+ await JHCR.publish("take",g);H.unshift({g,ex,ts:Date.now()});H=H.slice(0,12);LS.set("jhh",H);renderH();toast("In onda su JH NEWS")}
 async function take(){const w=canTake();if(w){toast(w,1);return}if(!LINKED){toast("Inserisci la chiave della regia",1);return}const g=gNow();g.dur=+$("dur").value;
- await busy($("takeb"),async()=>{if(TYPE==="breaking"){await JHCR.publish("breaking",{title:g.title,text:g.text,tipo:DRAFT.tipo,link:$("link").value.trim(),exp:Date.now()+(+DRAFT.ore||1)*3600e3})}
-  if(TYPE==="collegamento"&&DRAFT.live){await JHCR.publish("live",{id:JHCR.rid(),title:"In collegamento: "+g.title,place:g.extra,link:DRAFT.live,min:+DRAFT.min||30,start:Date.now()})}
-  await JHCR.publish("take",g);toast("In onda su JH NEWS")})}
+ if(TYPE==="breaking"&&!confirm("Mandare in onda l'ULTIM'ORA?\n\n«"+(g.title||g.text)+"»"))return;
+ await busy($("takeb"),()=>doTake(g,exNow()))}
+/* scaletta e cronologia */
+let Q=LS.get("jhq",[]),H=LS.get("jhh",[]);const tl=g=>(JHGFX.TYPES[g.type]||{lab:g.type}).lab;
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function renderQ(){$("qlist").innerHTML=Q.length?Q.map((x,i)=>`<div class="qi"><span class="qn">${i+1}</span><div><b>${esc(x.g.title||x.g.text)}</b><small>${esc(tl(x.g))} · ${x.g.dur||12} s</small></div><div class="row" style="display:flex;gap:6px"><button class="btn red" type="button" data-qt="${x.id}" ${LINKED?"":"disabled"} aria-label="Manda in onda">▶</button><button class="btn ghost" type="button" data-qx="${x.id}" aria-label="Togli dalla scaletta">✕</button></div></div>`).join(""):'<p class="qe">Vuota. Prepara più grafiche e mettile in fila con «Metti in scaletta»: poi vanno in onda con un tocco.</p>';$("qnext").disabled=!Q.length||!LINKED;$("qnext").textContent=Q.length?"Prossima ▶ ("+Q.length+")":"Prossima ▶"}
+function renderH(){$("hlist").innerHTML=H.length?H.map((x,i)=>`<div class="qi"><span class="qn" style="width:auto;padding:0 6px">${hm(x.ts)}</span><div><b>${esc(x.g.title||x.g.text)}</b><small>${esc(tl(x.g))}</small></div><button class="btn" type="button" data-hr="${i}" ${LINKED?"":"disabled"}>↻ Rimanda</button></div>`).join(""):'<p class="qe">Ancora niente.</p>'}
+async function qTake(id){const i=Q.findIndex(x=>x.id===id);if(i<0||!LINKED)return;const x=Q[i];await doTake(x.g,x.ex);Q.splice(i,1);LS.set("jhq",Q);renderQ()}
+$("enq").addEventListener("click",()=>{const w=canTake();if(w){toast(w,1);return}const g=gNow();g.dur=+$("dur").value;Q.push({id:JHCR.rid(),g,ex:exNow()});LS.set("jhq",Q);renderQ();toast("In scaletta ("+Q.length+")")});
+$("qlist").addEventListener("click",e=>{const t=e.target.closest("[data-qt]"),x=e.target.closest("[data-qx]");if(t){const g=Q.find(q=>q.id===t.dataset.qt);if(g&&g.g.type==="breaking"&&!confirm("Mandare in onda l'ULTIM'ORA?"))return;busy(t,()=>qTake(t.dataset.qt))}else if(x){Q=Q.filter(q=>q.id!==x.dataset.qx);LS.set("jhq",Q);renderQ()}});
+$("qnext").addEventListener("click",()=>{if(Q.length){const g=Q[0];if(g.g.type==="breaking"&&!confirm("Mandare in onda l'ULTIM'ORA?"))return;busy($("qnext"),()=>qTake(g.id))}});
+$("hlist").addEventListener("click",e=>{const b=e.target.closest("[data-hr]");if(!b)return;const x=H[+b.dataset.hr];if(x&&(x.g.type!=="breaking"||confirm("Rimandare in onda l'ULTIM'ORA?")))busy(b,()=>doTake(Object.assign({},x.g),x.ex||{}))});
+$("hclr").addEventListener("click",()=>{H=[];LS.set("jhh",H);renderH()});
+/* stato del canale: ultim'ora e collegamenti attivi, con spegnimento rapido */
+let V={};function renderStrip(){const n=Date.now(),a=[];const b=V.breaking;
+ if(b)a.push(`<div class="sc red"><span>⚡ ${esc(b.tipo||"ULTIM'ORA")} attiva${b.exp?" fino alle "+hm(b.exp):""}: ${esc(b.title||"")}</span><button class="btn red" type="button" data-boff>Spegni</button></div>`);
+ (V.live||[]).forEach(x=>a.push(`<div class="sc red"><span>● ${esc(x.title||"Collegamento")}${x.place?" · "+esc(x.place):""} · fino alle ${hm(x.start+(+x.min||30)*60000)}</span><button class="btn" type="button" data-loff="${esc(x.id)}">Termina</button></div>`));
+ const nr=(V.news||[]).filter(x=>!x.arch&&x.ver).length;if(nr)a.push(`<div class="sc gold pad"><span>▮ ${nr} ${nr===1?"notizia":"notizie"} dalla Control Room in rotazione</span></div>`);
+ $("strip").hidden=!a.length;$("strip").innerHTML=a.join("")}
+$("strip").addEventListener("click",e=>{if(e.target.closest("[data-boff]")){if(!LINKED)return toast("Inserisci la chiave della regia",1);busy(e.target.closest("button"),async()=>{await JHCR.publish("breaking",{off:true});toast("Ultim'ora spenta")})}
+ const l=e.target.closest("[data-loff]");if(l){if(!LINKED)return toast("Inserisci la chiave della regia",1);busy(l,async()=>{await JHCR.publish("live",{id:l.dataset.loff,off:true});toast("Collegamento terminato")})}});
 $("takeb").addEventListener("click",take);
-let escAt=0;document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();take()}if(e.key==="Escape"&&!$("dlg").open){if(Date.now()-escAt<600)clearAll();escAt=Date.now()}});
+let escAt=0;document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();take()}if(e.altKey&&e.key==="Enter"){e.preventDefault();$("qnext").click()}if(e.key==="Escape"&&!$("dlg").open){if(Date.now()-escAt<600)clearAll();escAt=Date.now()}});
 async function clearAll(){if(!LINKED){toast("Inserisci la chiave della regia",1);return}const br=confirm("CLEAR ALL: tolgo la grafica in onda.\n\nVuoi spegnere anche l'ultim'ora (OK = sì, Annulla = solo la grafica)?");
  await busy($("clear"),async()=>{await JHCR.publish("clear",{breaking:br});toast(br?"Grafiche e ultim'ora rimosse":"Grafica rimossa")})}
 $("clear").addEventListener("click",clearAll);
@@ -293,7 +348,7 @@ async function social(){const g=gNow();if(!g.title&&!g.text){toast("Scrivi prima
  let sub=g.type==="citazione"?g.extra:g.type==="dati"?JHGFX.parseStats(g.text).map(s=>s.k+": "+s.raw).join(" · "):g.type==="collegamento"?"Da "+g.extra+(g.text?" · "+g.text:""):g.text;
  if(sub){y+=40;x.font="500 40px Sora";x.fillStyle="rgba(255,255,255,.85)";wrap(x,sub,W-2*P).slice(0,f==="1:1"?3:6).forEach(l=>{y+=54;x.fillText(l,P,y)})}
  x.fillStyle="rgba(255,255,255,.12)";x.fillRect(P,H-200,W-2*P,2);x.font="600 30px Sora";x.fillStyle="rgba(255,255,255,.75)";if(g.src)x.fillText("Fonte: "+g.src,P,H-140);
- x.fillStyle=ac;x.font="800 30px Sora";x.fillText("jhcreator27.github.io/jh-tv",P,H-90);x.fillStyle="rgba(255,255,255,.6)";x.font="600 26px Sora";const d=new Date().toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});x.fillText(d,W-P-x.measureText(d).width,H-90);
+ x.fillStyle=ac;x.font="800 30px Sora";x.fillText("jhtv.eu",P,H-90);x.fillStyle="rgba(255,255,255,.6)";x.font="600 26px Sora";const d=new Date().toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});x.fillText(d,W-P-x.measureText(d).width,H-90);
  c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="JH-NEWS-"+(g.title||"grafica").replace(/[^\p{L}\p{N} ]/gu,"").trim().slice(0,40).replace(/\s+/g,"-")+"-"+f.replace(":","x")+".png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast("Grafica social scaricata")},"image/png")}
 $("social").addEventListener("click",social);
 
@@ -302,8 +357,9 @@ function openSetup(){$("skey").value=CFG.key||"";$("dlg").showModal()}
 $("setup").addEventListener("click",openSetup);
 $("dlgok").addEventListener("click",async()=>{const k=$("skey").value.trim();$("dlg").close();await link(k);if(LINKED)toast("Collegata: i comandi arrivano su JH NEWS in tempo reale")});
 $("dlgro").addEventListener("click",()=>$("dlg").close());
+TYPE=TYPE0;document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===TYPE));
 renderFields();setStat();readSheet();setInterval(readSheet,60000);
-JHCR.start(v=>{CRS.news=Object.values(v.news||[]);CRS.onair=v.onair;setOnAir(v.onair);build()});
+JHCR.start(v=>{V=v;renderStrip();CRS.news=Object.values(v.news||[]);CRS.onair=v.onair;setOnAir(v.onair);build()});
 if(CFG.key)link(CFG.key);else openSetup();
 }
 </script>
