@@ -755,10 +755,16 @@ footer b{color:var(--ink)}
 .oc .meta{margin-top:10px;font:700 12px Inter,sans-serif;color:#ff6600}
 @media(max-width:600px){.ogrid{grid-template-columns:1fr}}
 </style>
-<section class="band orig" id="originals"><div class="wrap">
-  <span class="kick">Solo su JH TV</span>
-  <h2>JH Originals</h2>
-  <p class="lead">Le produzioni esclusive di JH STUDIOS: format, inchieste e serie ideati e realizzati a Palermo.</p>
+<section class="band orig og2" id="originals" data-f="all"><div class="wrap">
+  <div class="ogh">
+    <div><span class="kick">Solo su JH TV</span><h2>JH Originals</h2><p class="lead">Le produzioni esclusive di JH STUDIOS: format, inchieste e serie ideati e realizzati a Palermo.</p></div>
+    <div class="ogacts"><button type="button" id="ogRand" class="ogb"><svg width="18" height="18" aria-hidden="true"><use href="#i-shuffle"/></svg>Sorprendimi</button><button type="button" id="ogShare" class="ogb ghost"><svg width="18" height="18" aria-hidden="true"><use href="#i-share"/></svg>Condividi</button></div>
+  </div>
+  <div class="oghero" id="oghero"></div>
+  <div class="ogstats" id="ogstats"></div>
+  <div class="ogtabs" id="ogtabs" role="tablist" aria-label="Filtra"><button type="button" role="tab" data-ogf="all" aria-selected="true">Tutto</button><button type="button" role="tab" data-ogf="serie" aria-selected="false">Serie e format</button><button type="button" role="tab" data-ogf="corti" aria-selected="false">Cinema breve</button><button type="button" role="tab" data-ogf="soon" aria-selected="false">Prossimamente</button></div>
+  <div id="ogair" class="ogsec" data-k="serie corti" hidden></div>
+  <div id="oglast" class="ogsec" data-k="serie" hidden></div>
   <div class="ogrid" id="ogrid"></div>
 </div></section>
 <section class="band apx" id="apexframe" aria-labelledby="apxh"><div class="wrap">
@@ -2019,9 +2025,50 @@ function origData(){ORIG={};const extra=[];for(const it of (LIB||[])){if(it.tipo
   const m=String(it.title).match(/(?:ep\.?|episodio|puntata)\s*(\d+)/i);const e=Object.assign({ep:m?+m[1]:0},it);
   if(f)(ORIG[f.key]=ORIG[f.key]||[]).push(e);else extra.push(e)}
  Object.values(ORIG).forEach(a=>a.sort((x,y)=>x.ep-y.ep));return extra}
-function renderOrig(){const extra=origData();const g=document.getElementById("ogrid");
- const AX=apxItems();g.innerHTML=(AX.length?`<a class="oc apxoc" href="#apexframe" aria-label="APEX FRAME: ${AX.length===1?"1 cortometraggio":AX.length+" cortometraggi"}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(AX[AX.length-1].vid)}/hqdefault.jpg" alt=""><span class="apxlogo" aria-hidden="true"><img src="apexframe-logo-white.png" alt=""></span><span class="bd">PAGINA DEDICATA</span></div><div class="tx"><b>APEX FRAME</b><p>Il cinema breve di APEX FRAME: cortometraggi in onda ogni sera su JH TV.</p><div class="meta">${AX.length===1?"1 corto":AX.length+" corti"} · Apri la pagina ›</div></div></a>`:"")+ORIGINALS.map(o=>{const eps=ORIG[o.key]||[];return`<button class="oc" data-orig="${esc(o.key)}"><div class="th"><img loading="lazy" src="${eps[0]?"https://i.ytimg.com/vi/"+esc(eps[0].vid)+"/hqdefault.jpg":o.promo+".jpg"}" alt=""><span class="bd${eps.length?"":" soon"}">${eps.length?"JH ORIGINALS":"PROSSIMAMENTE"}</span></div><div class="tx"><b>${esc(o.name)}</b><p>${esc(o.desc)}</p><div class="meta">${eps.length?(eps.length===1?"1 episodio":eps.length+" episodi")+" · Guarda ora ›":"Guarda il promo ›"}</div></div></button>`}).join("")
- +extra.map(it=>`<button class="oc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><span class="bd">JH ORIGINALS</span></div><div class="tx"><b>${esc(it.title)}</b><p>${esc(it.sub||"Una produzione JH STUDIOS")}</p><div class="meta">${esc(odFmt(it.dur))} · Guarda ora ›</div></div></button>`).join("")}
+const ogPub=it=>{const m=String(it.pub||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0};
+const ogNew=it=>{const t=ogPub(it);return t&&Date.now()-t<14*864e5&&Date.now()>=t};
+const ogShort=(it,o)=>{let t=String(it.title);if(o){const k=o.name.replace(/\?/g,"");t=t.replace(new RegExp("^"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\??\\s*[–—:·|-]*\\s*","i"),"")}return t||it.title};
+const ogImg=(v,q)=>"https://i.ytimg.com/vi/"+esc(v)+"/"+(q||"mqdefault")+".jpg";
+function ogEp(it,o,lab){const nw=ogNew(it);return`<button type="button" class="ogc" data-od="${esc(it.vid)}"><span class="th"><img loading="lazy" alt="" src="${ogImg(it.vid)}" onerror="this.remove()">${nw?`<span class="nw">NUOVO</span>`:""}<span class="du">${esc(odFmt(it.dur))}</span></span><b>${esc(ogShort(it,o))}</b><small>${esc(lab||(o?o.name:(it.sub||"JH STUDIOS")))}</small></button>`}
+function ogAll(){const extra=origData();const out=[];ORIGINALS.forEach(o=>(ORIG[o.key]||[]).forEach(e=>out.push({it:e,o})));extra.forEach(e=>out.push({it:e,o:null}));let AX=[];try{AX=apxItems()}catch(e){}return{items:out,AX,extra}}
+function ogAir(){const box=document.getElementById("ogair");if(!box)return;const now=Date.now();const R=[];const seen=new Set();
+ try{CHORD.forEach(ch=>{const d0=new Date();d0.setHours(12,0,0,0);const base=new Date(d0);base.setHours(0,0,0,0);let L=[];try{L=ch===CH?PAL:buildToday(null,ch)}catch(e){}L.forEach(p=>{if(isSpot(p)||!p[3])return;const it=odFind(p[3]);if(!it||it.tipo!=="originals")return;const at=base.getTime()+p[5]*60000;if(at<now-300000)return;const k=ch+p[3]+p[5];if(seen.has(k))return;seen.add(k);R.push({ch,p,at,it})})})}catch(e){}
+ R.sort((a,b)=>a.at-b.at);if(!R.length){box.hidden=true;box.innerHTML="";return}
+ box.hidden=false;box.innerHTML=`<div class="ogsh"><h3>In onda oggi su JH TV</h3><span>${R.length} ${R.length===1?"programmazione":"programmazioni"}</span></div><div class="ogair">${R.slice(0,8).map(r=>{const on=remHas(r.p[3],r.at);const live=r.at<=now;const hm=new Date(r.at);return`<div class="oga"><span class="ogt">${live?"<i></i>ORA":String(hm.getHours()).padStart(2,"0")+":"+String(hm.getMinutes()).padStart(2,"0")}</span><span class="ogx"><b>${esc(ogShort(r.it,ORIGINALS.find(o=>normT(r.it.title).startsWith(o.key.replace(/\?/g,"")))))}</b><small>${esc(CHS[r.ch]?CHS[r.ch].name:"JH TV")}${new Date(r.at).getDate()!==new Date().getDate()?" · domani":""}</small></span>${live?`<button type="button" class="ogbell go" data-ogwatch="${r.ch}" aria-label="Guarda ora">▶</button>`:`<button type="button" class="ogbell${on?" on":""}" data-ogrem="${esc(r.p[3])}|${r.at}|${esc(r.p[1])}|${r.ch}" aria-pressed="${on}" aria-label="${on?"Togli promemoria":"Ricordamelo"}">🔔</button>`}</div>`}).join("")}</div>`}
+function renderOrig(){const {items,AX,extra}=ogAll();const g=document.getElementById("ogrid");
+ // statistiche
+ const nSer=ORIGINALS.filter(o=>(ORIG[o.key]||[]).length).length,nEp=items.length+AX.length,tot=items.reduce((a,x)=>a+(x.it.dur||0),0)+AX.reduce((a,x)=>a+(x.dur||0),0);
+ document.getElementById("ogstats").innerHTML=`<div><b>${nSer+(AX.length?1:0)}</b><span>${nSer+(AX.length?1:0)===1?"serie":"serie e format"}</span></div><div><b>${nEp}</b><span>${nEp===1?"episodio":"episodi e corti"}</span></div><div><b>${tot>=3600?Math.round(tot/360)/10:Math.round(tot/60)}</b><span>${tot>=3600?"ore di video":"minuti di video"}</span></div><div><b>${ORIGINALS.filter(o=>!(ORIG[o.key]||[]).length).length}</b><span>in arrivo</span></div>`;
+ // hero: l'ultimo episodio uscito
+ const hh=document.getElementById("oghero");const cand=items.concat(AX.map(x=>({it:x,o:null,apx:1})));
+ cand.sort((a,b)=>(ogPub(b.it)-ogPub(a.it))||((b.it.id||0)-(a.it.id||0)));const F=cand[0];
+ if(F){const it=F.it,o=F.o;const sk=o?o.name:F.apx?"APEX FRAME":"JH ORIGINALS";const my=myList().includes(it.vid);const eps=o?(ORIG[o.key]||[]):[];
+  hh.innerHTML=`<img class="hbg" alt="" src="${ogImg(it.vid,"maxresdefault")}" onerror="this.src='${ogImg(it.vid,"hqdefault")}'"><div class="hsh"></div><div class="hin"><span class="hk">${ogNew(it)?"NUOVO · ":""}IN EVIDENZA</span><small class="hs">${esc(sk)}</small><h3>${esc(it.title)}</h3><p>${esc(it.plot||(o?o.desc:"Una produzione originale JH STUDIOS."))}</p><div class="hm"><span>${esc(odFmt(it.dur))}</span>${it.yr?`<span>${esc(it.yr)}</span>`:""}${eps.length>1?`<span>${eps.length} episodi</span>`:""}</div><div class="hb"><button type="button" class="ogb big" data-od="${esc(it.vid)}"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg>Guarda ora</button><button type="button" class="ogb ghost" data-ogmy="${esc(it.vid)}" aria-pressed="${my}">${my?"✓ Nella tua lista":"＋ La mia lista"}</button>${o&&eps.length>1?`<button type="button" class="ogb ghost" data-orig="${esc(o.key)}">Tutti gli episodi</button>`:""}</div></div>`;hh.hidden=false}
+ else{const o=ORIGINALS[0];hh.innerHTML=`<img class="hbg" alt="" src="${o.promo}.jpg" onerror="this.remove()"><div class="hsh"></div><div class="hin"><span class="hk">PROSSIMAMENTE</span><h3>Nuove produzioni originali in arrivo</h3><p>${ORIGINALS.length} format ideati e realizzati a Palermo da JH STUDIOS. Guarda i promo.</p><div class="hb"><button type="button" class="ogb big" data-orig="${esc(o.key)}"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg>Guarda il promo</button></div></div>`;hh.hidden=false}
+ // ultimi episodi
+ const lw=document.getElementById("oglast");const last=cand.slice().filter(x=>!x.apx).slice(0,10);
+ if(last.length>1){lw.hidden=false;lw.innerHTML=`<div class="ogsh"><h3>Ultimi episodi</h3><span>appena arrivati</span></div><div class="ogstrip">${last.map(x=>ogEp(x.it,x.o)).join("")}</div>`}else{lw.hidden=true;lw.innerHTML=""}
+ // scaffali per serie
+ let H="";
+ if(AX.length)H+=`<section class="ogshelf" data-k="corti"><div class="ogsh"><div><h3>APEX FRAME</h3><p>Il cinema breve di APEX FRAME: cortometraggi in onda ogni sera su JH TV.</p></div><a class="ogall" href="#apexframe">Pagina dedicata ›</a></div><div class="ogstrip">${AX.slice().reverse().slice(0,10).map(x=>ogEp(x,null,"APEX FRAME · cortometraggio")).join("")}</div></section>`;
+ H+=ORIGINALS.map(o=>{const eps=ORIG[o.key]||[];if(eps.length){return`<section class="ogshelf" data-k="serie"><div class="ogsh"><div><h3>${esc(o.name)}</h3><p>${esc(o.desc)}</p></div><button type="button" class="ogall" data-orig="${esc(o.key)}">${eps.length===1?"1 episodio":eps.length+" episodi"} · Tutti ›</button></div><div class="ogstrip">${eps.slice(0,10).map(e=>ogEp(e,o,e.ep?"Episodio "+e.ep:o.name)).join("")}</div></section>`}
+  return`<section class="ogshelf soon" data-k="soon"><button type="button" class="ogpromo" data-orig="${esc(o.key)}"><span class="th"><img loading="lazy" alt="" src="${o.promo}.jpg" onerror="this.remove()"><span class="bd">PROSSIMAMENTE</span><span class="pl">▶</span></span><span class="tx"><b>${esc(o.name)}</b><small>${esc(o.desc)}</small><em>Guarda il promo ›</em></span></button></section>`}).join("");
+ if(extra.length)H+=`<section class="ogshelf" data-k="serie"><div class="ogsh"><div><h3>Altre produzioni</h3><p>Speciali, inchieste e reportage di JH STUDIOS.</p></div></div><div class="ogstrip">${extra.map(e=>ogEp(e,null,e.sub||"JH STUDIOS")).join("")}</div></section>`;
+ g.innerHTML=H;ogAir();ogTab(document.getElementById("originals").dataset.f||"all")}
+function ogTab(f){const sec=document.getElementById("originals");sec.dataset.f=f;document.querySelectorAll("#ogtabs [data-ogf]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.ogf===f)));
+ sec.querySelectorAll("[data-k]").forEach(e=>{e.classList.toggle("ogoff",f!=="all"&&!e.dataset.k.split(" ").includes(f))});
+ const hero=document.getElementById("oghero");if(hero)hero.classList.toggle("ogoff",f==="soon"||f==="corti")}
+(()=>{const sec=document.getElementById("originals");sec.addEventListener("click",e=>{
+ const t=e.target.closest("[data-ogf]");if(t){ogTab(t.dataset.ogf);return}
+ if(e.target.closest("#ogrid"))return;
+ const d=e.target.closest("[data-od]");if(d){odOpen(d.dataset.od);return}
+ const so=e.target.closest("[data-orig]");if(so){const o=ORIGINALS.find(x=>x.key===so.dataset.orig),eps=ORIG[o.key]||[];if(eps.length){SERIES["orig:"+o.key]={name:o.name,eps};odOpenSeries("orig:"+o.key)}else odOpenPromo(o);return}
+ const my=e.target.closest("[data-ogmy]");if(my){const on=myToggle(my.dataset.ogmy);my.textContent=on?"✓ Nella tua lista":"＋ La mia lista";my.setAttribute("aria-pressed",on);toast(on?"Aggiunto a «La mia lista»":"Tolto dalla tua lista");return}
+ const w=e.target.closest("[data-ogwatch]");if(w){phGoLive(w.dataset.ogwatch);return}
+ const r=e.target.closest("[data-ogrem]");if(r){const[v,at,t,ch]=r.dataset.ogrem.split("|");const on=remToggle({vid:v,at:+at,t,ch});r.classList.toggle("on",on);r.setAttribute("aria-pressed",on);try{hxSync()}catch(err){}return}
+ if(e.target.closest("#ogRand")){const {items,AX}=ogAll();const pool=items.map(x=>x.it).concat(AX);if(!pool.length){toast("I primi episodi arrivano presto");return}odOpen(pool[Math.floor(Math.random()*pool.length)].vid);return}
+ if(e.target.closest("#ogShare")){const u=new URL("#originals",location.href).href;const txt="JH Originals su JH TV: le produzioni esclusive di JH STUDIOS.\n"+u;if(navigator.share)navigator.share({title:"JH Originals · JH TV",text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>toast("Link copiato")).catch(()=>{})}});
+ setInterval(()=>{if(curPage==="originals")ogAir()},60000)})();
 document.getElementById("ogrid").addEventListener("click",e=>{const d=e.target.closest("[data-od]");if(d){odOpen(d.dataset.od);return}const b=e.target.closest("[data-orig]");if(!b)return;
  const o=ORIGINALS.find(x=>x.key===b.dataset.orig),eps=ORIG[o.key]||[];
  if(eps.length){SERIES["orig:"+o.key]={name:o.name,eps};odOpenSeries("orig:"+o.key);return}
@@ -6045,6 +6092,58 @@ body[data-page=jhtv] header#top .menu a{color:rgba(255,255,255,.78)!important}bo
  .g2 .pdch button:not(.on):not([aria-selected=true]){font-size:0;padding:0 6px;gap:0}.g2 .pdch button:not(.on):not([aria-selected=true]) em{font-size:12px}
  .g2 .days button{min-height:48px}}
 
+</style>
+<style id="og2css">
+/* ===== JH Originals v2 ===== */
+body[data-page=originals]{background:#050505}
+body[data-page=originals] header#top{color-scheme:dark;color:#f4f1ed}
+html.light body[data-page=originals] header#top{background:rgba(6,6,6,.86)!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
+body[data-page=originals] header#top .menu a{color:rgba(255,255,255,.78)!important}body[data-page=originals] header#top .menu a.cur,body[data-page=originals] header#top .menu a:hover{color:#fff!important}body[data-page=originals] header#top .hamb i{background:#fff!important}
+.og2{background:#050505!important;color:#f4f1ed}.og2::before{opacity:.5}
+.og2 .ogh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}.og2 .ogh .lead{margin-bottom:0}
+.og2 h2{font:800 clamp(32px,4.4vw,52px)/1 Sora,Inter,sans-serif}
+.ogacts{display:flex;gap:8px}
+.ogb{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:0;background:#ff6600;color:#0b0b0b;font:800 14px Inter,sans-serif;cursor:pointer}
+.ogb.ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.18)}.ogb.big{min-height:52px;padding:0 24px;font-size:16px;background:#fff}
+.ogb:hover{filter:brightness(1.08)}
+.oghero{position:relative;border-radius:26px;overflow:hidden;min-height:clamp(320px,46vw,480px);display:flex;align-items:flex-end;background:#111;border:1px solid rgba(255,255,255,.1);margin-bottom:16px}
+.oghero .hbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.oghero .hsh{position:absolute;inset:0;background:linear-gradient(0deg,#050505 4%,rgba(5,5,5,.78) 38%,rgba(5,5,5,.15) 100%),linear-gradient(90deg,rgba(5,5,5,.85),transparent 65%)}
+.oghero .hin{position:relative;z-index:1;padding:clamp(18px,3.4vw,40px);max-width:680px}
+.oghero .hk{display:inline-block;font:900 11px Inter,sans-serif;letter-spacing:.16em;color:#ff8a33;margin-bottom:6px}.oghero .hs{display:block;color:rgba(255,255,255,.8);font:700 14px Inter,sans-serif;margin-bottom:2px}
+.oghero h3{margin:0 0 10px;font:800 clamp(26px,4.2vw,46px)/1.05 Sora,Inter,sans-serif;color:#fff}.oghero p{margin:0 0 12px;color:rgba(255,255,255,.82);font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.oghero .hm{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}.oghero .hm span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);font:700 12px Inter,sans-serif}
+.oghero .hb{display:flex;gap:10px;flex-wrap:wrap}
+.ogstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.ogstats div{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.ogstats b{display:block;font:800 24px Sora,sans-serif;color:#ff8a33}.ogstats span{font-size:12px;color:rgba(255,255,255,.65)}
+.ogtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:18px;position:sticky;top:var(--hh,0px);z-index:30;padding:8px 0;background:linear-gradient(#050505 70%,transparent)}.ogtabs::-webkit-scrollbar{display:none}
+.ogtabs button{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:700 14px Inter,sans-serif;cursor:pointer}
+.ogtabs button[aria-selected=true]{background:#fff;color:#0b0b0b;border-color:#fff}
+.og2 .ogsec,.og2 .ogshelf{margin:0 0 26px}.ogoff{display:none!important}
+.ogsh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 0 10px}.ogsh h3{margin:0;font:800 20px Sora,sans-serif;color:#fff;display:flex;align-items:center;gap:10px}.ogsh h3::before{content:"";width:4px;height:18px;border-radius:3px;background:#ff6600}
+.ogsh p,.ogsh>span{margin:4px 0 0;color:rgba(255,255,255,.62);font-size:13px;max-width:60ch}
+.ogall{flex:none;border:0;background:none;color:#ff8a33;font:800 13px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;min-height:36px}
+.ogstrip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;scrollbar-width:thin}
+.ogc{flex:none;width:min(66vw,260px);scroll-snap-align:start;text-align:left;background:none;border:0;color:#fff;padding:0;cursor:pointer;font:inherit}
+.ogc .th{position:relative;display:block;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#17171d;border:1px solid rgba(255,255,255,.1)}.ogc .th img{width:100%;height:100%;object-fit:cover;transition:transform .3s}.ogc:hover .th img{transform:scale(1.05)}
+.ogc .du{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.78);padding:2px 7px;border-radius:6px;font:700 11px Inter,sans-serif}
+.ogc .nw{position:absolute;left:8px;top:8px;background:#ff6600;color:#0b0b0b;border-radius:6px;padding:3px 7px;font:900 10px Inter,sans-serif;letter-spacing:.06em}
+.ogc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:9px;font:700 15px/1.25 Inter,sans-serif}.ogc small{display:block;color:rgba(255,255,255,.6);font-size:12px;margin-top:2px}
+.ogair{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.oga{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:rgba(255,102,0,.1);border:1px solid rgba(255,102,0,.35)}
+.ogt{flex:none;min-width:54px;font:800 18px Sora,sans-serif;color:#ff8a33;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}.ogt i{width:8px;height:8px;border-radius:50%;background:#ff3b30}
+.ogx{flex:1;min-width:0}.ogx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.ogx small{color:rgba(255,255,255,.62);font-size:12px}
+.ogbell{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:16px}.ogbell.on,.ogbell.go{background:#ff6600;border-color:#ff6600;color:#0b0b0b}
+.ogshelf.soon{margin-bottom:12px}.ogpromo{display:flex;gap:14px;width:100%;text-align:left;padding:10px;border-radius:20px;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.03);color:#fff;cursor:pointer;font:inherit;align-items:center}
+.ogpromo .th{position:relative;flex:none;width:min(42%,200px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#17171d}.ogpromo .th img{width:100%;height:100%;object-fit:cover;opacity:.7}
+.ogpromo .bd{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:3px 7px;font:800 10px Inter,sans-serif}.ogpromo .pl{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;text-shadow:0 2px 8px #000}
+.ogpromo b{display:block;font:800 18px Sora,sans-serif}.ogpromo small{display:block;color:rgba(255,255,255,.65);font-size:13px;margin:4px 0 6px;line-height:1.4}.ogpromo em{font-style:normal;color:#ff8a33;font:800 13px Inter,sans-serif}
+.og2 .ogrid{display:block}
+.ogb svg{stroke:currentColor;color:inherit}.og2 .kick{background:none!important;color:#ff8a33!important;padding:0!important;border:0!important}
+.og2 .ogb.ghost{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important}.og2 .ogb.big{background:#fff!important;color:#0b0b0b!important}.og2 .ogb{background:#ff6600;color:#0b0b0b}
+.og2 .ogtabs button{color:#fff!important}.og2 .ogtabs button[aria-selected=true]{color:#0b0b0b!important;background:#fff!important}
+.og2 .ogall{color:#ff8a33!important;background:none!important}
+@media(max-width:760px){.ogstats{grid-template-columns:repeat(2,1fr)}.oghero{min-height:420px;border-radius:22px}.ogacts{width:100%}.ogacts .ogb{flex:1;justify-content:center}.ogpromo{flex-direction:column;align-items:stretch}.ogpromo .th{width:100%}}
 </style>
 
 
