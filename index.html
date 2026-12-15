@@ -1354,6 +1354,14 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
    equilibrio di generi, durate e fasce · orari diversi ogni settimana · un contenuto aggiunto oggi (colonna M = oggi) entra dal giorno dopo,
    così il programma in onda non cambia mai · storico dei passaggi calcolato giorno per giorno (stesso risultato su tutti i dispositivi). */
 const JH3_START=new Date(2026,11,14);
+/* Dal 16/12/2026 (v3.1): generi e fasce orarie non sono più legati ai giorni. Ogni giorno una "regia" deterministica (stesso risultato per tutti)
+   assegna i generi alle quattro fasce (mattina, mezzogiorno, pomeriggio, prima serata) in un ordine che cambia di giorno in giorno e diverso dal giorno prima;
+   anche gli orari di cambio fascia e della serie del giorno cambiano ogni settimana. Il passato e la giornata in corso restano invariati. */
+const DYN_START=new Date(2026,11,16);
+const GEN5=["film","film fantasy","documentari e report","nerd","ragazzi e giovani"];
+function genOrder(dnx,deep){const raw=n=>{const o=GEN5.slice().sort((a,b)=>h32("g"+n+"|"+a+"|"+n*31)-h32("g"+n+"|"+b+"|"+n*31));if(o[3]==="ragazzi e giovani"){o[3]=o[4];o[4]="ragazzi e giovani"}return o};
+ let o=raw(dnx);const y=deep?raw(dnx-1):genOrder(dnx-1,1);for(let r=0;r<12&&o.slice(0,4).some((g,i)=>g===y[i]);r++){o=o.slice(1).concat(o[0]);if(o[3]==="ragazzi e giovani"){o[3]=o[4];o[4]="ragazzi e giovani"}}
+ return o}
 const dnum=d=>Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);
 const pubDn=it=>{const m=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?dnum(new Date(+m[3],+m[2]-1,+m[1])):-1e9};
 function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -1376,6 +1384,9 @@ function jh3State(){if(JH3&&JH3.sig===LIBSIG)return JH3;
 function jh3Day(d,S){const dn=dnum(d),wd=d.getDay(),W=Math.floor((dn-dnum(JH3_START))/7),H=S.hist;
  const xq=isXmasDay(d)?"natale":isEasterDay(d)?"pasqua":null;
  const out=[],today=new Set(),dayCats={};let t=S.carry!=null?Math.max(420,S.carry):420,prevCat="",slot="";
+ const DYN=dn>=dnum(DYN_START),dynDay=DYN&&wd!==0,hs=k=>h32(k+"|"+W+"|"+wd),E1=690+15*(hs("e1")%5),E2=870+15*(hs("e2")%5),PT=DYN?1170+15*(hs("e3")%5):1200;
+ const GO=dynDay?genOrder(dn):null,G=i=>{const g=GO[i];return{p:[g],a:GO.filter(x=>x!==g&&(i<3||x!=="ragazzi e giovani"))}};
+ const indie=x=>!!(x.it.cr&&!/^jh\b/i.test(x.it.cr)||/dal canale/i.test(x.it.sub||""));
  const avail=x=>x.pub<dn&&(x.q!=="natale"||xq==="natale")&&(x.q!=="pasqua"||xq==="pasqua");
  const put=(x,lab,brand,rep)=>{const it=x.it;out.push({t,title:(lab||"")+it.title,sub:(brand?brand+" · ":"")+it.sub,vid:it.vid,list:"",dur:it.dur});today.add(x.key);
   if(!rep){const h=H[x.key]||(H[x.key]={n:0,days:[]});h.last=dn;h.at=dn*1440+t;h.n++;h.days.push(dn);if(h.days.length>16)h.days.shift();h.slot=slot;h.t=t}
@@ -1391,6 +1402,7 @@ function jh3Day(d,S){const dn=dnum(d),wd=d.getDay(),W=Math.floor((dn-dnum(JH3_ST
    if(x.c&&x.c===prevCat)s-=30;if(x.c)s-=8*(dayCats[x.c]||0);           // varietà di generi
    if(h32(x.key+"|"+W)%7===wd)s+=12;if(h&&h.slot===slot)s-=20;if(h&&Math.abs(((h.at%1440)-t))<90)s-=10;           // giorni e orari diversi ogni settimana
    const left=rem-Math.ceil(m+1);if(left>=10&&left<20)s-=10;             // evita avanzi di tempo difficili da riempire
+   if(DYN&&it.tipo==="originals")s+=25;else if(DYN&&indie(x))s+=10;
    if(o.match&&o.match(it))s+=35;s+=h32(x.key+"|"+dn)%7;
    if(s>bs){bs=s;best=x}}return best};
  const label=(x,brand)=>{const h=H[x.key];return !h&&dn-x.pub<=3?"Prima visione":x.it.prio&&brand!=null?"In evidenza":brand||""};
@@ -1404,14 +1416,25 @@ function jh3Day(d,S){const dn=dnum(d),wd=d.getDay(),W=Math.floor((dn-dnum(JH3_ST
  const serie=(list,txt)=>list.forEach(e=>{const it=e.eps[e.i%e.eps.length];out.push({t,title:it.title,sub:"Serie · "+txt+" · "+it.sub,vid:it.vid,list:"",dur:it.dur});t=Math.ceil(t+it.dur/60);e.i++});
  const RAG=["ragazzi e giovani","nerd"],X=xq?[xq]:[];
  serie(S.ser.filter(e=>KIDQ.includes(e.q)),"ogni mattina alle 07:00");
- fill("mattina",RAG,["documentari e report","film fantasy"],720,wd===0?0:30);
+ if(dynDay)fill("mattina",G(0).p,G(0).a,E1,30);else fill("mattina",RAG,["documentari e report","film fantasy"],720,wd===0?0:30);
  if(wd===0){ // domenica: la giornata della fede (alle 12:00 l'Angelus in diretta, 20 minuti riservati)
   anchor(720);t=Math.max(t,740);
   if(xq){fill("fede",["fede"],["documentari e report"],960,20);one("speciale 2",[xq],1200,{},xq==="natale"?"Il pomeriggio di Natale":"Il pomeriggio di Pasqua")}
   fill("fede",["fede"],["documentari e report"],1200,20);anchor(1200);
   one("film della domenica",["fede"],1410,{only:it=>it.dur>=4500},"Il film della domenica")||one("film della domenica",["fede"],1410,{},"Il film della domenica");
   fill("fede sera",["fede"],["film"].concat(X),1410,30);
- }else if(wd===6){ // sabato: nerd e fantasy
+ }else if(dynDay){ // lunedì-sabato: generi e orari a rotazione
+  const SR=S.ser.filter(e=>!KIDQ.includes(e.q)),SD=SR.reduce((a,e)=>a+Math.ceil(e.eps[e.i%e.eps.length].dur/60),0),ss=SR.length?Math.max(1080,Math.floor((PT-SD)/15)*15):PT;
+  if(xq)one("speciale",[xq],E2,{},xq==="natale"?"Speciale Natale":"Speciale Pasqua");
+  fill("mezzogiorno",G(1).p,G(1).a.concat(X),E2,40);
+  if(wd===5){anchor(E2);one("fede del venerdì",["fede"],ss,{only:it=>it.dur>=3000},"Il film di fede del venerdì")}
+  if(xq){fill("pomeriggio",G(2).p,G(2).a,Math.max(t+60,ss-60),15);one("speciale 2",[xq],ss,{},xq==="natale"?"Il pomeriggio di Natale":"Il pomeriggio di Pasqua")}
+  fill("pomeriggio",G(2).p,G(2).a.concat(["fede"]),ss,15);
+  if(SR.length){anchor(ss);serie(SR,"una puntata al giorno")}
+  anchor(PT);const th=THEMES[1+((wd+W*2)%5)],film=G(3).p[0]==="film";
+  if(xq)one("speciale 3",[xq],1410,{},xq==="natale"?"Natale in prima serata":"Pasqua in prima serata");
+  fill("prima serata",G(3).p,G(3).a.concat(X),1410,30,{brand:film?"Serata "+th[0].replace(/^\S+\s/,""):"",match:film?(it=>th[1].test(it.gen||"")):null});
+ }else if(wd===6){ // sabato (solo prima del 16/12): nerd e fantasy
   if(xq)one("speciale",[xq],900,{},xq==="natale"?"Speciale Natale":"Speciale Pasqua");
   fill("mezzogiorno",["film fantasy","nerd"],["film"].concat(X),900,40);
   fill("pomeriggio",["nerd","film fantasy"],["documentari e report","film"],1200,15);anchor(1200);
