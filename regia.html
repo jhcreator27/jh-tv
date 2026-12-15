@@ -105,12 +105,58 @@ button.pri,.btn.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{
 .catout{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:#0b0b0e;border:1px dashed var(--line)}.catout code{font:600 14px ui-monospace,monospace;color:#ffb27a;min-height:20px}
 .catact{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
 .fasrow{margin-bottom:12px}.fasrow b{display:block;font-size:13px;margin-bottom:4px}
+
+/* ===== Regia v2 ===== */
+:root{--or2:#ff8a33}
+.top .wrap{gap:12px}.sync{color:var(--mute);font-size:12px}.rfb{min-height:38px;padding:0 14px;font-size:13px}
+@media(max-width:700px){.sync{display:none}}
+.top{background:rgba(7,7,10,.82)}
+h2{display:flex;align-items:center;gap:10px}h2::before{content:"";width:4px;height:20px;border-radius:3px;background:var(--or);flex:none}h2 small{font:600 13px Inter,sans-serif}
+.card,.kpi,.cr,.iss,.lk,.ev{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--card)}
+.kpi b{background:linear-gradient(180deg,#fff,#c9c3bd);-webkit-background-clip:text;background-clip:text;color:transparent}.kpi.bad b,.kpi.warn b,.kpi.ok b{background:none;-webkit-background-clip:initial;color:inherit}
+.kpi.bad b{color:var(--bad)}.kpi.warn b{color:var(--warn)}.kpi.ok b{color:var(--ok)}
+.tabs button{transition:background .15s,transform .1s}.tabs button:hover{background:var(--card2)}.tabs button:active{transform:scale(.97)}
+.tabs button[aria-selected=true]:hover{background:#fff}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.mhead .ch.nw{background:#d4af37;color:#0b0b0b}
+.mon{transition:border-color .2s}.mon:hover{border-color:rgba(255,255,255,.2)}
+.mon .screen{border-color:var(--or);box-shadow:0 0 0 1px rgba(255,102,0,.35),0 18px 40px -20px rgba(255,102,0,.55)}
+.mon:has(.ch.az) .screen{border-color:var(--red)}.mon:has(.ch.nw) .screen{border-color:#d4af37;box-shadow:0 0 0 1px rgba(212,175,55,.4),0 18px 40px -20px rgba(212,175,55,.5)}.mon:has(.ch.av) .screen{border-color:#178a4b;box-shadow:0 0 0 1px rgba(23,138,75,.4),0 18px 40px -20px rgba(23,138,75,.5)}
+.mon .screen.gap{border-color:var(--warn)!important}
+/* salute */
+.health{margin:6px 0 14px}.hbn{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:18px;margin-bottom:10px;border:1px solid var(--line)}
+.hbn b{font:800 20px Sora,sans-serif}.hbn span{color:var(--mute);font-size:13.5px}
+.hbn.ok{background:linear-gradient(90deg,rgba(95,214,138,.16),rgba(95,214,138,.03));border-color:rgba(95,214,138,.4)}.hbn.ok b{color:var(--ok)}
+.hbn.warn{background:linear-gradient(90deg,rgba(255,192,77,.16),rgba(255,192,77,.03));border-color:rgba(255,192,77,.4)}.hbn.warn b{color:var(--warn)}
+.hgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.hc{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:84px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.hc i{grid-row:1/3;font-style:normal;font-size:22px}.hc b{font:800 26px/1 Sora,sans-serif}.hc span{font-weight:700;font-size:13px;grid-column:2}.hc small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.hc.ok b{color:var(--ok)}.hc.warn{border-color:rgba(255,192,77,.45)}.hc.warn b{color:var(--warn)}.hc.info b{color:var(--or2)}.hc.live{border-color:rgba(217,4,41,.6);background:rgba(217,4,41,.1)}.hc.live b{color:#fff;font-size:20px}
+.hc:hover{border-color:rgba(255,255,255,.35)}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.qb{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:700 14px Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}.qb.pri{background:var(--or);border-color:var(--or);color:#0b0b0b}.qb:hover{border-color:#fff}
+/* dirette */
+.livebox{margin:0 0 20px}.lvl{display:grid;gap:8px}
+.lv{display:grid;grid-template-columns:170px 1fr auto;gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.lv.on{border-color:var(--red);background:linear-gradient(90deg,rgba(217,4,41,.18),var(--card))}
+.lw b{display:block;font:800 14px Sora,sans-serif}.lw small,.lt2 small{color:var(--mute);font-size:12px;display:block}.lt2 b{display:block;font-size:15px}.lb{display:flex;gap:8px;align-items:center}.lb .btn{min-height:36px;font-size:13px}
+@media(max-width:760px){.hgrid{grid-template-columns:repeat(2,1fr)}.lv{grid-template-columns:1fr}.lb{justify-content:space-between}}
+/* tabella giorno */
+.dayrow{cursor:pointer}.dayrow:hover td{background:rgba(255,255,255,.04)}
+th{position:sticky;top:0;background:var(--card)}
+.daydlg{width:min(720px,94vw)}.dayhd{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px}.dayhd h2{margin:0;font-size:20px}.dayhd h2::before{display:none}
+.daydlg .tabs{padding:4px 0 10px}.daydlg .tabs button{min-height:36px;font-size:13px;padding:0 13px}
+.daylist{display:grid;gap:6px;max-height:56vh;overflow:auto;padding-right:2px}
+.dl{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.dl.on{border-color:var(--or);background:rgba(255,102,0,.12)}.dl.past{opacity:.5}
+.dt{font:800 15px Sora,sans-serif;font-variant-numeric:tabular-nums}.dt small{display:block;color:var(--mute);font:600 11px Inter,sans-serif}.dx b{display:block;font-size:14px}.dx small{color:var(--mute);font-size:12px}.dfl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.cact{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cr .pill{align-self:center}
+.cr:has(.cact){grid-template-columns:1fr;}
+@media(min-width:760px){.cr:has(.cact){grid-template-columns:1fr auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="top"><div class="wrap">
-  <img src="logo-bug.png" alt="JH TV"><h1>REGIA <span>· JH TV</span></h1><span class="tally"><i></i>ON AIR</span>
-  <div class="clock"><b id="clk">--:--:--</b><small id="day"></small></div>
+  <img src="logo-bug.png" alt="JH TV"><h1>REGIA <span>· JH TV</span></h1><span class="tally"><i></i>ON AIR</span><span class="sync" id="sync">Aggiornamento…</span>
+  <button type="button" class="rfb" id="rfb" title="Aggiorna tutto (R)">↻ Aggiorna</button><div class="clock"><b id="clk">--:--:--</b><small id="day"></small></div>
 </div></div>
 <div class="wrap">
   <div class="tabs" role="tablist">
@@ -118,11 +164,15 @@ button.pri,.btn.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{
     <button role="tab" data-p="pal">🗓️ Palinsesto<span class="n" id="n_pal"></span></button>
     <button role="tab" data-p="lib">📚 Libreria<span class="n" id="n_lib"></span></button>
     <button role="tab" data-p="cat">🏷️ Categorie<span class="n" id="n_cat"></span></button>
+    <button role="tab" data-p="dir">✉️ Diritti<span class="n" id="n_dir"></span></button>
     <button role="tab" data-p="vid">🎞️ Controllo video<span class="n" id="n_vid"></span></button>
     <button role="tab" data-p="lnk">🔗 Collegamenti</button>
   </div>
 
   <section class="pane on" id="p_air">
+    <div id="health" class="health"><div class="hbn load">Controllo della regia…</div></div>
+    <div class="qa" id="qa"><a class="qb pri" id="qaVid" target="_blank" rel="noopener">＋ Aggiungi un video</a><a class="qb" id="qaLive" target="_blank" rel="noopener">🔴 Programma una diretta</a><a class="qb" href="./" target="_blank" rel="noopener">📺 Apri JH TV</a><button type="button" class="qb" id="qaCopy">🔗 Copia il link del sito</button></div>
+    <div id="livebox" class="livebox" hidden></div>
     <div class="grid2" id="multi"><div class="load card">Collegamento al palinsesto in corso…</div></div>
     <h2 style="margin-top:22px">Prossimi appuntamenti</h2>
     <div class="events" id="events"></div>
@@ -162,6 +212,12 @@ button.pri,.btn.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{
     <div class="bar"><input id="catq" type="search" placeholder="Cerca un titolo…" aria-label="Cerca un titolo" class="cin"><select id="catf" aria-label="Filtra per categoria" class="cin"><option value="">Tutte le categorie</option><option value="!">⚠️ Da sistemare</option></select></div>
     <div id="catlist" class="catlist"></div>
   </section>
+  <dialog id="daydlg" class="catdlg daydlg" aria-labelledby="dayh">
+    <div class="dayhd"><button type="button" class="cbtn" id="dayprev" aria-label="Giorno prima">‹</button><h2 id="dayh">Giorno</h2><button type="button" class="cbtn" id="daynext" aria-label="Giorno dopo">›</button></div>
+    <div class="tabs" id="daych" role="tablist"></div>
+    <div id="daylist" class="daylist"></div>
+    <div class="catact"><button type="button" class="cbtn pri" id="dayclose">Chiudi</button></div>
+  </dialog>
   <dialog id="catdlg" class="catdlg" aria-labelledby="catdh">
     <h2 id="catdh">Categorie</h2><p class="muted" id="catdsub"></p>
     <div class="catpick" id="catpick" role="group" aria-label="Categorie"></div>
@@ -169,6 +225,13 @@ button.pri,.btn.pri{background:var(--or);color:#0b0b0b;border:0}button:disabled{
     <div class="catact"><button type="button" class="cbtn" id="catclose">Chiudi</button><a class="cbtn" id="catopen" target="_blank" rel="noopener">Apri la cella nel foglio ↗</a><button type="button" class="cbtn pri" id="catcopy">📋 Copia categorie</button></div>
   </dialog>
 
+  <section class="pane" id="p_dir">
+    <h2>Richieste diritti</h2>
+    <p class="muted" style="margin:-4px 0 12px">Per ogni canale: cosa va autorizzato, a che punto sei e l'email pronta da copiare.</p>
+    <div class="grid4" id="dirkpi"></div>
+    <div class="f" style="margin-top:12px"><select id="dirf" class="cin" aria-label="Filtra per stato"><option value="">Tutti gli stati</option><option value="da">Da inviare</option><option value="inv">Inviate</option><option value="ok">Autorizzate</option><option value="no">Non autorizzate</option></select><input id="dirq" type="search" class="cin" placeholder="Cerca un canale o un titolo…" aria-label="Cerca"></div>
+    <div class="catlist" id="dirlist"><div class="load card">Carico le richieste…</div></div>
+  </section>
   <section class="pane" id="p_vid">
     <h2>Controllo video</h2>
     <p class="muted" style="margin-top:-6px">Apre ogni video della Libreria con il player di YouTube: controlla che si possa vedere su JH TV e quanto dura davvero.</p>
@@ -223,14 +286,14 @@ document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.cl
 if(location.hash){const b=document.querySelector('.tabs [data-p="'+location.hash.slice(1)+'"]');b&&b.click()}
 
 /* ===== collegamento al motore del palinsesto (stesso codice del sito) ===== */
-let R=null,ROWS=[];const CHN={jhtv:"JH TV",azione:"JH Azione",avventura:"JH Avventura"};const CHT={jhtv:["","JH TV","./"],azione:["az","AZIONE","./?ch=azione"],avventura:["av","AVVENTURA","./?ch=avventura"]};
+let R=null,ROWS=[];const CHL=["jhtv","azione","news","avventura"];const CHN={jhtv:"JH TV",azione:"JH Azione",news:"JH NEWS",avventura:"JH Avventura"};const CHT={jhtv:["","JH TV","./"],azione:["az","AZIONE","./?ch=azione"],news:["nw","NEWS","./?ch=news"],avventura:["av","AVVENTURA","./?ch=avventura"]};
 function ends(L){return L.map((p,j)=>{const nx=j+1<L.length?L[j+1][5]:null;let e=p[6]?p[5]+p[6]/60:(nx!=null?nx:p[5]+90);if(nx!=null)e=Math.min(e,nx);if(nx==null&&!p[6])e=Math.max(e,1440);return e})}
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()+n.getSeconds()/60};
 function libByVid(){const m={};(R.lib()||[]).forEach(it=>{if(it.vid)m[it.vid]=it});return m}
 function waitEngine(){return new Promise(res=>{let n=0;const iv=setInterval(()=>{n++;try{const w=$("eng").contentWindow;const r=w&&w.__regia;if(r&&r.lib()&&r.lib().length&&(r.auto()||n>16)){clearInterval(iv);res(r)}}catch(e){}if(n>80){clearInterval(iv);res(null)}},500)})}
 
 function renderAir(){const box=$("multi");const nm=nowMin();const LB=libByVid();let html="";const evs=[];
- for(const ch of ["jhtv","azione","avventura"]){let L=[];try{L=R.build(null,ch)}catch(e){}if(!L.length)continue;const E=ends(L);let i=-1;L.forEach((p,j)=>{if(p[5]<=nm&&E[j]>nm)i=j});
+ for(const ch of CHL){let L=[];try{L=R.build(null,ch)}catch(e){}if(!L.length)continue;const E=ends(L);let i=-1;L.forEach((p,j)=>{if(p[5]<=nm&&E[j]>nm)i=j});
   const cur=i>=0?L[i]:null,gap=!cur||!cur[3];const nx=L.slice(i+1).slice(0,3);
   const rem=cur?(E[i]-nm)*60:0,pct=cur?Math.min(100,(nm-cur[5])/(E[i]-cur[5])*100):0;
   const vm=cur&&LB[cur[3]]&&LB[cur[3]].tipo==="adulti";
@@ -249,16 +312,16 @@ setInterval(tickEv,1000);
 
 function renderPal(){const LB=libByVid();let rows="",warns=[];const today=new Date();
  for(let k=0;k<7;k++){const d=new Date(today);d.setDate(d.getDate()+k);d.setHours(12,0,0,0);const lab=k===0?"Oggi":k===1?"Domani":GG[d.getDay()][0].toUpperCase()+GG[d.getDay()].slice(1,3)+" "+d.getDate();
-  const cells=["jhtv","azione","avventura"].map(ch=>{let L=[];try{L=R.build(d,ch).filter(p=>p[5]>=0)}catch(e){}const E=ends(L);let prog=0,fill=0,rep=0,early=0;const seen={};let dup=0;
+  const cells=CHL.map(ch=>{let L=[];try{L=R.build(d,ch).filter(p=>p[5]>=0)}catch(e){}const E=ends(L);let prog=0,fill=0,rep=0,early=0;const seen={};let dup=0;
    L.forEach((p,j)=>{const len=Math.max(0,Math.min(E[j],1440)-p[5]);if(p[3]){prog++;if(/^Replica/.test(p[1]))rep++;const it=LB[p[3]];if(it&&it.tipo==="adulti"&&p[5]>=420&&p[5]<1350){early++;warns.push({lv:"bad",t:`${lab} · ${CHN[ch]}: «${p[1]}» (Adulti) alle ${p[0]}, prima delle 22:30`})}
     if(seen[p[3]]!=null&&p[5]-seen[p[3]]<240){dup++}seen[p[3]]=p[5]}else fill+=len});
    const prime=L.find(p=>p[5]>=(ch!=="jhtv"?1260:1200)&&p[3]);if(!prime)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: nessun programma in prima serata`});
    if(fill>240)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: ${Math.round(fill/60)} ore di riempitivo con la playlist`});
    return{prog,fill,rep,prime:prime?prime[0]+" "+prime[1]:"—",dup}});
-  rows+=`<tr><td><b>${lab}</b></td>${cells.map(c=>`<td class="num">${c.prog}</td><td class="num"><span class="pill ${c.fill>240?"bad":c.fill>90?"warn":"ok"}">${Math.round(c.fill)} min</span></td><td class="num">${c.rep}</td><td>${esc(c.prime)}</td>`).join("")}</tr>`}
- $("paltab").innerHTML=`<tr><th rowspan="2">Giorno</th><th colspan="4">JH TV</th><th colspan="4">JH Azione</th><th colspan="4">JH Avventura</th></tr><tr>${"<th>Programmi</th><th>Riempitivo</th><th>Repliche</th><th>Prima serata</th>".repeat(3)}</tr>`+rows;
+  rows+=`<tr class="dayrow" data-day="${k}" tabindex="0" role="button" aria-label="Apri il palinsesto di ${lab}"><td><b>${lab} ›</b></td>${cells.map(c=>`<td class="num">${c.prog}</td><td class="num"><span class="pill ${c.fill>240?"bad":c.fill>90?"warn":"ok"}">${Math.round(c.fill)} min</span></td><td class="num">${c.rep}</td><td>${esc(c.prime)}</td>`).join("")}</tr>`}
+ $("paltab").innerHTML=`<tr><th rowspan="2">Giorno</th>${CHL.map(c=>`<th colspan="4">${CHN[c]}</th>`).join("")}</tr><tr>${"<th>Programmi</th><th>Riempitivo</th><th>Repliche</th><th>Prima serata</th>".repeat(CHL.length)}</tr>`+rows;
  $("palwarn").innerHTML=warns.length?warns.map(w=>`<div class="iss"><div class="n">${w.lv==="bad"?"⛔":"⚠️"}</div><div><b>${esc(w.t)}</b></div></div>`).join(""):'<div class="card">Nessun problema nel palinsesto dei prossimi 7 giorni 👏</div>';
- $("n_pal").textContent=warns.length||"";renderHist()}
+ $("n_pal").textContent=warns.length||"";ST.pal=warns.length;try{renderHealth()}catch(e){}renderHist()}
 
 function renderHist(){if(!R.hist)return;let H=[];try{H=R.hist(8)}catch(e){return}const d0=new Date();const dn=Math.floor(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),12).getTime()/864e5);
  const fd=n=>{const d=new Date(n*864e5);return n===dn?"oggi":n===dn+1?"domani":n===dn-1?"ieri":GG[d.getDay()].slice(0,3)+" "+d.getDate()+"/"+(d.getMonth()+1)};
@@ -289,7 +352,7 @@ function renderIss(){const only=$("onlylink").checked;const L=ROWS.filter(r=>r.o
   if(/titolo da completare/i.test(r.note)||/…$/.test(r.title))w.push(["warn","Titolo da completare"]);if(/indica il canale|canale da verificare/i.test(r.note))w.push(["warn","Canale da indicare"]);if(/Film|fantasy/i.test(r.f)&&!r.gen)w.push(["warn","Genere mancante"]);
   if(/non autorizzat/i.test(r.dir))w.push(["mute","Non autorizzato: non va in onda"]);return{r,w}}).filter(x=>x.w.length&&(!only||x.w.some(w=>w[1]==="Manca il link")));
  $("libiss").innerHTML=L.length?L.map(({r,w})=>`<div class="iss"><div class="n">${r.n}<small>riga</small></div><div><b>${esc(r.title)}</b><div class="why">${w.map(x=>`<span class="pill ${x[0]}">${esc(x[1])}</span>`).join("")}</div></div><a class="btn act" href="${EDIT}5&range=A${r.n}" target="_blank" rel="noopener">Apri riga ↗</a></div>`).join(""):'<div class="card">Tutto in ordine 👏</div>';
- $("n_lib").textContent=ROWS.filter(r=>r.on&&!r.vid&&!r.list).length||""}
+ $("n_lib").textContent=ROWS.filter(r=>r.on&&!r.vid&&!r.list).length||"";ST.lib=L.length;try{renderHealth()}catch(e){}}
 $("onlylink").addEventListener("change",renderIss);
 
 /* ===== controllo video: si può vedere su JH TV? quanto dura? ===== */
@@ -329,7 +392,7 @@ function renderCat(){const act=ROWS.filter(r=>r.on);act.forEach(r=>{const c=catS
  const none=act.filter(r=>!r.cats.length),bad=act.filter(r=>r.cbad.length);const cnt={};act.forEach(r=>r.cats.forEach(c=>cnt[c]=(cnt[c]||0)+1));const used=CATS.filter(c=>cnt[c]).length;
  const k=(v,l,c)=>`<div class="kpi ${c||""}"><b>${v}</b><small>${l}</small></div>`;
  $("catkpi").innerHTML=k(used+" / 30","categorie in uso",used>=20?"ok":"warn")+k(none.length,"contenuti senza categoria",none.length?"bad":"ok")+k(bad.length,"categorie scritte male",bad.length?"bad":"ok")+k((act.reduce((a,r)=>a+r.cats.length,0)/Math.max(1,act.length)).toFixed(1),"categorie in media per contenuto","ok");
- $("n_cat").textContent=none.length+bad.length||"";$("n_cat").hidden=!(none.length+bad.length);
+ $("n_cat").textContent=none.length+bad.length||"";$("n_cat").hidden=!(none.length+bad.length);ST.cat=none.length+bad.length;try{renderHealth()}catch(e){}
  const mx=Math.max(1,...Object.values(cnt));$("catbars").innerHTML=CATS.map(c=>{const n=cnt[c]||0;return`<div class="br ${n<2?"low":""}"><span>${esc(c)}${n<2?" ⚠️":""}</span><div class="tr"><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`}).join("");
  const F={};act.forEach(r=>{const f=r.f||"—";const c=r.cats[0];if(!c)return;(F[f]=F[f]||{})[c]=(F[f][c]||0)+1});
  $("catfas").innerHTML=Object.keys(F).sort().map(f=>{const E=Object.entries(F[f]).sort((a,b)=>b[1]-a[1]);return`<div class="fasrow"><b>${esc(f)} · ${E.length} ${E.length===1?"categoria":"categorie"} principali${E.length<3?" ⚠️ poco varia":""}</b><div class="chs">${E.map(([c,n])=>`<span>${esc(c)} ${n}</span>`).join("")}</div></div>`}).join("");
@@ -345,9 +408,69 @@ $("catlist").addEventListener("click",e=>{const b=e.target.closest("[data-catn]"
 $("catpick").addEventListener("change",e=>{const c=e.target.value;if(e.target.checked){if(!CATSEL.includes(c))CATSEL.push(c)}else CATSEL=CATSEL.filter(x=>x!==c);catPaint()});
 $("catclose").addEventListener("click",()=>$("catdlg").close());
 $("catcopy").addEventListener("click",()=>{const t=catCode();if(!t)return;navigator.clipboard.writeText(t).then(()=>{$("catcopy").textContent="✓ Copiato: incollalo nella cella";setTimeout(()=>$("catcopy").textContent="📋 Copia categorie",2200)}).catch(()=>{})});
-(async()=>{try{await loadRows();renderLib();renderCat();renderVid()}catch(e){$("libkpi").innerHTML='<div class="card">Non riesco a leggere il foglio della Regia.</div>'}
+
+/* ===== Regia v2: stato, dirette, diritti, giorno per giorno ===== */
+const ST={pal:0,lib:0,cat:0,dir:0,live:null};
+const parseIt=(d,t)=>{const m=String(d||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return null;const h=String(t||"0:00").match(/(\d{1,2}):(\d{2})/)||[0,0,0];return new Date(+m[3],+m[2]-1,+m[1],+h[1],+h[2]).getTime()};
+function renderHealth(){const items=[["pal","🗓️","Palinsesto",ST.pal,"segnalazioni"],["lib","📚","Libreria",ST.lib,"da sistemare"],["cat","🏷️","Categorie",ST.cat,"da sistemare"],["dir","✉️","Diritti",ST.dir,"da inviare"]];
+ const tot=ST.pal+ST.lib+ST.cat;const nx=ST.live;
+ $("health").innerHTML=`<div class="hbn ${tot?"warn":"ok"}"><b>${tot?`${tot} ${tot===1?"cosa da guardare":"cose da guardare"}`:"Tutto in regola"}</b><span>${tot?"Controlla le schede qui sotto: ogni numero ti porta al punto giusto.":"Palinsesto, Libreria e Categorie sono a posto."}</span></div><div class="hgrid">${items.map(([k,i,n,v,l])=>`<button type="button" class="hc ${v?(k==="dir"?"info":"warn"):"ok"}" data-go="${k}"><i>${i}</i><b>${v}</b><span>${n}<small>${v?l:"tutto ok"}</small></span></button>`).join("")}<button type="button" class="hc ${nx?"live":"ok"}" data-go="air"><i>🔴</i><b>${nx?nx.cd:"—"}</b><span>Prossima diretta<small>${nx?esc(nx.t):"nessuna in programma"}</small></span></button></div>`}
+async function loadLive(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&sheet=Dirette&headers=1&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw 0;
+ const L=parseCSV(t).slice(1).map((x,i)=>({n:i+2,on:!/^no$/i.test(String(x[0]||"").trim())&&(x[4]||"").trim(),at:parseIt(x[1],x[2]),dur:toSec(x[3])||3600,title:(x[4]||"").trim(),sub:(x[5]||"").trim(),link:(x[6]||"").trim(),ch:(x[7]||"").trim(),od:!/^no$/i.test(String(x[8]||"").trim())})).filter(x=>x.on&&x.at);
+ const now=Date.now();LIVE=L.filter(x=>x.at+x.dur*1000>now).sort((a,b)=>a.at-b.at)}catch(e){LIVE=null}renderLive()}
+let LIVE=[];
+function fmtWhen(ms){const d=new Date(ms),t=new Date();const k=Math.round((new Date(d).setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return(k===0?"Oggi":k===1?"Domani":GG[d.getDay()]+" "+d.getDate()+" "+MM[d.getMonth()].slice(0,3))+" · "+pad(d.getHours())+":"+pad(d.getMinutes())}
+function renderLive(){const b=$("livebox");if(LIVE===null){b.hidden=false;b.innerHTML='<h2>Dirette programmate</h2><div class="card load">Non riesco a leggere il foglio Dirette.</div>';return}
+ const now=Date.now();const nx=LIVE.find(x=>x.at>now||x.at+x.dur*1000>now);ST.live=nx?{t:nx.title,cd:nx.at<=now?"ORA":(nx.at-now<36e5?Math.max(1,Math.round((nx.at-now)/6e4))+" min":nx.at-now<1728e5?Math.round((nx.at-now)/36e5)+" h":Math.ceil((nx.at-now)/864e5)+" gg")}:null;
+ b.hidden=false;b.innerHTML=`<h2>Dirette programmate <small class="muted">${LIVE.length}</small></h2>`+(LIVE.length?`<div class="lvl">${LIVE.map(x=>{const on=x.at<=now;return`<div class="lv ${on?"on":""}"><div class="lw"><b>${on?"🔴 IN DIRETTA":fmtWhen(x.at)}</b><small>${esc(x.ch||"JH TV")} · ${fmt(x.dur).replace(/^0:/,"")}</small></div><div class="lt2"><b>${esc(x.title)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</div><div class="lb"><span class="pill ${x.od?"mute":"ok"}">${x.od?"poi On Demand":"solo diretta"}</span><a class="btn" href="${EDIT}8&range=A${x.n}" target="_blank" rel="noopener">Modifica</a></div></div>`}).join("")}</div>`:'<div class="card">Nessuna diretta in programma. Usa «Programma una diretta» per aggiungerne una.</div>');renderHealth()}
+setInterval(()=>{if(LIVE&&LIVE.length)renderLive()},30000);
+/* diritti */
+let RIGHTS=[],TPL="";
+const rstato=v=>{v=String(v||"").toLowerCase();return /non autor|rifiut/.test(v)?"no":/autorizz/.test(v)?"ok":/invia(ta|to)|attesa/.test(v)?"inv":"da"};
+async function loadRights(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent("Richieste diritti")+"&headers=1&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw 0;const RR=parseCSV(t).slice(1);
+  TPL=(RR[0]&&RR[0][7])||"";const G={};RR.forEach((x,i)=>{const c=(x[0]||"").trim(),ti=(x[1]||"").trim();if(!c||!ti)return;const g=G[c]=G[c]||{c,titles:[],rows:[],contact:"",st:"da"};g.titles.push(ti);g.rows.push(i+2);if(x[2]&&!g.contact)g.contact=x[2].trim();const s=rstato(x[4]);g.sts=(g.sts||[]).concat(s)});
+  RIGHTS=Object.values(G).map(g=>{const S=g.sts;g.st=S.every(v=>v==="ok")?"ok":S.every(v=>v==="no")?"no":S.includes("da")?"da":S.includes("inv")?"inv":"ok";g.nDa=S.filter(v=>v==="da").length;return g});
+  ST.dir=RIGHTS.reduce((a,g)=>a+g.nDa,0)}catch(e){RIGHTS=null}renderRights()}
+function mailFor(g){let t=TPL||"Oggetto: Richiesta di autorizzazione – trasmissione su JH TV\n\nGentile [NOME CANALE],\n\n[…]";const L=g.titles.map(x=>"«"+x+"»");const tit=L.length>1?L.slice(0,-1).join(", ")+" e "+L[L.length-1]:L[0];
+ const lk=(ROWS.find(r=>g.titles.some(x=>r.title.toLowerCase().includes(x.toLowerCase().slice(0,14))))||{}).link||"[LINK]";
+ return t.replace(/"?\[TITOLO\]"?/g,tit).replace(/\[NOME CANALE\]/g,g.c).replace(/\[LINK\]/g,lk).replace(/https?:\/\/[\w.-]*github\.io\/jh-tv\/?/g,"https://jhtv.eu").replace(/\[EMAIL\]/g,"")}
+function renderRights(){const k=(v,l,c)=>`<div class="kpi ${c||""}"><b>${v}</b><small>${l}</small></div>`;
+ if(RIGHTS===null){$("dirlist").innerHTML='<div class="card load">Non riesco a leggere il foglio «Richieste diritti».</div>';$("dirkpi").innerHTML="";renderHealth();return}
+ const c=s=>RIGHTS.filter(g=>g.st===s).length;$("dirkpi").innerHTML=k(c("da"),"canali da contattare",c("da")?"warn":"ok")+k(c("inv"),"in attesa di risposta","")+k(c("ok"),"autorizzati","ok")+k(c("no"),"non autorizzati",c("no")?"bad":"ok");
+ $("n_dir").textContent=ST.dir||"";const f=$("dirf").value,q=$("dirq").value.trim().toLowerCase();
+ const L=RIGHTS.filter(g=>(!f||g.st===f)&&(!q||(g.c+" "+g.titles.join(" ")).toLowerCase().includes(q))).sort((a,b)=>({da:0,inv:1,ok:2,no:3}[a.st]-{da:0,inv:1,ok:2,no:3}[b.st])||a.c.localeCompare(b.c));
+ const lab={da:["warn","Da inviare"],inv:["mute","Inviata"],ok:["ok","Autorizzato"],no:["bad","Non autorizzato"]};
+ $("dirlist").innerHTML=L.length?L.map(g=>`<div class="cr"><div><b>${esc(g.c)}</b><small>${g.titles.length} ${g.titles.length===1?"contenuto":"contenuti"}${g.contact?" · "+esc(g.contact):" · contatto da trovare nella pagina Informazioni del canale"}</small><div class="chs">${g.titles.slice(0,6).map(t=>`<span>${esc(t.length>38?t.slice(0,36)+"…":t)}</span>`).join("")}${g.titles.length>6?`<span>+${g.titles.length-6}</span>`:""}</div></div><div class="cact"><span class="pill ${lab[g.st][0]}">${lab[g.st][1]}</span><button type="button" class="cbtn pri" data-mail="${esc(g.c)}">✉️ Copia email</button><a class="cbtn" href="${EDIT}6&range=A${g.rows[0]}" target="_blank" rel="noopener">Foglio</a></div></div>`).join(""):'<div class="card">Nessun risultato.</div>';renderHealth()}
+$("dirf").addEventListener("change",()=>RIGHTS&&renderRights());$("dirq").addEventListener("input",()=>RIGHTS&&renderRights());
+$("dirlist").addEventListener("click",e=>{const b=e.target.closest("[data-mail]");if(!b)return;const g=RIGHTS.find(x=>x.c===b.dataset.mail);if(g)copy(mailFor(g),"Email copiata: incollala nel tuo programma di posta")});
+/* palinsesto giorno per giorno */
+let DAYK=0,DAYC="jhtv";
+function dayView(){const d=new Date();d.setDate(d.getDate()+DAYK);d.setHours(12,0,0,0);const lab=DAYK===0?"Oggi":DAYK===1?"Domani":GG[d.getDay()];$("dayh").textContent=lab[0].toUpperCase()+lab.slice(1)+" "+d.getDate()+" "+MM[d.getMonth()];
+ $("dayprev").disabled=DAYK<=0;$("daynext").disabled=DAYK>=6;$("daych").innerHTML=CHL.map(c=>`<button type="button" role="tab" data-dc="${c}" aria-selected="${c===DAYC}">${CHN[c]}</button>`).join("");
+ const LB=libByVid();let L=[];try{L=R.build(d,DAYC).filter(p=>p[5]>=0)}catch(e){}const E=ends(L);const nm=nowMin();
+ $("daylist").innerHTML=L.length?L.map((p,j)=>{const on=DAYK===0&&p[5]<=nm&&E[j]>nm;const it=LB[p[3]];const fl=[];if(!p[3])fl.push(["warn","riempitivo"]);if(it&&it.tipo==="adulti")fl.push(["bad","VM 14"]);if(/^Replica/.test(p[1]))fl.push(["mute","replica"]);if(p[7])fl.push(["ok","diretta"]);
+  return`<div class="dl${on?" on":""}${DAYK===0&&E[j]<=nm?" past":""}"><span class="dt">${p[0]}<small>${hhmm(E[j])}</small></span><span class="dx"><b>${esc(p[1])}</b><small>${esc(p[2]||"")}</small></span><span class="dfl">${on?'<span class="pill ok">IN ONDA</span>':""}${fl.map(f=>`<span class="pill ${f[0]}">${f[1]}</span>`).join("")}</span></div>`}).join(""):'<div class="load">Nessun programma.</div>';
+ const o=$("daylist").querySelector(".dl.on");if(o)setTimeout(()=>o.scrollIntoView({block:"center"}),30)}
+function dayOpen(k){DAYK=k;dayView();$("daydlg").showModal()}
+$("paltab").addEventListener("click",e=>{const r=e.target.closest("[data-day]");if(r)dayOpen(+r.dataset.day)});
+$("paltab").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const r=e.target.closest("[data-day]");if(r){e.preventDefault();dayOpen(+r.dataset.day)}}});
+$("daych").addEventListener("click",e=>{const b=e.target.closest("[data-dc]");if(b){DAYC=b.dataset.dc;dayView()}});
+$("dayprev").addEventListener("click",()=>{DAYK=Math.max(0,DAYK-1);dayView()});$("daynext").addEventListener("click",()=>{DAYK=Math.min(6,DAYK+1);dayView()});$("dayclose").addEventListener("click",()=>$("daydlg").close());
+/* salute, azioni rapide, scorciatoie, aggiornamento */
+$("health").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const t=document.querySelector('.tabs [data-p="'+b.dataset.go+'"]');t&&t.click();window.scrollTo({top:0,behavior:"smooth"})});
+$("qaVid").href=EDIT+"5&range=A"+(ROWS.length+2);$("qaLive").href=EDIT+"8";
+$("qaCopy").addEventListener("click",()=>copy("https://jhtv.eu","Link copiato: https://jhtv.eu"));
+const upd=()=>{const n=new Date();$("sync").textContent="Aggiornato alle "+pad(n.getHours())+":"+pad(n.getMinutes())};
+async function refreshAll(){const b=$("rfb");b.disabled=true;b.textContent="↻ …";
+ try{await Promise.all([loadRows().then(()=>{renderLib();renderCat();renderVid();$("qaVid").href=EDIT+"5&range=A"+(ROWS.length+2)}),loadLive(),loadRights()])}catch(e){toast("Non riesco a leggere i fogli: riprova")}
+ try{$("eng").contentWindow.location.reload();R=null;R=await waitEngine();if(R&&R.build){const B0=R.build;R.build=(d,c)=>B0(d,c).filter(p=>p[4]!=="clip:spot")}if(R){renderAir();renderPal()}}catch(e){}
+ upd();renderHealth();b.disabled=false;b.textContent="↻ Aggiorna";toast("Regia aggiornata")}
+$("rfb").addEventListener("click",refreshAll);
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea,dialog")||e.metaKey||e.ctrlKey||e.altKey)return;const tabs=[...document.querySelectorAll(".tabs [data-p]")];if(/^[1-9]$/.test(e.key)&&tabs[+e.key-1]){tabs[+e.key-1].click();return}if(e.key==="r"||e.key==="R")refreshAll()});
+
+(async()=>{try{await loadRows();renderLib();renderCat();renderVid();$("qaVid").href=EDIT+"5&range=A"+(ROWS.length+2)}catch(e){$("libkpi").innerHTML='<div class="card">Non riesco a leggere il foglio della Regia.</div>'}
  R=await waitEngine();if(R&&R.build){const B0=R.build;R.build=(d,c)=>B0(d,c).filter(p=>p[4]!=="clip:spot")}if(!R){$("multi").innerHTML='<div class="card load">Non riesco a collegarmi al palinsesto del sito. Ricarica la pagina.</div>';return}
- renderAir();renderPal();setInterval(renderAir,15000);setInterval(()=>{if(document.querySelector("#p_pal.on"))renderPal()},120000)})();
+ loadLive();loadRights();renderAir();renderPal();upd();renderHealth();setInterval(renderAir,15000);setInterval(()=>{if(document.querySelector("#p_pal.on"))renderPal()},120000)})();
 }
 </script>
 </body>
