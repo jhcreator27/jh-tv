@@ -1667,7 +1667,9 @@ function parsePrefill(url,keys){try{const u=new URL(url);const m=u.pathname.matc
 function enableComm(){if(!COMM.form)return;const b=document.getElementById("csend");b.disabled=false;b.textContent="Invia alla redazione";try{wpFormState()}catch(e){}}
 function enableCand(){if(!CAND.form)return;[["jsend","Invia la candidatura"],["psend","Proponi il programma"],["asend","Richiedi informazioni"]].forEach(([id,t])=>{const b=document.getElementById(id);if(b&&b.disabled){b.disabled=false;b.textContent=t}})}
 document.getElementById("cmore").addEventListener("click",()=>{cShow+=6;renderWall()});
-const cmsg=document.getElementById("cmsg");cmsg.addEventListener("input",()=>{document.getElementById("ccnt").textContent=cmsg.value.length+"/500"});
+const cmsg=document.getElementById("cmsg");cmsg.addEventListener("input",()=>{document.getElementById("ccnt").textContent=cmsg.value.length+"/500";try{localStorage.setItem("jh_comm_draft",cmsg.value)}catch(e){}});
+/* bozza: il messaggio non scritto si ritrova al ritorno sulla pagina */
+try{const dr=localStorage.getItem("jh_comm_draft");if(dr){cmsg.value=dr;document.getElementById("ccnt").textContent=dr.length+"/500"}}catch(e){}
 function cNote(txt,ok){const n=document.getElementById("cnote");n.textContent=txt;n.className="cnote on "+(ok?"ok":"err")}
 if(!COMM.form){const b=document.getElementById("csend");b.disabled=true;b.textContent="Invio messaggi in arrivo a breve";}
 document.getElementById("cform").addEventListener("submit",async e=>{e.preventDefault();
@@ -1686,7 +1688,7 @@ document.getElementById("cform").addEventListener("submit",async e=>{e.preventDe
  const btn=document.getElementById("csend");btn.disabled=true;btn.textContent="Invio in corso…";
  const fd=new URLSearchParams();fd.append(COMM.nome,nome);fd.append(COMM.tipo,tipo);fd.append(COMM.msg,msg);if(COMM.ok)fd.append(COMM.ok,"Accetto");
  try{await fetch("https://docs.google.com/forms/d/e/"+COMM.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
-  try{localStorage.setItem("jh_comm_last",Date.now());localStorage.setItem("jh_comm_nick",nome);const my=JSON.parse(localStorage.getItem("jh_comm_my")||"[]");my.unshift({nome,tipo,msg:rawMsg,at:Date.now()});localStorage.setItem("jh_comm_my",JSON.stringify(my.slice(0,10)))}catch(err){}
+  try{localStorage.removeItem("jh_comm_draft");localStorage.setItem("jh_comm_last",Date.now());localStorage.setItem("jh_comm_nick",nome);const my=JSON.parse(localStorage.getItem("jh_comm_my")||"[]");my.unshift({nome,tipo,msg:rawMsg,at:Date.now()});localStorage.setItem("jh_comm_my",JSON.stringify(my.slice(0,10)))}catch(err){}
   e.target.reset();document.getElementById("cnome").value=nome;document.getElementById("cded").hidden=true;commMine();document.getElementById("ccnt").textContent="0/500";
   cNote("Grazie! Il tuo messaggio è arrivato alla redazione di JH TV. Comparirà qui dopo l'approvazione.",true)}
  catch(err){cNote("Invio non riuscito: controlla la connessione e riprova.")}
