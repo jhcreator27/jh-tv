@@ -1630,7 +1630,9 @@ function renderPalOld(){const sl=document.getElementById("sl");
 
 // ================= COMMUNITY =================
 // Modulo Google collegato al foglio privato di moderazione. Compila dopo aver creato il modulo.
-const COMM={form:"",nome:"",tipo:"",msg:"",ok:""};
+const COMM={form:"1FAIpQLSdL2DHFy2LG6uYP3OyB0sikvjDTKkCD3r0BhAYvW7VbPhlVlw",nome:"entry.1131369318",tipo:"entry.1347346503",msg:"entry.467104709",ok:"entry.324299587"};
+const COMM_TIPO={"Saluto in diretta":"saluto","Proposta per JH TV":"proposta","Commento a un programma":"commento","Risposta alla domanda":"commento","Dedica":"dedica"};
+const COMM_OK="Accetto il regolamento della community e confermo di non inserire dati personali";
 const COMM_CSV="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Community&headers=1";
 let CPOSTS=[],cShow=6;
 const BAD=/\b(cazz\w*|stronz\w*|vaffanc\w*|merd\w*|puttan\w*|troi\w*|coglion\w*|minchi\w*|bastard\w*|froci\w*|negr\w*|fottut\w*|porc[oa] ?d\w*)\b/i;
@@ -1686,7 +1688,7 @@ document.getElementById("cform").addEventListener("submit",async e=>{e.preventDe
  let last=0;try{last=+localStorage.getItem("jh_comm_last")||0}catch(err){}
  if(Date.now()-last<120000)return cNote("Hai appena inviato un messaggio: aspetta un paio di minuti prima del prossimo.");
  const btn=document.getElementById("csend");btn.disabled=true;btn.textContent="Invio in corso…";
- const fd=new URLSearchParams();fd.append(COMM.nome,nome);fd.append(COMM.tipo,tipo);fd.append(COMM.msg,msg);if(COMM.ok)fd.append(COMM.ok,"Accetto");
+ const fd=new URLSearchParams();fd.append(COMM.nome,nome);fd.append(COMM.tipo,COMM_TIPO[tipo]||"commento");fd.append(COMM.msg,msg);if(COMM.ok)fd.append(COMM.ok,COMM_OK);
  try{await fetch("https://docs.google.com/forms/d/e/"+COMM.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
   try{localStorage.removeItem("jh_comm_draft");localStorage.setItem("jh_comm_last",Date.now());localStorage.setItem("jh_comm_nick",nome);const my=JSON.parse(localStorage.getItem("jh_comm_my")||"[]");my.unshift({nome,tipo,msg:rawMsg,at:Date.now()});localStorage.setItem("jh_comm_my",JSON.stringify(my.slice(0,10)))}catch(err){}
   e.target.reset();document.getElementById("cnome").value=nome;document.getElementById("cded").hidden=true;commMine();document.getElementById("ccnt").textContent="0/500";
@@ -1984,7 +1986,7 @@ function wpCheck(nome,msg){if(nome.length<2)return"Scrivi un nome o un nickname 
 async function wpPost(msg,par,note){const nome=document.getElementById("wcnome").value.trim();const err=wpCheck(nome,msg);const say=(t,c)=>{note.textContent=t;note.className=c||""};
  if(err){say(err,"err");if(/nome/.test(err)){document.getElementById("wcf").classList.add("open");document.getElementById("wcnome").focus()}return false}
  if(!COMM.form){say("I commenti si attivano a breve: torna a trovarci!","err");return false}
- const v=WP.vid,body="[Video "+v+(par?" · risposta a "+par:"")+"] "+msg;const fd=new URLSearchParams();fd.append(COMM.nome,nome);fd.append(COMM.tipo,"Commento a un programma");fd.append(COMM.msg,body);if(COMM.ok)fd.append(COMM.ok,"Accetto");
+ const v=WP.vid,body="[Video "+v+(par?" · risposta a "+par:"")+"] "+msg;const fd=new URLSearchParams();fd.append(COMM.nome,nome);fd.append(COMM.tipo,"commento");fd.append(COMM.msg,body);if(COMM.ok)fd.append(COMM.ok,COMM_OK);
  try{await fetch("https://docs.google.com/forms/d/e/"+COMM.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd})}catch(e){say("Invio non riuscito: controlla la connessione e riprova.","err");return false}
  wpSet("jh_wc_last",Date.now());try{localStorage.setItem("jh_comm_nick",nome)}catch(e){}const my=wpLS("jh_wc_my",[]);my.unshift({vid:v,nome,msg,par:par||"",at:Date.now()});wpSet("jh_wc_my",my.slice(0,40));
  say("Grazie! Il commento è arrivato alla redazione: comparirà dopo l'approvazione.","ok");wpComments();return true}
