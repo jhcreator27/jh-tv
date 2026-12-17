@@ -3576,7 +3576,7 @@ const fsch=()=>{fsState();if(!nativeFS())try{screen.orientation.unlock()}catch(e
 document.addEventListener("fullscreenchange",fsch);document.addEventListener("webkitfullscreenchange",fsch);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.documentElement.classList.contains("pfs")){e.preventDefault();exitFS()}});
 tv.addEventListener("dblclick",e=>{if(e.target.closest(".tstrip"))fsb.click()});
-const scr=document.querySelector(".screen");let slimPaused=false;function setMini(on){tv.classList.toggle("mini",on);scr.classList.toggle("hasmini",on);if(!on&&tv.classList.contains("slim"))unSlim()}
+const scr=document.querySelector(".screen");let slimPaused=false;function setMini(on){on=!!on&&!!tv.querySelector("iframe,video");tv.classList.toggle("mini",on);scr.classList.toggle("hasmini",on);if(!on&&tv.classList.contains("slim"))unSlim()}
 function goSlim(){if(!tv.classList.contains("mini"))return;try{if(player&&player.pauseVideo){player.pauseVideo();slimPaused=true}const v=tv.querySelector("video");if(v){v.pause();slimPaused=true}}catch(e){}
  tv.classList.add("slim");let b=tv.querySelector(".slimbar");if(!b){tv.insertAdjacentHTML("beforeend",'<div class="slimbar"><button class="slp" data-unslim="1" aria-label="Riprendi la visione">▶</button><div><small>In pausa · JH TV</small><b></b></div><button class="slup" data-up="1" aria-label="Torna al player">↑</button></div>');b=tv.querySelector(".slimbar")}
  const t=tv.querySelector(".ptxt b");b.querySelector("b").textContent=t?t.textContent:"JH TV"}
