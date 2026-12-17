@@ -3206,9 +3206,10 @@ function renderRows(){const box=document.getElementById("rows");if(!box||!LIB||!
  const nov=LIB.slice().reverse().filter(it=>xmas||odCatOf(it)!=="natale").slice(0,14);
  h+=railHTML("nov","Novità","Gli ultimi arrivati su JH TV",nov.map(it=>odCard(it,p)),"");
  if(xmas){const n=LIB.filter(it=>odCatOf(it)==="natale");h+=railHTML("natale","🎄 Speciale Natale","Fino al 6 gennaio",n.map(it=>odCard(it,p,"Natale")),"natale")}
- ROWS.forEach(([c,t,sub])=>{const L=LIB.filter(it=>odCatOf(it)===c).slice().reverse().slice(0,20);h+=railHTML(c,t,sub,L.map(it=>odCard(it,p)),c)});
+ /* Home più corta: solo rail con almeno 3 titoli, massimo 4 categorie; il resto resta in On Demand */
+ let catShown=0;ROWS.forEach(([c,t,sub])=>{if(catShown>=4)return;const L=LIB.filter(it=>odCatOf(it)===c).slice().reverse().slice(0,20);if(L.length<3)return;catShown++;h+=railHTML(c,t,sub,L.map(it=>odCard(it,p)),c)});
  const br=LIB.filter(it=>it.on!==false&&it.dur>0&&it.dur<=2700&&odCatOf(it)!=="natale"&&it.tipo!=="adulti").slice().reverse().slice(0,16);
- h+=railHTML("brevi","Brevi","Meno di 45 minuti, per una pausa",br.map(it=>odCard(it,p)),null);
+ if(br.length>=3)h+=railHTML("brevi","Brevi","Meno di 45 minuti, per una pausa",br.map(it=>odCard(it,p)),null);
  box.innerHTML=h;box.querySelectorAll(".rtrack").forEach(railArrows);hxJump()}
 
 
