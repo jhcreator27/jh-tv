@@ -450,7 +450,7 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
   </div>
   <section class="chl" id="chl" aria-label="Canali TV">
     <nav class="chcats" id="chCats" role="tablist" aria-label="Categorie dei canali"></nav>
-    <ul class="chrows" id="chRows" role="list"><li class="chempty">Caricamento dei canali…</li></ul>
+    <ul class="chrows" id="chRows" role="list"><li class="chempty">Caricamento dei canali…</li><li class="skl-row" aria-hidden="true"><span class="sks"></span><span class="sks"></span></li></ul>
   </section>
   <aside class="onair oa2" id="onair" aria-labelledby="oaT">
     <h1 class="brandline">JH TV <span>· la televisione di JH STUDIOS</span></h1>
@@ -482,7 +482,7 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
 <section class="week" id="week" hidden aria-labelledby="weekh"><div class="proxhd"><h3 id="weekh">Questa settimana su <span class="wkch">JH TV</span></h3><small>Gli appuntamenti principali, giorno per giorno</small><button type="button" class="wkshare" id="wkshare">↗ Condividi</button></div><div class="wktrack"></div></section>
 <section class="prox" id="prox" hidden aria-labelledby="proxh"><div class="proxhd"><h3 id="proxh">Prossimamente su <span class="chname">JH TV</span></h3><small>I promo dei programmi in arrivo nei prossimi giorni</small></div><div class="prstage" id="prstage"></div><div class="prtrack"></div></section>
 <nav class="hxjump" id="hxjump" aria-label="Vai alla sezione"></nav>
-<div id="rows"><div class="rowsph">Caricamento dei programmi…</div></div></div></section>
+<div id="rows" role="status" aria-live="polite"><div class="rowsph">Caricamento dei programmi…</div><div class="skgrid" aria-hidden="true"><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div></div><span class="sr">Caricamento in corso…</span></div></div></section>
 
 <style>
 .pal{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
@@ -803,7 +803,7 @@ footer b{color:var(--ink)}
   <div class="odchips" id="odchips" role="tablist" aria-label="Categorie"></div>
   <div class="odfilt"><label class="odsort"><span>Anno</span><select id="odYear" aria-label="Filtra per anno"><option value="">Tutti</option></select></label><label class="odsort"><span>Ordina</span><select id="odSort" aria-label="Ordina il catalogo"><option value="">Consigliati</option><option value="new">Più recenti</option><option value="az">Dalla A alla Z</option><option value="short">Più brevi</option><option value="long">Più lunghi</option></select></label><div class="oddurf" id="odDurF" role="group" aria-label="Durata"><button type="button" data-odd="" class="on" aria-pressed="true">Tutte le durate</button><button type="button" data-odd="s" aria-pressed="false">Meno di 30 min</button><button type="button" data-odd="m" aria-pressed="false">30–90 min</button><button type="button" data-odd="l" aria-pressed="false">Oltre 90 min</button></div></div>
   <p class="odstat" id="odstat" aria-live="polite"></p>
-  <div id="odlist"><div class="odempty glass">Caricamento del catalogo…</div></div></div>
+  <div id="odlist" role="status" aria-live="polite"><div class="skgrid" aria-hidden="true"><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div></div><span class="sr">Caricamento in corso…</span></div></div>
   <div id="odfsv" hidden></div>
   <div id="odmyv" hidden></div>
   <div id="odrepv" hidden><div class="odchips" id="rpdays" role="tablist" aria-label="Giorni"></div><div id="rplist" class="rplist"></div></div>
@@ -6219,6 +6219,17 @@ body[data-page=top] .pgsw,body[data-page=ondemand] .pgsw,body[data-page=original
 body[data-page=top] .pgsw a[data-pgsw=top],body[data-page=ondemand] .pgsw a[data-pgsw=ondemand],body[data-page=originals] .pgsw a[data-pgsw=originals]{background:var(--or);color:#0b0b0b;border-color:transparent}
 @media (max-width:420px){.pgsw a{padding:0 10px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){.pgsw a{transition:none}}
+/* Riprogetto: skeleton loading e icone nel nuovo menu */
+.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.skc{display:grid;gap:8px}
+.sks,.skl{background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 75%);background-size:200% 100%;animation:skshine 1.4s linear infinite;border-radius:12px}
+.sks.th{aspect-ratio:16/9;border-radius:16px}
+.skl{height:12px;width:80%}.skl.s{width:50%;height:10px}
+.skl-row{display:flex;gap:10px;padding:8px}.skl-row .sks{height:44px;flex:1;border-radius:14px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes skshine{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (max-width:600px){.skgrid{grid-template-columns:1fr 1fr;gap:10px}}
+@media (prefers-reduced-motion:reduce){.sks,.skl{animation:none}}
 </style>
 
 
