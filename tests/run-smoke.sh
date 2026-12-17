@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Esegue la suite di smoke test. Eseguirla prima di ogni commit.
+# Aggiorna la versione del service worker e poi esegue la suite di smoke test.
+# Eseguirla prima di ogni commit.
 set -e
 cd "$(dirname "$0")/.."
+python3 tools/sw-version.py
 python3 tests/smoke.py
