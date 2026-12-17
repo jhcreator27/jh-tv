@@ -26,6 +26,9 @@
 <meta property="og:locale" content="it_IT">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://docs.google.com" crossorigin>
+<link rel="preconnect" href="https://i.ytimg.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
 /* VOICE: brillante, televisivo, firmato JH TV (colori ufficiali arancione e nero)
@@ -186,6 +189,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
   <form class="hsearch" id="hsearch" role="search" autocomplete="off"><input id="hsq" type="search" placeholder="Cerca film, programmi, creator…" aria-label="Cerca su JH TV" aria-controls="hsres" aria-expanded="false" enterkeyhint="search"><button type="submit" class="hsgo" aria-label="Cerca"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><div class="hsres" id="hsres" role="listbox" hidden></div></form>
   <div class="hr"><button type="button" class="hicon hsopen" id="hsopen" aria-label="Cerca"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="hicon" id="themeb" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><span aria-hidden="true" id="themei">☀️</span></button><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass a11yb" id="a11yb" aria-label="Accessibilità" aria-haspopup="dialog"><span aria-hidden="true">Aa</span><span class="a11yl">&nbsp;Accessibilità</span></button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
+<nav class="pgsw" aria-label="Cambia sezione"><a href="#top" data-pgsw="top">📺 Diretta TV</a><a href="#ondemand" data-pgsw="ondemand">▶️ On Demand</a><a href="#originals" data-pgsw="originals">⭐ Originals</a></nav>
 <div class="drawer" id="drawer" hidden>
   <div class="dscrim" data-dclose="1"></div>
   <aside class="dpanel" role="dialog" aria-modal="true" aria-label="Menu di JH TV">
@@ -6206,6 +6210,15 @@ button,.cta,.wbt,.hxbtns button{transition:transform .12s ease,background-color 
 button:active,.wbt:active,.hxbtns button:active{transform:scale(.97)}
 .odseg button,.odmodes button,.odchips button{transition:background-color .2s,color .2s,transform .12s}
 @media (prefers-reduced-motion:reduce){.odc,.odc .th,.odc:hover .th,button,.wbt,.hxbtns button{transition:none!important;transform:none!important}.odc:hover{transform:none}}
+/* Riprogetto usabilità: cambio rapido Diretta / On Demand / Originals */
+.pgsw{display:none;gap:6px;padding:8px 12px;margin:0 auto;max-width:1440px;position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+body[data-page=top] .pgsw,body[data-page=ondemand] .pgsw,body[data-page=originals] .pgsw{display:flex;justify-content:center}
+.pgsw a{flex:0 1 auto;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;transition:background-color .2s,transform .12s}
+.pgsw a:active{transform:scale(.97)}
+.pgsw a:focus-visible{outline:3px solid #ff6600;outline-offset:2px}
+body[data-page=top] .pgsw a[data-pgsw=top],body[data-page=ondemand] .pgsw a[data-pgsw=ondemand],body[data-page=originals] .pgsw a[data-pgsw=originals]{background:var(--or);color:#0b0b0b;border-color:transparent}
+@media (max-width:420px){.pgsw a{padding:0 10px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.pgsw a{transition:none}}
 </style>
 
 
