@@ -3330,7 +3330,7 @@ function remList(){let L=[];try{L=JSON.parse(localStorage.getItem("jh_rems")||"[
 const remSave=L=>{try{localStorage.setItem("jh_rems",JSON.stringify(L.slice(-40)))}catch(e){}};
 const remHas=(vid,at)=>remList().some(r=>r.vid===vid&&r.at===at);
 function remToggle(o){const L=remList();const i=L.findIndex(r=>r.vid===o.vid&&r.at===o.at);if(i>=0){L.splice(i,1);remSave(L);toast("Promemoria tolto");return false}
- L.push(o);remSave(L);try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}toast("Promemoria attivo: ti avviso 5 minuti prima, se JH TV è aperta");return true}
+ L.push(o);remSave(L);try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}toast("Promemoria attivo: ti avviso 5 minuti prima solo se JH TV è aperta nel browser. Con il sito chiuso non ricevi avvisi.");return true}
 const remGet=()=>null;
 /* Slider "In evidenza" */
 let HXS=[],hxSig="",hxIdx=0,hxTimer=null,hxPause=0;const hxRM=matchMedia("(prefers-reduced-motion: reduce)");
