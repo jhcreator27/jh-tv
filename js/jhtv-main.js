@@ -762,7 +762,7 @@ document.getElementById("wlike").addEventListener("click",async()=>{const v=WP.v
  if(on)L.splice(L.indexOf(v),1);else L.unshift(v);wpSet("jh_likes",L.slice(0,300));if(WP.likes!=null)WP.likes=Math.max(0,WP.likes+(on?-1:1));wpPaintStats();
  if(!on)try{toast("Ti piace questo video")}catch(e){}
  const r=await wpCount("hit",(on?"u-":"l-")+v);if(r==null&&WP.vid===v){try{toast("Il Mi piace verrà salvato appena torna la connessione")}catch(e){}}});
-document.getElementById("wfav").addEventListener("click",()=>{if(!WP.vid)return;const added=myToggle(WP.vid);wpFavPaint();try{toast(added?"Aggiunto ai preferiti · lo trovi in «La mia lista»":"Tolto dai preferiti")}catch(e){}});
+document.getElementById("wfav").addEventListener("click",()=>{if(WP.vid)myToggle(WP.vid)});
 document.getElementById("wshare").addEventListener("click",async()=>{if(!WP.it)return;const u=wpUrl(WP.vid),t=document.getElementById("wt").textContent,txt="Guarda «"+t+"» su JH TV On Demand";
  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title:t,text:txt,url:u});return}catch(e){if(e&&e.name==="AbortError")return}}
  const s=document.getElementById("wshr");s.hidden=!s.hidden;const E=encodeURIComponent;
@@ -1667,7 +1667,7 @@ document.getElementById("ondemand").addEventListener("click",e=>{const b=e.targe
   else if(a==="odcat"||a==="cat"){odMode="cat";odCat=k;odSetView("cat")}else if(a==="odgen"||a==="gen"){odMode="gen";odCat=k;odSetView("cat")}else if(a==="odprod"){odMode="prod";odCat=k;odSetView("cat")}
   else if(a==="odv")odSetView(k);else if(a==="odspot"){odSpotI=+k;odSpot()}
   else if(a==="sqguide"){palCh=k===CH?"":k;location.hash="#jhtv";return}
-  else if(a==="odmy"){const on=myToggle(v);toast(on?"Aggiunto a «La mia lista»":"Tolto da «La mia lista»");odSpot();if(odV==="exp")odExp()}
+  else if(a==="odmy"){myToggle(v);odSpot();if(odV==="exp")odExp()}
   if(["odcat","cat","odgen","gen","odprod"].includes(a))document.querySelector(".odseg").scrollIntoView({block:"start",behavior:"smooth"});return}
  const d=e.target.closest("#odmyv [data-od]");if(d)odOpen(d.dataset.od)});
 document.getElementById("odRand").addEventListener("click",()=>{const p=odProg();const L=phOD().filter(it=>it.tipo!=="adulti"&&it.dur>=600&&!p[it.vid]);if(!L.length)return;const it=L[Math.floor(Math.random()*L.length)];toast("Ti proponiamo: "+phT(it.title));odOpen(it.vid)});
@@ -1976,7 +1976,7 @@ function oaOthers(){try{if(!LIB||!LIB.length)return;const box=document.getElemen
 document.getElementById("onair").addEventListener("click",e=>{const b=e.target.closest("[data-oa]");if(!b)return;const k=b.dataset.oa;const st=oaState(),p=st.cur;
  if(k==="live"){if(!playing&&typeof start==="function")start();document.getElementById("tvbox").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}
  if(k==="start"){try{const o=odProg();delete o[p[3]];localStorage.setItem("jh_od",JSON.stringify(o))}catch(e){}location.hash="#guarda/"+p[3];return}
- if(k==="fav"){const on=myToggle(p[3]);toast(on?"Aggiunto a «La mia lista»":"Tolto da «La mia lista»");b.setAttribute("aria-pressed",on);b.querySelector("use").setAttribute("href",on?"#i-check":"#i-plus");try{deckSync()}catch(e){}return}
+ if(k==="fav"){const on=myToggle(p[3]);b.setAttribute("aria-pressed",on);b.querySelector("use").setAttribute("href",on?"#i-check":"#i-plus");return}
  if(k==="det"){OA.det=!OA.det;b.setAttribute("aria-expanded",OA.det);document.getElementById("oaD").hidden=!OA.det;return}
  if(k==="share"){oaShare(p);return}
  if(k==="guide"){location.hash="#jhtv";return}
@@ -2061,7 +2061,7 @@ function deckSync(){const a=document.getElementById("dkaudio");if(a){a.querySele
  const f=document.getElementById("dkfav");if(f){const s=slot(),v=s&&s.p&&s.p[3];const on=!!(v&&myList().includes(v));f.setAttribute("aria-pressed",on);f.classList.toggle("act",on)}
  const fs=document.getElementById("dkfs");if(fs){const on=!!(document.fullscreenElement||document.webkitFullscreenElement||tv.classList.contains("isfs"));fs.querySelector("use").setAttribute("href",on?"#i-fsx":"#i-fs");fs.setAttribute("aria-label",on?"Esci dallo schermo intero (F)":"Schermo intero (F)")}}
 function volStep(d){VOL=Math.max(0,Math.min(100,(VOL||100)+d));try{localStorage.setItem("jh_vol",VOL)}catch(e){}if(muted&&d>0)setMute(false);try{if(player&&player.setVolume)player.setVolume(VOL)}catch(e){}const v=tv.querySelector("video");if(v)v.volume=VOL/100;const st=document.getElementById("rcst");if(st)st.textContent="Volume "+VOL;try{toast("Volume "+VOL)}catch(e){}}
-function favToggle(){const s=slot();const v=s&&!s.gap&&s.p&&s.p[3];if(!v||isSpot(s.p)){toast("Questo programma non si può salvare");return}const added=myToggle(v);toast(added?"Aggiunto ai preferiti: lo trovi in «La mia lista»":"Tolto dai preferiti");deckSync()}
+function favToggle(){const s=slot();const v=s&&!s.gap&&s.p&&s.p[3];if(!v||isSpot(s.p)){toast("Questo programma non si può salvare");return}myToggle(v)}
 function rcDo(a){if(a==="chup")zapStep(1);else if(a==="chdown")zapStep(-1);else if(a==="mute"){setMute(!muted);if(pdOpen)pdRender()}else if(a==="volup")volStep(10);else if(a==="voldown")volStep(-10);
  else if(a==="info")pdToggle("info",true);else if(a==="guide")pdToggle("guide",true);else if(a==="fs")fsb.click();else if(a==="cc"){setA11y("cc",!A11Y.cc);if(pdOpen)pdRender()}
  else if(a==="live"){const l=tv.querySelector(".lbadge,[data-live]");if(l&&!l.hidden)l.click();else{toLive();try{if(!playing)start()}catch(e){}}}}
@@ -2109,8 +2109,9 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,sele
 try{if(new URLSearchParams(location.search).get("play")==="1"){history.replaceState(null,"",location.pathname+location.search.replace(/[?&]play=1/,"").replace(/^&/,"?")+location.hash);const go=()=>{try{if(!playing)start()}catch(e){}};setTimeout(go,900)}}catch(e){}
 /* ===== Home v3: saluto, "Quanto tempo hai?", Stasera, La mia lista, Scelti per te ===== */
 const myList=()=>{try{return JSON.parse(localStorage.getItem("jh_mylist")||"[]")}catch(e){return[]}};
-function myToggle(vid){const L=myList();const i=L.indexOf(vid);if(i>=0)L.splice(i,1);else L.unshift(vid);try{localStorage.setItem("jh_mylist",JSON.stringify(L.slice(0,60)))}catch(e){}
- try{toast(i>=0?"Tolto dalla tua lista":"Aggiunto alla tua lista")}catch(e){}rowsSig="";renderRows();hxSync();return i<0}
+/* Unica funzione per «La mia lista» / preferiti di titoli: salva, dà un solo avviso e aggiorna tutti i pulsanti aperti. */
+function myToggle(vid){if(!vid)return false;const L=myList();const i=L.indexOf(vid);if(i>=0)L.splice(i,1);else L.unshift(vid);try{localStorage.setItem("jh_mylist",JSON.stringify(L.slice(0,60)))}catch(e){}
+ try{toast(i>=0?"Tolto da «La mia lista»":"Aggiunto a «La mia lista»")}catch(e){}rowsSig="";renderRows();hxSync();try{wpFavPaint()}catch(e){}try{deckSync()}catch(e){}return i<0}
 function forYou(p){const seen=Object.keys(p);if(!seen.length||!LIB)return null;const cnt={},gen={};
  seen.forEach(v=>{const it=LIB.find(x=>x.vid===v);if(!it)return;const c=odCatOf(it);cnt[c]=(cnt[c]||0)+1;if(it.gen)gen[it.gen]=(gen[it.gen]||0)+1});
  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(!top)return null;const tg=Object.keys(gen).sort((a,b)=>gen[b]-gen[a])[0];
