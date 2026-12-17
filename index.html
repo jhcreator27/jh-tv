@@ -655,6 +655,7 @@ footer b{color:var(--ink)}
 .odm.watch .wrel{grid-column:2;grid-row:2;min-width:0}
 .wpg{color:#f6f1ec;margin-top:6px}
 .wt{font:800 clamp(19px,2.3vw,24px)/1.25 Sora,sans-serif;margin:8px 0 12px;color:#fff;overflow-wrap:anywhere}
+.wres{background:#ff6600;color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12.5px;align-self:center}
 .wrow{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
 .wch{display:flex;align-items:center;gap:12px;min-width:0}
 .wav{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 17px Sora,sans-serif;background:#ff6600;box-shadow:0 0 0 2px rgba(255,102,0,.35)}
@@ -738,7 +739,7 @@ footer b{color:var(--ink)}
  .odm.watch .oeps{padding:0 14px}
  .wri .th{width:min(42vw,200px)}
 }
-@media (max-width:600px){.wact{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.wact::-webkit-scrollbar{display:none}.wbt{flex:none}.wt{font-size:18px}}
+@media (max-width:600px){.wact{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.wact::-webkit-scrollbar{display:none}.wbt{flex:none;min-height:44px}.wt{font-size:18px}#odm #odx{min-height:44px;min-width:44px}.wdesc{padding:12px}}
 @media (min-width:1600px){.odm.watch .odbox{grid-template-columns:minmax(0,1fr) 420px}.wt{font-size:26px}}
 </style>
 <style>
@@ -836,7 +837,7 @@ footer b{color:var(--ink)}
       </div>
     </div>
     <div class="wdesc" id="wdesc">
-      <div class="wmeta"><b id="wviews">… visualizzazioni</b><span id="wdate"></span><span id="wdur"></span></div>
+      <div class="wmeta"><span class="wres" id="wres" hidden></span><b id="wviews">… visualizzazioni</b><span id="wdate"></span><span id="wdur"></span></div>
       <div class="wcats" id="wcats"></div>
       <p id="wsub"></p>
       <p class="wair" id="wair" hidden></p>
@@ -1910,7 +1911,7 @@ async function wpStats(){const v=WP.vid;const [vw,lk,ul]=await Promise.all([wpCo
  WP.views=vw;WP.likes=lk==null?null:Math.max(0,lk-(ul||0));wpPaintStats()}
 function wpPaintStats(){const liked=wpLS("jh_likes",[]).includes(WP.vid);const b=document.getElementById("wlike");b.setAttribute("aria-pressed",liked);b.setAttribute("aria-label",(liked?"Ti piace":"Mi piace")+(WP.likes!=null?" · "+WP.likes:""));
  document.getElementById("wlk").textContent=WP.likes?wpNum(WP.likes):"Mi piace";
- document.getElementById("wviews").textContent=WP.views==null?"Visualizzazioni non disponibili":wpNum(WP.views)+(WP.views===1?" visualizzazione":" visualizzazioni")}
+ const vv=document.getElementById("wviews");vv.hidden=WP.views==null;vv.textContent=WP.views==null?"":wpNum(WP.views)+(WP.views===1?" visualizzazione":" visualizzazioni")}
 function wpFavPaint(){const on=myList().includes(WP.vid);const b=document.getElementById("wfav");b.setAttribute("aria-pressed",on);document.getElementById("wfavi").textContent=on?"★":"☆";document.getElementById("wfavt").textContent=on?"Nei preferiti":"Preferiti"}
 function wpLastAir(vid){for(let k=0;k<7;k++){let L=[];try{L=rpItems(k)}catch(e){}const p=L.find(q=>q[3]===vid&&q[5]>=0);if(p){const d=new Date();d.setDate(d.getDate()-k);return(k===0?"oggi":k===1?"ieri":GGL[d.getDay()].toLowerCase()+" "+d.getDate())+" alle "+p[0]}}return""}
 function wpAir(){const box=document.getElementById("wair");let a=null,last="";try{a=wpNextAir(WP.vid)}catch(e){}try{last=wpLastAir(WP.vid)}catch(e){}
@@ -1926,7 +1927,8 @@ function wpRender(){const it=WP.it;if(!it)return;const cr=wpCreator(it),n=odItem
  document.getElementById("wdur").textContent="⏱ "+odFmt(it.dur);
  const cs=wpCats(it);document.getElementById("wcats").innerHTML=(it.tipo==="originals"?'<button type="button" data-wcat="" aria-pressed="false" data-orig="1">JH Originals</button>':"")+cs.map(c=>`<button type="button" data-wcat="${esc(c)}" aria-pressed="false">${esc((typeof CATIC!=="undefined"&&CATIC[c]?CATIC[c]+" ":"")+c)}</button>`).join("");
  document.getElementById("wsub").textContent=it.sub||"";
- WP.views=WP.likes=undefined;document.getElementById("wviews").textContent="… visualizzazioni";document.getElementById("wlk").textContent="Mi piace";
+ WP.views=WP.likes=undefined;document.getElementById("wviews").textContent="… visualizzazioni";document.getElementById("wviews").hidden=false;document.getElementById("wlk").textContent="Mi piace";
+ const rs=document.getElementById("wres"),pr=odProg()[it.vid];if(pr&&pr.t>10&&pr.d&&pr.t<pr.d-10){rs.hidden=false;rs.textContent="▶ Riprendi da "+Math.floor(pr.t/60)+":"+String(Math.floor(pr.t%60)).padStart(2,"0")+" · "+Math.round(pr.t/pr.d*100)+"% visto"}else rs.hidden=true;
  document.getElementById("wshr").hidden=true;wpFavPaint();wpAir();wpRenderRel();wpComments();wpStats();
  document.title=document.getElementById("wt").textContent+" · JH TV On Demand"}
 const wpUrl=v=>{const u=new URL(location.href);if(/github\.io$/.test(u.hostname)){u.hostname="jhtv.eu";u.pathname="/"}u.search=CH==="jhtv"?"":u.search;u.hash="#guarda/"+v;return u.href};
