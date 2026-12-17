@@ -3638,8 +3638,9 @@ document.getElementById("egoto").addEventListener("click",()=>{const n=new Date(
 document.getElementById("efas").addEventListener("click",e=>{const b=e.target.closest("[data-fas]");if(!b)return;const k=b.dataset.fas;const st={m:360,p:720,s:1080,n1:1410}[k];document.getElementById("escroll").scrollTo({left:st*EPX-20,behavior:"smooth"});
  const h=document.getElementById("eg-"+k);if(h){document.getElementById("sl").classList.add("showpast");h.scrollIntoView({behavior:"smooth",block:"start"})}});
 const toast=m=>{let t=document.querySelector(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2200)};
-document.getElementById("share").addEventListener("click",async()=>{const url=location.href.split("#")[0];const s=slot();
- try{if(navigator.share){await navigator.share({title:"JH TV",text:"Guarda JH TV in diretta: ora in onda "+s.p[1],url});return}}catch(e){if(e&&e.name==="AbortError")return}
+document.getElementById("share").addEventListener("click",async()=>{const base=location.href.split("#")[0].split("?")[0];const url=CH!=="jhtv"?base+"?ch="+CH:base;const s=slot();const on=s&&!s.gap&&s.p[1]!==CHS[CH].name?s.p[1]:"";
+ const text=on?"Ora in onda su "+CHS[CH].name+": «"+on+"»":"Guarda "+CHS[CH].name+" su JH TV";
+ try{if(navigator.share){await navigator.share({title:CHS[CH].name,text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{await navigator.clipboard.writeText(url);toast("Link copiato")}catch(e){toast(url)}});
 document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea")||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
  if(k==="f"){e.preventDefault();fsb.click()}else if(k==="m"){e.preventDefault();muteB.click()}else if(k===" "||k==="k"){e.preventDefault();if(!playing)start();else if(mode==="prog"){try{isPlaying()?player.pauseVideo():player.playVideo()}catch(err){}showUI()}}else if(k==="l"&&mode==="prog"){goLive()}
