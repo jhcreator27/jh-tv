@@ -6192,6 +6192,17 @@ body[data-page=originals] header#top .menu a{color:rgba(255,255,255,.78)!importa
 @media (max-width:760px){.tv:not(.mini) .snd{min-height:40px;padding:0 14px;font-size:13px;top:10px;left:10px}.tv:not(.mini) .snd{animation:none}}
 @media (pointer:coarse){.tv .ib,.tvbar .ib,#top .ib{min-height:44px;min-width:44px;width:auto}}
 @media (max-width:760px){.tv:not(.mini) .wrel,.tv:not(.mini) .hint{font-size:13px}}
+/* Riprogetto design: card e microinterazioni uniformi */
+.odc{transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.odc .th{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 28px -16px rgba(0,0,0,.6);transition:box-shadow .25s}
+.odc:hover{transform:translateY(-3px)}
+.odc:hover .th{box-shadow:0 0 0 1px rgba(255,102,0,.55),0 18px 36px -18px rgba(255,102,0,.5)}
+.odc:focus-visible{outline:3px solid #ff6600;outline-offset:4px}
+.odc b{transition:color .2s}.odc:hover b{color:#ff8a3d}
+button,.cta,.wbt,.hxbtns button{transition:transform .12s ease,background-color .2s,box-shadow .2s}
+button:active,.wbt:active,.hxbtns button:active{transform:scale(.97)}
+.odseg button,.odmodes button,.odchips button{transition:background-color .2s,color .2s,transform .12s}
+@media (prefers-reduced-motion:reduce){.odc,.odc .th,.odc:hover .th,button,.wbt,.hxbtns button{transition:none!important;transform:none!important}.odc:hover{transform:none}}
 </style>
 
 
