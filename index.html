@@ -797,7 +797,7 @@ footer b{color:var(--ink)}
   <div class="odquick" id="odQuick" hidden aria-live="polite"></div>
   <div class="odmodes" id="odmodes" role="tablist" aria-label="Organizza il catalogo per"><span>Sfoglia per</span><button type="button" role="tab" data-odmode="cat" class="on" aria-selected="true">Categoria</button><button type="button" role="tab" data-odmode="gen" aria-selected="false">Genere</button><button type="button" role="tab" data-odmode="prod" aria-selected="false">Casa di produzione</button></div>
   <div class="odchips" id="odchips" role="tablist" aria-label="Categorie"></div>
-  <div class="odfilt"><label class="odsort"><span>Ordina</span><select id="odSort" aria-label="Ordina il catalogo"><option value="">Consigliati</option><option value="new">Più recenti</option><option value="az">Dalla A alla Z</option><option value="short">Più brevi</option><option value="long">Più lunghi</option></select></label><div class="oddurf" id="odDurF" role="group" aria-label="Durata"><button type="button" data-odd="" class="on" aria-pressed="true">Tutte le durate</button><button type="button" data-odd="s" aria-pressed="false">Meno di 30 min</button><button type="button" data-odd="m" aria-pressed="false">30–90 min</button><button type="button" data-odd="l" aria-pressed="false">Oltre 90 min</button></div></div>
+  <div class="odfilt"><label class="odsort"><span>Anno</span><select id="odYear" aria-label="Filtra per anno"><option value="">Tutti</option></select></label><label class="odsort"><span>Ordina</span><select id="odSort" aria-label="Ordina il catalogo"><option value="">Consigliati</option><option value="new">Più recenti</option><option value="az">Dalla A alla Z</option><option value="short">Più brevi</option><option value="long">Più lunghi</option></select></label><div class="oddurf" id="odDurF" role="group" aria-label="Durata"><button type="button" data-odd="" class="on" aria-pressed="true">Tutte le durate</button><button type="button" data-odd="s" aria-pressed="false">Meno di 30 min</button><button type="button" data-odd="m" aria-pressed="false">30–90 min</button><button type="button" data-odd="l" aria-pressed="false">Oltre 90 min</button></div></div>
   <p class="odstat" id="odstat" aria-live="polite"></p>
   <div id="odlist"><div class="odempty glass">Caricamento del catalogo…</div></div></div>
   <div id="odfsv" hidden></div>
@@ -1798,7 +1798,7 @@ function odCard(it,p,lab){const pr=p[it.vid];const pct=pr&&pr.d?Math.min(100,pr.
 let odShow=12,odKeyPrev="",odMode="cat";
 function odAiredRecent(){const out=[],seen=new Set();for(let k=0;k<3&&out.length<14;k++){let L=[];try{L=rpItems(k)}catch(e){}const d=new Date();d.setDate(d.getDate()-k);
   for(const p of L){if(p[5]<0||seen.has(p[3])||isSpot(p))continue;const it=odFind(p[3]);if(!it)continue;seen.add(p[3]);out.push({it,lab:(k===0?"Oggi":k===1?"Ieri":GGL[d.getDay()])+" · "+p[0]})}}return out.slice(0,14)}
-function renderOD(){const box=document.getElementById("odlist");if(!LIB){return}
+function renderOD(){const box=document.getElementById("odlist");if(!LIB){return}try{odYearsFill()}catch(e){}
  const q=document.getElementById("odq").value.trim().toLowerCase(),p=odProg();if(odKeyPrev!==odMode+"|"+odCat+"|"+q){odKeyPrev=odMode+"|"+odCat+"|"+q;odShow=12}const lim=matchMedia("(max-width:760px)").matches?odShow:1e9;
  const all=odItems().filter(it=>!(odCatOf(it)==="natale"&&!isXmasDay(new Date())&&odCat!=="natale"));
  const crOf=it=>wpCreator(it);
@@ -2814,8 +2814,8 @@ document.getElementById("chl").addEventListener("click",e=>{const t=e.target;
 setInterval(()=>{if(curPage==="top"&&!document.hidden)chlRender()},5000);setTimeout(chlRender,800);setTimeout(chlRender,3000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chlRender()});
 /* ===== On Demand v3 (14/12/2026): Esplora a righe, in evidenza, filtri per durata e ordinamento, La mia lista, Sorprendimi ===== */
-let odSortV="",odDurV="",odV=(()=>{try{return localStorage.getItem("jh_odv")||"exp"}catch(e){return"exp"}})(),odSpotI=0,odSpotT=null;
-function odTools(L){if(odDurV)L=L.filter(it=>{const m=(it.dur||0)/60;return odDurV==="s"?m<30:odDurV==="m"?m>=30&&m<=90:m>90});
+let odSortV="",odYearV="",odDurV="",odV=(()=>{try{return localStorage.getItem("jh_odv")||"exp"}catch(e){return"exp"}})(),odSpotI=0,odSpotT=null;
+function odTools(L){if(odYearV)L=L.filter(it=>String(it.yr)===odYearV);if(odDurV)L=L.filter(it=>{const m=(it.dur||0)/60;return odDurV==="s"?m<30:odDurV==="m"?m>=30&&m<=90:m>90});
  if(odSortV==="new")L=L.slice().sort((a,b)=>pubDn(b)-pubDn(a));else if(odSortV==="az")L=L.slice().sort((a,b)=>phT(a.title).localeCompare(phT(b.title),"it"));else if(odSortV==="short")L=L.slice().sort((a,b)=>(a.dur||0)-(b.dur||0));else if(odSortV==="long")L=L.slice().sort((a,b)=>(b.dur||0)-(a.dur||0));
  return L}
 function odSetView(v,noSave){if(!["exp","cat","fs","rep","my"].includes(v))v="exp";odV=v;if(!noSave)try{localStorage.setItem("jh_odv",v)}catch(e){}
@@ -2864,6 +2864,9 @@ document.getElementById("odRand").addEventListener("click",()=>{const p=odProg()
 const odqEl=document.getElementById("odq");odqEl.addEventListener("input",()=>{document.getElementById("odqx").hidden=!odqEl.value;if(odqEl.value&&odV!=="cat")odSetView("cat",1)});
 document.getElementById("odqx").addEventListener("click",()=>{odqEl.value="";document.getElementById("odqx").hidden=true;renderOD();odqEl.focus()});
 document.getElementById("odSort").addEventListener("change",e=>{odSortV=e.target.value;renderOD()});
+document.getElementById("odYear").addEventListener("change",e=>{odYearV=e.target.value;renderOD()});
+function odYearsFill(){const sel=document.getElementById("odYear");if(!sel||!LIB)return;const ys=[...new Set(LIB.map(x=>String(x.yr||"").trim()).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
+ const sig=ys.join(",");if(sel.dataset.sig===sig)return;sel.dataset.sig=sig;const keep=odYearV;sel.innerHTML='<option value="">Tutti</option>'+ys.map(y=>`<option value="${y}">${y}</option>`).join("");sel.value=ys.includes(keep)?keep:""}
 document.getElementById("odDurF").addEventListener("click",e=>{const b=e.target.closest("[data-odd]");if(!b)return;odDurV=b.dataset.odd;document.querySelectorAll("#odDurF button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});renderOD()});
 setInterval(()=>{if(curPage==="ondemand"&&LIB){if(!document.getElementById("odCount").dataset.ok){document.getElementById("odCount").dataset.ok=1;odRefresh3()}}},1000);
 setInterval(()=>{if(curPage==="ondemand"&&LIB&&odV==="exp"&&!document.hidden)odExp()},60000);
