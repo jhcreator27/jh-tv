@@ -17,12 +17,14 @@ def check(name, cond, detail=""):
     print(("OK   " if cond else "FAIL ") + name + (("  " + str(detail)) if detail and not cond else ""))
     if not cond: failures.append(name)
 
-def make_ctx(b, w=1280, h=900):
+SHUFFLED = os.path.join(ROOT, "tests", "fixtures", "libreria_colonne_spostate.csv")
+
+def make_ctx(b, w=1280, h=900, csv_text=None):
     ctx = b.new_context(viewport={"width": w, "height": h}, accept_downloads=True)
     def route(r):
         u = r.request.url
         if "gviz" in u and "Libreria" in u:
-            return r.fulfill(status=200, body=CSV, headers={"content-type": "text/csv"})
+            return r.fulfill(status=200, body=csv_text or CSV, headers={"content-type": "text/csv"})
         if any(k in u for k in BLOCK):
             return r.fulfill(status=404, body="")
         if u.startswith("http://localhost"):
@@ -66,6 +68,17 @@ def main():
                 pg.close()
 
                 if w == 1280:
+                    # colonne della Libreria spostate: i titoli devono restare giusti
+                    ctx2 = make_ctx(b, w, 900, open(SHUFFLED, encoding="utf-8").read())
+                    pg, errs = open_page(ctx2, base, "ondemand")
+                    pg.click('[data-odv="cat"]')
+                    pg.wait_for_timeout(500)
+                    titles = pg.evaluate("[...document.querySelectorAll('#odlist .odc b')].map(x=>x.textContent)")
+                    check("Libreria con colonne spostate: titoli letti per intestazione",
+                          titles[:3] == ["Video di prova 1", "Video di prova 2", "Video di prova 3"], titles)
+                    pg.close()
+                    ctx2.close()
+
                     # cambio canale e ultimo canale
                     pg, errs = open_page(ctx, base, "top")
                     pg.evaluate("chSwitch('azione')")
