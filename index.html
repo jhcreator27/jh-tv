@@ -450,6 +450,7 @@ html.still .tv.yt .tsl i,html.still .tv.yt .ptxt{animation:none}
   </div>
   <section class="chl" id="chl" aria-label="Canali TV">
     <nav class="chcats" id="chCats" role="tablist" aria-label="Categorie dei canali"></nav>
+    <button type="button" class="lastch" id="lastch" hidden></button>
     <ul class="chrows" id="chRows" role="list"><li class="chempty">Caricamento dei canali…</li><li class="skl-row" aria-hidden="true"><span class="sks"></span><span class="sks"></span></li></ul>
   </section>
   <aside class="onair oa2" id="onair" aria-labelledby="oaT">
@@ -2767,8 +2768,12 @@ let chCat="tutti",chOpen="",chSig="";
 const favCh=()=>{try{return JSON.parse(localStorage.getItem("jh_favch")||"[]")}catch(e){return[]}};
 function favChToggle(c){const L=favCh();const i=L.indexOf(c);if(i>=0)L.splice(i,1);else L.push(c);try{localStorage.setItem("jh_favch",JSON.stringify(L))}catch(e){}return i<0}
 /* cambia canale nella stessa pagina: il player passa subito al programma in onda sul nuovo canale, dal punto giusto del palinsesto */
+function lastchGet(){try{const v=localStorage.getItem("jh_lastch");return v&&CHS[v]&&v!==CH?v:""}catch(e){return""}}
+function lastchPaint(){const b=document.getElementById("lastch");if(!b)return;const l=lastchGet();b.hidden=!l;if(l){b.textContent="↩ Torna a "+CHS[l].name;b.dataset.ch=l}}
+document.getElementById("lastch").addEventListener("click",e=>{const c=e.currentTarget.dataset.ch;if(c)chSwitch(c,true)});
 function chSwitch(c,play){if(!CHS[c])return;if(c===CH){if(play&&!playing)start();return}
- CH=c;CH2=CH==="jhtv"?"azione":"jhtv";CHNEXT=CHORD[(CHORD.indexOf(CH)+1)%CHORD.length];CH3=CHORD.find(x=>x!==CH&&x!==CH2)||"";CH4=CHORD.find(x=>x!==CH&&x!==CH2&&x!==CH3)||"";
+ try{localStorage.setItem("jh_lastch",CH)}catch(e){}
+ CH=c;lastchPaint();CH2=CH==="jhtv"?"azione":"jhtv";CHNEXT=CHORD[(CHORD.indexOf(CH)+1)%CHORD.length];CH3=CHORD.find(x=>x!==CH&&x!==CH2)||"";CH4=CHORD.find(x=>x!==CH&&x!==CH2&&x!==CH3)||"";
  const H=document.documentElement;CHORD.forEach(x=>H.classList.remove("ch-"+x));H.classList.add("ch-"+CH);
  document.querySelectorAll(".chsw a,.dch a").forEach(a=>{const on=a.dataset.ch===CH;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  const BL={jhtv:'JH TV <span>· la televisione di JH STUDIOS</span>',news:'JH NEWS <span>· l\'informazione di JH STUDIOS</span>',azione:'JH Azione <span>· il canale d\'azione di JH TV</span>',avventura:'JH Avventura <span>· il canale dell\'avventura di JH TV</span>'};
@@ -2782,6 +2787,7 @@ function chSwitch(c,play){if(!CHS[c])return;if(c===CH){if(play&&!playing)start()
  try{updNow()}catch(e){}chSig="";chlRender()}
 function chlRows(){const fav=favCh(),n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
  return CHORD.map(c=>{const r=oaChNow(c);const q=r&&r.q;return{c,q,soon:r&&r.soon,pct:r?r.pct:0,end:r?r.end:0,rem:r?Math.max(0,Math.round(r.end-m)):0,fav:fav.includes(c),live:!!(q&&q[7])}})}
+lastchPaint();
 function chlRender(){const box=document.getElementById("chRows");if(!box||!LIB)return;const R=chlRows(),fav=favCh();
  /* categorie generate dai canali disponibili */
  const cats=[["tutti","Tutti i canali"]];if(fav.length)cats.push(["preferiti","Preferiti"]);if(R.some(x=>x.live))cats.push(["diretta","In diretta ora"]);[...new Set(CHORD.map(c=>CHCAT[c]))].forEach(k=>cats.push([k,k]));
@@ -6230,6 +6236,9 @@ body[data-page=top] .pgsw a[data-pgsw=top],body[data-page=ondemand] .pgsw a[data
 @keyframes skshine{from{background-position:200% 0}to{background-position:-200% 0}}
 @media (max-width:600px){.skgrid{grid-template-columns:1fr 1fr;gap:10px}}
 @media (prefers-reduced-motion:reduce){.sks,.skl{animation:none}}
+/* Riprogetto Diretta: ultimo canale */
+.lastch{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;margin:0 0 10px;border-radius:999px;border:1px solid var(--or);background:rgba(255,102,0,.12);color:var(--ink);font:700 14px Inter,sans-serif;cursor:pointer}
+.lastch:focus-visible{outline:3px solid #ff6600;outline-offset:2px}
 </style>
 
 
