@@ -6181,6 +6181,13 @@ body[data-page=originals] header#top .menu a{color:rgba(255,255,255,.78)!importa
 .og2 .ogtabs button{color:#fff!important}.og2 .ogtabs button[aria-selected=true]{color:#0b0b0b!important;background:#fff!important}
 .og2 .ogall{color:#ff8a33!important;background:none!important}
 @media(max-width:760px){.ogstats{grid-template-columns:repeat(2,1fr)}.oghero{min-height:420px;border-radius:22px}.ogacts{width:100%}.ogacts .ogb{flex:1;justify-content:center}.ogpromo{flex-direction:column;align-items:stretch}.ogpromo .th{width:100%}}
+/* Riprogetto piattaforma: tocco più comodo e ritorno in cima */
+@media (pointer:coarse){.odchips button,.odseg button,.odmodes button,#odm .odb,.tabbar button{min-height:44px}}
+.jtop{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(88px,calc(env(safe-area-inset-bottom) + 76px));z-index:90;width:46px;height:46px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:800 20px/1 Sora,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
+.jtop.on{opacity:1;transform:none;pointer-events:auto}
+.jtop:focus-visible{outline:3px solid #ff6600;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.jtop{transition:none}}
+@media (min-width:761px){.jtop{bottom:24px}}
 </style>
 
 
@@ -6189,5 +6196,9 @@ body[data-page=originals] header#top .menu a{color:rgba(255,255,255,.78)!importa
 
 
 
+<button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
+<script>(()=>{const b=document.getElementById("jtop");const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;let t=0;
+const up=()=>{t=0;b.classList.toggle("on",scrollY>700)};addEventListener("scroll",()=>{if(!t)t=requestAnimationFrame(()=>{t=0;up()})},{passive:true});up();
+b.addEventListener("click",()=>scrollTo({top:0,behavior:rm?"auto":"smooth"}))})();</script>
 </body>
 </html>
