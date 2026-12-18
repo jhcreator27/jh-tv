@@ -7,3 +7,4 @@ python3 tools/sw-version.py
 python3 tests/smoke.py
 node tests/palinsesto.test.js
 python3 tests/apex-campagna.py
+python3 tests/canale-animazione.py
