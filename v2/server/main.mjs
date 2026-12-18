@@ -1,0 +1,47 @@
+import {createServer} from 'node:http';
+import {randomBytes,createHash,scrypt as scryptCallback,timingSafeEqual} from 'node:crypto';
+import {promisify} from 'node:util';
+import {createReadStream,statSync} from 'node:fs';
+import {resolve,dirname,extname} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {openDB,listCatalog} from './db.mjs';
+const scrypt=promisify(scryptCallback), root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
+const sha=s=>createHash('sha256').update(s).digest('hex');
+const cookieName='jhtv_v2_session', ONE_WEEK=7*24*3600*1000;
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.webmanifest':'application/manifest+json','.txt':'text/plain; charset=utf-8','.xml':'application/xml'};
+const httpError=(status,message)=>Object.assign(new Error(message),{status});
+function json(res,status,body){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(body))}
+async function readJSON(req){if(!req.headers['content-type']?.startsWith('application/json'))throw httpError(415,'Formato richiesto: JSON.');let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>4096)throw httpError(413,'Richiesta troppo grande.');chunks.push(chunk)}try{const data=JSON.parse(Buffer.concat(chunks).toString());if(!data||typeof data!=='object'||Array.isArray(data))throw Error();return data}catch{throw httpError(400,'JSON non valido.')}}
+const getToken=req=>{const kv=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(cookieName+'='));return kv?.slice(cookieName.length+1)||''};
+const validate=t=>{const email=String(t.email||'').trim().toLowerCase(),password=String(t.password||'');if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length>128||!password)throw httpError(400,'Email o password non valida.');return {email,password}};
+async function hashPassword(password){const salt=randomBytes(16).toString('hex');const key=await scrypt(password,salt,64);return salt+':'+key.toString('hex')}
+async function verifyPassword(password,hash){const [salt,digest]=hash.split(':');const key=await scrypt(password,salt,64);const expected=Buffer.from(digest,'hex');return key.length===expected.length&&timingSafeEqual(key,expected)}
+function staticPath(path){if(path==='/')return 'index.html';if(path==='/v2/'||path==='/v2/index.html')return 'v2/index.html';if(/^\/v2\/assets\/(?:app\.css|app\.mjs|catalog\.mjs)$/.test(path))return path.slice(1);if(/^\/(?:css|js)\/[\w-]+\.(?:css|js)$/.test(path))return path.slice(1);if(/^\/[\w-]+\.(?:png|jpg|mp4|js|html|webmanifest|txt|xml)$/.test(path))return path.slice(1);return null}
+function serveFile(req,res,path){const rel=staticPath(path);if(!rel)return false;const file=resolve(root,rel);let stat;try{stat=statSync(file);if(!stat.isFile())return false}catch{return false}const type=mime[extname(file)]||'application/octet-stream';const h={'Content-Type':type,'X-Content-Type-Options':'nosniff','Content-Length':stat.size};if(rel.startsWith('v2/'))h['Cache-Control']='no-store';const range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);if(range&&extname(file)==='.mp4'){let start=Number(range[1]),end=range[2]?Math.min(Number(range[2]),stat.size-1):stat.size-1;if(start>end||start>=stat.size){res.writeHead(416,{'Content-Range':'bytes */'+stat.size});res.end();return true}res.writeHead(206,{...h,'Accept-Ranges':'bytes','Content-Range':'bytes '+start+'-'+end+'/'+stat.size,'Content-Length':end-start+1});if(req.method==='HEAD')res.end();else createReadStream(file,{start,end}).pipe(res);return true}res.writeHead(200,h);if(req.method==='HEAD')res.end();else createReadStream(file).pipe(res);return true}
+export function createApp({db,origin='http://localhost:3000',secure=origin.startsWith('https:'),registration=true}){
+ const rates=new Map();const allow=ip=>{const now=Date.now();for(const [k,v] of rates)if(v.until<now)rates.delete(k);const r=rates.get(ip)||{count:0,until:now+15*60*1000};r.count++;rates.set(ip,r);if(r.count>12)throw httpError(429,'Troppi tentativi. Riprova tra 15 minuti.')};
+ const current=req=>{const token=getToken(req);if(!/^[a-f0-9]{64}$/.test(token))return null;return db.prepare('SELECT users.id,users.email FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires_at>?').get(sha(token),Date.now())||null};
+ const requireUser=req=>{const u=current(req);if(!u)throw httpError(401,'Accedi per continuare.');return u};
+ const favorites=u=>db.prepare('SELECT video_id FROM favorites JOIN videos ON videos.id=favorites.video_id WHERE user_id=? AND active=1 ORDER BY favorites.created_at DESC').all(u.id).map(x=>x.video_id);
+ const cookie=(res,value,age)=>res.setHeader('Set-Cookie',cookieName+'='+value+'; Path=/v2/; Max-Age='+age+'; HttpOnly; SameSite=Strict'+(secure?'; Secure':''));
+ const loginSession=(req,res,u)=>{const prior=getToken(req);if(prior)db.prepare('DELETE FROM sessions WHERE token_hash=?').run(sha(prior));db.prepare('DELETE FROM sessions WHERE expires_at<=?').run(Date.now());const token=randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(token),u.id,Date.now()+ONE_WEEK);cookie(res,token,ONE_WEEK/1000);return {id:u.id,email:u.email}};
+ return createServer(async(req,res)=>{try{
+ const path=new URL(req.url,'http://localhost').pathname,method=req.method;
+ if(path==='/v2'){res.writeHead(302,{Location:'/v2/'});res.end();return}
+ if(!path.startsWith('/v2/api/')){if(['GET','HEAD'].includes(method)&&serveFile(req,res,path))return;json(res,404,{error:'Pagina non trovata.'});return}
+ const route=path.slice('/v2/api/'.length);
+ if(!['GET','HEAD'].includes(method)&&req.headers.origin!==origin)throw httpError(403,'Origine della richiesta non consentita.');
+ if(method==='GET'&&route==='health')return json(res,200,{ok:true,storage:'sqlite',registration});
+ if(method==='GET'&&route==='catalog')return json(res,200,{items:listCatalog(db)});
+ if(method==='GET'&&route==='channels')return json(res,200,{items:db.prepare('SELECT * FROM channels ORDER BY number').all()});
+ if(method==='GET'&&route==='schedule'){const now=new Date().toISOString(),later=new Date(Date.now()+24*3600*1000).toISOString();return json(res,200,{items:db.prepare('SELECT schedules.starts_at,schedules.ends_at,channels.name AS channel_name,videos.title,videos.id AS video_id FROM schedules JOIN channels ON channels.id=schedules.channel_id JOIN videos ON videos.id=schedules.video_id WHERE videos.active=1 AND ends_at>? AND starts_at<? ORDER BY starts_at LIMIT 300').all(now,later)})}
+ if(method==='GET'&&route==='me')return json(res,200,{user:current(req)});
+ if(method==='POST'&&(route==='register'||route==='login')){allow(req.socket.remoteAddress||'unknown');const {email,password}=validate(await readJSON(req));if(route==='register'){if(!registration)throw httpError(403,'Registrazione disabilitata.');if(password.length<12)throw httpError(400,'Usa almeno 12 caratteri per la password.');const digest=await hashPassword(password);let id;try{id=db.prepare('INSERT INTO users(email,password_hash) VALUES(?,?)').run(email,digest).lastInsertRowid}catch(e){if(e.code==='ERR_SQLITE_ERROR'&&/UNIQUE/.test(e.message))throw httpError(409,'Impossibile creare questo account.');throw e}return json(res,201,{user:loginSession(req,res,{id:Number(id),email})})}
+ const u=db.prepare('SELECT * FROM users WHERE email=?').get(email);const valid=await verifyPassword(password,u?.password_hash||'00000000000000000000000000000000:'+('00'.repeat(64)));if(!u||!valid)throw httpError(401,'Credenziali non valide.');return json(res,200,{user:loginSession(req,res,u)})}
+ if(method==='POST'&&route==='logout'){const t=getToken(req);if(t)db.prepare('DELETE FROM sessions WHERE token_hash=?').run(sha(t));cookie(res,'',0);return json(res,200,{ok:true})}
+ if(method==='GET'&&route==='favorites')return json(res,200,{ids:favorites(requireUser(req))});
+ const match=route.match(/^favorites\/([\w-]{11})$/);if(match&&['PUT','DELETE'].includes(method)){const u=requireUser(req),id=match[1];if(method==='PUT'){if(!db.prepare('SELECT id FROM videos WHERE id=? AND active=1').get(id))throw httpError(404,'Contenuto non disponibile.');db.prepare('INSERT OR IGNORE INTO favorites(user_id,video_id) VALUES(?,?)').run(u.id,id)}else db.prepare('DELETE FROM favorites WHERE user_id=? AND video_id=?').run(u.id,id);return json(res,200,{ids:favorites(u)})}
+ json(res,404,{error:'API non trovata.'});
+ }catch(e){if(!res.headersSent)json(res,e.status||500,{error:e.status?e.message:'Errore interno del server.'});else res.end();if(!e.status)console.error('JHTV API:',e.message)}})
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){const port=Number(process.env.PORT||3000),origin=process.env.JHTV_ORIGIN||'http://localhost:'+port,db=openDB(process.env.JHTV_DB||resolve(root,'v2/data/jhtv.sqlite'));if(process.env.NODE_ENV==='production'&&!origin.startsWith('https://'))throw Error('JHTV_ORIGIN HTTPS obbligatorio in produzione');createApp({db,origin,registration:process.env.NODE_ENV!=='production'||process.env.JHTV_REGISTRATION==='true'}).listen(port,process.env.HOST||'127.0.0.1',()=>console.log('JHTV 2.0: '+origin+'/v2/'))}

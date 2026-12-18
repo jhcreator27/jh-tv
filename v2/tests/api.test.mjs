@@ -1,0 +1,27 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {openDB,importCatalog} from '../server/db.mjs';
+import {createApp} from '../server/main.mjs';
+import {catalogFromCSV} from '../assets/catalog.mjs';
+const csv='Titolo,Sottotitolo e canale,link,Durata,Tipo,Attivo,Categorie,Diritti,Creator\n"Film, primo",JH,ABCDEFGHIJK,01:00:00,Originals,SI,Azione,Propri,JH Studios\nBloccato,JH,ZYXWVUTSRQP,01:01:00,Normale,SI,Azione,Non autorizzato,JH\nSolo TV,JH,11111111111,01:01:00,Normale,SI,Azione,Licenza solo TV,JH';
+test('catalogo CSV e diritti',()=>{const v=catalogFromCSV(csv);assert.equal(v.length,1);assert.equal(v[0].title,'Film, primo');assert.equal(v[0].duration,3600);assert.equal(v[0].original,true);assert.throws(()=>catalogFromCSV('Titolo,link\nX,ABCDEFGHIJK'))});
+test('API, account, sessioni e preferiti persistenti',async t=>{
+ const db=openDB();importCatalog(db,catalogFromCSV(csv));const origin='http://localhost:3000';const server=createApp({db,origin});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.close();db.close()});const url='http://127.0.0.1:'+server.address().port+'/v2/api/';let cookie='';
+ const req=(route,method='GET',body,custom={})=>fetch(url+route,{method,headers:{origin,'content-type':'application/json',cookie,...custom},...(body?{body:JSON.stringify(body)}:{})});
+ let r=await req('health');assert.equal((await r.json()).ok,true);r=await req('catalog');assert.equal((await r.json()).items.length,1);
+ r=await req('channels');assert.equal((await r.json()).items.length,4);r=await req('schedule');assert.deepEqual((await r.json()).items,[]);
+ r=await req('favorites');assert.equal(r.status,401);
+ r=await req('register','POST',{email:'test@example.com',password:'ExamplePass1234'},{origin:'https://other.invalid'});assert.equal(r.status,403);
+ r=await req('register','POST',{email:'test@example.com',password:'short'});assert.equal(r.status,400);
+ r=await req('register','POST',{email:'test@example.com',password:'ExamplePass1234'});assert.equal(r.status,201);cookie=r.headers.get('set-cookie').split(';')[0];assert.match(r.headers.get('set-cookie'),/HttpOnly/);
+ assert.notEqual(db.prepare('SELECT password_hash FROM users').get().password_hash,'ExamplePass1234');
+ r=await req('me');assert.equal((await r.json()).user.email,'test@example.com');
+ r=await req('favorites/ABCDEFGHIJK','PUT');assert.deepEqual((await r.json()).ids,['ABCDEFGHIJK']);
+ r=await req('favorites/ZYXWVUTSRQP','PUT');assert.equal(r.status,404);
+ r=await req('logout','POST');assert.equal(r.status,200);r=await req('favorites');assert.equal(r.status,401);
+ r=await req('login','POST',{email:'test@example.com',password:'wrong'});assert.equal(r.status,401);
+ r=await req('login','POST',{email:'test@example.com',password:'ExamplePass1234'});assert.equal(r.status,200);cookie=r.headers.get('set-cookie').split(';')[0];r=await req('favorites');assert.deepEqual((await r.json()).ids,['ABCDEFGHIJK']);
+ r=await req('favorites/ABCDEFGHIJK','DELETE');assert.deepEqual((await r.json()).ids,[]);
+ const blocked=await fetch(url.replace('/api/','/server/')+'main.mjs');assert.equal(blocked.status,404);
+ const staticPage=await fetch(url.replace('api/',''));assert.equal(staticPage.status,200);
+});

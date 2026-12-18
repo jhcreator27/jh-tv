@@ -1,5 +1,5 @@
 // JH TV – service worker
-const V = "jhtv-678e9703e8";
+const V = "jhtv-v2-cache-20261218";
 const SHELL = ["./", "./index.html", "./logo.png", "./icon.png", "./icon512.png", "./icon-maskable-512.png", "./manifest.webmanifest", "./css/jhtv.css", "./js/jhtv-main.js", "./js/jhtv-extras.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
@@ -10,6 +10,9 @@ self.addEventListener("fetch", e => {
   const u = new URL(r.url);
   // video, range, YouTube, fogli Google: sempre dalla rete
   if (r.headers.has("range") || /\.mp4$/i.test(u.pathname)) return;
+  // L’anteprima e le API v2 hanno un proprio ciclo di vita, mai in cache nella PWA legacy.
+  const scope = new URL(self.registration.scope).pathname;
+  if (u.origin === location.origin && (u.pathname === scope + "v2" || u.pathname.startsWith(scope + "v2/"))) return;
   if (u.origin !== location.origin) {
     if (/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) e.respondWith(cacheFirst(r));
     return;
@@ -19,8 +22,8 @@ self.addEventListener("fetch", e => {
 });
 async function networkFirst(r) {
   const c = await caches.open(V);
-  try { const res = await fetch(r); if (res.ok) c.put("./index.html", res.clone()); return res; }
-  catch (err) { return (await c.match("./index.html")) || (await c.match("./")) || new Response("JH TV è offline", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }); }
+  try { const res = await fetch(r); if (res.ok) await c.put(r, res.clone()); return res; }
+  catch (err) { const u = new URL(r.url); const scope = new URL(self.registration.scope).pathname; const home = u.pathname === scope || u.pathname === scope + "index.html"; return (await c.match(r)) || (home && ((await c.match("./index.html")) || (await c.match("./")))) || new Response("JH TV è offline", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }); }
 }
 async function staleWhileRevalidate(r) {
   const c = await caches.open(V); const hit = await c.match(r);
@@ -31,3 +34,4 @@ async function cacheFirst(r) {
   const c = await caches.open(V); const hit = await c.match(r); if (hit) return hit;
   try { const res = await fetch(r); if (res.ok || res.type === "opaque") c.put(r, res.clone()); return res; } catch (err) { return hit || Response.error(); }
 }
+

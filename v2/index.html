@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101014">
+  <title>JHTV 2.0</title><link rel="icon" href="../icon.png"><link rel="stylesheet" href="assets/app.css">
+  <script type="module" src="assets/app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Salta al contenuto</a>
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="JHTV Home"><img src="../logo.png" alt="JHTV"><span class="brand-text">JH<span>TV</span></span></a>
+  <nav aria-label="Navigazione principale" id="nav">
+    <a href="#home" data-page="home">Home</a><a href="#live" data-page="live">Diretta TV</a><a href="#catalog" data-page="catalog">On Demand</a><a href="#originals" data-page="originals">Originals</a><a href="../?ch=news#top">News</a>
+  </nav>
+  <div class="top-actions"><button id="search-toggle" aria-label="Cerca" class="icon-btn">⌕</button><a href="#list" aria-label="La mia lista" class="icon-btn">☆</a><button id="account-toggle" class="account-btn" aria-label="Area personale">JH</button></div>
+</header>
+<main id="main" tabindex="-1">
+  <section id="search-box" class="search-panel" hidden><label for="search">Cerca film, programmi e autori</label><input id="search" type="search" placeholder="Cosa vuoi guardare?" autocomplete="off"></section>
+  <div id="view"></div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</main>
+<footer><span>JHTV · La televisione di JH STUDIOS</span><a href="../#legale">Note legali e diritti</a><a href="../#home">Versione attuale</a></footer>
+<dialog id="account"><form method="dialog" class="close-form"><button aria-label="Chiudi" class="icon-btn">×</button></form><div id="account-content"></div></dialog>
+</body></html>
