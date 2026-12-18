@@ -268,9 +268,10 @@ th{position:sticky;top:0;background:var(--card)}
  <p class="rd-note">Le bozze restano in questo browser. Non vengono inviate al foglio Google e non cambiano il palinsesto.</p>
  <form id="rd-form">
   <div class="rd-fields">
-   <label>Nome del video<input id="rd-name" name="name" maxlength="180" required autofocus placeholder="Es. Il corto della sera"></label>
-   <label>Canale<select id="rd-channel" name="channel" required><option value="">Scegli un canale</option><option>JH TV</option><option>JH Azione</option><option>JH NEWS</option><option>JH Avventura</option></select></label>
-   <label>Durata<input id="rd-duration" name="duration" maxlength="12" required placeholder="Es. 25 oppure 25:30" aria-describedby="rd-duration-help"><small id="rd-duration-help">Minuti, mm:ss oppure hh:mm:ss.</small></label>
+   <label>Titolo<input id="rd-name" name="name" maxlength="180" required autofocus placeholder="Es. Il corto della sera"></label>
+   <label>Nome del canale<select id="rd-channel" name="channel" required><option value="">Scegli un canale</option><option>JH TV</option><option>JH Azione</option><option>JH NEWS</option><option>JH Avventura</option></select></label>
+   <label>Durata totale<input id="rd-duration" name="duration" maxlength="12" required placeholder="Es. 25 oppure 25:30" aria-describedby="rd-duration-help"><small id="rd-duration-help">Minuti, mm:ss oppure hh:mm:ss.</small></label>
+   <label>Ora di inizio<input id="rd-start" name="start" type="time" required step="60"></label>
   </div>
   <div class="rd-actions"><button type="submit" class="qb pri" id="rd-save">Salva bozza</button><button type="button" class="qb" id="rd-cancel" hidden>Annulla modifica</button></div>
  </form>
@@ -498,12 +499,13 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
 <script>
 (()=>{
  const by=id=>document.getElementById(id);
- const dialog=by("reg-drafts"), form=by("rd-form"), name=by("rd-name"), channel=by("rd-channel"), duration=by("rd-duration"), list=by("rd-rows");
+ const dialog=by("reg-drafts"), form=by("rd-form"), name=by("rd-name"), channel=by("rd-channel"), duration=by("rd-duration"), start=by("rd-start"), list=by("rd-rows");
  const key="jhtv-regia-bozze-v1", channels=new Set(Array.from(channel.options,x=>x.value).filter(Boolean));
  let editId=null;
  const announce=message=>{by("rd-status").textContent=message};
  const safe=fn=>{try{return fn()}catch(e){announce("Il browser non permette di leggere o salvare le bozze. Non è stato modificato nessun dato su Google.");return null}};
  const read=()=>{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&channels.has(x.channel)&&Number.isInteger(x.seconds)&&x.seconds>0&&x.seconds<86400):[]};
+ const isStart=t=>typeof t==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t);
  const fmt=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,"0")).join(":");
  function parse(s){
   const v=s.trim();
@@ -523,10 +525,10 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
   list.replaceChildren();by("rd-empty").hidden=data.length!==0;
   for(const row of data){
    const li=document.createElement("li"),text=document.createElement("div"),title=document.createElement("b"),small=document.createElement("small"),actions=document.createElement("div");
-   title.textContent=row.name;small.textContent=row.channel+" · "+fmt(row.seconds);text.append(title,small);
+   title.textContent=row.name;small.textContent=row.channel+" · Durata "+fmt(row.seconds)+" · "+(isStart(row.start)?"Inizio "+row.start:"Ora di inizio non impostata");text.append(title,small);
    actions.className="rd-row-actions";
    actions.append(button("Modifica",()=>{
-    editId=row.id;name.value=row.name;channel.value=row.channel;duration.value=fmt(row.seconds);by("rd-save").textContent="Aggiorna bozza";by("rd-cancel").hidden=false;announce("");name.focus()
+    editId=row.id;name.value=row.name;channel.value=row.channel;duration.value=fmt(row.seconds);start.value=isStart(row.start)?row.start:"";by("rd-save").textContent="Aggiorna bozza";by("rd-cancel").hidden=false;announce("");name.focus()
    },row),button("Elimina",()=>{
     if(!window.confirm("Eliminare questa bozza salvata solo su questo browser?"))return;
     if(safe(()=>{localStorage.setItem(key,JSON.stringify(read().filter(x=>x.id!==row.id)));return true})){
@@ -544,10 +546,11 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
   e.preventDefault();const title=name.value.trim(),seconds=parse(duration.value);
   if(!title){name.setCustomValidity("Inserisci il nome del video.");name.reportValidity();return;}
   if(!seconds||seconds>=86400){duration.setCustomValidity("Inserisci una durata tra 1 secondo e meno di 24 ore.");duration.reportValidity();return;}
+  if(!isStart(start.value)){start.reportValidity();return;}
   const saved=safe(()=>{
    const data=read(), index=editId?data.findIndex(x=>x.id===editId):-1;
    if(editId&&index<0){announce("Questa bozza non è più disponibile. Riapri il modulo per ricaricare l’elenco.");return false;}
-   const item={id:editId||(crypto.randomUUID?.()??Date.now()+"-"+Math.random()),name:title,channel:channel.value,seconds};
+   const item={id:editId||(crypto.randomUUID?.()??Date.now()+"-"+Math.random()),name:title,channel:channel.value,seconds,start:start.value};
    if(index>=0)data[index]=item;else data.unshift(item);
    localStorage.setItem(key,JSON.stringify(data));return true;
   });
