@@ -155,6 +155,9 @@ th{position:sticky;top:0;background:var(--card)}
 #reg-drafts{width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #684b34;border-radius:16px;background:#1f1b18;color:#f8f2ea;padding:20px;box-shadow:0 20px 70px #000b}
 #reg-drafts::backdrop{background:#000b}.rd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rd-head p{margin:0;color:#ffad6d;font-size:12px;font-weight:800;letter-spacing:.1em}.rd-head h2{margin:2px 0 0}.rd-note{margin:8px 0 14px;color:#dac8b7;font-size:13px}.rd-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.rd-fields label{min-width:0;display:grid;gap:4px;font-weight:650;font-size:13px}.rd-fields label:first-child{grid-column:1/-1}.rd-fields input,.rd-fields select{width:100%;min-height:44px;border:1px solid #6c5542;border-radius:7px;background:#29231d;color:#fff;padding:8px 10px;font-size:16px}.rd-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.rd-status{min-height:18px;margin:9px 0;color:#ffd2af;font-size:13px}.rd-list{border-top:1px solid #654633;margin-top:10px;padding-top:12px}.rd-list h3{margin:0 0 5px}.rd-list ul{list-style:none;padding:0;margin:0}.rd-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #4b3b31;overflow-wrap:anywhere}.rd-list small{display:block;color:#cebaa9}.rd-row-actions{display:flex;flex-shrink:0;gap:6px;flex-wrap:wrap}.rd-row-actions .qb{padding:5px 8px;min-height:34px;font-size:12px}.rd-empty{color:#dac8b7;font-size:13px;margin:4px 0}.rd-actions [hidden],#reg-drafts [hidden]{display:none!important}.rd-fields :focus-visible,#reg-drafts button:focus-visible{outline:2px solid #ff9a49;outline-offset:3px}
 @media(max-width:520px){#reg-drafts{padding:14px}.rd-fields{grid-template-columns:1fr}.rd-list li{flex-wrap:wrap}}
+
+.rd-ocr{margin:0 0 15px;padding:12px;border:1px dashed #956640;border-radius:10px;background:#282019}
+.rd-ocr:focus-within,.rd-ocr.rd-drop-active{border-color:#ff963e}.rd-ocr b{display:block;color:#ffbd86;font-size:14px}.rd-ocr p{margin:3px 0;color:#e0cbbc;font-size:12px}.rd-ocr .rd-actions{margin-top:8px}.rd-ocr .rd-ocr-status{min-height:18px;color:#ffdbbe}
 </style>
 </head>
 <body>
@@ -266,6 +269,14 @@ th{position:sticky;top:0;background:var(--card)}
 <dialog id="reg-drafts" aria-labelledby="rd-title">
  <div class="rd-head"><div><p>REGIA JHTV · BOZZE</p><h2 id="rd-title">Aggiungi un video</h2></div><button type="button" class="qb" id="rd-close" aria-label="Chiudi">✕</button></div>
  <p class="rd-note">Le bozze restano in questo browser. Non vengono inviate al foglio Google e non cambiano il palinsesto.</p>
+
+ <section class="rd-ocr" id="rd-ocr" aria-labelledby="rd-ocr-title">
+  <b id="rd-ocr-title">Compila da uno screenshot</b>
+  <p>Incolla o carica un’immagine con un solo programma. La lettura avviene nel browser.</p>
+  <input id="rd-ocr-file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden aria-label="Carica immagine">
+  <div class="rd-actions"><button type="button" class="qb" id="rd-ocr-paste">Incolla immagine</button><button type="button" class="qb" id="rd-ocr-load">Carica immagine</button></div>
+  <p id="rd-ocr-status" class="rd-ocr-status" role="status" aria-live="polite"></p>
+ </section>
  <form id="rd-form">
   <div class="rd-fields">
    <label>Titolo<input id="rd-name" name="name" maxlength="180" required autofocus placeholder="Es. Il corto della sera"></label>
@@ -515,7 +526,138 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
   if(a.length===3&&a[1]>59)return null;
   return a.reduce((r,n)=>r*60+n,0);
  }
- function reset(){editId=null;form.reset();duration.setCustomValidity("");name.setCustomValidity("");by("rd-save").textContent="Salva bozza";by("rd-cancel").hidden=true;}
+
+ const ocr=by("rd-ocr"),ocrFile=by("rd-ocr-file"),ocrStatus=by("rd-ocr-status");
+ const sayOCR=t=>{ocrStatus.textContent=t};
+ const imageType=/^image\/(?:png|jpeg|webp|bmp|x-ms-bmp)$/i;
+ const limitedTitle=t=>String(t||"").replace(/\s+/g," ").trim().slice(0,180);
+ const timeMatch=/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/;
+ function readTime(t){
+  const m=String(t||"").match(timeMatch);
+  return m?m[1].padStart(2,"0")+":"+m[2]:"";
+ }
+ function getDuration(t){
+  const s=String(t||"").trim().toLowerCase();
+  const c=s.match(/\b(\d{1,3}:[0-5]\d(?::[0-5]\d)?)\b/);
+  if(c){const n=parse(c[1]);return n>0&&n<86400?c[1]:"";}
+  if(/^\d{1,3}$/.test(s)) return +s>0?s:"";
+  const h=s.match(/\b(\d{1,2})\s*(?:ore?|h)\b/), m=s.match(/\b(\d{1,3})\s*(?:min(?:ut[oi])?|m)\b/), sec=s.match(/\b(\d{1,2})\s*(?:sec(?:ond[oi])?|s)\b/);
+  const n=+(h?.[1]||0)*3600 + +(m?.[1]||0)*60 + +(sec?.[1]||0);
+  return n>0&&n<86400?fmt(n):"";
+ }
+ const tagPatterns={
+  name:/^(?:titolo(?:\s+(?:del\s+video|del\s+programma))?|nome\s+del\s+video)\s*(?:[:：–—-]\s*|$)/i,
+  channel:/^(?:(?:nome\s+(?:del\s+)?)?canale|emittente)\s*(?:[:：–—-]\s*|$)/i,
+  duration:/^(?:durata(?:\s+totale)?|tempo\s+totale)\s*(?:[:：–—-]\s*|$)/i,
+  start:/^(?:(?:or[ae]|orario)\s+(?:di\s+)?inizio|inizio(?:\s+programma)?|orario)\s*(?:[:：–—-]\s*|$)/i
+ };
+ function labelChannels(line){
+  let x=String(line||"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").replace(/\s+/g," ").trim();
+  x=x.replace(/^JH\s*TV\s+(AZIONE|NEWS|AVVENTURA)$/,"JH $1").replace(/^JHTV\s+(AZIONE|NEWS|AVVENTURA)$/,"JH $1");
+  return ({JHTV:"JH TV","JH TV":"JH TV","JH AZIONE":"JH Azione","JH NEWS":"JH NEWS","JH AVVENTURA":"JH Avventura"})[x]||"";
+ }
+ const unique=items=>{const values=[...new Set(items.filter(Boolean))];return values.length===1?values[0]:""};
+ function readRegiaImage(raw){
+  const lines=String(raw||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const isTag=s=>Object.values(tagPatterns).some(p=>p.test(s));
+  const values=(key)=>{
+   const p=tagPatterns[key];
+   return lines.flatMap((line,i)=>{
+    const m=line.match(p);if(!m)return [];
+    const val=line.slice(m[0].length).trim();
+    return [val||(!isTag(lines[i+1]||"")?lines[i+1]:"")||""];
+   });
+  };
+  const names=values("name"), labelsChannel=values("channel"), labelsDuration=values("duration"), starts=values("start");
+  const channel=unique((labelsChannel.length?labelsChannel:lines).map(labelChannels));
+  const startCandidates=lines.filter(line=>/^(?:ore\s+)?(?:[01]?\d|2[0-3])[:.][0-5]\d\s*[-–—]\s*(?:[01]?\d|2[0-3])[:.][0-5]\d\s*$/i.test(line)||/^ore\s+(?:[01]?\d|2[0-3])[:.][0-5]\d\b/i.test(line));
+  const start=unique((starts.length?starts:startCandidates.length?startCandidates:lines.filter(line=>!labelsDuration.includes(line)&&/^(?:[01]?\d|2[0-3])[:.][0-5]\d$/.test(line))).map(readTime));
+  const dur=unique((labelsDuration.length?labelsDuration:lines.filter(line=>/^(?:(?:\d{1,3}\s*(?:ore?|h|min(?:ut[oi])?|m|sec(?:ond[oi])?|s)\s*)|e\s+)+$/i.test(line))).map(getDuration));
+  const used=new Set([...values("channel"),...values("duration"),...values("start")]);
+  const guessed=lines.filter(line=>!isTag(line)&&!used.has(line)&&!labelChannels(line)&&!timeMatch.test(line)&&!getDuration(line)&&!/\b(?:on demand|in onda|prossimamente|guida tv)\b/i.test(line)&&/[\p{L}]{3}/u.test(line));
+  // A multi-program screenshot should not produce a hybrid record.
+  if(new Set(names.map(limitedTitle).filter(Boolean)).size>1||new Set(starts.map(readTime).filter(Boolean)).size>1)return {name:"",channel:"",duration:"",start:""};
+  return {name:unique((names.length?names:guessed).map(limitedTitle)),channel,duration:dur,start};
+ }
+ let ocrBusy=false, ocrLib=null, previousAuto={};
+ function getOCR(){
+  if(window.Tesseract?.createWorker)return Promise.resolve(window.Tesseract);
+  if(!ocrLib)ocrLib=new Promise((resolve,reject)=>{
+    const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";s.integrity="sha384-r1ru3tcf6FhnCFR4B7pIFG+BhFF9LlFtz/P1y4pblWn3AGs9y3lBx5SKLNf4+rED";s.crossOrigin="anonymous";s.referrerPolicy="no-referrer";
+    s.onload=()=>window.Tesseract?.createWorker?resolve(window.Tesseract):reject(Error("OCR mancante"));
+    s.onerror=()=>reject(Error("OCR non disponibile"));document.head.append(s);
+   }).catch(e=>{ocrLib=null;throw e;});
+  return ocrLib;
+ }
+ async function scanImage(file){
+  if(ocrBusy)return;
+  if(!file||!imageType.test(file.type)){sayOCR("Usa uno screenshot PNG, JPEG, WebP o BMP.");return;}
+  if(file.size>12*1024*1024){sayOCR("L’immagine è troppo grande. Scegline una sotto i 12 MB.");return;}
+  ocrBusy=true;
+  const controls=[by("rd-ocr-paste"),by("rd-ocr-load")];controls.forEach(b=>b.disabled=true);
+  sayOCR("Lettura dell’immagine… il primo avvio può richiedere qualche secondo.");
+  let w,bitmap,timer,expired=false;const openGeneration=ocrGeneration;
+  try{
+   const lib=await getOCR();
+   bitmap=await createImageBitmap(file);
+   const ratio=Math.min(1,2100/Math.max(bitmap.width,bitmap.height));
+   const img=document.createElement("canvas");img.width=Math.max(1,Math.round(bitmap.width*ratio));img.height=Math.max(1,Math.round(bitmap.height*ratio));
+   img.getContext("2d").drawImage(bitmap,0,0,img.width,img.height);
+   bitmap.close();bitmap=null;
+   const recognition=(async()=>{
+    w=await lib.createWorker("ita",1,{workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js",corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0",langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/ita@1.0.0/4.0.0_best_int"});
+    if(expired){await w.terminate();throw Error("Tempo scaduto");}
+    await w.setParameters({tessedit_pageseg_mode:lib.PSM.SPARSE_TEXT});
+    return w.recognize(img);
+   })();
+   const raw=await Promise.race([recognition,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error("Tempo scaduto"))},45000);})]);
+   if(!dialog.open||openGeneration!==ocrGeneration)return;
+   const extracted=readRegiaImage(raw.data.text);
+   const fields={name,channel,duration,start};
+   let filled=0;const next={};
+   for(const [k,field] of Object.entries(fields)){
+    if(field.value&&field.value!==previousAuto[k])continue;
+    const value=extracted[k];
+    if(k==="channel"&&value&&!channels.has(value))continue;
+    field.value=value;
+    field.setCustomValidity("");
+    if(value){next[k]=value;filled++;}
+   }
+   previousAuto=next;
+   if(!filled){sayOCR("Nessun campo compilato. Prova a ritagliare un solo programma o continua a mano.");}
+   else{
+    const missing=Object.entries(fields).filter(([,f])=>!f.value).map(([k])=>({name:"titolo",channel:"canale",duration:"durata",start:"ora di inizio"})[k]);
+    sayOCR(filled+" "+(filled===1?"campo compilato":"campi compilati")+". "+(missing.length?"Da completare: "+missing.join(", ")+".":"Controlla i dati prima di salvare."));
+   }
+  }catch(e){if(dialog.open&&openGeneration===ocrGeneration)sayOCR("Non sono riuscito a leggere l’immagine. Riprova con uno screenshot nitido oppure compila a mano.");}
+  finally{clearTimeout(timer);bitmap?.close();if(w)try{await w.terminate();}catch{}ocrBusy=false;controls.forEach(b=>b.disabled=false);}
+ }
+ let ocrGeneration=0;
+ function clearOCR(){ocrGeneration++;previousAuto={};ocrFile.value="";sayOCR("");}
+ by("rd-ocr-paste").addEventListener("click",async()=>{
+  if(ocrBusy)return;
+  if(!navigator.clipboard?.read){sayOCR("Incolla con Ctrl+V o usa Carica immagine.");return;}
+  try{
+   for(const item of await navigator.clipboard.read()){
+    if(!dialog.open)return;
+    const type=item.types.find(t=>imageType.test(t));
+    if(type){await scanImage(await item.getType(type));return;}
+   }
+   sayOCR("Non vedo un’immagine negli appunti. Copia uno screenshot o caricalo.");
+  }catch(e){sayOCR("Il browser non ha autorizzato l’incolla. Usa Ctrl+V oppure Carica immagine.");}
+ });
+ dialog.addEventListener("paste",e=>{
+  if(!dialog.open)return;
+  const part=Array.from(e.clipboardData?.items||[]).find(x=>x.kind==="file"&&imageType.test(x.type));
+  if(part){e.preventDefault();scanImage(part.getAsFile());}
+ });
+ by("rd-ocr-load").addEventListener("click",()=>ocrFile.click());
+ ocrFile.addEventListener("change",()=>{const f=ocrFile.files[0];ocrFile.value="";if(f)scanImage(f);});
+ ocr.addEventListener("dragover",e=>{if(Array.from(e.dataTransfer?.types||[]).includes("Files")){e.preventDefault();ocr.classList.add("rd-drop-active");}});
+ ocr.addEventListener("dragleave",()=>ocr.classList.remove("rd-drop-active"));
+ ocr.addEventListener("drop",e=>{e.preventDefault();ocr.classList.remove("rd-drop-active");if(e.dataTransfer?.files[0])scanImage(e.dataTransfer.files[0]);});
+
+ function reset(){clearOCR();editId=null;form.reset();duration.setCustomValidity("");name.setCustomValidity("");by("rd-save").textContent="Salva bozza";by("rd-cancel").hidden=true;}
  function button(text,action,row){
   const b=document.createElement("button");b.type="button";b.className="qb";b.textContent=text;b.setAttribute("aria-label",text+" "+row.name);
   b.addEventListener("click",action);return b;
@@ -528,7 +670,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
    title.textContent=row.name;small.textContent=row.channel+" · Durata "+fmt(row.seconds)+" · "+(isStart(row.start)?"Inizio "+row.start:"Ora di inizio non impostata");text.append(title,small);
    actions.className="rd-row-actions";
    actions.append(button("Modifica",()=>{
-    editId=row.id;name.value=row.name;channel.value=row.channel;duration.value=fmt(row.seconds);start.value=isStart(row.start)?row.start:"";by("rd-save").textContent="Aggiorna bozza";by("rd-cancel").hidden=false;announce("");name.focus()
+    clearOCR();editId=row.id;name.value=row.name;channel.value=row.channel;duration.value=fmt(row.seconds);start.value=isStart(row.start)?row.start:"";by("rd-save").textContent="Aggiorna bozza";by("rd-cancel").hidden=false;announce("");name.focus()
    },row),button("Elimina",()=>{
     if(!window.confirm("Eliminare questa bozza salvata solo su questo browser?"))return;
     if(safe(()=>{localStorage.setItem(key,JSON.stringify(read().filter(x=>x.id!==row.id)));return true})){
