@@ -192,12 +192,15 @@ th{position:sticky;top:0;background:var(--card)}
 
 <div class="card ps-card" id="ps-card">
  <div class="ps-head"><div><p class="ps-kick">JH TV · CANALE PRINCIPALE</p><h2>Programma i blocchi per categoria</h2></div><span class="pill warn">Bozze locali</span></div>
- <p class="muted">Scegli una categoria per fascia. Non serve selezionare i singoli titoli. Le modifiche restano in questo browser e non cambiano ciò che va in onda.</p>
+ <p class="muted">Scegli una categoria per fascia, senza scegliere i singoli titoli. La Regia mostra le scelte pubblicate. Per ora salva la bozza qui e pubblica dal foglio Google: il sito legge le righe confermate automaticamente.</p>
+ <p class="muted" id="ps-live" role="status">Lettura della configurazione pubblicata…</p>
+ <p class="muted">Nel foglio usa una riga per giorno, date in formato AAAA-MM-GG e indica in «Registrato il» la data di oggi. Una fascia vuota resta automatica. Se mancano titoli adatti, il motore completa con la rotazione normale.</p>
+ <div class="ps-actions"><a class="qb" href="https://docs.google.com/spreadsheets/d/1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc/edit#gid=2060418611" target="_blank" rel="noopener">Apri impostazioni pubblicate in Google</a></div>
  <form id="ps-form">
   <label class="ps-date">Giorno<input id="ps-date" type="date" required></label>
   <div id="ps-fields" class="ps-grid"></div>
   <p id="ps-status" class="ps-status" role="status" aria-live="polite"></p>
-  <div class="ps-actions"><button type="submit" class="qb pri" id="ps-save">Salva bozza</button><button type="button" class="qb" id="ps-copy">Copia impostazioni</button><button type="button" class="qb" id="ps-clear">Rimuovi bozza del giorno</button></div>
+  <div class="ps-actions"><button type="submit" class="qb pri" id="ps-save">Salva bozza</button><button type="button" class="qb" id="ps-copy">Copia impostazioni</button><button type="button" class="qb" id="ps-copy-row">Copia riga per Google</button><button type="button" class="qb" id="ps-clear">Rimuovi bozza del giorno</button></div>
  </form>
 </div>
     <h2>Controllo palinsesto · prossimi 7 giorni</h2>
@@ -811,6 +814,17 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  const blocks=[["mattina","Mattina"],["mezzogiorno","Mezzogiorno"],["pomeriggio","Pomeriggio"],["sera","Prima serata"]];
  const choices=new Map(),storageKey="jhtv-regia-blocchi-jhtv-v1";
  const notice=t=>{by("ps-status").textContent=t};
+ function published(){
+  const l=by("ps-live");
+  try{
+   const cur=by("eng").contentWindow?.__regia?.blocchi?.(date.value);
+   if(cur?.state==="ok"){
+    const rows=blocks.map(([,label],i)=>cur.values[i]?label+": "+cur.values[i]:null).filter(Boolean);
+    l.textContent=(cur.automatico?"Scelte pubblicate: ":"Rotazione automatica disattivata. Scelte registrate: ")+(rows.join(" · ")||"nessuna per questo giorno.");
+   }else l.textContent=cur?.state==="non disponibile"?"Configurazione pubblicata non raggiungibile.":"Lettura della configurazione pubblicata…";
+  }catch{l.textContent="Configurazione pubblicata non raggiungibile.";}
+ }
+ setInterval(()=>{if(document.querySelector("#p_pal.on"))published();},4500);
  const toDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
  const dayLabel=value=>value.split("-").reverse().join("/");
  const protectedDay=d=>{
@@ -834,12 +848,14 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
   return Object.fromEntries([...choices].filter(([,select])=>cats.includes(select.value)).map(([key,select])=>[key,select.value]));
  }
  function render(){
+  published();
   const blocked=protectedDay(date.value);
   const old=useStore(()=>getAll()[date.value]||{});
   if(old===false)return;
   for(const [key,select] of choices){select.disabled=Boolean(blocked);select.value=cats.includes(old?.[key])?old[key]:"";}
   by("ps-save").disabled=Boolean(blocked)||!date.value;
   by("ps-copy").disabled=Boolean(blocked)||!date.value;
+  by("ps-copy-row").disabled=Boolean(blocked)||!date.value;
   by("ps-clear").disabled=Boolean(blocked)||!Object.keys(old).length;
   notice(blocked||(Object.keys(old).length?"Bozza già salvata per il "+dayLabel(date.value)+".":"Automatico lascia la fascia alla rotazione normale."));
  }
@@ -861,6 +877,14 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
   if(useStore(()=>{const all=getAll();delete all[date.value];localStorage.setItem(storageKey,JSON.stringify(all));return true;})){
    render();notice("Bozza rimossa dal browser.");
   }
+ });
+ by("ps-copy-row").addEventListener("click",async()=>{
+  const values=picked();
+  const stamp=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  if(!date.value||date.value<=stamp||protectedDay(date.value)){notice(protectedDay(date.value)||"Scegli una data da domani in poi.");return;}
+  const paste=[date.value,...blocks.map(([key])=>values[key]||"Automatico"),stamp].join("\t");
+  try{await navigator.clipboard.writeText(paste);notice("Riga copiata. Incollala nella prima riga libera di «Blocchi JHTV», in colonna A.");}
+  catch{notice("Il browser non ha consentito la copia. Puoi riportare le scelte nel foglio aperto dal pulsante sopra.");}
  });
  by("ps-copy").addEventListener("click",async()=>{
   const p=picked();

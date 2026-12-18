@@ -169,6 +169,60 @@ const JH3_START=new Date(2026,11,14);
    anche gli orari di cambio fascia e della serie del giorno cambiano ogni settimana. Il passato e la giornata in corso restano invariati. */
 const DYN_START=new Date(2026,11,16);
 const GEN5=["film","film fantasy","documentari e report","nerd","ragazzi e giovani"];
+/* Preferenze editoriali pubbliche: righe datate, senza credenziali o scritture dal player. */
+const JH_BLOCK_NAMES=["mattina","mezzogiorno","pomeriggio","prima serata"];
+const JH_BLOCK_HEADER=["Data","Mattina","Mezzogiorno","Pomeriggio","Prima serata","Registrato il"];
+let JH_BLOCKS=new Map(), JH_BLOCK_STATUS="in attesa";
+const blockDateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+function parseBlockDate(raw){
+ const s=String(raw||"").trim();let y,m,d;
+ const it=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+ const iso=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ if(it){[,d,m,y]=it;}else if(iso){[,y,m,d]=iso;}else return "";
+ const dt=new Date(+y,+m-1,+d,12);
+ return dt.getFullYear()===+y&&dt.getMonth()===+m-1&&dt.getDate()===+d?blockDateKey(dt):"";
+}
+function parseBlockRows(rows){
+ const head=rows[0]||[];
+ if(!JH_BLOCK_HEADER.every((x,i)=>String(head[i]||"").replace(/^\uFEFF/,"").trim()===x))return null;
+ const ready=new Map();
+ for(const r of rows.slice(1)){
+  const day=parseBlockDate(r[0]),recorded=parseBlockDate(r[5]);
+  if(!day||!recorded||recorded>=day||["2026-12-25","2026-12-26"].includes(day)||new Date(day+"T12:00:00").getDay()===0)continue;
+  const values=r.slice(1,5).map(x=>{
+   const t=String(x||"").trim();
+   return t&&!/^automatico$/i.test(t)?CATS.find(c=>c.toLowerCase()===t.toLowerCase())||null:"";
+  });
+  if(values.includes(null)||ready.get(day)?.recorded>recorded)continue;
+  ready.set(day,{recorded,values});
+ }
+ return new Map([...ready].filter(([,row])=>row.values.some(Boolean)).sort(([a],[b])=>a.localeCompare(b)));
+}
+function categoryMatchesBlock(it,category){
+ const target=String(category).toLowerCase();
+ return String(it.gen||"").split(/[,;|]/).some(s=>s.trim().toLowerCase()===target);
+}
+function getCategoryForBlock(d,name){
+ const index=JH_BLOCK_NAMES.indexOf(name);
+ return index<0?"":JH_BLOCKS.get(blockDateKey(d))?.values[index]||"";
+}
+function observeJHBlocks(){
+ if(REGIAM)document.dispatchEvent(new CustomEvent("jhtv-blocchi",{}));
+}
+async function loadJHBlocks(){
+ try{
+  const path="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent("Blocchi JHTV")+"&headers=1&t="+Date.now();
+  const response=await fetch(path);
+  if(!response.ok)throw Error("feed");
+  const parsed=parseBlockRows(parseCSV(await response.text()));
+  if(!parsed)throw Error("formato");
+  const before=JSON.stringify([...JH_BLOCKS]),after=JSON.stringify([...parsed]);
+  JH_BLOCK_STATUS="ok";
+  if(before!==after){JH_BLOCKS=parsed;AUTO_CACHE={};JH3=null;if(LIB?.length){refreshPal();renderPal();}}
+  observeJHBlocks();
+ }catch(e){JH_BLOCK_STATUS="non disponibile";observeJHBlocks();}
+}
+
 function genOrder(dnx,deep){const raw=n=>{const o=GEN5.slice().sort((a,b)=>h32("g"+n+"|"+a+"|"+n*31)-h32("g"+n+"|"+b+"|"+n*31));if(o[3]==="ragazzi e giovani"){o[3]=o[4];o[4]="ragazzi e giovani"}return o};
  let o=raw(dnx);const y=deep?raw(dnx-1):genOrder(dnx-1,1);for(let r=0;r<12&&o.slice(0,4).some((g,i)=>g===y[i]);r++){o=o.slice(1).concat(o[0]);if(o[3]==="ragazzi e giovani"){o[3]=o[4];o[4]="ragazzi e giovani"}}
  return o}
@@ -217,6 +271,17 @@ function jh3Day(d,S){const dn=dnum(d),wd=d.getDay(),W=Math.floor((dn-dnum(JH3_ST
    if(s>bs){bs=s;best=x}}return best};
  const label=(x,brand)=>{const h=H[x.key];return !h&&dn-x.pub<=3?"Prima visione":x.it.prio&&brand!=null?"In evidenza":brand||""};
  const fill=(name,prim,alt,end,soft,o)=>{slot=name;o=o||{};let first=true,g=0;
+  const selected=dynDay?getCategoryForBlock(d,name):"";
+  if(selected){
+   const qs=[...new Set(S.items.map(x=>x.q))];
+   const preferred=Object.assign({},o,{brand:selected,match:null,only:it=>categoryMatchesBlock(it,selected)&&(!o.only||o.only(it))});
+   while(end-t>=20&&g++<40){
+    const x=pick(qs,[],end,0,preferred);
+    if(!x)break;
+    put(x,"",label(x,first?selected:""));first=false;
+   }
+   // Se la Libreria non ha un altro titolo adatto, il resto segue le regole ordinarie.
+  }
   while(end-t>=20&&g++<40){const x=pick(prim,alt,end,soft,first?o:Object.assign({},o,{match:null}));if(!x)break;put(x,"",label(x,first?o.brand:""));first=false}
   /* casi straordinari: se il catalogo non basta, replica (segnata) di un titolo non trasmesso nelle ultime 48 ore */
   let g2=0;while(end-t>=30&&g2++<8){let best=null,bl=1e9;for(const x of S.items){if(!avail(x)||today.has(x.key))continue;if(!prim.includes(x.q)&&!alt.includes(x.q))continue;const h=H[x.key];if(!h||dn-h.last<2)continue;if(x.it.tipo==="adulti"&&!(o.adult&&t>=ADULT_FROM))continue;if(x.it.dur/60>end-t)continue;if(h.last<bl){bl=h.last;best=x}}if(!best)break;put(best,"Replica · ","",true)}};
@@ -375,6 +440,8 @@ function mergeLive(all,d,ch){const DIRS2=DIRS.concat(crLives());if(!DIRS2.length
   if(!keep)continue;out.push(cut!=null?Object.assign({},b,{dur:Math.max(60,Math.round((cut-bs)*60))}):b)}
  return out.concat(L).sort((p,q)=>p.t-q.t)}
 setInterval(loadDirette,60000);setTimeout(loadDirette,0);
+if(REGIAM)window.__regia.blocchi=(day)=>({state:JH_BLOCK_STATUS,values:(JH_BLOCKS.get(day)?.values||["","","",""]).slice(),automatico:AUTO});
+setInterval(loadJHBlocks,60000);setTimeout(loadJHBlocks,0);
 
 /* Pubblicità JH TV: uno spot circa ogni 60 minuti, nelle pause tra un programma e l'altro (non interrompe mai un programma) */
 const SPOT={vid:"Q5Cn1NxBUBU",title:"Pubblicità",sub:"JH TV – La televisione di JH STUDIOS"};
