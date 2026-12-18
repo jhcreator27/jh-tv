@@ -172,7 +172,7 @@ const GEN5=["film","film fantasy","documentari e report","nerd","ragazzi e giova
 /* Preferenze editoriali pubbliche: righe datate, senza credenziali o scritture dal player. */
 const JH_BLOCK_NAMES=["mattina","mezzogiorno","pomeriggio","prima serata"];
 const JH_BLOCK_HEADER=["Data","Mattina","Mezzogiorno","Pomeriggio","Prima serata","Registrato il"];
-let JH_BLOCKS=new Map(), JH_BLOCK_STATUS="in attesa";
+let JH_BLOCKS=new Map(), JH_BLOCK_LOG=[], JH_BLOCK_STATUS="in attesa";
 const blockDateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 function parseBlockDate(raw){
  const s=String(raw||"").trim();let y,m,d;
@@ -182,21 +182,37 @@ function parseBlockDate(raw){
  const dt=new Date(+y,+m-1,+d,12);
  return dt.getFullYear()===+y&&dt.getMonth()===+m-1&&dt.getDate()===+d?blockDateKey(dt):"";
 }
-function parseBlockRows(rows){
+function collectBlockHistory(rows){
  const head=rows[0]||[];
  if(!JH_BLOCK_HEADER.every((x,i)=>String(head[i]||"").replace(/^\uFEFF/,"").trim()===x))return null;
- const ready=new Map();
+ const history=[];
  for(const r of rows.slice(1)){
   const day=parseBlockDate(r[0]),recorded=parseBlockDate(r[5]);
   if(!day||!recorded||recorded>=day||["2026-12-25","2026-12-26"].includes(day)||new Date(day+"T12:00:00").getDay()===0)continue;
-  const values=r.slice(1,5).map(x=>{
-   const t=String(x||"").trim();
+  const values=Array.from({length:4},(_,i)=>{
+   const t=String(r[i+1]||"").trim();
    return t&&!/^automatico$/i.test(t)?CATS.find(c=>c.toLowerCase()===t.toLowerCase())||null:"";
   });
-  if(values.includes(null)||ready.get(day)?.recorded>recorded)continue;
-  ready.set(day,{recorded,values});
+  if(!values.includes(null))history.push({day,recorded,values});
  }
+ return history;
+}
+function latestBlockRows(history){
+ const ready=new Map();
+ for(const x of history)if(!ready.has(x.day)||ready.get(x.day).recorded<=x.recorded)ready.set(x.day,x);
  return new Map([...ready].filter(([,row])=>row.values.some(Boolean)).sort(([a],[b])=>a.localeCompare(b)));
+}
+function parseBlockRows(rows){
+ const history=collectBlockHistory(rows);
+ return history===null?null:latestBlockRows(history);
+}
+function displayBlockHistory(history){
+ const sorted=history.map((row,index)=>({row,index})).sort((a,b)=>b.row.recorded.localeCompare(a.row.recorded)||b.index-a.index);
+ const seen=new Set();
+ return sorted.slice(0,30).map(({row})=>{
+  const latest=!seen.has(row.day);seen.add(row.day);
+  return {...row,latest,values:row.values.slice()};
+ });
 }
 function categoryMatchesBlock(it,category){
  const target=String(category).toLowerCase();
@@ -214,10 +230,9 @@ async function loadJHBlocks(){
   const path="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent("Blocchi JHTV")+"&headers=1&t="+Date.now();
   const response=await fetch(path);
   if(!response.ok)throw Error("feed");
-  const parsed=parseBlockRows(parseCSV(await response.text()));
-  if(!parsed)throw Error("formato");
-  const before=JSON.stringify([...JH_BLOCKS]),after=JSON.stringify([...parsed]);
-  JH_BLOCK_STATUS="ok";
+  const history=collectBlockHistory(parseCSV(await response.text()));if(!history)throw Error("formato");
+  const parsed=latestBlockRows(history),before=JSON.stringify([...JH_BLOCKS]),after=JSON.stringify([...parsed]);
+  JH_BLOCK_STATUS="ok";JH_BLOCK_LOG=displayBlockHistory(history);
   if(before!==after){JH_BLOCKS=parsed;AUTO_CACHE={};JH3=null;if(LIB?.length){refreshPal();renderPal();}}
   observeJHBlocks();
  }catch(e){JH_BLOCK_STATUS="non disponibile";observeJHBlocks();}
@@ -440,7 +455,7 @@ function mergeLive(all,d,ch){const DIRS2=DIRS.concat(crLives());if(!DIRS2.length
   if(!keep)continue;out.push(cut!=null?Object.assign({},b,{dur:Math.max(60,Math.round((cut-bs)*60))}):b)}
  return out.concat(L).sort((p,q)=>p.t-q.t)}
 setInterval(loadDirette,60000);setTimeout(loadDirette,0);
-if(REGIAM)window.__regia.blocchi=(day)=>({state:JH_BLOCK_STATUS,values:(JH_BLOCKS.get(day)?.values||["","","",""]).slice(),automatico:AUTO});
+if(REGIAM)window.__regia.blocchi=(day)=>({state:JH_BLOCK_STATUS,values:(JH_BLOCKS.get(day)?.values||["","","",""]).slice(),automatico:AUTO,history:JH_BLOCK_LOG.map(r=>({...r,values:r.values.slice()}))});
 setInterval(loadJHBlocks,60000);setTimeout(loadJHBlocks,0);
 
 /* Pubblicità JH TV: uno spot circa ogni 60 minuti, nelle pause tra un programma e l'altro (non interrompe mai un programma) */

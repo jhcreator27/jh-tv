@@ -159,9 +159,10 @@ th{position:sticky;top:0;background:var(--card)}
 .rd-ocr{margin:0 0 15px;padding:12px;border:1px dashed #956640;border-radius:10px;background:#282019}
 .rd-ocr:focus-within,.rd-ocr.rd-drop-active{border-color:#ff963e}.rd-ocr b{display:block;color:#ffbd86;font-size:14px}.rd-ocr p{margin:3px 0;color:#e0cbbc;font-size:12px}.rd-ocr .rd-actions{margin-top:8px}.rd-ocr .rd-ocr-status{min-height:18px;color:#ffdbbe}
 
-.ps-card{margin:0 0 20px}.ps-kick{margin:0 0 4px;color:#ffad6d;font-size:11px;font-weight:800;letter-spacing:.1em}.ps-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.ps-head h2{margin:0}.ps-head .pill{white-space:nowrap}.ps-card p.muted{margin:8px 0 13px}.ps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.ps-card label{display:grid;gap:5px;font-size:13px;font-weight:700;min-width:0}.ps-date{max-width:230px}.ps-card input,.ps-card select{min-width:0;width:100%;min-height:43px;border:1px solid #6c5542;border-radius:7px;background:#29231d;color:#fff;padding:6px 9px;font-size:16px}.ps-actions{display:flex;gap:8px;flex-wrap:wrap}.ps-status{min-height:18px;color:#ffd2af;margin:8px 0;font-size:13px}.ps-card :focus-visible{outline:2px solid #ffa75d;outline-offset:3px}
+.ps-card{margin:0 0 20px}.ps-kick{margin:0 0 4px;color:#ffad6d;font-size:11px;font-weight:800;letter-spacing:.1em}.ps-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.ps-head h2{margin:0}.ps-head .pill{white-space:nowrap}.ps-card p.muted{margin:8px 0 13px}.ps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.ps-card label{display:grid;gap:5px;font-size:13px;font-weight:700;min-width:0}.ps-date{max-width:230px}.ps-card input,.ps-card select{min-width:0;width:100%;min-height:43px;border:1px solid #6c5542;border-radius:7px;background:#29231d;color:#fff;padding:6px 9px;font-size:16px}.ps-actions{display:flex;gap:8px;flex-wrap:wrap}.ps-status{min-height:18px;color:#ffd2af;margin:8px 0;font-size:13px}.ps-history{margin-top:16px;border-top:1px solid #6c5542;padding-top:12px}.ps-history h3{margin:0 0 7px}.ps-history ul{list-style:none;padding:0;margin:0}.ps-history li{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid #523d2e}.ps-history small{display:block;color:#d9c4b1}.ps-history button{flex-shrink:0}.ps-card [hidden]{display:none!important}.ps-card :focus-visible{outline:2px solid #ffa75d;outline-offset:3px}
 @media(max-width:850px){.ps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.ps-grid{grid-template-columns:1fr}.ps-head{flex-wrap:wrap}}
 </style>
+<meta name="jhtv-blocchi-app-url" content="">
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -194,14 +195,19 @@ th{position:sticky;top:0;background:var(--card)}
  <div class="ps-head"><div><p class="ps-kick">JH TV · CANALE PRINCIPALE</p><h2>Programma i blocchi per categoria</h2></div><span class="pill warn">Bozze locali</span></div>
  <p class="muted">Scegli una categoria per fascia, senza scegliere i singoli titoli. La Regia mostra le scelte pubblicate. Per ora salva la bozza qui e pubblica dal foglio Google: il sito legge le righe confermate automaticamente.</p>
  <p class="muted" id="ps-live" role="status">Lettura della configurazione pubblicata…</p>
- <p class="muted">Nel foglio usa una riga per giorno, date in formato AAAA-MM-GG e indica in «Registrato il» la data di oggi. Una fascia vuota resta automatica. Se mancano titoli adatti, il motore completa con la rotazione normale.</p>
+ <p class="muted" id="ps-write-note">Il foglio è collegato alla messa in onda. Per pubblicare direttamente dalla Regia va ancora attivato il modulo Google privato.</p>
+ <p class="muted">Nel foglio aggiungi una nuova riga per ogni modifica: non sostituire le righe precedenti. Usa date in formato AAAA-MM-GG e indica in «Registrato il» la data di oggi. Una fascia vuota resta automatica. Se mancano titoli adatti, il motore completa con la rotazione normale.</p>
  <div class="ps-actions"><a class="qb" href="https://docs.google.com/spreadsheets/d/1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc/edit#gid=2060418611" target="_blank" rel="noopener">Apri impostazioni pubblicate in Google</a></div>
  <form id="ps-form">
   <label class="ps-date">Giorno<input id="ps-date" type="date" required></label>
   <div id="ps-fields" class="ps-grid"></div>
   <p id="ps-status" class="ps-status" role="status" aria-live="polite"></p>
-  <div class="ps-actions"><button type="submit" class="qb pri" id="ps-save">Salva bozza</button><button type="button" class="qb" id="ps-copy">Copia impostazioni</button><button type="button" class="qb" id="ps-copy-row">Copia riga per Google</button><button type="button" class="qb" id="ps-clear">Rimuovi bozza del giorno</button></div>
+  <div class="ps-actions"><button type="button" class="qb pri" id="ps-apply" hidden>Pubblica modifica</button><button type="submit" class="qb pri" id="ps-save">Salva bozza</button><button type="button" class="qb" id="ps-copy">Copia impostazioni</button><button type="button" class="qb" id="ps-copy-row">Copia riga per Google</button><button type="button" class="qb" id="ps-clear">Rimuovi bozza del giorno</button></div>
  </form>
+ <section class="ps-history" aria-labelledby="ps-history-title">
+  <h3 id="ps-history-title">Promemoria delle modifiche pubblicate</h3>
+  <div id="ps-history"><p class="muted">Lettura dello storico…</p></div>
+ </section>
 </div>
     <h2>Controllo palinsesto · prossimi 7 giorni</h2>
     <p class="muted" style="margin-top:-6px">Minuti di riempitivo = tempo coperto dalla playlist perché mancano programmi adatti. Più sono bassi, meglio è.</p>
@@ -814,16 +820,57 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  const blocks=[["mattina","Mattina"],["mezzogiorno","Mezzogiorno"],["pomeriggio","Pomeriggio"],["sera","Prima serata"]];
  const choices=new Map(),storageKey="jhtv-regia-blocchi-jhtv-v1";
  const notice=t=>{by("ps-status").textContent=t};
+ const publishedHistory=by("ps-history");
+ let historySig="";
+ function romeToday(){return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+ let app=null;
+ try{
+  const raw=document.querySelector('meta[name="jhtv-blocchi-app-url"]')?.content?.trim();
+  if(raw){const u=new URL(raw);if(u.origin==="https://script.google.com"&&/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)&&!u.username&&!u.password&&!u.search&&!u.hash)app=u;}
+ }catch{}
+ if(app){by("ps-apply").hidden=false;by("ps-write-note").textContent="Pubblica la modifica dal modulo Google privato. Il motore rigenera la giornata per tutti.";}
+ function renderHistory(history,status){
+  const today=romeToday(),sig=JSON.stringify([history,status,today]);if(historySig===sig)return;historySig=sig;
+  publishedHistory.replaceChildren();
+  if(!history?.length){
+   const p=document.createElement("p");p.className="muted";p.textContent=status==="ok"?"Nessuna modifica pubblicata.":status==="non disponibile"?"Storico non raggiungibile.":"Lettura dello storico…";publishedHistory.append(p);return;
+  }
+  const ul=document.createElement("ul");
+  for(const entry of history){
+   const row=document.createElement("li"),description=document.createElement("div"),name=document.createElement("b"),detail=document.createElement("small");
+   const locked=entry.day<=today||Boolean(protectedDay(entry.day));
+   name.textContent=dayLabel(entry.day)+" · "+(entry.latest?(locked?"Bloccata":"Pubblicata"):"Versione precedente");
+   detail.textContent=blocks.map(([,label],i)=>label+": "+(entry.values[i]||"Automatico")).join(" · ")+" · Registrata il "+dayLabel(entry.recorded);
+   description.append(name,detail);row.append(description);
+   if(entry.latest&&!locked){
+    const button=document.createElement("button");button.type="button";button.className="qb";button.textContent="Rimodifica";
+    button.setAttribute("aria-label","Rimodifica il "+dayLabel(entry.day));
+    button.onclick=()=>{date.value=entry.day;render();for(const [i,[k]] of blocks.entries())choices.get(k).value=entry.values[i]||"";notice("Modifiche pubblicate caricate. Conferma le nuove scelte per aggiornare la programmazione.");date.focus();};
+    row.append(button);
+   }
+   ul.append(row);
+  }
+  publishedHistory.append(ul);
+ }
  function published(){
   const l=by("ps-live");
   try{
    const cur=by("eng").contentWindow?.__regia?.blocchi?.(date.value);
+   renderHistory(cur?.history||[],cur?.state||"in attesa");
    if(cur?.state==="ok"){
     const rows=blocks.map(([,label],i)=>cur.values[i]?label+": "+cur.values[i]:null).filter(Boolean);
     l.textContent=(cur.automatico?"Scelte pubblicate: ":"Rotazione automatica disattivata. Scelte registrate: ")+(rows.join(" · ")||"nessuna per questo giorno.");
    }else l.textContent=cur?.state==="non disponibile"?"Configurazione pubblicata non raggiungibile.":"Lettura della configurazione pubblicata…";
-  }catch{l.textContent="Configurazione pubblicata non raggiungibile.";}
+  }catch{l.textContent="Configurazione pubblicata non raggiungibile.";renderHistory([],"non disponibile");}
  }
+ by("ps-apply").addEventListener("click",()=>{
+  if(!app)return;
+  if(!date.value||date.value<=romeToday()||protectedDay(date.value)){notice(protectedDay(date.value)||"Le modifiche valgono da domani in poi.");return;}
+  const values=picked(),u=new URL(app.href);
+  u.searchParams.set("view","blocchi");u.searchParams.set("giorno",date.value);
+  for(const [k] of blocks)u.searchParams.set(k,values[k]||"");
+  window.open(u.href,"_blank","noopener,noreferrer");notice("Conferma la pubblicazione nella finestra di Google. Il riepilogo si aggiorna dopo il salvataggio.");
+ });
  setInterval(()=>{if(document.querySelector("#p_pal.on"))published();},4500);
  const toDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
  const dayLabel=value=>value.split("-").reverse().join("/");
@@ -849,11 +896,12 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  }
  function render(){
   published();
-  const blocked=protectedDay(date.value);
+  const blocked=date.value&&date.value<=romeToday()?"Oggi e le date passate non si possono modificare.":protectedDay(date.value);
   const old=useStore(()=>getAll()[date.value]||{});
   if(old===false)return;
   for(const [key,select] of choices){select.disabled=Boolean(blocked);select.value=cats.includes(old?.[key])?old[key]:"";}
   by("ps-save").disabled=Boolean(blocked)||!date.value;
+  by("ps-apply").disabled=Boolean(blocked)||!date.value;
   by("ps-copy").disabled=Boolean(blocked)||!date.value;
   by("ps-copy-row").disabled=Boolean(blocked)||!date.value;
   by("ps-clear").disabled=Boolean(blocked)||!Object.keys(old).length;
