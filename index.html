@@ -194,7 +194,12 @@ html.tvmode .tv .pctl{opacity:1;transform:none;pointer-events:auto}
   <div class="phrows" id="phRows"></div>
   <dialog class="pharticle" id="phArt" aria-labelledby="phArtT"><div class="pharti"><button type="button" class="phx" data-pa="artclose" aria-label="Chiudi"><svg aria-hidden="true"><use href="#i-close"/></svg></button><div id="phArtB"></div></div></dialog>
 </section>
-<section class="band herov2"><div class="wrap hero">
+<section class="band herov2" aria-labelledby="jhl-title">
+<div class="wrap jhl-heading">
+  <div><p class="jhl-kicker"><span aria-hidden="true"></span> JH TV · TELEVISIONE</p><h2 id="jhl-title">Diretta TV</h2></div>
+  <a class="jhl-guide jhl-guide-desktop" href="#jhtv"><svg aria-hidden="true"><use href="#i-guide"/></svg> Guida TV</a>
+</div>
+<div class="wrap hero">
   <div class="screen glass">
     <div class="brkbar" id="brkbar" role="status"><b><i></i>ULTIM'ORA</b><span></span><time></time><a target="_blank" rel="noopener" hidden>Approfondisci ›</a></div>
     <div class="tvbox" id="tvbox"><div class="tv" id="tv"></div></div>
@@ -225,7 +230,8 @@ html.tvmode .tv .pctl{opacity:1;transform:none;pointer-events:auto}
     <div class="cticker" id="cticker" hidden><span class="ctl">👋 Saluti in diretta</span><div class="ctm"><div class="ctt" id="ctt"></div></div><a class="ctb" href="#community" id="ctbtn">Manda il tuo</a></div>
     <div class="credit" id="credit">I diritti di video e film appartengono ai rispettivi canali.</div>
   </div>
-  <section class="chl" id="chl" aria-label="Canali TV">
+  <section class="chl" id="chl" aria-labelledby="jhl-channels">
+    <div class="jhl-chhead"><h2 id="jhl-channels">Canali TV</h2><a class="jhl-guide jhl-guide-mobile" href="#jhtv"><svg aria-hidden="true"><use href="#i-guide"/></svg> Guida TV</a></div>
     <nav class="chcats" id="chCats" role="tablist" aria-label="Categorie dei canali"></nav>
     <button type="button" class="lastch" id="lastch" hidden aria-label="Torna all'ultimo canale">↩ Torna all'ultimo canale</button>
     <ul class="chrows" id="chRows" role="list"><li class="chempty">Caricamento dei canali…</li><li class="skl-row" aria-hidden="true"><span class="sks"></span><span class="sks"></span></li></ul>
@@ -3194,6 +3200,7 @@ body[data-page=top] .pgsw a[data-pgsw=top],body[data-page=ondemand] .pgsw a[data
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
+<link rel="stylesheet" href="css/jhtv-live.css">
 <script src="js/jhtv-extras.js"></script>
 </body>
 </html>
