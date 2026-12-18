@@ -158,6 +158,9 @@ th{position:sticky;top:0;background:var(--card)}
 
 .rd-ocr{margin:0 0 15px;padding:12px;border:1px dashed #956640;border-radius:10px;background:#282019}
 .rd-ocr:focus-within,.rd-ocr.rd-drop-active{border-color:#ff963e}.rd-ocr b{display:block;color:#ffbd86;font-size:14px}.rd-ocr p{margin:3px 0;color:#e0cbbc;font-size:12px}.rd-ocr .rd-actions{margin-top:8px}.rd-ocr .rd-ocr-status{min-height:18px;color:#ffdbbe}
+
+.ps-card{margin:0 0 20px}.ps-kick{margin:0 0 4px;color:#ffad6d;font-size:11px;font-weight:800;letter-spacing:.1em}.ps-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.ps-head h2{margin:0}.ps-head .pill{white-space:nowrap}.ps-card p.muted{margin:8px 0 13px}.ps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.ps-card label{display:grid;gap:5px;font-size:13px;font-weight:700;min-width:0}.ps-date{max-width:230px}.ps-card input,.ps-card select{min-width:0;width:100%;min-height:43px;border:1px solid #6c5542;border-radius:7px;background:#29231d;color:#fff;padding:6px 9px;font-size:16px}.ps-actions{display:flex;gap:8px;flex-wrap:wrap}.ps-status{min-height:18px;color:#ffd2af;margin:8px 0;font-size:13px}.ps-card :focus-visible{outline:2px solid #ffa75d;outline-offset:3px}
+@media(max-width:850px){.ps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.ps-grid{grid-template-columns:1fr}.ps-head{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -186,6 +189,17 @@ th{position:sticky;top:0;background:var(--card)}
   </section>
 
   <section class="pane" id="p_pal">
+
+<div class="card ps-card" id="ps-card">
+ <div class="ps-head"><div><p class="ps-kick">JH TV · CANALE PRINCIPALE</p><h2>Programma i blocchi per categoria</h2></div><span class="pill warn">Bozze locali</span></div>
+ <p class="muted">Scegli una categoria per fascia. Non serve selezionare i singoli titoli. Le modifiche restano in questo browser e non cambiano ciò che va in onda.</p>
+ <form id="ps-form">
+  <label class="ps-date">Giorno<input id="ps-date" type="date" required></label>
+  <div id="ps-fields" class="ps-grid"></div>
+  <p id="ps-status" class="ps-status" role="status" aria-live="polite"></p>
+  <div class="ps-actions"><button type="submit" class="qb pri" id="ps-save">Salva bozza</button><button type="button" class="qb" id="ps-copy">Copia impostazioni</button><button type="button" class="qb" id="ps-clear">Rimuovi bozza del giorno</button></div>
+ </form>
+</div>
     <h2>Controllo palinsesto · prossimi 7 giorni</h2>
     <p class="muted" style="margin-top:-6px">Minuti di riempitivo = tempo coperto dalla playlist perché mancano programmi adatti. Più sono bassi, meglio è.</p>
     <div class="tbl"><table id="paltab"><tr><td class="load">Calcolo in corso…</td></tr></table></div>
@@ -786,6 +800,75 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
   if(saved){const editing=Boolean(editId);reset();paint();announce(editing?"Bozza aggiornata in questo browser.":"Bozza salvata in questo browser.");name.focus();}
  });
  window.addEventListener("storage",e=>{if(e.key===key&&dialog.open)paint()});
+})();
+</script>
+
+<script>
+(()=>{
+ const by=id=>document.getElementById(id);
+ const date=by("ps-date"),form=by("ps-form"),fields=by("ps-fields");
+ const cats=["Film cristiani","Cortometraggi","Sport","Live e dirette","Azione","Azione e avventura","Avventura","Animazione","Commedia","Crime","Documentari","Drammatico","Famiglia","Fantasy","Storia","Horror","Kids","Korean Drama","Musica","Mistero","Reality","Romantico","Sci-Fi & Fantasy","Fantascienza","Soap Opera","Thriller","Film TV","Guerra","Guerra e politica","Western"];
+ const blocks=[["mattina","Mattina"],["mezzogiorno","Mezzogiorno"],["pomeriggio","Pomeriggio"],["sera","Prima serata"]];
+ const choices=new Map(),storageKey="jhtv-regia-blocchi-jhtv-v1";
+ const notice=t=>{by("ps-status").textContent=t};
+ const toDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+ const dayLabel=value=>value.split("-").reverse().join("/");
+ const protectedDay=d=>{
+  if(["2026-12-25","2026-12-26"].includes(d))return "Lo speciale di Natale del 25 e 26 dicembre non si modifica da qui.";
+  if(new Date(d+"T12:00:00").getDay()===0)return "La domenica resta dedicata alla fede; questa rotazione non la sostituisce.";
+  return "";
+ };
+ const useStore=fn=>{try{return fn()}catch(e){notice("Il browser non permette di salvare o leggere le bozze.");return false}};
+ const getAll=()=>{
+  const parsed=JSON.parse(localStorage.getItem(storageKey)||"{}");
+  return parsed&&typeof parsed==="object"&&!Array.isArray(parsed)?parsed:{};
+ };
+ for(const [k,label] of blocks){
+  const node=document.createElement("label");node.textContent=label;
+  const sel=document.createElement("select");sel.id="ps-"+k;sel.name=k;sel.setAttribute("aria-label",label);
+  sel.append(new Option("Automatico",""));
+  for(const c of cats)sel.append(new Option(c,c));
+  node.append(sel);fields.append(node);choices.set(k,sel);
+ }
+ function picked(){
+  return Object.fromEntries([...choices].filter(([,select])=>cats.includes(select.value)).map(([key,select])=>[key,select.value]));
+ }
+ function render(){
+  const blocked=protectedDay(date.value);
+  const old=useStore(()=>getAll()[date.value]||{});
+  if(old===false)return;
+  for(const [key,select] of choices){select.disabled=Boolean(blocked);select.value=cats.includes(old?.[key])?old[key]:"";}
+  by("ps-save").disabled=Boolean(blocked)||!date.value;
+  by("ps-copy").disabled=Boolean(blocked)||!date.value;
+  by("ps-clear").disabled=Boolean(blocked)||!Object.keys(old).length;
+  notice(blocked||(Object.keys(old).length?"Bozza già salvata per il "+dayLabel(date.value)+".":"Automatico lascia la fascia alla rotazione normale."));
+ }
+ const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);date.min=toDate(tomorrow);
+ while(protectedDay(toDate(tomorrow)))tomorrow.setDate(tomorrow.getDate()+1);
+ date.value=toDate(tomorrow);render();
+ date.addEventListener("change",render);
+ form.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!date.value||date.value<date.min||protectedDay(date.value)){notice(protectedDay(date.value)||"Scegli una data da domani in poi.");return;}
+  const values=picked();
+  if(!Object.keys(values).length){notice("Scegli una categoria per almeno un blocco. Per tornare alla rotazione automatica, usa Rimuovi bozza del giorno.");return;}
+  if(useStore(()=>{const all=getAll();all[date.value]=values;localStorage.setItem(storageKey,JSON.stringify(all));return true;})){
+   render();notice("Bozza del "+dayLabel(date.value)+" salvata su questo browser. Non è in onda.");
+  }
+ });
+ by("ps-clear").addEventListener("click",()=>{
+  if(!window.confirm("Rimuovere le impostazioni in bozza per questo giorno?"))return;
+  if(useStore(()=>{const all=getAll();delete all[date.value];localStorage.setItem(storageKey,JSON.stringify(all));return true;})){
+   render();notice("Bozza rimossa dal browser.");
+  }
+ });
+ by("ps-copy").addEventListener("click",async()=>{
+  const p=picked();
+  if(!Object.keys(p).length){notice("Prima scegli la categoria di almeno una fascia.");return;}
+  const data=["JH TV | Bozza blocchi per il "+dayLabel(date.value),...blocks.map(([key,label])=>label+": "+(p[key]||"rotazione automatica"))].join("\n");
+  try{await navigator.clipboard.writeText(data);notice("Impostazioni copiate.");}
+  catch{notice("Il browser non ha consentito la copia. Salva la bozza per ritrovare le impostazioni.");}
+ });
 })();
 </script>
 </body>
