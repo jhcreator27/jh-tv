@@ -151,6 +151,10 @@ th{position:sticky;top:0;background:var(--card)}
 .cr:has(.cact){grid-template-columns:1fr;}
 @media(min-width:760px){.cr:has(.cact){grid-template-columns:1fr auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#reg-drafts{width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #684b34;border-radius:16px;background:#1f1b18;color:#f8f2ea;padding:20px;box-shadow:0 20px 70px #000b}
+#reg-drafts::backdrop{background:#000b}.rd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rd-head p{margin:0;color:#ffad6d;font-size:12px;font-weight:800;letter-spacing:.1em}.rd-head h2{margin:2px 0 0}.rd-note{margin:8px 0 14px;color:#dac8b7;font-size:13px}.rd-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.rd-fields label{min-width:0;display:grid;gap:4px;font-weight:650;font-size:13px}.rd-fields label:first-child{grid-column:1/-1}.rd-fields input,.rd-fields select{width:100%;min-height:44px;border:1px solid #6c5542;border-radius:7px;background:#29231d;color:#fff;padding:8px 10px;font-size:16px}.rd-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.rd-status{min-height:18px;margin:9px 0;color:#ffd2af;font-size:13px}.rd-list{border-top:1px solid #654633;margin-top:10px;padding-top:12px}.rd-list h3{margin:0 0 5px}.rd-list ul{list-style:none;padding:0;margin:0}.rd-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #4b3b31;overflow-wrap:anywhere}.rd-list small{display:block;color:#cebaa9}.rd-row-actions{display:flex;flex-shrink:0;gap:6px;flex-wrap:wrap}.rd-row-actions .qb{padding:5px 8px;min-height:34px;font-size:12px}.rd-empty{color:#dac8b7;font-size:13px;margin:4px 0}.rd-actions [hidden],#reg-drafts [hidden]{display:none!important}.rd-fields :focus-visible,#reg-drafts button:focus-visible{outline:2px solid #ff9a49;outline-offset:3px}
+@media(max-width:520px){#reg-drafts{padding:14px}.rd-fields{grid-template-columns:1fr}.rd-list li{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -171,7 +175,7 @@ th{position:sticky;top:0;background:var(--card)}
 
   <section class="pane on" id="p_air">
     <div id="health" class="health"><div class="hbn load">Controllo della regia…</div></div>
-    <div class="qa" id="qa"><a class="qb pri" id="qaVid" target="_blank" rel="noopener">＋ Aggiungi un video</a><a class="qb" id="qaLive" target="_blank" rel="noopener">🔴 Programma una diretta</a><a class="qb" href="./" target="_blank" rel="noopener">📺 Apri JH TV</a><button type="button" class="qb" id="qaCopy">🔗 Copia il link del sito</button></div>
+    <div class="qa" id="qa"><button class="qb pri" id="qaVid" type="button">＋ Aggiungi un video</button><a class="qb" id="qaSheet" target="_blank" rel="noopener">Apri Libreria Google</a><a class="qb" id="qaLive" target="_blank" rel="noopener">🔴 Programma una diretta</a><a class="qb" href="./" target="_blank" rel="noopener">📺 Apri JH TV</a><button type="button" class="qb" id="qaCopy">🔗 Copia il link del sito</button></div>
     <div id="livebox" class="livebox" hidden></div>
     <div class="grid2" id="multi"><div class="load card">Collegamento al palinsesto in corso…</div></div>
     <h2 style="margin-top:22px">Prossimi appuntamenti</h2>
@@ -258,6 +262,23 @@ th{position:sticky;top:0;background:var(--card)}
     </div>
   </section>
 </div>
+
+<dialog id="reg-drafts" aria-labelledby="rd-title">
+ <div class="rd-head"><div><p>REGIA JHTV · BOZZE</p><h2 id="rd-title">Aggiungi un video</h2></div><button type="button" class="qb" id="rd-close" aria-label="Chiudi">✕</button></div>
+ <p class="rd-note">Le bozze restano in questo browser. Non vengono inviate al foglio Google e non cambiano il palinsesto.</p>
+ <form id="rd-form">
+  <div class="rd-fields">
+   <label>Nome del video<input id="rd-name" name="name" maxlength="180" required autofocus placeholder="Es. Il corto della sera"></label>
+   <label>Canale<select id="rd-channel" name="channel" required><option value="">Scegli un canale</option><option>JH TV</option><option>JH Azione</option><option>JH NEWS</option><option>JH Avventura</option></select></label>
+   <label>Durata<input id="rd-duration" name="duration" maxlength="12" required placeholder="Es. 25 oppure 25:30" aria-describedby="rd-duration-help"><small id="rd-duration-help">Minuti, mm:ss oppure hh:mm:ss.</small></label>
+  </div>
+  <div class="rd-actions"><button type="submit" class="qb pri" id="rd-save">Salva bozza</button><button type="button" class="qb" id="rd-cancel" hidden>Annulla modifica</button></div>
+ </form>
+ <p id="rd-status" class="rd-status" role="status" aria-live="polite"></p>
+ <section class="rd-list" aria-labelledby="rd-list-title">
+  <h3 id="rd-list-title">Bozze salvate</h3><p class="rd-empty" id="rd-empty">Non ci sono ancora bozze.</p><ul id="rd-rows"></ul>
+ </section>
+</dialog>
 <iframe id="eng" src="index.html?regia=1" title="Motore del palinsesto" tabindex="-1" aria-hidden="true"></iframe>
 <div id="yt"></div><div class="toast" id="toast"></div>
 <script>
@@ -458,20 +479,82 @@ $("daych").addEventListener("click",e=>{const b=e.target.closest("[data-dc]");if
 $("dayprev").addEventListener("click",()=>{DAYK=Math.max(0,DAYK-1);dayView()});$("daynext").addEventListener("click",()=>{DAYK=Math.min(6,DAYK+1);dayView()});$("dayclose").addEventListener("click",()=>$("daydlg").close());
 /* salute, azioni rapide, scorciatoie, aggiornamento */
 $("health").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const t=document.querySelector('.tabs [data-p="'+b.dataset.go+'"]');t&&t.click();window.scrollTo({top:0,behavior:"smooth"})});
-$("qaVid").href=EDIT+"5&range=A"+(ROWS.length+2);$("qaLive").href=EDIT+"8";
+$("qaSheet").href=EDIT+"5&range=A"+(ROWS.length+2);$("qaLive").href=EDIT+"8";
 $("qaCopy").addEventListener("click",()=>copy("https://jhtv.eu","Link copiato: https://jhtv.eu"));
 const upd=()=>{const n=new Date();$("sync").textContent="Aggiornato alle "+pad(n.getHours())+":"+pad(n.getMinutes())};
 async function refreshAll(){const b=$("rfb");b.disabled=true;b.textContent="↻ …";
- try{await Promise.all([loadRows().then(()=>{renderLib();renderCat();renderVid();$("qaVid").href=EDIT+"5&range=A"+(ROWS.length+2)}),loadLive(),loadRights()])}catch(e){toast("Non riesco a leggere i fogli: riprova")}
+ try{await Promise.all([loadRows().then(()=>{renderLib();renderCat();renderVid();$("qaSheet").href=EDIT+"5&range=A"+(ROWS.length+2)}),loadLive(),loadRights()])}catch(e){toast("Non riesco a leggere i fogli: riprova")}
  try{$("eng").contentWindow.location.reload();R=null;R=await waitEngine();if(R&&R.build){const B0=R.build;R.build=(d,c)=>B0(d,c).filter(p=>p[4]!=="clip:spot")}if(R){renderAir();renderPal()}}catch(e){}
  upd();renderHealth();b.disabled=false;b.textContent="↻ Aggiorna";toast("Regia aggiornata")}
 $("rfb").addEventListener("click",refreshAll);
 document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea,dialog")||e.metaKey||e.ctrlKey||e.altKey)return;const tabs=[...document.querySelectorAll(".tabs [data-p]")];if(/^[1-9]$/.test(e.key)&&tabs[+e.key-1]){tabs[+e.key-1].click();return}if(e.key==="r"||e.key==="R")refreshAll()});
 
-(async()=>{try{await loadRows();renderLib();renderCat();renderVid();$("qaVid").href=EDIT+"5&range=A"+(ROWS.length+2)}catch(e){$("libkpi").innerHTML='<div class="card">Non riesco a leggere il foglio della Regia.</div>'}
+(async()=>{try{await loadRows();renderLib();renderCat();renderVid();$("qaSheet").href=EDIT+"5&range=A"+(ROWS.length+2)}catch(e){$("libkpi").innerHTML='<div class="card">Non riesco a leggere il foglio della Regia.</div>'}
  R=await waitEngine();if(R&&R.build){const B0=R.build;R.build=(d,c)=>B0(d,c).filter(p=>p[4]!=="clip:spot")}if(!R){$("multi").innerHTML='<div class="card load">Non riesco a collegarmi al palinsesto del sito. Ricarica la pagina.</div>';return}
  loadLive();loadRights();renderAir();renderPal();upd();renderHealth();setInterval(renderAir,15000);setInterval(()=>{if(document.querySelector("#p_pal.on"))renderPal()},120000)})();
 }
+</script>
+
+<script>
+(()=>{
+ const by=id=>document.getElementById(id);
+ const dialog=by("reg-drafts"), form=by("rd-form"), name=by("rd-name"), channel=by("rd-channel"), duration=by("rd-duration"), list=by("rd-rows");
+ const key="jhtv-regia-bozze-v1", channels=new Set(Array.from(channel.options,x=>x.value).filter(Boolean));
+ let editId=null;
+ const announce=message=>{by("rd-status").textContent=message};
+ const safe=fn=>{try{return fn()}catch(e){announce("Il browser non permette di leggere o salvare le bozze. Non è stato modificato nessun dato su Google.");return null}};
+ const read=()=>{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&channels.has(x.channel)&&Number.isInteger(x.seconds)&&x.seconds>0&&x.seconds<86400):[]};
+ const fmt=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,"0")).join(":");
+ function parse(s){
+  const v=s.trim();
+  if(/^\d{1,4}$/.test(v))return +v*60;
+  if(!/^\d{1,3}:[0-5]\d(?::[0-5]\d)?$/.test(v))return null;
+  const a=v.split(":").map(Number);
+  if(a.length===3&&a[1]>59)return null;
+  return a.reduce((r,n)=>r*60+n,0);
+ }
+ function reset(){editId=null;form.reset();duration.setCustomValidity("");name.setCustomValidity("");by("rd-save").textContent="Salva bozza";by("rd-cancel").hidden=true;}
+ function button(text,action,row){
+  const b=document.createElement("button");b.type="button";b.className="qb";b.textContent=text;b.setAttribute("aria-label",text+" "+row.name);
+  b.addEventListener("click",action);return b;
+ }
+ function paint(){
+  const data=safe(read);if(data===null)return;
+  list.replaceChildren();by("rd-empty").hidden=data.length!==0;
+  for(const row of data){
+   const li=document.createElement("li"),text=document.createElement("div"),title=document.createElement("b"),small=document.createElement("small"),actions=document.createElement("div");
+   title.textContent=row.name;small.textContent=row.channel+" · "+fmt(row.seconds);text.append(title,small);
+   actions.className="rd-row-actions";
+   actions.append(button("Modifica",()=>{
+    editId=row.id;name.value=row.name;channel.value=row.channel;duration.value=fmt(row.seconds);by("rd-save").textContent="Aggiorna bozza";by("rd-cancel").hidden=false;announce("");name.focus()
+   },row),button("Elimina",()=>{
+    if(!window.confirm("Eliminare questa bozza salvata solo su questo browser?"))return;
+    if(safe(()=>{localStorage.setItem(key,JSON.stringify(read().filter(x=>x.id!==row.id)));return true})){
+     if(editId===row.id)reset();paint();announce("Bozza eliminata da questo browser.")
+    }
+   },row));li.append(text,actions);list.append(li)
+  }
+ }
+ by("qaVid").addEventListener("click",()=>{announce("");reset();paint();dialog.showModal()});
+ by("rd-close").addEventListener("click",()=>dialog.close());
+ by("rd-cancel").addEventListener("click",()=>{reset();announce("Modifica annullata.");name.focus()});
+ duration.addEventListener("input",()=>duration.setCustomValidity(""));
+ name.addEventListener("input",()=>name.setCustomValidity(""));
+ form.addEventListener("submit",e=>{
+  e.preventDefault();const title=name.value.trim(),seconds=parse(duration.value);
+  if(!title){name.setCustomValidity("Inserisci il nome del video.");name.reportValidity();return;}
+  if(!seconds||seconds>=86400){duration.setCustomValidity("Inserisci una durata tra 1 secondo e meno di 24 ore.");duration.reportValidity();return;}
+  const saved=safe(()=>{
+   const data=read(), index=editId?data.findIndex(x=>x.id===editId):-1;
+   if(editId&&index<0){announce("Questa bozza non è più disponibile. Riapri il modulo per ricaricare l’elenco.");return false;}
+   const item={id:editId||(crypto.randomUUID?.()??Date.now()+"-"+Math.random()),name:title,channel:channel.value,seconds};
+   if(index>=0)data[index]=item;else data.unshift(item);
+   localStorage.setItem(key,JSON.stringify(data));return true;
+  });
+  if(saved){const editing=Boolean(editId);reset();paint();announce(editing?"Bozza aggiornata in questo browser.":"Bozza salvata in questo browser.");name.focus();}
+ });
+ window.addEventListener("storage",e=>{if(e.key===key&&dialog.open)paint()});
+})();
 </script>
 </body>
 </html>
