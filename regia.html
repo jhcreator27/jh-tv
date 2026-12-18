@@ -153,7 +153,7 @@ th{position:sticky;top:0;background:var(--card)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 #reg-drafts{width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #684b34;border-radius:16px;background:#1f1b18;color:#f8f2ea;padding:20px;box-shadow:0 20px 70px #000b}
-#reg-drafts::backdrop{background:#000b}.rd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rd-head p{margin:0;color:#ffad6d;font-size:12px;font-weight:800;letter-spacing:.1em}.rd-head h2{margin:2px 0 0}.rd-note{margin:8px 0 14px;color:#dac8b7;font-size:13px}.rd-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.rd-fields label{min-width:0;display:grid;gap:4px;font-weight:650;font-size:13px}.rd-fields label:first-child{grid-column:1/-1}.rd-fields input,.rd-fields select{width:100%;min-height:44px;border:1px solid #6c5542;border-radius:7px;background:#29231d;color:#fff;padding:8px 10px;font-size:16px}.rd-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.rd-status{min-height:18px;margin:9px 0;color:#ffd2af;font-size:13px}.rd-list{border-top:1px solid #654633;margin-top:10px;padding-top:12px}.rd-list h3{margin:0 0 5px}.rd-list ul{list-style:none;padding:0;margin:0}.rd-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #4b3b31;overflow-wrap:anywhere}.rd-list small{display:block;color:#cebaa9}.rd-row-actions{display:flex;flex-shrink:0;gap:6px;flex-wrap:wrap}.rd-row-actions .qb{padding:5px 8px;min-height:34px;font-size:12px}.rd-empty{color:#dac8b7;font-size:13px;margin:4px 0}.rd-actions [hidden],#reg-drafts [hidden]{display:none!important}.rd-fields :focus-visible,#reg-drafts button:focus-visible{outline:2px solid #ff9a49;outline-offset:3px}
+#reg-drafts::backdrop{background:#000b}.rd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rd-head p{margin:0;color:#ffad6d;font-size:12px;font-weight:800;letter-spacing:.1em}.rd-head h2{margin:2px 0 0}.rd-note{margin:8px 0 14px;color:#dac8b7;font-size:13px}.rd-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.rd-fields label{min-width:0;display:grid;gap:4px;font-weight:650;font-size:13px}.rd-fields label:first-child,.rd-video-url{grid-column:1/-1}.rd-fields input,.rd-fields select{width:100%;min-height:44px;border:1px solid #6c5542;border-radius:7px;background:#29231d;color:#fff;padding:8px 10px;font-size:16px}.rd-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.rd-status{min-height:18px;margin:9px 0;color:#ffd2af;font-size:13px}.rd-list{border-top:1px solid #654633;margin-top:10px;padding-top:12px}.rd-list h3{margin:0 0 5px}.rd-list ul{list-style:none;padding:0;margin:0}.rd-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #4b3b31;overflow-wrap:anywhere}.rd-list small{display:block;color:#cebaa9}.rd-row-actions{display:flex;flex-shrink:0;gap:6px;flex-wrap:wrap}.rd-row-actions .qb{padding:5px 8px;min-height:34px;font-size:12px}.rd-empty{color:#dac8b7;font-size:13px;margin:4px 0}.rd-actions [hidden],#reg-drafts [hidden]{display:none!important}.rd-fields :focus-visible,#reg-drafts button:focus-visible{outline:2px solid #ff9a49;outline-offset:3px}
 @media(max-width:520px){#reg-drafts{padding:14px}.rd-fields{grid-template-columns:1fr}.rd-list li{flex-wrap:wrap}}
 
 .rd-ocr{margin:0 0 15px;padding:12px;border:1px dashed #956640;border-radius:10px;background:#282019}
@@ -280,9 +280,12 @@ th{position:sticky;top:0;background:var(--card)}
  <form id="rd-form">
   <div class="rd-fields">
    <label>Titolo<input id="rd-name" name="name" maxlength="180" required autofocus placeholder="Es. Il corto della sera"></label>
-   <label>Nome del canale<select id="rd-channel" name="channel" required><option value="">Scegli un canale</option><option>JH TV</option><option>JH Azione</option><option>JH NEWS</option><option>JH Avventura</option></select></label>
+   <label>Canale YouTube<input id="rd-channel" name="youtubeChannel" type="text" maxlength="120" required placeholder="Es. Nova Lectio o @nomecanale"></label>
+   <label>Categoria cinema<select id="rd-category" name="category" required><option value="">Scegli una categoria</option><option>Film cristiani</option><option>Cortometraggi</option><option>Sport</option><option>Live e dirette</option><option>Azione</option><option>Azione e avventura</option><option>Avventura</option><option>Animazione</option><option>Commedia</option><option>Crime</option><option>Documentari</option><option>Drammatico</option><option>Famiglia</option><option>Fantasy</option><option>Storia</option><option>Horror</option><option>Kids</option><option>Korean Drama</option><option>Musica</option><option>Mistero</option><option>Reality</option><option>Romantico</option><option>Sci-Fi &amp; Fantasy</option><option>Fantascienza</option><option>Soap Opera</option><option>Thriller</option><option>Film TV</option><option>Guerra</option><option>Guerra e politica</option><option>Western</option></select></label>
    <label>Durata totale<input id="rd-duration" name="duration" maxlength="12" required placeholder="Es. 25 oppure 25:30" aria-describedby="rd-duration-help"><small id="rd-duration-help">Minuti, mm:ss oppure hh:mm:ss.</small></label>
-   <label>Ora di inizio<input id="rd-start" name="start" type="time" required step="60"></label>
+   <label>Ora di inizio <small>(se presente)</small><input id="rd-start" name="start" type="time" step="60"></label>
+   <label class="rd-video-url">Link del video YouTube <small>(se presente)</small><input id="rd-url" name="videoUrl" type="url" maxlength="400" placeholder="https://youtu.be/…"></label>
+   <div class="rd-actions rd-video-url" style="margin-top:0;"><button type="button" class="qb" id="rd-copy-url">Copia link</button><a class="qb" id="rd-find-url" target="_blank" rel="noopener noreferrer">Cerca il video su YouTube</a></div>
   </div>
   <div class="rd-actions"><button type="submit" class="qb pri" id="rd-save">Salva bozza</button><button type="button" class="qb" id="rd-cancel" hidden>Annulla modifica</button></div>
  </form>
@@ -510,12 +513,12 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
 <script>
 (()=>{
  const by=id=>document.getElementById(id);
- const dialog=by("reg-drafts"), form=by("rd-form"), name=by("rd-name"), channel=by("rd-channel"), duration=by("rd-duration"), start=by("rd-start"), list=by("rd-rows");
- const key="jhtv-regia-bozze-v1", channels=new Set(Array.from(channel.options,x=>x.value).filter(Boolean));
+ const dialog=by("reg-drafts"), form=by("rd-form"), name=by("rd-name"), channel=by("rd-channel"), category=by("rd-category"), url=by("rd-url"), duration=by("rd-duration"), start=by("rd-start"), list=by("rd-rows");
+ const key="jhtv-regia-bozze-v1", categories=new Map(Array.from(category.options,x=>[x.value.toLowerCase(),x.value]).filter(([k])=>k));
  let editId=null;
  const announce=message=>{by("rd-status").textContent=message};
  const safe=fn=>{try{return fn()}catch(e){announce("Il browser non permette di leggere o salvare le bozze. Non è stato modificato nessun dato su Google.");return null}};
- const read=()=>{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&channels.has(x.channel)&&Number.isInteger(x.seconds)&&x.seconds>0&&x.seconds<86400):[]};
+ const read=()=>{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&Number.isInteger(x.seconds)&&x.seconds>0&&x.seconds<86400):[]};
  const isStart=t=>typeof t==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t);
  const fmt=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,"0")).join(":");
  function parse(s){
@@ -530,32 +533,70 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  const ocr=by("rd-ocr"),ocrFile=by("rd-ocr-file"),ocrStatus=by("rd-ocr-status");
  const sayOCR=t=>{ocrStatus.textContent=t};
  const imageType=/^image\/(?:png|jpeg|webp|bmp|x-ms-bmp)$/i;
- const limitedTitle=t=>String(t||"").replace(/\s+/g," ").trim().slice(0,180);
+ const limitedTitle=t=>String(t||"").replace(/\s+/g," ").trim().replace(/^(?:ll|lI) (?=\p{Ll})/u,"Il ").slice(0,180);
  const timeMatch=/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/;
  function readTime(t){
   const m=String(t||"").match(timeMatch);
   return m?m[1].padStart(2,"0")+":"+m[2]:"";
  }
  function getDuration(t){
-  const s=String(t||"").trim().toLowerCase();
-  const c=s.match(/\b(\d{1,3}:[0-5]\d(?::[0-5]\d)?)\b/);
-  if(c){const n=parse(c[1]);return n>0&&n<86400?c[1]:"";}
-  if(/^\d{1,3}$/.test(s)) return +s>0?s:"";
-  const h=s.match(/\b(\d{1,2})\s*(?:ore?|h)\b/), m=s.match(/\b(\d{1,3})\s*(?:min(?:ut[oi])?|m)\b/), sec=s.match(/\b(\d{1,2})\s*(?:sec(?:ond[oi])?|s)\b/);
-  const n=+(h?.[1]||0)*3600 + +(m?.[1]||0)*60 + +(sec?.[1]||0);
+  const v=String(t||"").trim().toLowerCase().replace(/^durata\s*(?:totale)?\s*[:：]?\s*/i,"");
+  if(/^\d{1,3}:[0-5]\d(?::[0-5]\d)?$/.test(v)){
+   const n=parse(v);return n>0&&n<86400?v:"";
+  }
+  const compact=v.replace(/,/g," ").replace(/\be\b/g," ").replace(/\s+/g," ").trim();
+  const time=compact.match(/^(?:(\d{1,2})\s*(?:ora|ore|h)\s*)?(?:(\d{1,3})\s*(?:minuto|minuti|min|m)\s*)?(?:(\d{1,2})\s*(?:secondo|secondi|sec|s)\s*)?$/);
+  if(!time||time.slice(1).every(x=>x===undefined))return "";
+  if((time[1]!==undefined&&Number(time[2]||0)>59)||Number(time[3]||0)>59)return "";
+  const n=Number(time[1]||0)*3600+Number(time[2]||0)*60+Number(time[3]||0);
   return n>0&&n<86400?fmt(n):"";
  }
  const tagPatterns={
   name:/^(?:titolo(?:\s+(?:del\s+video|del\s+programma))?|nome\s+del\s+video)\s*(?:[:：–—-]\s*|$)/i,
-  channel:/^(?:(?:nome\s+(?:del\s+)?)?canale|emittente)\s*(?:[:：–—-]\s*|$)/i,
+  channel:/^(?:(?:nome\s+(?:del\s+)?)?canale(?:\s+you\s*tube)?|you\s*tube)\s*(?:[:：–—-]\s*|$)/i,
+  category:/^(?:genere|categoria(?:\s+cinema)?)\s*(?:[:：–—-]\s*|$)/i,
   duration:/^(?:durata(?:\s+totale)?|tempo\s+totale)\s*(?:[:：–—-]\s*|$)/i,
+  url:/^(?:link(?:\s+(?:del\s+video|youtube))?|url(?:\s+(?:del\s+video|youtube))?)\s*(?:[:：–—-]\s*|$)/i,
+  desc:/^(?:descrizione|trama|sinossi)\s*(?:[:：–—-]\s*|$)/i,
   start:/^(?:(?:or[ae]|orario)\s+(?:di\s+)?inizio|inizio(?:\s+programma)?|orario)\s*(?:[:：–—-]\s*|$)/i
  };
- function labelChannels(line){
-  let x=String(line||"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").replace(/\s+/g," ").trim();
-  x=x.replace(/^JH\s*TV\s+(AZIONE|NEWS|AVVENTURA)$/,"JH $1").replace(/^JHTV\s+(AZIONE|NEWS|AVVENTURA)$/,"JH $1");
-  return ({JHTV:"JH TV","JH TV":"JH TV","JH AZIONE":"JH Azione","JH NEWS":"JH NEWS","JH AVVENTURA":"JH Avventura"})[x]||"";
+ function channelText(line,confirmedSource=false){
+  const c=String(line||"").trim().replace(/\s+/g," ");
+  if(!c||c.length>120||(!confirmedSource&&/^(?:JH TV|JHTV|JH Azione|JH NEWS|JH Avventura)$/i.test(c))||!/[\p{L}@]/u.test(c)||/\b(?:iscriviti|subscribe|visualizzazioni)\b/i.test(c)||/^https?:/i.test(c)||timeMatch.test(c))return "";
+  return c;
  }
+
+ function videoURL(value){
+  const raw=String(value||"").trim().replace(/^[[(<]+|[),.;\]>]+$/g,"");
+  if(!raw|| /[.…]{3}|…/.test(raw))return "";
+  let u;try{u=new URL(/^https?:\/\//i.test(raw)?raw:"https://"+raw);}catch{return "";}
+  if(u.protocol!=="https:"||u.username||u.password||u.port)return "";
+  const parts=u.pathname.split("/").filter(Boolean);
+  const h=u.hostname.toLowerCase(),id=h==="youtu.be"?parts.length===1?parts[0]:"":
+   ["youtube.com","www.youtube.com","m.youtube.com","music.youtube.com"].includes(h)?
+   u.pathname==="/watch"?u.searchParams.get("v"):parts.length===2&&["shorts","live","embed"].includes(parts[0])?parts[1]:"":"";
+  return /^[A-Za-z0-9_-]{11}$/.test(id||"")?"https://www.youtube.com/watch?v="+id:"";
+ }
+ const cinemaSignals={
+  "Fantasy":[[/\bfantasy\b/g,5],[/\b(?:draghi?|dragon[si]?|magia|magiche?|magico|incantesim[oi]|stregon[ei]|streghe?|magh[io]|elf[oi]|regn[oi] incantat[oi]|signore degli anelli|harry potter)\b/g,3]],
+  "Azione":[[/\b(?:film d.azione|action movie|azione)\b/g,5],[/\b(?:inseguiment[oi]|sparatori[ae]|arti marziali|squadra speciale|doppio agente|mission impossible|john wick|fast and furious|operazione speciale)\b/g,3]],
+  "Avventura":[[/\b(?:avventur[ae]|adventure)\b/g,5],[/\b(?:indiana jones|caccia al tesoro|cercatori di tesori|esplorazion[ei]|spedizione|isola misteriosa|mappa del tesoro|giungla|pirati)\b/g,3]],
+  "Fantascienza":[[/\b(?:fantascienza|science fiction|sci.fi)\b/g,5],[/\b(?:astronav[ei]|extraterrestr[ei]|viaggio nel tempo|invasione aliena|galassia|cyborg)\b/g,3]],
+  "Horror":[[/\b(?:horror|orrore)\b/g,5],[/\b(?:zombi[ei]?|possessione demoniaca|casa infestata|mostro assassino|film del terrore)\b/g,3]],
+  "Commedia":[[/\b(?:commedia|comedy|film comico)\b/g,5],[/\b(?:equivoci esilaranti|comicita|irriverente parodia|stand.up comedy)\b/g,3]],
+  "Animazione":[[/\b(?:animazione|cartone animato|cartoni animati|animated film)\b/g,5]],
+  "Documentari":[[/\b(?:documentario|documentari|documentary|docufilm)\b/g,5]],
+  "Thriller":[[/\b(?:thriller|suspense)\b/g,5],[/\b(?:serial killer|cospirazione|omicidio irrisolto)\b/g,3]],
+  "Romantico":[[/\b(?:romantico|romantica|romance|storia d.amore)\b/g,5]],
+  "Western":[[/\b(?:western|far west|spaghetti western)\b/g,5],[/\b(?:cowboy|sceriffo del west)\b/g,3]]
+ };
+ function inferCategory(text){
+  const clean=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const ranked=Object.entries(cinemaSignals).map(([k,r])=>[k,r.reduce((a,[re,weight])=>a+Math.min(3,new Set([...clean.matchAll(re)].map(m=>m[0])).size)*weight,0)]).sort((a,b)=>b[1]-a[1]);
+  if(ranked[0][1]<3||ranked[0][1]-ranked[1][1]<2)return "";
+  return ranked[0][0];
+ }
+
  const unique=items=>{const values=[...new Set(items.filter(Boolean))];return values.length===1?values[0]:""};
  function readRegiaImage(raw){
   const lines=String(raw||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -569,15 +610,29 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
    });
   };
   const names=values("name"), labelsChannel=values("channel"), labelsDuration=values("duration"), starts=values("start");
-  const channel=unique((labelsChannel.length?labelsChannel:lines).map(labelChannels));
+  const sourceCandidates=lines.flatMap(line=>{
+   if(/^@[\p{L}\d_.-]{2,100}$/u.test(line))return [line];
+   const withSubscribers=line.match(/^(.+?)\s+(?:[·•|]\s*)?\d[\d.,]*\s*(?:(?:k|mila|mln|m)\s+)?(?:iscritti|subscribers)\b/i);
+   return withSubscribers?[withSubscribers[1].trim().replace(/[·•|]$/,"").trim()]:[];
+  });
+  const explicit=labelsChannel.filter(v=>!isTag(v));
+  const hasYouTubeLabel=lines.some(v=>tagPatterns.channel.test(v)&&/you\s*tube/i.test(v));
+  const readableNames=(explicit.length?explicit:sourceCandidates).map(v=>channelText(v,hasYouTubeLabel||!explicit.length));
+  const channel=unique(explicit.length?readableNames:readableNames.some(x=>x&&!x.startsWith("@"))?readableNames.filter(x=>!x.startsWith("@")):readableNames);
+  const foundCategory=unique(values("category").map(line=>categories.get(line.toLowerCase().trim())||""));
+  const urlCandidate=unique([...values("url"),...lines.flatMap(line=>line.match(/(?:https?:\/\/)?(?:youtu\.be\/|(?:(?:www|m|music)\.)?youtube\.com\/(?:watch\?v=|shorts\/|live\/|embed\/))[^\s<>]+/gi)||[])].map(videoURL));
   const startCandidates=lines.filter(line=>/^(?:ore\s+)?(?:[01]?\d|2[0-3])[:.][0-5]\d\s*[-–—]\s*(?:[01]?\d|2[0-3])[:.][0-5]\d\s*$/i.test(line)||/^ore\s+(?:[01]?\d|2[0-3])[:.][0-5]\d\b/i.test(line));
-  const start=unique((starts.length?starts:startCandidates.length?startCandidates:lines.filter(line=>!labelsDuration.includes(line)&&/^(?:[01]?\d|2[0-3])[:.][0-5]\d$/.test(line))).map(readTime));
-  const dur=unique((labelsDuration.length?labelsDuration:lines.filter(line=>/^(?:(?:\d{1,3}\s*(?:ore?|h|min(?:ut[oi])?|m|sec(?:ond[oi])?|s)\s*)|e\s+)+$/i.test(line))).map(getDuration));
-  const used=new Set([...values("channel"),...values("duration"),...values("start")]);
-  const guessed=lines.filter(line=>!isTag(line)&&!used.has(line)&&!labelChannels(line)&&!timeMatch.test(line)&&!getDuration(line)&&!/\b(?:on demand|in onda|prossimamente|guida tv)\b/i.test(line)&&/[\p{L}]{3}/u.test(line));
+  const start=unique((starts.length?starts:startCandidates).map(readTime));
+  const playerTotals=lines.flatMap(line=>{const m=line.match(/^\d{1,3}:[0-5]\d(?::[0-5]\d)?\s*\/\s*(\d{1,3}:[0-5]\d(?::[0-5]\d)?)$/);return m?[m[1]]:[];});
+  const durationCandidates=lines.filter(line=>/^(?:(?:\d{1,3}\s*(?:ore?|h|min(?:ut[oi])?|m|sec(?:ond[oi])?|s)\s*)|e\s+)+$/i.test(line));
+  const dur=unique((labelsDuration.length?labelsDuration:playerTotals.length?playerTotals:durationCandidates).map(getDuration));
+  const used=new Set([...values("channel"),...values("duration"),...values("start"),...values("category"),...values("url"),...values("desc"),...sourceCandidates]);
+  const guessed=lines.filter(line=>!isTag(line)&&!used.has(line)&&!sourceCandidates.some(v=>line.startsWith(v)&&/iscritti|subscribers|^@/i.test(line))&&!videoURL(line)&&!timeMatch.test(line)&&!getDuration(line)&&!/\b(?:on demand|in onda|prossimamente|guida tv)\b/i.test(line)&&/[\p{L}]{3}/u.test(line));
   // A multi-program screenshot should not produce a hybrid record.
-  if(new Set(names.map(limitedTitle).filter(Boolean)).size>1||new Set(starts.map(readTime).filter(Boolean)).size>1)return {name:"",channel:"",duration:"",start:""};
-  return {name:unique((names.length?names:guessed).map(limitedTitle)),channel,duration:dur,start};
+  if(new Set(names.map(limitedTitle).filter(Boolean)).size>1||new Set(starts.map(readTime).filter(Boolean)).size>1)return {name:"",channel:"",duration:"",start:"",category:"",url:"",suggested:false};
+  const title=unique((names.length?names:guessed).map(limitedTitle));
+  const estimated=foundCategory?"":inferCategory([title,...values("desc")].filter(Boolean).join(" "));
+  return {name:title,channel,duration:dur,start,category:foundCategory||estimated,url:urlCandidate,suggested:Boolean(estimated)};
  }
  let ocrBusy=false, ocrLib=null, previousAuto={};
  function getOCR(){
@@ -608,26 +663,40 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
     w=await lib.createWorker("ita",1,{workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js",corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0",langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/ita@1.0.0/4.0.0_best_int"});
     if(expired){await w.terminate();throw Error("Tempo scaduto");}
     await w.setParameters({tessedit_pageseg_mode:lib.PSM.SPARSE_TEXT});
-    return w.recognize(img);
+    const sparse=await w.recognize(img);
+    await w.setParameters({tessedit_pageseg_mode:lib.PSM.SINGLE_BLOCK});
+    const block=await w.recognize(img);
+    return [sparse,block];
    })();
    const raw=await Promise.race([recognition,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error("Tempo scaduto"))},45000);})]);
    if(!dialog.open||openGeneration!==ocrGeneration)return;
-   const extracted=readRegiaImage(raw.data.text);
-   const fields={name,channel,duration,start};
+   const [first,second]=raw.map(x=>readRegiaImage(x.data.text));
+   const confidence=raw.map(x=>x.data.confidence);
+   const fields={name,channel,category,duration,start,url};
+   const extracted=Object.fromEntries(Object.keys(fields).map(k=>{
+    const a=first[k],b=second[k],sensitive=k==="duration"||k==="channel"||k==="url";
+    if(a&&b){
+     const agrees=k==="duration"?parse(a)===parse(b):k==="channel"?a.toLowerCase()===b.toLowerCase():a===b;
+     if(agrees)return [k,a];
+     return [k,sensitive?"":confidence[0]>=confidence[1]?a:b];
+    }
+    const idx=a?0:1;
+    return [k,!sensitive||confidence[idx]>=88?a||b||"":""]; 
+   }));
    let filled=0;const next={};
    for(const [k,field] of Object.entries(fields)){
     if(field.value&&field.value!==previousAuto[k])continue;
     const value=extracted[k];
-    if(k==="channel"&&value&&!channels.has(value))continue;
+    if(k==="category"&&value&&!categories.has(value.toLowerCase()))continue;
     field.value=value;
     field.setCustomValidity("");
     if(value){next[k]=value;filled++;}
    }
-   previousAuto=next;
+   previousAuto=next;updateURLActions();
    if(!filled){sayOCR("Nessun campo compilato. Prova a ritagliare un solo programma o continua a mano.");}
    else{
-    const missing=Object.entries(fields).filter(([,f])=>!f.value).map(([k])=>({name:"titolo",channel:"canale",duration:"durata",start:"ora di inizio"})[k]);
-    sayOCR(filled+" "+(filled===1?"campo compilato":"campi compilati")+". "+(missing.length?"Da completare: "+missing.join(", ")+".":"Controlla i dati prima di salvare."));
+    const missing=Object.entries(fields).filter(([k,f])=>k!=="start"&&!f.value).map(([k])=>({name:"titolo",channel:"canale YouTube",category:"categoria cinema",duration:"durata totale",url:"link YouTube"})[k]);
+    sayOCR(filled+" "+(filled===1?"campo compilato":"campi compilati")+". "+(next.category&&(first.suggested&&first.category===next.category||second.suggested&&second.category===next.category)?"Categoria suggerita: "+next.category+". ":"")+(missing.length?"Da completare: "+missing.join(", ")+".":"Controlla i dati prima di salvare."));
    }
   }catch(e){if(dialog.open&&openGeneration===ocrGeneration)sayOCR("Non sono riuscito a leggere l’immagine. Riprova con uno screenshot nitido oppure compila a mano.");}
   finally{clearTimeout(timer);bitmap?.close();if(w)try{await w.terminate();}catch{}ocrBusy=false;controls.forEach(b=>b.disabled=false);}
@@ -657,7 +726,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  ocr.addEventListener("dragleave",()=>ocr.classList.remove("rd-drop-active"));
  ocr.addEventListener("drop",e=>{e.preventDefault();ocr.classList.remove("rd-drop-active");if(e.dataTransfer?.files[0])scanImage(e.dataTransfer.files[0]);});
 
- function reset(){clearOCR();editId=null;form.reset();duration.setCustomValidity("");name.setCustomValidity("");by("rd-save").textContent="Salva bozza";by("rd-cancel").hidden=true;}
+ function reset(){clearOCR();editId=null;form.reset();duration.setCustomValidity("");name.setCustomValidity("");channel.setCustomValidity("");url.setCustomValidity("");updateURLActions();by("rd-save").textContent="Salva bozza";by("rd-cancel").hidden=true;}
  function button(text,action,row){
   const b=document.createElement("button");b.type="button";b.className="qb";b.textContent=text;b.setAttribute("aria-label",text+" "+row.name);
   b.addEventListener("click",action);return b;
@@ -667,10 +736,10 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
   list.replaceChildren();by("rd-empty").hidden=data.length!==0;
   for(const row of data){
    const li=document.createElement("li"),text=document.createElement("div"),title=document.createElement("b"),small=document.createElement("small"),actions=document.createElement("div");
-   title.textContent=row.name;small.textContent=row.channel+" · Durata "+fmt(row.seconds)+" · "+(isStart(row.start)?"Inizio "+row.start:"Ora di inizio non impostata");text.append(title,small);
+   title.textContent=row.name;small.textContent=(row.youtubeChannel?"YouTube: "+row.youtubeChannel:"Canale YouTube da indicare")+" · "+(row.category||"Categoria da scegliere")+" · Durata "+fmt(row.seconds)+(isStart(row.start)?" · Inizio "+row.start:"");text.append(title,small);
    actions.className="rd-row-actions";
    actions.append(button("Modifica",()=>{
-    clearOCR();editId=row.id;name.value=row.name;channel.value=row.channel;duration.value=fmt(row.seconds);start.value=isStart(row.start)?row.start:"";by("rd-save").textContent="Aggiorna bozza";by("rd-cancel").hidden=false;announce("");name.focus()
+    clearOCR();editId=row.id;name.value=row.name;channel.value=row.youtubeChannel||"";category.value=row.category||"";duration.value=fmt(row.seconds);url.value=row.videoUrl||"";updateURLActions();start.value=isStart(row.start)?row.start:"";by("rd-save").textContent="Aggiorna bozza";by("rd-cancel").hidden=false;announce("");name.focus()
    },row),button("Elimina",()=>{
     if(!window.confirm("Eliminare questa bozza salvata solo su questo browser?"))return;
     if(safe(()=>{localStorage.setItem(key,JSON.stringify(read().filter(x=>x.id!==row.id)));return true})){
@@ -684,15 +753,33 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  by("rd-cancel").addEventListener("click",()=>{reset();announce("Modifica annullata.");name.focus()});
  duration.addEventListener("input",()=>duration.setCustomValidity(""));
  name.addEventListener("input",()=>name.setCustomValidity(""));
+ channel.addEventListener("input",()=>{channel.setCustomValidity("");updateURLActions();});
+ name.addEventListener("input",updateURLActions);
+ url.addEventListener("input",()=>{url.setCustomValidity("");updateURLActions();});
+ function updateURLActions(){
+  by("rd-copy-url").disabled=!videoURL(url.value);
+  const q=[name.value.trim(),channel.value.trim()].filter(Boolean).join(" ");
+  by("rd-find-url").hidden=!q;
+  by("rd-find-url").href="https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+ }
+ by("rd-copy-url").addEventListener("click",async()=>{
+  const v=videoURL(url.value);if(!v)return;
+  try{await navigator.clipboard.writeText(v);announce("Link YouTube copiato.");}
+  catch{url.focus();url.select();announce("Link selezionato. Usa Copia sul tuo dispositivo.");}
+ });
  form.addEventListener("submit",e=>{
   e.preventDefault();const title=name.value.trim(),seconds=parse(duration.value);
   if(!title){name.setCustomValidity("Inserisci il nome del video.");name.reportValidity();return;}
   if(!seconds||seconds>=86400){duration.setCustomValidity("Inserisci una durata tra 1 secondo e meno di 24 ore.");duration.reportValidity();return;}
-  if(!isStart(start.value)){start.reportValidity();return;}
+  if(!channel.value.trim()){channel.setCustomValidity("Inserisci il nome del canale YouTube.");channel.reportValidity();return;}
+  if(start.value&&!isStart(start.value)){start.reportValidity();return;}
+  const ytUrl=url.value.trim()?videoURL(url.value):"";
+  if(url.value.trim()&&!ytUrl){url.setCustomValidity("Incolla il link completo a un video YouTube.");url.reportValidity();return;}
   const saved=safe(()=>{
    const data=read(), index=editId?data.findIndex(x=>x.id===editId):-1;
    if(editId&&index<0){announce("Questa bozza non è più disponibile. Riapri il modulo per ricaricare l’elenco.");return false;}
-   const item={id:editId||(crypto.randomUUID?.()??Date.now()+"-"+Math.random()),name:title,channel:channel.value,seconds,start:start.value};
+   const item={id:editId||(crypto.randomUUID?.()??Date.now()+"-"+Math.random()),name:title,youtubeChannel:channel.value.trim(),category:category.value,seconds,start:start.value,videoUrl:ytUrl};
+   if(index>=0&&data[index].channel)item.channel=data[index].channel;
    if(index>=0)data[index]=item;else data.unshift(item);
    localStorage.setItem(key,JSON.stringify(data));return true;
   });
