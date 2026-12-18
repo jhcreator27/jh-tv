@@ -4,6 +4,7 @@ navigazione Diretta / On Demand / Originals, cambio canale, backup dati.
 Dati esterni (Google, YouTube) sono simulati: il test non richiede rete.
 Uso: python3 tests/smoke.py   (dalla cartella del sito)"""
 import os, sys, subprocess, time, json, tempfile
+from datetime import datetime
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,7 +21,7 @@ def check(name, cond, detail=""):
 SHUFFLED = os.path.join(ROOT, "tests", "fixtures", "libreria_colonne_spostate.csv")
 
 def make_ctx(b, w=1280, h=900, csv_text=None):
-    ctx = b.new_context(viewport={"width": w, "height": h}, accept_downloads=True)
+    ctx = b.new_context(viewport={"width": w, "height": h}, accept_downloads=True, timezone_id="Europe/Rome")
     def route(r):
         u = r.request.url
         if "gviz" in u and "Libreria" in u:
@@ -41,6 +42,52 @@ def open_page(ctx, base, hash_):
     pg.wait_for_timeout(3500)
     return pg, errs
 
+def check_christmas_guide(browser, base):
+    holiday_csv = CSV.rstrip() + "\n" + "\n".join(
+        f"{title},Test,https://www.youtube.com/watch?v={video},2:00:00,Film,Natale,SI,,Famiglia,{rights},,JH STUDIOS,20/12/2026"
+        for title, video, rights in [
+            ("Film di Natale di prova", "XmasTEST001", "Proprio"),
+            ("Film di Natale da verificare", "XmasTEST002", "Da verificare"),
+            ("Film di Natale bloccato", "XmasTEST003", "Bloccato"),
+        ]
+    )
+    ctx = make_ctx(browser, 390, 844, holiday_csv)
+    pg = ctx.new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.clock.set_fixed_time(datetime.fromisoformat("2026-12-24T23:59:59+01:00"))
+    pg.goto(f"{base}/index.html?regia=1#jhtv", wait_until="domcontentloaded")
+    pg.wait_for_function("window.__regia.lib()?.some(x => x.vid === 'XmasTEST001')")
+    for day in (25, 26):
+        pg.clock.set_fixed_time(datetime.fromisoformat(f"2026-12-{day}T00:00:00+01:00"))
+        pg.wait_for_function(
+            "(day) => {const t = document.querySelector('#erow .eb.on b')?.textContent || '';"
+            "return t.includes('Film di Natale') && t.startsWith('Replica') === (day === 26)}",
+            arg=day,
+        )
+        plan = pg.evaluate("(d) => window.__regia.build(new Date(2026, 11, d, 12), 'jhtv')", day)
+        check(f"{day} dicembre: solo film di Natale idonei, dalle 00:00 alle 24:00",
+              plan[0][0] == "00:00" and plan[-1][5] + plan[-1][6]/60 == 1440
+              and {row[3] for row in plan} == {"XmasTEST001", "XmasTEST002"}, plan[:2])
+    pg.clock.set_fixed_time(datetime.fromisoformat("2026-12-27T00:00:00+01:00"))
+    pg.wait_for_function("!document.querySelector('#erow')?.textContent.includes('Film di Natale')")
+    check("Natale: ritorno al palinsesto ordinario dopo il 26, senza errori JS", not errs, errs)
+    ctx.close()
+
+    ctx = make_ctx(browser, 390, 844)
+    pg = ctx.new_page()
+    pg.clock.set_fixed_time(datetime.fromisoformat("2026-12-25T09:00:00+01:00"))
+    pg.goto(f"{base}/index.html#top", wait_until="domcontentloaded")
+    heading = pg.locator("#tv .idn h2", has_text="Buon Natale da JH TV")
+    button = pg.locator("#tv [data-go]")
+    heading.or_(button).wait_for(timeout=7000)
+    if button.count():
+        button.click(timeout=5000)
+    heading.wait_for(timeout=7000)
+    check("Diretta: cartello natalizio se non ci sono titoli natalizi idonei",
+          not pg.locator("#ytp").count())
+    ctx.close()
+
 def main():
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -48,7 +95,9 @@ def main():
     base = f"http://localhost:{PORT}"
     try:
         with sync_playwright() as p:
-            b = p.chromium.launch()
+            binary = os.environ.get("CHROMIUM_EXECUTABLE")
+            b = p.chromium.launch(**({"executable_path": binary} if binary else {}))
+            check_christmas_guide(b, base)
             for w in (1280, 390):
                 ctx = make_ctx(b, w, 900 if w > 500 else 844)
                 for name in PAGES:

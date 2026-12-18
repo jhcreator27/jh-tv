@@ -97,5 +97,70 @@ t("DYN_start: il motore dinamico parte il 16/12/2026", () => {
   assert.strictEqual(DYN_START.getDate(), 16);
 });
 
+const christmasCtx = vm.createContext({ Date, LIB: [], PAL0: [], CH: "jhtv",
+  dnum, pubDn: it => it.pub ? dnum(new Date(it.pub + "T12:00:00")) : -Infinity,
+  hhmm: m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"),
+  itemsFor: () => [{t: 0, title: "Programma ordinario", vid: "normal", dur: 86400}],
+  mergeLive: all => all, withAngelus: all => all, gapFill: all => all,
+  withSpots: all => all, withPromos: all => all,
+});
+vm.runInContext("let ONLYAUTH=false;"+grab("function dirOk(", "const dkey=")+grab("const isXmasSpecial=", "const isEasterDay=")
+  + grab("function xmasSpecialItems(", "/* Palinsesto continuo:")
+  + ";this.build = buildToday;", christmasCtx);
+const xmasBuild = (dd, ch = "jhtv", year = 2026) => christmasCtx.build(day(year, 12, dd), ch);
+const film = (vid, opts = {}) => ({vid, title: vid, dur: 4 * 3600, tipo: "natale", on: true, dir: "Proprio", ...opts});
+t("Natale: due giornate contigue, include i titoli da verificare, repliche etichettate", () => {
+  christmasCtx.LIB = [
+    film("nataleA"), film("nataleB"), film("nataleA", {title:"Duplicato"}),
+    film("daVerificare", {dir:"Da verificare"}), film("bloccato", {dir:"Non autorizzato"}),
+    film("normale", {tipo:"normale"}), film("disattivato", {on:false}),
+    film("dal26", {pub:"2026-12-25"}),
+  ];
+  const seen = new Set();
+  for(const dd of [25, 26]){
+    let end = 0;
+    for(const row of xmasBuild(dd)){
+      assert.equal(row[5]*60, end);
+      end += row[6];
+      assert.ok(["nataleA","nataleB","daVerificare",...(dd===26?["dal26"]:[])].includes(row[3]));
+      assert.equal(row[1].startsWith("Replica · "), seen.has(row[3]));
+      seen.add(row[3]);
+    }
+    assert.equal(end, 86400);
+  }
+  assert.equal(xmasBuild(26)[0][3], "dal26");
+  assert.ok(seen.has("daVerificare"));
+  vm.runInContext("ONLYAUTH=true", christmasCtx);
+  assert.ok(xmasBuild(25).every(row => row[3] !== "daVerificare"));
+  vm.runInContext("ONLYAUTH=false", christmasCtx);
+});
+t("Natale: nessuna playlist di ripiego, cartello per le fasce senza titoli", () => {
+  christmasCtx.LIB = [film("nataleA", {dur: 13*3600})];
+  assert.equal(xmasBuild(25)[1][4], "slate:natale");
+  assert.equal(xmasBuild(25)[1][6], 11*3600);
+  christmasCtx.LIB = [];
+  const [slate] = xmasBuild(25);
+  assert.equal(slate[0], "00:00");
+  assert.equal(slate[4], "slate:natale");
+  assert.equal(slate[6], 86400);
+});
+t("Natale: solo nei buchi, film per ragazzi interi e senza repliche", () => {
+  const family = (vid, opts={}) => film(vid, {tipo:"normale", f:"film", cats:["Famiglia"], dur:2*3600, ...opts});
+  christmasCtx.LIB = [film("nataleA", {dur:13*3600}), family("family1", {f:"fede",cats:["Kids","Famiglia"]}), family("family2"),
+    family("troppoLungo", {dur:12*3600}), family("sbagliato", {tipo:"adulti"}), family("doppio"),
+    family("episodio", {title:"Serie · Episodio 3"}), family("corto", {dur:1200})];
+  const d25 = xmasBuild(25), d26 = xmasBuild(26);
+  assert.deepEqual(Array.from(d25,r=>r[3]), ["nataleA","family1","family2",""]);
+  assert.deepEqual(Array.from(d26,r=>r[3]), ["nataleA","doppio",""]);
+  assert.match(d25[1][2], /Film per ragazzi/);
+  assert.equal(d25.at(-1)[5]+d25.at(-1)[6]/60, 1440);
+  assert.equal(d26.at(-1)[5]+d26.at(-1)[6]/60, 1440);
+});
+t("Natale: date, anno e canale limitano lo speciale", () => {
+  for(const plan of [xmasBuild(24), xmasBuild(27), xmasBuild(25, "azione"), xmasBuild(25, "jhtv", 2027)]){
+    assert.ok(plan.every(row => row[3] === "normal"));
+  }
+});
+
 console.log(fail ? "\n" + fail + " test falliti" : "\nTutti i test del palinsesto superati");
 process.exit(fail ? 1 : 0);

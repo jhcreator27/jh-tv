@@ -41,3 +41,22 @@ Lo stesso input produce lo stesso palinsesto su tutti i dispositivi: nessun nume
 
 - `jh3Day` dipende da tutto il catalogo e dallo storico: non ha ancora un test con date fisse e Libreria fissa. È il prossimo passo da fare.
 - Il motore è in un unico file insieme a tutto il resto del sito: va separato quando si spezza `jhtv-main.js`.
+
+## Speciale 25 e 26 dicembre 2026
+
+Solo JH TV generalista, per entrambe le giornate complete: la Diretta e la Guida
+usano la Libreria invece del palinsesto ordinario, anche se la rotazione normale
+è disattivata. Il 27 riprende la programmazione ordinaria. Gli altri canali non
+cambiano. Il sistema usa la data locale del player (test in `Europe/Rome`).
+
+In Regia, contrassegnare i contenuti idonei come `Natale` in **Tipo**,
+verificare che siano attivi e che i video siano incorporabili. Si applica
+l'impostazione generale **Solo contenuti autorizzati** della Regia: se è su
+`NO`, anche i titoli `Da verificare` sono candidati. I titoli disattivati,
+bloccati o espressamente non autorizzati restano esclusi. La modifica non
+cambia lo stato dei diritti.
+Il motore dà precedenza ai titoli non ancora trasmessi nelle due giornate,
+marca le repliche. Se nessun titolo natalizio entra per intero nella fascia
+residua, può usare fino a due film per ragazzi al giorno, senza ripeterli nello
+speciale. Se non c’è un film adatto, mostra un cartello natalizio. Non usa playlist generiche, spot ordinari o dirette non
+verificate per riempire il palinsesto dello speciale.
