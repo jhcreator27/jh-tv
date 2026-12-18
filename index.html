@@ -321,15 +321,18 @@ html.tvmode .tv .pctl{opacity:1;transform:none;pointer-events:auto}
   <div id="oglast" class="ogsec" data-k="serie" hidden></div>
   <div class="ogrid" id="ogrid"></div>
 </div></section>
+<script>/* Campagne Kickstarter per studio. Attiva solo con url https://www.kickstarter.com/… e title/desc compilati. */
+window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""}};</script>
 <section class="band apx" id="apexframe" aria-labelledby="apxh"><div class="wrap">
   <a class="apxback" href="#originals">‹ JH Originals</a>
   <header class="apxhero"><div class="apxbg" aria-hidden="true"></div>
    <div class="apxid"><div><span class="apxkick">JH ORIGINALS · CINEMA BREVE</span><h2 id="apxh"><img class="apxlg" src="apexframe-logo-white.png" width="1056" height="288" alt="APEX FRAME · Film Production"></h2></div></div>
    <p class="apxlead">I cortometraggi di APEX FRAME su JH TV: ogni sera in onda come «Il corto della sera», e qui quando vuoi.</p>
-   <div class="apxcta"><button type="button" class="apxplay" id="apxplay" hidden>▶ Guarda l'ultimo corto</button><button type="button" class="apxghost" id="apxmy" hidden aria-pressed="false">＋ La mia lista</button><button type="button" class="apxghost" id="apxshare">↗ Condividi la pagina</button></div>
+   <div class="apxcta"><button type="button" class="apxplay" id="apxplay" hidden>▶ Guarda l'ultimo corto</button><a class="apxks" id="apxks" hidden target="_blank" rel="noopener">Progetto su Kickstarter ↗</a><button type="button" class="apxghost" id="apxmy" hidden aria-pressed="false">＋ La mia lista</button><button type="button" class="apxghost" id="apxshare">↗ Condividi la pagina</button></div>
    <p class="apxstat" id="apxstat"></p>
   </header>
   <div id="apxair" aria-live="polite"></div>
+  <section class="apxksc" id="apxksc" hidden aria-labelledby="apxksh"><span class="apxkstag">Campagna attiva</span><h3 class="apxh3" id="apxksh"></h3><p id="apxksd"></p><a class="apxks" id="apxksl" target="_blank" rel="noopener">Sostieni su Kickstarter ↗</a></section>
   <h3 class="apxh3">Tutti i corti <small id="apxn"></small></h3><div class="apxgrid" id="apxgrid"></div>
 </div></section>
 <section class="band od odx2" id="ondemand"><div class="wrap">
@@ -1937,7 +1940,7 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .apxcta{display:flex;flex-wrap:wrap;gap:10px}
 .apxplay,.apxghost,.apxsm{min-height:48px;padding:0 22px;border-radius:4px;font:800 15px Inter,sans-serif;letter-spacing:.04em;cursor:pointer;border:2px solid var(--ax);background:var(--ax);color:#0a0a0a;text-transform:uppercase}
 .apxghost,.apxsm{background:transparent;color:var(--aw);border-color:rgba(242,240,234,.4)}
-.apxplay:hover{filter:brightness(1.08)}.apxghost:hover,.apxsm:hover{border-color:var(--ax);color:var(--ax)}
+.apxplay:hover{filter:brightness(1.08)}.apxks{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:4px;font:800 15px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;background:#05ce78;border:2px solid #05ce78;color:#0a0a0a}.apxks[hidden]{display:none}.apxks:hover{filter:brightness(1.08)}.apxks:focus-visible{outline:3px solid #fff;outline-offset:2px}@media(max-width:600px){.apxks{width:100%;justify-content:center}}.apxksc{margin:18px 0 26px;padding:20px;border:1px solid rgba(242,240,234,.25);border-radius:4px}.apxksc[hidden]{display:none}.apxkstag{display:inline-block;margin-bottom:8px;font:800 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#05ce78}.apxksc p{margin:0 0 14px;color:rgba(242,240,234,.8)}.apxghost:hover,.apxsm:hover{border-color:var(--ax);color:var(--ax)}
 .apxsm{min-height:42px;padding:0 16px;font-size:13px}.apxsm.on{background:var(--ax);color:#0a0a0a;border-color:var(--ax)}.apxsm[aria-pressed="true"]{border-color:var(--ax);color:var(--ax)}
 .apxh3{margin:38px 0 14px;font:400 clamp(30px,4vw,44px)/1 "Bebas Neue",Sora,sans-serif;letter-spacing:.04em;color:var(--aw);display:flex;align-items:baseline;gap:10px}.apxh3 small{font:800 14px Inter,sans-serif;color:var(--ax)}
 .apxairl{display:grid;gap:8px}

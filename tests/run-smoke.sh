@@ -6,3 +6,4 @@ cd "$(dirname "$0")/.."
 python3 tools/sw-version.py
 python3 tests/smoke.py
 node tests/palinsesto.test.js
+python3 tests/apex-campagna.py

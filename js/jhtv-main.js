@@ -959,7 +959,11 @@ const apxItems=()=>(LIB||[]).filter(it=>it.on&&it.vid&&/^apex frame\b/i.test(it.
 const apxT=t=>String(t).replace(/^apex frame\s*[–\-:·]\s*/i,"");
 function apxAirs(){const R=[];const now=Date.now();for(let dd=0;dd<7&&R.length<4;dd++){let L=[];try{L=buildToday(dd?epgDay(dd):null,"jhtv")}catch(e){}const d0=epgDay(dd);d0.setHours(0,0,0,0);
   L.forEach(p=>{if(/^apex frame\b/i.test(p[1])&&p[5]>=0){const at=d0.getTime()+p[5]*60000;if(at+(p[6]||400)*1000>now)R.push({p,at,dd})}})}return R.slice(0,4)}
-function renderApex(){const sec=document.getElementById("apexframe");if(!sec)return;const A=apxItems();
+/* Campagna Kickstarter di APEX FRAME: visibile solo se configurata e con link ufficiale */
+function apxKsPaint(){const c=(window.JHTV_CAMPAIGNS||{}).apexframe||{};const ok=/^https:\/\/www\.kickstarter\.com\//.test(c.url||"")&&!!c.title&&!!c.desc;
+ const b=document.getElementById("apxks"),card=document.getElementById("apxksc");if(!b||!card)return;
+ b.hidden=!ok;card.hidden=!ok;if(ok){b.href=c.url;document.getElementById("apxksl").href=c.url;document.getElementById("apxksh").textContent=c.title;document.getElementById("apxksd").textContent=c.desc}}
+function renderApex(){const sec=document.getElementById("apexframe");if(!sec)return;const A=apxItems();apxKsPaint();
  document.getElementById("apxn").textContent=A.length?A.length:"";
  document.getElementById("apxgrid").innerHTML=A.length?A.slice().reverse().map(it=>`<button type="button" class="apxc" data-apxod="${esc(it.vid)}"><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><i aria-hidden="true"></i><em>${esc(odFmt(it.dur))}</em><span class="pl" aria-hidden="true">▶</span></span><b>${esc(apxT(it.title))}</b><small>${esc(it.sub||"")}</small></button>`).join(""):'<p class="apxnone">I corti di APEX FRAME arrivano presto.</p>';
  let air=[];try{air=apxAirs()}catch(e){}
