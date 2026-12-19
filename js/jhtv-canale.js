@@ -1,6 +1,6 @@
 /* JH TV · pagina pubblica di un canale creator (?c=uid) e di un video (?v=id): player, mi piace, commenti. */
 const F = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
-const { enabled, fb, onAccount, h, fmtDate, whoBar, gate, signInButton, say } = F;
+const { enabled, fb, onAccount, h, fmtDate, whoBar, gate, signInButton, say, fill } = F;
 const main = document.getElementById("main");
 const P = new URLSearchParams(location.search), C = P.get("c") || "", V = P.get("v") || "";
 const okId = (x) => /^[A-Za-z0-9_-]{1,128}$/.test(x);
@@ -24,7 +24,7 @@ async function showChannel(u) {
   if (!c) return gate(main, "Canale non disponibile", "Questo canale non esiste o non è visibile.", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
   document.title = c.name + " · JH TV";
   const grid = h("div", { class: "crgrid" }, h("p", { class: "msg", text: "Caricamento dei video…" }));
-  main.replaceChildren(
+  fill(main, 
     h("div", { class: "cover" }, c.coverUrl ? h("img", { src: c.coverUrl, alt: "" }) : null),
     h("div", { class: "chhead" }, h("img", { class: "logo", src: c.logoUrl || "logo-bug.png", alt: "" }), h("div", {}, h("h1", { text: c.name }), h("span", { class: "badge cr", text: "Creator JH TV" }))),
     c.description ? h("p", { style: "white-space:pre-wrap;max-width:780px", text: c.description }) : null,
@@ -50,7 +50,7 @@ async function showVideo() {
   likeN = h("span", { text: "0" });
   likeBtn = h("button", { class: "bt", type: "button", "aria-pressed": "false" }, "♥ Mi piace · ", likeN);
   cList = h("ul", { class: "cmts" }); cForm = h("div");
-  main.replaceChildren(
+  fill(main, 
     h("video", { class: "player", src: v.videoUrl || "", poster: v.thumbUrl || "", controls: true, playsinline: true, preload: "metadata" }),
     h("h1", { style: "font:800 clamp(20px,3vw,28px) Sora,Inter,sans-serif;margin:16px 0 6px", text: v.title }),
     h("div", { class: "acch", style: "justify-content:space-between" },

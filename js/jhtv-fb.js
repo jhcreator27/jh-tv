@@ -95,4 +95,6 @@ export function tabs(main, names, onPick) {
   pick(start);
   return pick;
 }
+/* Come replaceChildren, ma ignora i pezzi vuoti (null/false) invece di scriverli come testo. */
+export function fill(el, ...kids) { el.replaceChildren(...kids.flat().filter(k => k != null && k !== false)); return el; }
 export function say(el, text, kind) { el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); }

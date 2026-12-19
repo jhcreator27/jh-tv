@@ -79,7 +79,7 @@ try {
   });
 
   await step("creator: JH STUDIO, personalizza il canale", async () => {
-    await C.page.goto(BASE + "/jhstudio.html#canale");
+    await C.page.goto(BASE + "/jhstudio.html#canale"); await C.page.reload();
     await C.page.getByRole("tab", { name: "Canale" }).waitFor({ timeout: 20000 });
     await C.page.getByRole("tab", { name: "Canale" }).click();
     await C.page.getByLabel("Descrizione").fill("Il canale dei corti di prova.");
