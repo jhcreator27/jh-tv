@@ -33,6 +33,8 @@ export async function onAccount(cb) {
       const photo = /^https:\/\//.test(user.photoURL || "") ? user.photoURL : "";
       const r = await fs.getDoc(fs.doc(db, "roles", user.uid));
       if (r.exists()) { role = r.data().role || "user"; suspended = !!r.data().suspended; }
+      // Amministratore riconosciuto dalle regole (es. il proprietario): solo un admin può elencare i ruoli
+      if (role !== "admin") { try { await fs.getDocs(fs.query(fs.collection(db, "roles"), fs.limit(1))); role = "admin"; } catch (e) { /* non admin */ } }
       if (!suspended) await fs.setDoc(fs.doc(db, "users", user.uid), { name, photo, updated: fs.serverTimestamp() }, { merge: true });
       const a = fs.doc(db, "accounts", user.uid);
       if (!(await fs.getDoc(a)).exists()) await fs.setDoc(a, { email: user.email, name, created: fs.serverTimestamp() });

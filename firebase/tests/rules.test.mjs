@@ -54,6 +54,15 @@ test("l'admin sospende anche un account personale (ruolo user)", async () => {
   await assertFails(setDoc(doc(db(ADMIN), "roles", U2), { role: "superuser", suspended: false }));
 });
 
+test("il proprietario (email verificata) è amministratore anche senza ruolo", async () => {
+  const owner = env.authenticatedContext("julian", { email: "julian.haramis28@gmail.com", email_verified: true }).firestore();
+  const fake = env.authenticatedContext("finto", { email: "julian.haramis28@gmail.com", email_verified: false }).firestore();
+  await assertSucceeds(getDocs(query(collection(owner, "roles"))));
+  await assertSucceeds(updateDoc(doc(owner, "videos", MOD), { status: "approved", modNote: "", updated: serverTimestamp() }));
+  await assertFails(getDocs(query(collection(fake, "roles"))));
+  await assertFails(getDocs(query(collection(db(U), "roles"))));
+});
+
 // --- Account e dati personali
 test("account: email uguale a quella di Google, letto solo da sé e dall'admin", async () => {
   await assertFails(setDoc(doc(db(U), "accounts", U), { email: "altro@example.com", name: "U", created: serverTimestamp() }));

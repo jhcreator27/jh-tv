@@ -9,7 +9,9 @@ service cloud.firestore {
     function me() { return request.auth.uid; }
     function roleOf(u) { return get(/databases/$(database)/documents/roles/$(u)).data; }
     function hasRoleDoc(u) { return exists(/databases/$(database)/documents/roles/$(u)); }
-    function isAdmin() { return signedIn() && hasRoleDoc(me()) && roleOf(me()).role == 'admin'; }
+    // Proprietario di JH TV: amministratore sempre, riconosciuto dall'email verificata da Google
+    function isOwner() { return signedIn() && request.auth.token.email == 'julian.haramis28@gmail.com' && request.auth.token.email_verified == true; }
+    function isAdmin() { return isOwner() || (signedIn() && hasRoleDoc(me()) && roleOf(me()).role == 'admin'); }
     function suspended(u) { return hasRoleDoc(u) && roleOf(u).get('suspended', false) == true; }
     function active() { return signedIn() && !suspended(me()); }
     function isCreator() { return active() && hasRoleDoc(me()) && roleOf(me()).role in ['creator', 'admin']; }
