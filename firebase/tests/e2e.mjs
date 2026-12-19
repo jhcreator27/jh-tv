@@ -8,13 +8,14 @@ import assert from "node:assert/strict";
 
 const ROOT = new URL("../../", import.meta.url).pathname, PORT = 8765, BASE = `http://127.0.0.1:${PORT}`;
 const CFG = `window.JHTV_FIREBASE={apiKey:"demo-key",authDomain:"demo-jhtv.firebaseapp.com",projectId:"demo-jhtv",storageBucket:"demo-jhtv.appspot.com",appId:"1:1:web:1",emulator:true};`;
-let fails = 0;
-const step = async (name, fn) => { try { await fn(); console.log("OK   " + name); } catch (e) { fails++; console.log("FAIL " + name + "\n     " + String(e.message).split("\n")[0]); } };
+let fails = 0; const pages = {};
+const step = async (name, fn) => { try { await fn(); console.log("OK   " + name); } catch (e) { fails++; console.log("FAIL " + name + "\n     " + String(e.message).split("\n")[0]);
+  for (const [n, p] of Object.entries(pages)) { try { console.log("     [" + n + "] " + p.url() + " :: " + (await p.evaluate(() => (document.querySelector("main,#accBox,body")||document.body).innerText.replace(/\s+/g, " ").slice(0, 400)))); } catch (x) {} } } };
 
 const srv = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: ROOT, stdio: "ignore" });
 await new Promise(r => setTimeout(r, 1200));
 const env = await initializeTestEnvironment({ projectId: "demo-jhtv", firestore: { host: "127.0.0.1", port: 8080 } });
-const seed = (fn) => env.withSecurityRulesDisabled(c => fn(c.firestore()));
+const seed = async (fn) => { let out; await env.withSecurityRulesDisabled(async c => { out = await fn(c.firestore()); }); return out; };
 const browser = await chromium.launch();
 const errors = [];
 
@@ -24,6 +25,8 @@ async function user(name) {
   await ctx.route(/youtube\.com|ytimg\.com|googlesyndication|doubleclick|ntfy\.sh/, r => r.abort());
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(name + ": " + e.message));
+  page.on("console", m => { if (m.type() === "error" || m.type() === "warning") console.log("     (" + name + " console) " + m.text().slice(0, 300)); });
+  pages[name] = page;
   page.on("dialog", d => d.accept(d.type() === "prompt" ? "Motivo di prova" : undefined));
   return { ctx, page };
 }
