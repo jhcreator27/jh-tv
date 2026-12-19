@@ -18,6 +18,15 @@ const env = await initializeTestEnvironment({ projectId: "demo-jhtv", firestore:
 const seed = async (fn) => { let out; await env.withSecurityRulesDisabled(async c => { out = await fn(c.firestore()); }); return out; };
 const browser = await chromium.launch();
 const errors = [];
+import { mkdirSync } from "node:fs";
+mkdirSync(new URL("../shots/", import.meta.url), { recursive: true });
+async function shot(page, name) { // schermate desktop e smartphone per il controllo visivo
+  for (const [w, hgt, tag] of [[1280, 900, "desktop"], [390, 844, "mobile"]]) {
+    await page.setViewportSize({ width: w, height: hgt }); await page.waitForTimeout(400);
+    await page.screenshot({ path: new URL(`../shots/${name}-${tag}.png`, import.meta.url).pathname, fullPage: tag === "mobile" ? false : true });
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+}
 
 async function user(name) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -61,6 +70,7 @@ try {
     await C.page.locator("#accBox textarea[name=desc]").fill("Cortometraggi d'animazione girati a Palermo");
     await C.page.getByRole("button", { name: "Invia la richiesta" }).click();
     await C.page.getByText("In revisione").waitFor({ timeout: 15000 });
+    await C.page.locator("#accBox").scrollIntoViewIfNeeded(); await shot(C.page, "1-profilo-account");
   });
 
   await step("JH STUDIO chiuso a chi non è Creator", async () => {
@@ -97,8 +107,10 @@ try {
     await C.page.locator("#vedit input[type=file]").first().setInputFiles({ name: "corto.mp4", mimeType: "video/mp4", buffer: Buffer.alloc(2048, 1) });
     await C.page.locator("#vedit").getByLabel("Titolo").fill("Il mio primo corto");
     await C.page.locator("#vedit .cats label", { hasText: "Animazione" }).click();
+    await shot(C.page, "2-studio-carica");
     await C.page.getByRole("button", { name: "Invia per la pubblicazione" }).click();
     await C.page.locator(".row", { hasText: "Il mio primo corto" }).getByText("In revisione").waitFor({ timeout: 30000 });
+    await shot(C.page, "3-studio-video");
   });
 
   await step("il pubblico non vede il video prima dell'approvazione", async () => {
@@ -109,6 +121,7 @@ try {
   await step("admin: approva il video in moderazione", async () => {
     await A.page.getByRole("tab", { name: "Moderazione" }).click();
     await A.page.getByText("Il mio primo corto").waitFor({ timeout: 15000 });
+    await shot(A.page, "4-admin-moderazione");
     await A.page.locator(".row", { hasText: "Il mio primo corto" }).getByRole("button", { name: "Approva" }).click();
     await A.page.getByText("Stato aggiornato: Pubblicato.").waitFor({ timeout: 15000 });
   });
@@ -138,11 +151,13 @@ try {
     await U.page.getByLabel("Il tuo commento").fill("Bellissimo corto!");
     await U.page.getByRole("button", { name: "Pubblica commento" }).click();
     await U.page.locator(".cmt", { hasText: "Bellissimo corto!" }).waitFor({ timeout: 15000 });
+    await shot(U.page, "5-video-pubblico");
   });
 
   await step("creator: statistiche e moderazione dei commenti in JH STUDIO", async () => {
     await C.page.getByRole("tab", { name: "Statistiche" }).click();
     await C.page.getByText("1 visualizzazioni · 1 mi piace · 1 commenti").waitFor({ timeout: 20000 });
+    await shot(C.page, "6-studio-statistiche");
     await C.page.getByRole("tab", { name: "Commenti" }).click();
     await C.page.locator(".cmt", { hasText: "Bellissimo corto!" }).getByRole("button", { name: "Nascondi" }).click();
     await C.page.locator(".cmt.hid", { hasText: "Bellissimo corto!" }).waitFor({ timeout: 15000 });
@@ -153,12 +168,15 @@ try {
   await step("On Demand: fila «Dai creator di JH TV»", async () => {
     await U.page.goto(BASE + "/index.html#ondemand", NAV);
     await U.page.locator(".crrail .crc", { hasText: "Il mio primo corto" }).waitFor({ timeout: 30000 });
+    await U.page.locator(".crrail").scrollIntoViewIfNeeded(); await shot(U.page, "7-ondemand-creator");
+    await U.page.goto(BASE + "/canale.html?c=" + crUid, NAV); await U.page.locator(".crc").first().waitFor({ timeout: 20000 }); await shot(U.page, "8-canale-pubblico");
   });
 
   await step("admin: sospende l'utente, che non può più commentare", async () => {
     await A.page.getByRole("tab", { name: "Account" }).click();
     await A.page.locator(".row", { hasText: "fan1@example.com" }).getByRole("button", { name: "Sospendi" }).click();
     await A.page.getByText("Account sospeso").first().waitFor({ timeout: 15000 });
+    await shot(A.page, "9-admin-account");
     await U.page.goto(BASE + "/canale.html?v=" + videoId, NAV);
     await U.page.getByText("Il tuo account è sospeso: non puoi commentare.").waitFor({ timeout: 20000 });
   });
