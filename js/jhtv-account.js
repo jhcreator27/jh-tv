@@ -139,8 +139,8 @@ async function creatorBox() {
 
 /* On Demand: video pubblicati dai creator */
 async function creatorRail() {
-  const list = document.getElementById("odlist");
-  if (!list) return;
+  const anchor = document.querySelector("#ondemand .odseg") || document.getElementById("odlist"); // sopra Esplora/Catalogo, sempre visibile
+  if (!anchor) return;
   try {
     const m = await fb(); const { fs, db } = m;
     const q = fs.query(fs.collection(db, "videos"), fs.where("status", "==", "approved"), fs.where("publishAt", "<=", fs.Timestamp.fromMillis(Date.now() - 120000)), fs.orderBy("publishAt", "desc"), fs.limit(24));
@@ -156,6 +156,6 @@ async function creatorRail() {
         h("img", { src: v.thumbUrl || "", alt: "", loading: "lazy" }),
         h("div", {}, h("b", { text: v.title }), h("small", { text: names[v.owner] || "Creator JH TV" }))));
     }
-    list.parentNode.insertBefore(h("section", { class: "crrail", "aria-labelledby": "crrailh" }, h("h3", { id: "crrailh", text: "Dai creator di JH TV" }), grid), list);
+    anchor.parentNode.insertBefore(h("section", { class: "crrail", "aria-labelledby": "crrailh" }, h("h3", { id: "crrailh", text: "Dai creator di JH TV" }), grid), anchor);
   } catch (e) { console.warn("JH TV creator:", e.code || e.message); }
 }
