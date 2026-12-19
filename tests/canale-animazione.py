@@ -18,7 +18,7 @@ time.sleep(1)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
-        ctx = sm.make_ctx(b, 1280, 900, csv_text=ANI_CSV)
+        ctx = sm.make_ctx(b, 1280, 900, csv_text=ANI_CSV)  # desktop
         pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(f"http://localhost:{PORT}/index.html?ch=animazione", wait_until="commit")
@@ -30,6 +30,9 @@ try:
         check("Guida TV: riga del canale con i cartoni", "Cartone di prova" in pg.text_content("#erow5") or "Cartone di prova" in pg.text_content("#erow"))
         pg.goto(f"http://localhost:{PORT}/index.html", wait_until="commit"); pg.wait_for_timeout(3000)
         check("Guida TV dalla home: quinto canale elencato", pg.text_content("#ech5n") == "JH Animazione")
+        pg.goto(f"http://localhost:{PORT}/index.html#jhtv", wait_until="commit"); pg.wait_for_timeout(2500)
+        check("Guida TV (Dirette): quinta riga visibile", pg.locator("#ech5n").is_visible() and (pg.locator("#ech5n").bounding_box() or {"height":0})["height"] > 20)
+        pg.goto(f"http://localhost:{PORT}/index.html", wait_until="commit"); pg.wait_for_timeout(2500)
         pg.keyboard.press("5"); pg.wait_for_timeout(1200)
         check("tasto 5 passa al canale Animazione", "ch=animazione" in pg.url or "animazione" in pg.evaluate("document.documentElement.className"))
         check("nessun errore JS dopo il cambio", not errs)

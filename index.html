@@ -290,8 +290,8 @@ html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
     <div><span class="ekick">Guida TV</span><h2>Il palinsesto di JH TV</h2><p id="gsub">Tutti i programmi di oggi e dei prossimi giorni, ora per ora.</p></div>
     <div class="gclk" aria-live="off"><i></i><span id="gclk">--:--</span></div>
   </div>
-  <div class="gnowh"><h3>In onda adesso</h3><span>sui 4 canali</span></div>
-  <div class="gnow" id="gnow" role="list" aria-label="In onda adesso sui 4 canali"></div>
+  <div class="gnowh"><h3>In onda adesso</h3><span>sui 5 canali</span></div>
+  <div class="gnow" id="gnow" role="list" aria-label="In onda adesso sui 5 canali"></div>
   <div class="gbar" id="gbar">
     <div class="days" id="days" role="tablist" aria-label="Giorni della settimana"></div>
     <div class="gtools">
@@ -1873,7 +1873,7 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 @media(prefers-reduced-motion:reduce){.tdnow i,.tdp-tv .d i{animation:none}}
 /* ===== EPG: griglia a 3 canali, ricerca, scheda programma ===== */
 .ein{height:482px}.erow3{top:212px}.erow4{top:302px}.erow5{top:392px}
-.ech{grid-template-rows:88px 88px 88px 88px!important}
+.ech{grid-template-rows:repeat(5,88px)!important}
 .echc.oth+.echc.oth{border-top:1px solid var(--line)}
 .esrch{position:relative;display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:0 14px;min-height:48px;border-radius:999px;background:var(--card);border:1px solid var(--line,rgba(255,255,255,.1));transition:border-color .2s,box-shadow .2s}
 .esrch:focus-within{border-color:var(--or);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 25%,transparent)}
