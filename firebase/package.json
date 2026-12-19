@@ -3,11 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore,storage --project demo-jhtv \"node --test tests/rules.test.mjs\""
+    "test": "firebase emulators:exec --only firestore,storage --project demo-jhtv \"node --test tests/rules.test.mjs\"",
+    "e2e": "firebase emulators:exec --only auth,firestore,storage --project demo-jhtv \"node tests/e2e.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.0",
     "firebase": "^12.0.0",
-    "firebase-tools": "^14.0.0"
+    "firebase-tools": "^14.0.0",
+    "playwright": "^1.50.0"
   }
 }

@@ -8,7 +8,8 @@ Uso: python3 tools/sw-version.py"""
 import hashlib, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INPUTS = ["index.html", "gfx.js", "cr.js"]
+PAGES = ["index.html", "jhstudio.html", "admin.html", "canale.html"]  # pagine con ?v= negli indirizzi
+INPUTS = PAGES + ["gfx.js", "cr.js"]
 DIRS = ["css", "js"]
 ASSET = re.compile(r'((?:src|href)="(?:css/[\w.-]+\.css|js/[\w.-]+\.js|gfx\.js|cr\.js))(?:\?v=[0-9a-f]+)?"')
 
@@ -26,7 +27,7 @@ def fingerprint():
     for p in files():
         h.update(os.path.relpath(p, ROOT).encode())
         data = open(p, "rb").read()
-        if p.endswith("index.html"):  # l'impronta non deve dipendere dai ?v= che essa stessa scrive
+        if os.path.relpath(p, ROOT) in PAGES:  # l'impronta non deve dipendere dai ?v= che essa stessa scrive
             data = ASSET.sub(lambda m: m.group(1) + '"', data.decode("utf-8")).encode("utf-8")
         h.update(data)
     return h.hexdigest()[:10]
@@ -36,12 +37,15 @@ def main():
     sw = open(sw_path, encoding="utf-8").read()
     fp = fingerprint()
     new = f'jhtv-{fp}'
-    ip = os.path.join(ROOT, "index.html")
-    html = open(ip, encoding="utf-8").read()
-    html2 = ASSET.sub(lambda m: f'{m.group(1)}?v={fp}"', html)
-    if html2 != html:
-        open(ip, "w", encoding="utf-8").write(html2)
-        print(f"index.html: indirizzi di CSS e JS con ?v={fp}")
+    for page in PAGES:
+        ip = os.path.join(ROOT, page)
+        if not os.path.exists(ip):
+            continue
+        html = open(ip, encoding="utf-8").read()
+        html2 = ASSET.sub(lambda m: f'{m.group(1)}?v={fp}"', html)
+        if html2 != html:
+            open(ip, "w", encoding="utf-8").write(html2)
+            print(f"{page}: indirizzi di CSS e JS con ?v={fp}")
     m = re.search(r'const V = "([^"]+)";', sw)
     if not m:
         sys.exit("sw.js: riga 'const V = ...' non trovata")

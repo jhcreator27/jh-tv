@@ -1,0 +1,98 @@
+/* JH TV · collegamento a Firebase (accesso Google, database, file). Usato da sito, JH STUDIO, Admin e pagine canale. */
+const V = "12.19.0", B = `https://www.gstatic.com/firebasejs/${V}/`;
+export const cfg = window.JHTV_FIREBASE || null;
+export const enabled = !!(cfg && cfg.apiKey && cfg.projectId && cfg.authDomain);
+let core = null, store = null;
+
+export async function fb() {
+  if (!enabled) return null;
+  if (!core) core = (async () => {
+    const [a, au, fs] = await Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]);
+    const app = a.initializeApp(cfg);
+    const auth = au.getAuth(app), db = fs.getFirestore(app);
+    if (cfg.emulator) { // solo per i test automatici (firebase/tests/e2e.mjs)
+      au.connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+      fs.connectFirestoreEmulator(db, "127.0.0.1", 8080);
+      window.__jhtvTestLogin = (uid, name) => au.signInWithCredential(auth, au.GoogleAuthProvider.credential(JSON.stringify({ sub: uid, email: uid + "@example.com", email_verified: true, name: name || uid })));
+    }
+    return { app, au, fs, auth, db };
+  })();
+  return core;
+}
+export async function storage() {
+  const m = await fb(); if (!m) return null;
+  if (!store) store = import(B + "firebase-storage.js").then(st => { const s = st.getStorage(m.app); if (cfg.emulator) st.connectStorageEmulator(s, "127.0.0.1", 9199); return { st, storage: s }; });
+  return store;
+}
+
+/* Stato dell'account: {user, role: "user"|"creator"|"admin", suspended, m} oppure {user:null} */
+export async function onAccount(cb) {
+  const m = await fb(); if (!m) { cb({ user: null, off: true }); return; }
+  const { au, fs, auth, db } = m;
+  try { await au.getRedirectResult(auth); } catch (e) { /* popup chiuso o annullato */ }
+  au.onAuthStateChanged(auth, async (user) => {
+    if (!user) { cb({ user: null, m }); return; }
+    let role = "user", suspended = false;
+    try {
+      const name = (user.displayName || user.email || "Utente").slice(0, 60);
+      const photo = /^https:\/\//.test(user.photoURL || "") ? user.photoURL : "";
+      const r = await fs.getDoc(fs.doc(db, "roles", user.uid));
+      if (r.exists()) { role = r.data().role || "user"; suspended = !!r.data().suspended; }
+      if (!suspended) await fs.setDoc(fs.doc(db, "users", user.uid), { name, photo, updated: fs.serverTimestamp() }, { merge: true });
+      const a = fs.doc(db, "accounts", user.uid);
+      if (!(await fs.getDoc(a)).exists()) await fs.setDoc(a, { email: user.email, name, created: fs.serverTimestamp() });
+    } catch (e) { console.warn("JH TV account:", e.code || e.message); }
+    cb({ user, role, suspended, m });
+  });
+}
+export async function signIn() {
+  const m = await fb(); if (!m) return;
+  const p = new m.au.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+  try { await m.au.signInWithPopup(m.auth, p); }
+  catch (e) { if (/popup-blocked|operation-not-supported/.test(e.code || "")) await m.au.signInWithRedirect(m.auth, p); else if (!/popup-closed|cancelled-popup/.test(e.code || "")) throw e; }
+}
+export async function signOut() { const m = await fb(); if (m) await m.au.signOut(m.auth); }
+
+/* Costruisce elementi senza innerHTML: i testi degli utenti restano testo. */
+export function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in props || {}) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "src" || k === "href" || k === "poster") { if (/^(https:|\.\/|#|blob:|mailto:|logo-bug)/.test(String(v)) || (cfg && cfg.emulator && /^http:\/\/127\.0\.0\.1:9199\//.test(String(v)))) e.setAttribute(k, v); }
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+export const CATS = ["Animazione","Azione","Avventura","Commedia","Cortometraggi","Documentari","Drammatico","Famiglia","Fantasy","Fantascienza","Film cristiani","Horror","Kids","Musica","Mistero","Romantico","Sport","Storia","Thriller","Vlog","Tutorial","Approfondimento"];
+export const STATUS = { draft: "Bozza", review: "In revisione", approved: "Pubblicato", scheduled: "Programmato", rejected: "Rifiutato", removed: "Rimosso", suspended: "Sospeso" };
+export function videoState(v) { const t = v.publishAt?.toMillis?.() || 0; return v.status === "approved" && t > Date.now() ? "scheduled" : v.status; }
+export const fmtDate = (ts) => { const d = ts?.toDate?.() || (ts instanceof Date ? ts : null); return d ? d.toLocaleString("it-IT", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""; };
+
+/* Intestazione e cancello d'accesso delle pagine dedicate */
+export function whoBar(el, s) {
+  if (!el) return;
+  if (!s.user) { el.replaceChildren(); return; }
+  el.replaceChildren(h("img", { src: s.user.photoURL || "", alt: "" }), h("span", { text: s.user.displayName || s.user.email || "" }),
+    h("button", { class: "bt sm", type: "button", text: "Esci", onclick: () => signOut().then(() => location.reload()) }));
+}
+export function gate(main, title, text, ...actions) {
+  main.replaceChildren(h("section", { class: "gate" }, h("h1", { text: title }), h("p", { text }), h("div", { class: "btns", style: "justify-content:center" }, ...actions)));
+}
+export function signInButton(label) {
+  return h("button", { class: "bt g", type: "button", text: label || "Accedi con Google", onclick: (e) => { e.currentTarget.disabled = true; signIn().catch(() => {}).finally(() => { e.currentTarget && (e.currentTarget.disabled = false); }); } });
+}
+export function tabs(main, names, onPick) {
+  const bar = h("div", { class: "tabs", role: "tablist" }), area = h("div", { role: "tabpanel" });
+  const bs = names.map(([id, label]) => h("button", { type: "button", role: "tab", "aria-selected": "false", "data-tab": id, text: label, onclick: () => pick(id) }));
+  bar.append(...bs);
+  function pick(id) { bs.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === id))); history.replaceState(null, "", "#" + id); onPick(id, area); }
+  main.append(bar, area);
+  const start = names.find(n => "#" + n[0] === location.hash) ? location.hash.slice(1) : names[0][0];
+  pick(start);
+  return pick;
+}
+export function say(el, text, kind) { el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); }

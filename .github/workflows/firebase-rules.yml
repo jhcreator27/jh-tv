@@ -1,7 +1,7 @@
-name: Regole Firebase
+name: Regole Firebase e prova account
 on:
   push:
-    paths: ["firebase/**", ".github/workflows/firebase-rules.yml"]
+    paths: ["firebase/**", ".github/workflows/firebase-rules.yml", "js/jhtv-fb.js", "js/jhtv-account.js", "js/jhtv-studio.js", "js/jhtv-admin.js", "js/jhtv-canale.js", "jhstudio.html", "admin.html", "canale.html", "css/jhtv-account.css"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,3 +22,5 @@ jobs:
           java-version: 21
       - run: npm install --no-audit --no-fund
       - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e

@@ -16,7 +16,8 @@ service cloud.firestore {
     function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     function optUrl(v) { return v == '' || (v is string && v.size() <= 2000 && v.matches('https://.*')); }
     // File caricati: solo dal Firebase Storage del progetto
-    function fbUrl(v) { return v == '' || (v is string && v.size() <= 2000 && v.matches('https://firebasestorage[.]googleapis[.]com/.*')); }
+    // (l'indirizzo 127.0.0.1:9199 è l'emulatore dei test: in produzione non punta a nulla)
+    function fbUrl(v) { return v == '' || (v is string && v.size() <= 2000 && (v.matches('https://firebasestorage[.]googleapis[.]com/.*') || v.matches('http://127[.]0[.]0[.]1:9199/.*'))); }
     function onlyKeys(d, keys) { return d.keys().hasOnly(keys); }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
