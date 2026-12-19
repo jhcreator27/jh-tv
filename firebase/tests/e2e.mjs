@@ -296,7 +296,7 @@ try {
     const all = await seed(db => getDocs(collection(db, "contatti")));
     assert.equal(all.size, 1); const r = all.docs[0].data();
     assert.equal(r.kind, "sponsor"); assert.equal(r.area, "Serata speciale"); assert.equal(r.status, "nuovo"); assert.match(r.msg, /Bar di Prova/);
-    await A.page.goto(BASE + "/admin.html#contatti", NAV);
+    await A.page.getByRole("tab", { name: "Contatti" }).click();
     await A.page.getByText("Mario Rossi").waitFor({ timeout: 15000 });
     await A.page.getByRole("combobox", { name: "Stato" }).last().selectOption("in corso");
     for (let i = 0; i < 50; i++) { if ((await seed(db => getDoc(doc(db, "contatti", all.docs[0].id)))).data().status === "in corso") break; await new Promise(r => setTimeout(r, 100)); }
