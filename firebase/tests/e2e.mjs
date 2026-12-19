@@ -202,12 +202,20 @@ try {
 
   await step("il video del creator non entra da solo nel palinsesto", async () => {
     const r = await U.page.evaluate((id) => {
-      const seen = new WeakSet();
-      const txt = JSON.stringify(jh3State(), (k, v) => { if (v && typeof v === "object") { if (seen.has(v)) return; seen.add(v); if (v instanceof Map) return [...v.values()]; if (v instanceof Set) return [...v]; } return v; });
-      return { inLib: window.jhLib().some(x => x.vid === id && x.src === "creator"), inTv: txt.includes(id) };
+      // cerca l'ID nello stato del motore e nei programmi di oggi e dei prossimi giorni su tutti i canali
+      const where = [], seen = new WeakSet();
+      (function walk(v, path) { if (!v || typeof v !== "object" || seen.has(v) || where.length > 5) return; seen.add(v);
+        const ent = v instanceof Map ? [...v.entries()] : v instanceof Set ? [...v].map((x, k) => [k, x]) : Object.entries(v);
+        for (const [k, x] of ent) { if (x === id) where.push(path + "." + k); else walk(x, path + "." + k); } })(jh3State(), "JH3");
+      const days = [];
+      for (const ch of ["jhtv", "azione", "news", "avventura", "animazione"]) for (let d = 0; d < 4; d++) {
+        try { const L = itemsFor(new Date(Date.now() + d * 86400000), ch) || []; if (JSON.stringify(L).includes(id)) days.push(ch + "+" + d); } catch (e) { days.push("errore " + ch + ": " + e.message); }
+      }
+      return { inLib: window.jhLib().some(x => x.vid === id && x.src === "creator"), where, days };
     }, videoId);
     assert.equal(r.inLib, true, "il video deve essere nel catalogo On Demand");
-    assert.equal(r.inTv, false, "il video non deve entrare nel palinsesto senza la redazione");
+    assert.deepEqual(r.days, [], "nei programmi: " + r.days.join(", "));
+    assert.deepEqual(r.where, [], "nello stato del motore: " + r.where.join(", "));
   });
 
   await step("admin: «Proponi per la TV» apre la conferma Google per la Libreria", async () => {
