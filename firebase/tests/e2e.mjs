@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 
 const ROOT = new URL("../../", import.meta.url).pathname, PORT = 8765, BASE = `http://127.0.0.1:${PORT}`;
 const CFG = `window.JHTV_FIREBASE={apiKey:"demo-key",authDomain:"demo-jhtv.firebaseapp.com",projectId:"demo-jhtv",storageBucket:"demo-jhtv.appspot.com",appId:"1:1:web:1",emulator:true};`;
-let fails = 0; const pages = {};
+let fails = 0; const pages = {}; const NAV = { waitUntil: "domcontentloaded", timeout: 60000 };
 const step = async (name, fn) => { try { await fn(); console.log("OK   " + name); } catch (e) { fails++; console.log("FAIL " + name + "\n     " + String(e.message).split("\n")[0]);
   for (const [n, p] of Object.entries(pages)) { try { console.log("     [" + n + "] " + p.url() + " :: " + (await p.evaluate(() => (document.querySelector("main,#accBox,body")||document.body).innerText.replace(/\s+/g, " ").slice(0, 400)))); } catch (x) {} } } };
 
@@ -31,7 +31,7 @@ async function user(name) {
   return { ctx, page };
 }
 async function login(page, url, who) {
-  await page.goto(BASE + url);
+  await page.goto(BASE + url, NAV);
   await page.waitForFunction(() => typeof window.__jhtvTestLogin === "function", null, { timeout: 30000 });
   const uid = await page.evaluate(async (w) => (await window.__jhtvTestLogin(w, "Utente " + w)).user.uid, who);
   return uid;
@@ -45,7 +45,7 @@ try {
     adminUid = await login(A.page, "/admin.html", "admin1");
     await A.page.getByText("Accesso negato").waitFor({ timeout: 15000 });
     await seed(db => setDoc(doc(db, "roles", adminUid), { role: "admin", suspended: false }));
-    await A.page.reload();
+    await A.page.reload(NAV);
     await A.page.getByRole("tab", { name: "Richieste Creator" }).waitFor({ timeout: 15000 });
   });
 
@@ -64,7 +64,7 @@ try {
   });
 
   await step("JH STUDIO chiuso a chi non è Creator", async () => {
-    await C.page.goto(BASE + "/jhstudio.html");
+    await C.page.goto(BASE + "/jhstudio.html", NAV);
     await C.page.getByText("Riservato ai Creator").waitFor({ timeout: 20000 });
   });
 
@@ -79,7 +79,7 @@ try {
   });
 
   await step("creator: JH STUDIO, personalizza il canale", async () => {
-    await C.page.goto(BASE + "/jhstudio.html#canale"); await C.page.reload();
+    await C.page.goto(BASE + "/jhstudio.html#canale", NAV); await C.page.reload(NAV);
     await C.page.getByRole("tab", { name: "Canale" }).waitFor({ timeout: 20000 });
     await C.page.getByRole("tab", { name: "Canale" }).click();
     await C.page.getByLabel("Descrizione").fill("Il canale dei corti di prova.");
@@ -102,7 +102,7 @@ try {
   });
 
   await step("il pubblico non vede il video prima dell'approvazione", async () => {
-    await U.page.goto(BASE + "/canale.html?c=" + crUid);
+    await U.page.goto(BASE + "/canale.html?c=" + crUid, NAV);
     await U.page.getByText("Questo canale non ha ancora pubblicato video.").waitFor({ timeout: 20000 });
   });
 
@@ -116,7 +116,7 @@ try {
   await step("pubblico: il video compare nel canale e si apre la pagina con il player", async () => {
     await new Promise(r => setTimeout(r, 2500)); // la lista pubblica esclude gli ultimi 2 minuti: aspettiamo l'orario di uscita
     await seed(async db => { const { Timestamp, updateDoc, collection, getDocs } = await import("firebase/firestore"); const s = await getDocs(collection(db, "videos")); for (const d of s.docs) { videoId = d.id; await updateDoc(d.ref, { publishAt: Timestamp.fromMillis(Date.now() - 600000) }); } });
-    await U.page.goto(BASE + "/canale.html?c=" + crUid);
+    await U.page.goto(BASE + "/canale.html?c=" + crUid, NAV);
     await U.page.locator(".crc", { hasText: "Il mio primo corto" }).click();
     await U.page.locator("video.player").waitFor({ timeout: 15000 });
     await U.page.getByRole("heading", { name: "Il mio primo corto" }).waitFor();
@@ -125,7 +125,7 @@ try {
   await step("visualizzazione contata una volta", async () => {
     await new Promise(r => setTimeout(r, 1500));
     assert.equal((await seed(db => getDoc(doc(db, "videos", videoId)))).data().views, 1);
-    await U.page.reload(); await new Promise(r => setTimeout(r, 1500));
+    await U.page.reload(NAV); await new Promise(r => setTimeout(r, 1500));
     assert.equal((await seed(db => getDoc(doc(db, "videos", videoId)))).data().views, 1);
   });
 
@@ -146,12 +146,12 @@ try {
     await C.page.getByRole("tab", { name: "Commenti" }).click();
     await C.page.locator(".cmt", { hasText: "Bellissimo corto!" }).getByRole("button", { name: "Nascondi" }).click();
     await C.page.locator(".cmt.hid", { hasText: "Bellissimo corto!" }).waitFor({ timeout: 15000 });
-    await U.page.reload();
+    await U.page.reload(NAV);
     await U.page.getByText("Ancora nessun commento").waitFor({ timeout: 20000 });
   });
 
   await step("On Demand: fila «Dai creator di JH TV»", async () => {
-    await U.page.goto(BASE + "/index.html#ondemand");
+    await U.page.goto(BASE + "/index.html#ondemand", NAV);
     await U.page.locator(".crrail .crc", { hasText: "Il mio primo corto" }).waitFor({ timeout: 30000 });
   });
 
@@ -159,7 +159,7 @@ try {
     await A.page.getByRole("tab", { name: "Account" }).click();
     await A.page.locator(".row", { hasText: "fan1@example.com" }).getByRole("button", { name: "Sospendi" }).click();
     await A.page.getByText("Account sospeso").first().waitFor({ timeout: 15000 });
-    await U.page.goto(BASE + "/canale.html?v=" + videoId);
+    await U.page.goto(BASE + "/canale.html?v=" + videoId, NAV);
     await U.page.getByText("Il tuo account è sospeso: non puoi commentare.").waitFor({ timeout: 20000 });
   });
 
@@ -167,7 +167,7 @@ try {
     await A.page.locator(".row", { hasText: "creator1@example.com" }).getByRole("button", { name: "Sospendi" }).click();
     await A.page.getByText("1 video aggiornati").waitFor({ timeout: 15000 });
     const ctx = await browser.newContext(); await ctx.route("**/js/jhtv-firebase-config.js*", r => r.fulfill({ contentType: "text/javascript", body: CFG }));
-    const p = await ctx.newPage(); await p.goto(BASE + "/canale.html?v=" + videoId);
+    const p = await ctx.newPage(); await p.goto(BASE + "/canale.html?v=" + videoId, NAV);
     await p.getByText("Video non disponibile").waitFor({ timeout: 20000 }); await ctx.close();
   });
 
