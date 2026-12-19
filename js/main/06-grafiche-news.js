@@ -26,7 +26,7 @@ function drawBrk(){tv.querySelectorAll(".brk,.pbrk").forEach(e=>e.remove());tv.c
  const bar=document.getElementById("brkbar");if(bar){bar.classList.toggle("on",!!BRK);bar.className="brkbar"+(BRK?" on "+BRK.ty.c:"");if(BRK){bar.querySelector("b").innerHTML="<i></i>"+esc(BRK.ty.lab);bar.querySelector("span").textContent=BRK.title;const tm=bar.querySelector("time");if(tm)tm.textContent=brkTime();const a=bar.querySelector("a");if(a){a.hidden=!BRK.link;if(BRK.link)a.href=BRK.link}}}}
 setInterval(loadBreaking,30000);loadBreaking();
 async function loadRegia(){try{const r=await fetch(CSV+"&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const rows=parseCSV(t);if(rows.length<2)return;RAW=rows;fromSheet=true;try{if(LIB)odxRefresh()}catch(e){}refreshPal()}catch(e){}}
+ const rows=jhByName(parseCSV(t),JH_COLS.palinsesto,"Palinsesto");if(rows.length<2)return;RAW=rows;fromSheet=true;try{if(LIB)odxRefresh()}catch(e){}refreshPal()}catch(e){}}
 function refreshPal(){const p=buildToday();if(!p.length)return;const changed=JSON.stringify(p)!==JSON.stringify(PAL);PAL=p;
  if(changed){renderPal();if(!playing)poster();else if((mode==="prog"||mode==="filler")&&slot().key!==curKey)transition()}}
 

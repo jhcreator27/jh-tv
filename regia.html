@@ -326,6 +326,7 @@ th{position:sticky;top:0;background:var(--card)}
 </dialog>
 <iframe id="eng" src="index.html?regia=1" title="Motore del palinsesto" tabindex="-1" aria-hidden="true"></iframe>
 <div id="yt"></div><div class="toast" id="toast"></div>
+<script src="js/jhtv-colonne.js?v=c39207f27c"></script>
 <script>
 {
 const SHEET="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
@@ -400,7 +401,7 @@ function renderHist(){if(!R.hist)return;let H=[];try{H=R.hist(8)}catch(e){return
  $("histtab").innerHTML="<tr><th>Titolo</th><th>Fascia</th><th>Ultimo passaggio</th><th>Prossimo passaggio</th><th>Passaggi (28 gg)</th></tr>"+L.map(r=>`<tr><td><b>${esc(r.title)}</b></td><td>${esc(r.q)}</td><td>${r.last!=null?fd(r.last):'<span class="pill warn">mai</span>'}</td><td>${r.next!=null?fd(r.next):'<span class="muted">nei giorni successivi</span>'}</td><td class="num">${r.n28}</td></tr>`).join("")}
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="histq")renderHist()});
 async function loadRows(){const r=await fetch(CSV+"&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw new Error("foglio");
- ROWS=parseCSV(t).slice(1).map((x,i)=>({n:i+2,title:(x[0]||"").trim(),sub:x[1]||"",link:(x[2]||"").trim(),vid:vidId(x[2]),list:/list=/.test(x[2]||""),raw:String(x[3]||"").trim(),sheet:toSec(x[3]),f:(x[4]||"").trim(),tipo:(x[5]||"Normale").trim(),on:!/^no$/i.test(String(x[6]||"").trim()),note:(x[7]||"").trim(),gen:(x[8]||"").trim(),dir:(x[9]||"").trim()})).filter(r=>r.title)}
+ ROWS=jhByName(parseCSV(t),JH_COLS.libreria,"Libreria").slice(1).map((x,i)=>({n:i+2,title:(x[0]||"").trim(),sub:x[1]||"",link:(x[2]||"").trim(),vid:vidId(x[2]),list:/list=/.test(x[2]||""),raw:String(x[3]||"").trim(),sheet:toSec(x[3]),f:(x[4]||"").trim(),tipo:(x[5]||"Normale").trim(),on:!/^no$/i.test(String(x[6]||"").trim()),note:(x[7]||"").trim(),gen:(x[8]||"").trim(),dir:(x[9]||"").trim()})).filter(r=>r.title)}
 function renderLib(){const act=ROWS.filter(r=>r.on);const nolink=act.filter(r=>!r.vid&&!r.list),est=act.filter(r=>/stimat/i.test(r.note)),tit=act.filter(r=>/titolo da completare|…$/.test(r.note+" "+r.title)),can=act.filter(r=>/indica il canale|canale da verificare/i.test(r.note));
  const k=(v,l,c)=>`<div class="kpi ${c||""}"><b>${v}</b><small>${l}</small></div>`;
  $("libkpi").innerHTML=k(act.filter(r=>r.vid).length,"programmi in rotazione","ok")+k(nolink.length,"senza link",nolink.length?"bad":"ok")+k(est.length,"con durata stimata",est.length?"warn":"ok")+k(tit.length+can.length,"titoli o canali da completare",tit.length+can.length?"warn":"ok");
@@ -484,7 +485,7 @@ function renderHealth(){const items=[["pal","🗓️","Palinsesto",ST.pal,"segna
  const tot=ST.pal+ST.lib+ST.cat;const nx=ST.live;
  $("health").innerHTML=`<div class="hbn ${tot?"warn":"ok"}"><b>${tot?`${tot} ${tot===1?"cosa da guardare":"cose da guardare"}`:"Tutto in regola"}</b><span>${tot?"Controlla le schede qui sotto: ogni numero ti porta al punto giusto.":"Palinsesto, Libreria e Categorie sono a posto."}</span></div><div class="hgrid">${items.map(([k,i,n,v,l])=>`<button type="button" class="hc ${v?(k==="dir"?"info":"warn"):"ok"}" data-go="${k}"><i>${i}</i><b>${v}</b><span>${n}<small>${v?l:"tutto ok"}</small></span></button>`).join("")}<button type="button" class="hc ${nx?"live":"ok"}" data-go="air"><i>🔴</i><b>${nx?nx.cd:"—"}</b><span>Prossima diretta<small>${nx?esc(nx.t):"nessuna in programma"}</small></span></button></div>`}
 async function loadLive(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&sheet=Dirette&headers=1&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw 0;
- const L=parseCSV(t).slice(1).map((x,i)=>({n:i+2,on:!/^no$/i.test(String(x[0]||"").trim())&&(x[4]||"").trim(),at:parseIt(x[1],x[2]),dur:toSec(x[3])||3600,title:(x[4]||"").trim(),sub:(x[5]||"").trim(),link:(x[6]||"").trim(),ch:(x[7]||"").trim(),od:!/^no$/i.test(String(x[8]||"").trim())})).filter(x=>x.on&&x.at);
+ const L=jhByName(parseCSV(t),JH_COLS.dirette,"Dirette").slice(1).map((x,i)=>({n:i+2,on:!/^no$/i.test(String(x[0]||"").trim())&&(x[4]||"").trim(),at:parseIt(x[1],x[2]),dur:toSec(x[3])||3600,title:(x[4]||"").trim(),sub:(x[5]||"").trim(),link:(x[6]||"").trim(),ch:(x[7]||"").trim(),od:!/^no$/i.test(String(x[8]||"").trim())})).filter(x=>x.on&&x.at);
  const now=Date.now();LIVE=L.filter(x=>x.at+x.dur*1000>now).sort((a,b)=>a.at-b.at)}catch(e){LIVE=null}renderLive()}
 let LIVE=[];
 function fmtWhen(ms){const d=new Date(ms),t=new Date();const k=Math.round((new Date(d).setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return(k===0?"Oggi":k===1?"Domani":GG[d.getDay()]+" "+d.getDate()+" "+MM[d.getMonth()].slice(0,3))+" · "+pad(d.getHours())+":"+pad(d.getMinutes())}
@@ -495,7 +496,7 @@ setInterval(()=>{if(LIVE&&LIVE.length)renderLive()},30000);
 /* diritti */
 let RIGHTS=[],TPL="";
 const rstato=v=>{v=String(v||"").toLowerCase();return /non autor|rifiut/.test(v)?"no":/autorizz/.test(v)?"ok":/invia(ta|to)|attesa/.test(v)?"inv":"da"};
-async function loadRights(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent("Richieste diritti")+"&headers=1&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw 0;const RR=parseCSV(t).slice(1);
+async function loadRights(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent("Richieste diritti")+"&headers=1&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw 0;const RR=jhByName(parseCSV(t),JH_COLS.richieste,"Richieste diritti").slice(1);
   TPL=(RR[0]&&RR[0][7])||"";const G={};RR.forEach((x,i)=>{const c=(x[0]||"").trim(),ti=(x[1]||"").trim();if(!c||!ti)return;const g=G[c]=G[c]||{c,titles:[],rows:[],contact:"",st:"da"};g.titles.push(ti);g.rows.push(i+2);if(x[2]&&!g.contact)g.contact=x[2].trim();const s=rstato(x[4]);g.sts=(g.sts||[]).concat(s)});
   RIGHTS=Object.values(G).map(g=>{const S=g.sts;g.st=S.every(v=>v==="ok")?"ok":S.every(v=>v==="no")?"no":S.includes("da")?"da":S.includes("inv")?"inv":"ok";g.nDa=S.filter(v=>v==="da").length;return g});
   ST.dir=RIGHTS.reduce((a,g)=>a+g.nDa,0)}catch(e){RIGHTS=null}renderRights()}

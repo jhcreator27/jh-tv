@@ -59,11 +59,10 @@ const isXmasDay=d=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
 const isXmasSpecial=(d,ch)=>ch==="jhtv"&&d.getFullYear()===2026&&d.getMonth()===11&&(d.getDate()===25||d.getDate()===26);
 const XMAS_SLATE="slate:natale";
 const isEasterDay=d=>{const e=easter(d.getFullYear());const x=(new Date(d.getFullYear(),d.getMonth(),d.getDate())-e)/864e5;return x>=-7&&x<=2};
-/* Colonne della Libreria lette per NOME intestazione (riga 1). Se un'intestazione manca, si usa la posizione storica e si segnala in console. */
-const LIB_HDR={title:"Titolo",sub:"Sottotitolo e canale",link:"link",dur:"Durata",fascia:"Fascia",tipo:"Tipo",attivo:"Attivo",note:"Note",gen:"Categorie",dir:"Diritti",ev:"K",cr:"Creator",pub:"Data pubblicazione",plot:"Trama",cast:"Cast",yr:"Anno"};
+/* Colonne della Libreria lette per NOME intestazione (riga 1), con la regola comune di js/jhtv-colonne.js. */
+const LIB_KEYS=["title","sub","link","dur","fascia","tipo","attivo","note","gen","dir","ev","cr","pub","plot","cast","yr"];
 let LIBI=null;
-function libIdx(rows){const H=(rows[0]||[]).map(x=>String(x||"").replace(/^\uFEFF/,"").trim().toLowerCase());const m={};let k=0;
- Object.keys(LIB_HDR).forEach((key,pos)=>{const j=H.indexOf(LIB_HDR[key].toLowerCase());if(j>=0)m[key]=j;else{m[key]=pos;if(H.length>1&&!libIdx.warned){libIdx.warned=true;console.warn("Libreria: intestazione mancante \""+LIB_HDR[key]+"\", uso la colonna "+pos)}}});return m}
+function libIdx(rows){const I=jhColIdx(rows[0]||[],JH_COLS.libreria,"Libreria"),m={};LIB_KEYS.forEach((k,n)=>m[k]=I[n]);return m}
 function parseLib(rows){const I=LIBI||libIdx(rows);const c=(r,k)=>r[I[k]];
  return rows.slice(1).map((r,i)=>({id:i,title:String(c(r,"title")||"").trim(),sub:String(c(r,"sub")||"").trim(),vid:vidId(c(r,"link")),dur:toSec(c(r,"dur")),f:String(c(r,"fascia")||"").trim().toLowerCase(),tipo:String(c(r,"tipo")||"Normale").trim().toLowerCase(),gen:String(c(r,"gen")||"").trim(),dir:String(c(r,"dir")||"").trim(),ev:/^s[iì]$/i.test(String(c(r,"ev")||"").trim()),on:!/^no$/i.test(String(c(r,"attivo")||"").trim())&&dirOk(c(r,"dir")),note:String(c(r,"note")||"").trim(),cr:String(c(r,"cr")||"").trim(),pub:String(c(r,"pub")||"").trim(),plot:String(c(r,"plot")||"").trim(),cast:String(c(r,"cast")||"").trim(),yr:String(c(r,"yr")||"").trim()})).map(it=>{it.prio=!!(it.ev||it.tipo==="originals"||/anteprima|prima visione|novit[aà]|nuova produzione/i.test(it.note+" "+it.sub));it.cats=catParse(it.gen,it);it.gen=it.cats.join(" · ");return it})
  .filter(x=>x.title&&x.vid&&x.on).map(x=>Object.assign(x,{dur:x.dur||3600}))}
@@ -450,7 +449,7 @@ let DIRS=[],DIRSIG="";const LIVEST={};
 let CRV={onair:null,breaking:null,news:[],live:[]};
 function crLives(){return(CRV.live||[]).map(x=>{const d=new Date(x.start);return{on:true,g:String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear(),t:d.getHours()*60+d.getMinutes(),dur:(+x.min||30)*60,title:x.title||"In collegamento",sub:"In collegamento da "+(x.place||""),vid:vidId(x.link),ch:"jh news"}}).filter(x=>x.vid)}
 async function loadDirette(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Dirette&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const L=parseCSV(t).slice(1).map(r=>({on:/^s[iì]/i.test(String(r[0]||"").trim()),g:String(r[1]||"").trim().toLowerCase(),t:toMin(r[2]),dur:toSec(r[3])||3600,title:String(r[4]||"").trim(),sub:String(r[5]||"").trim(),vid:vidId(r[6]),ch:String(r[7]||"").trim().toLowerCase(),od:!/^no$/i.test(String(r[8]||"").trim())})).filter(x=>x.on&&x.vid&&x.t!=null&&x.title);
+ const L=jhByName(parseCSV(t),JH_COLS.dirette,"Dirette").slice(1).map(r=>({on:/^s[iì]/i.test(String(r[0]||"").trim()),g:String(r[1]||"").trim().toLowerCase(),t:toMin(r[2]),dur:toSec(r[3])||3600,title:String(r[4]||"").trim(),sub:String(r[5]||"").trim(),vid:vidId(r[6]),ch:String(r[7]||"").trim().toLowerCase(),od:!/^no$/i.test(String(r[8]||"").trim())})).filter(x=>x.on&&x.vid&&x.t!=null&&x.title);
  const sig=JSON.stringify(L);if(sig===DIRSIG)return;DIRSIG=sig;DIRS=L;try{if(LIB)odxRefresh()}catch(e){}try{refreshPal();renderPal()}catch(e){}}catch(e){}}
 function dirOn(x,ch){const c=x.ch;if(!c||/tutt/.test(c))return true;if(ch==="azione")return/azion/.test(c);if(ch==="news")return/news/.test(c);if(ch==="avventura")return/avventur/.test(c);if(ch==="animazione")return/animaz/.test(c);return!/azion|news|avventur|animaz/.test(c)}
 function dirDay(g,d){if(!g||g==="oggi"){const n=new Date();return d.getDate()===n.getDate()&&d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}
@@ -585,7 +584,7 @@ function renderWall(){const w=document.getElementById("cwall"),f=cFilt;const L=C
   :`<div class="empty glass">${CPOSTS.length?"Nessun messaggio di questo tipo, per ora.":"Ancora nessun messaggio pubblicato. Scrivi tu il primo!"}</div>`;
  document.getElementById("cmore").hidden=L.length<=cShow}
 async function loadComm(){try{const r=await fetch(COMM_CSV+"&t="+Date.now());if(!r.ok)throw 0;const t=await r.text();if(/^\s*</.test(t))throw 0;
- CPOSTS=parseCSV(t).slice(1).map(x=>{const p={d:cDate(x[0]),nome:String(x[1]||"").trim(),tipo:String(x[2]||"").trim()||"Messaggio",msg:String(x[3]||"").trim(),rep:String(x[4]||"").trim(),pin:/^s[iì]/i.test(String(x[5]||"").trim())};
+ CPOSTS=jhByName(parseCSV(t),JH_COLS.community,"Community").slice(1).map(x=>{const p={d:cDate(x[0]),nome:String(x[1]||"").trim(),tipo:String(x[2]||"").trim()||"Messaggio",msg:String(x[3]||"").trim(),rep:String(x[4]||"").trim(),pin:/^s[iì]/i.test(String(x[5]||"").trim())};
    const m=p.msg.match(/^\[Dedica per (.+?) · (.+?)\]\s*/);if(m){p.tipo="Dedica";p.per=m[1];p.prog=m[2];p.msg=p.msg.slice(m[0].length)}
    const vv=p.msg.match(/^\[Video ([\w-]{11})(?: · risposta a (.+?))?\]\s*/);if(vv){p.vid=vv[1];p.par=vv[2]||"";p.msg=p.msg.slice(vv[0].length);p.tipo="Commento a un programma";const vi=(LIB||[]).find(x=>x.vid===p.vid);if(vi)p.prog=String(vi.title).replace(/^🎄\s*/,"")}return p})
   .filter(p=>p.nome&&p.msg&&!/^#/.test(p.nome)).sort((a,b)=>(b.pin-a.pin)||((b.d||0)-(a.d||0)));renderWall();commExtras();try{if(WP.vid)wpComments()}catch(e){}}
@@ -1260,7 +1259,7 @@ function drawBrk(){tv.querySelectorAll(".brk,.pbrk").forEach(e=>e.remove());tv.c
  const bar=document.getElementById("brkbar");if(bar){bar.classList.toggle("on",!!BRK);bar.className="brkbar"+(BRK?" on "+BRK.ty.c:"");if(BRK){bar.querySelector("b").innerHTML="<i></i>"+esc(BRK.ty.lab);bar.querySelector("span").textContent=BRK.title;const tm=bar.querySelector("time");if(tm)tm.textContent=brkTime();const a=bar.querySelector("a");if(a){a.hidden=!BRK.link;if(BRK.link)a.href=BRK.link}}}}
 setInterval(loadBreaking,30000);loadBreaking();
 async function loadRegia(){try{const r=await fetch(CSV+"&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const rows=parseCSV(t);if(rows.length<2)return;RAW=rows;fromSheet=true;try{if(LIB)odxRefresh()}catch(e){}refreshPal()}catch(e){}}
+ const rows=jhByName(parseCSV(t),JH_COLS.palinsesto,"Palinsesto");if(rows.length<2)return;RAW=rows;fromSheet=true;try{if(LIB)odxRefresh()}catch(e){}refreshPal()}catch(e){}}
 function refreshPal(){const p=buildToday();if(!p.length)return;const changed=JSON.stringify(p)!==JSON.stringify(PAL);PAL=p;
  if(changed){renderPal();if(!playing)poster();else if((mode==="prog"||mode==="filler")&&slot().key!==curKey)transition()}}
 
