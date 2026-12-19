@@ -20,7 +20,7 @@ t("aggiunta: riga scritta per nome di colonna", () => {
   const r = P.append;
   assert.strictEqual(r.length, H.length);
   assert.strictEqual(r[0], "Nuovo film"); assert.strictEqual(r[2], "https://www.youtube.com/watch?v=M7lc1UVf-VE");
-  assert.strictEqual(r[3], "1:30:00"); assert.strictEqual(r[6], "SI"); assert.strictEqual(r[8], "Animazione");
+  assert.strictEqual(r[3], "1:30:00"); assert.strictEqual(r[6], "SÌ"); assert.strictEqual(r[8], "Animazione");
   assert.strictEqual(r[9], "Da verificare"); assert.strictEqual(r[12], "19/12/2026");
   assert.deepStrictEqual([...P.rights], ["Canale Y", "Nuovo film"]);
 });
@@ -46,7 +46,7 @@ t("creator di JH STUDIO: Diritti autorizzati, nessuna richiesta diritti", () => 
 t("colonne in ordine diverso: scrive comunque nel posto giusto", () => {
   const R = rows().map(r => [r[6], ...r.slice(0, 6), ...r.slice(7)]);
   const P = S.plan(R, S.clean(base), "19/12/2026");
-  assert.strictEqual(P.append[0], "SI"); assert.strictEqual(P.append[1], "Nuovo film");
+  assert.strictEqual(P.append[0], "SÌ"); assert.strictEqual(P.append[1], "Nuovo film");
 });
 t("duplicato: stesso video YouTube rifiutato", () => rejects(() => S.plan(rows(), S.clean(Object.assign({}, base, { url: "https://www.youtube.com/watch?v=dQw4w9WgXc0&t=3" })), ""), /Già in Libreria \(riga 2/));
 t("duplicato: stesso titolo e canale (maiuscole, accenti) rifiutato", () => rejects(() => S.plan(rows(), S.clean(Object.assign({}, base, { title: "IL VIAGGIO", channel: "nova lectio" })), ""), /stesso titolo/));
@@ -61,7 +61,7 @@ t("rimozione: Attivo = NO, la riga non viene cancellata", () => {
   const P = S.plan(rows(), S.clean({ action: "disable", key: "aqz-KE-bpKQ" }), "");
   assert.strictEqual(P.set.row, 3); assert.strictEqual(P.set.values[6], "NO"); assert.strictEqual(P.append, undefined);
 });
-t("riattivazione: Attivo = SI", () => assert.strictEqual(S.plan(rows(), S.clean({ action: "enable", key: "aqz-KE-bpKQ" }), "").set.values[6], "SI"));
+t("riattivazione: Attivo = SÌ", () => assert.strictEqual(S.plan(rows(), S.clean({ action: "enable", key: "aqz-KE-bpKQ" }), "").set.values[6], "SÌ"));
 t("validazione: categoria, durata, link e azione", () => {
   rejects(() => S.clean(Object.assign({}, base, { category: "Inventata" })), /Categoria/);
   rejects(() => S.clean(Object.assign({}, base, { seconds: "0" })), /Durata/);
@@ -70,5 +70,56 @@ t("validazione: categoria, durata, link e azione", () => {
   rejects(() => S.clean({ action: "disable" }), /Manca il video/);
 });
 t("colonna mancante nella Libreria: errore chiaro", () => rejects(() => S.plan([H.filter(h => h !== "Diritti"), []], S.clean(base), ""), /Colonna mancante.*Diritti/));
+
+// Intestazioni lunghe come nel foglio vero «JH TV Regia».
+const REALH = ["Titolo","Sottotitolo e canale","Video YouTube (link)","Durata","Fascia","Tipo","Attivo","Note","Categorie (una o più, separate da virgola: vedi scheda Categorie)","Diritti","In evidenza in Home (SÌ)","Creator / casa di produzione (facoltativo: se vuoto lo prende da «da …» nella colonna B)","Data di pubblicazione (gg/mm/aaaa)","Trama (facoltativa: compare in «Ora in onda» e nella pagina del programma)"];
+const real = () => [REALH.slice(), ["Il Viaggio","da Nova Lectio","https://youtu.be/dQw4w9WgXc0","1:30:00","Film","Normale","SÌ","","Avventura","Da verificare"]];
+t("foglio vero: intestazioni lunghe riconosciute", () => {
+  const M = S.headerMap(REALH);
+  assert.deepStrictEqual([M.link, M.gen, M.cr, M.pub], [2, 8, 11, 12]);
+  const P = S.plan(real(), S.clean(base), "19/12/2026");
+  assert.strictEqual(P.append[2], "https://www.youtube.com/watch?v=M7lc1UVf-VE"); assert.strictEqual(P.append[12], "19/12/2026");
+});
+t("più categorie: la prima decide la fascia predefinita", () => {
+  const P = S.plan(real(), S.clean(Object.assign({}, base, { category: "mistero, crime" })), "x");
+  assert.strictEqual(P.append[8], "Mistero, Crime"); assert.strictEqual(P.append[4], "Film");
+  assert.strictEqual(S.plan(real(), S.clean(Object.assign({}, base, { category: "Documentari, Storia" })), "x").append[4], "Documentari e report");
+  assert.strictEqual(S.fasciaOf("Film cristiani"), "Fede"); assert.strictEqual(S.fasciaOf("Kids"), "Ragazzi e giovani");
+  rejects(() => S.clean(Object.assign({}, base, { category: "Mistero, Viaggi e territorio" })), /Categoria non valida: Viaggi/);
+});
+t("campi facoltativi: fascia, tipo, descrizione, nota, casa di produzione", () => {
+  const P = S.plan(real(), S.clean(Object.assign({}, base, { title: "Apex Frame – Tusa", category: "Documentari", fascia: "documentari e report", tipo: "originals", label: "Documentario", note: "titolo pulito", studio: "APEX FRAME" })), "x");
+  assert.deepStrictEqual([P.append[1], P.append[4], P.append[5], P.append[7], P.append[11]], ["Documentario · da Canale Y", "Documentari e report", "Originals", "titolo pulito", "APEX FRAME"]);
+  rejects(() => S.clean(Object.assign({}, base, { fascia: "Prima serata" })), /Fascia non valida/);
+  rejects(() => S.clean(Object.assign({}, base, { tipo: "Speciale" })), /Tipo non valida/);
+  rejects(() => S.clean(Object.assign({}, base, { note: "x".repeat(501) })), /Nota/);
+});
+const J = x => JSON.parse(JSON.stringify(x)); // gli oggetti arrivano da un altro contesto (vm)
+const RQ = [["Canale","Contenuti in JH TV","Contatto","Data invio","Stato"],
+  ["Film Italia","Ninja, The Myth","","","Da inviare"],
+  ["Canale Y","Vecchio film","mail","1/12/2026","Inviata"],
+  ["FFF Nuovo Cinema Novecento (@FFFNuovoCinemaNovecento)","La lunga strada verso casa","","","Da inviare"]];
+t("richieste diritti: si aggiunge alla riga del canale ancora da inviare", () => {
+  assert.deepStrictEqual(J(S.rightsPlan(RQ, "film italia", "Emma Fielding")), { row: 2, contents: "Ninja, The Myth, Emma Fielding" });
+  assert.deepStrictEqual(J(S.rightsPlan(RQ, "FFF Nuovo Cinema Novecento", "Terra amata")), { row: 4, contents: "La lunga strada verso casa, Terra amata" });
+  assert.strictEqual(S.rightsPlan(RQ, "Film Italia", "the myth"), null);
+});
+t("richieste diritti: canale nuovo o richiesta già partita → riga nuova", () => {
+  assert.deepStrictEqual(J(S.rightsPlan(RQ, "Canale Y", "Nuovo")), { append: ["Canale Y", "Nuovo", "", "", "Da inviare"] });
+  assert.deepStrictEqual(S.rightsPlan(RQ, "Altro", "X").append[0], "Altro");
+});
+t("inserimento da chat: stessa logica, scritture pronte per il foglio", () => {
+  const { aggiungi } = require("../tools/apps-script/aggiungi.js");
+  const lib = real(), rq = RQ.map(r => r.slice());
+  const out = aggiungi(lib, rq, { title: "I misteri di Emma", channel: "Film Italia", category: "Mistero, Crime", duration: "1:24:40", url: "https://www.youtube.com/watch?v=HwtGXtybgaQ", note: "titolo pulito" }, "19/12/2026");
+  assert.strictEqual(out.libreria.range, "Libreria!A3:N3");
+  const r = out.libreria.values[0];
+  assert.deepStrictEqual([r[0], r[1], r[3], r[4], r[6], r[9], r[11], r[12]], ["I misteri di Emma", "da Film Italia", "1:24:40", "Film", "SÌ", "Da verificare", "Film Italia", "19/12/2026"]);
+  assert.deepStrictEqual(J(out.richieste), { range: "'Richieste diritti'!B2", values: [["Ninja, The Myth, I misteri di Emma"]] });
+  const nuovo = aggiungi(lib, rq, Object.assign({}, base, { channel: "Mai visto" }), "19/12/2026");
+  assert.deepStrictEqual(nuovo.richieste.range, "'Richieste diritti'!A5:E5");
+  assert.strictEqual(aggiungi(lib, rq, Object.assign({}, base, { own: true }), "x").richieste, undefined);
+  rejects(() => aggiungi(lib, rq, Object.assign({}, base, { url: "https://youtu.be/dQw4w9WgXc0" }), "x"), /Già in Libreria \(riga 2/);
+});
 console.log(fail ? "\n" + fail + " test falliti" : "\nTutti i test dello script Libreria superati");
 process.exit(fail ? 1 : 0);

@@ -7,7 +7,10 @@
  * Le righe non vengono mai cancellate: «Rimuovi» imposta Attivo = NO.
  */
 var SHEET_ID = "1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
-var COLS = { title: "Titolo", sub: "Sottotitolo e canale", link: "link", dur: "Durata", fascia: "Fascia", tipo: "Tipo", attivo: "Attivo", note: "Note", gen: "Categorie", dir: "Diritti", cr: "Creator", pub: "Data pubblicazione" };
+/* Intestazioni accettate per ogni colonna: il nome breve oppure quello lungo usato nel foglio (es. «Video YouTube (link)»). */
+var COLS = { title: ["Titolo"], sub: ["Sottotitolo e canale"], link: ["link", "Video YouTube (link)"], dur: ["Durata"], fascia: ["Fascia"], tipo: ["Tipo"], attivo: ["Attivo"], note: ["Note"], gen: ["Categorie"], dir: ["Diritti"], cr: ["Creator"], pub: ["Data pubblicazione", "Data di pubblicazione"] };
+var FASCE = ["Film", "Documentari e report", "Film fantasy", "Fede", "Ragazzi e giovani", "Nerd"];
+var TIPI = ["Normale", "Adulti", "Natale", "Originals"];
 var CATS = ["Film cristiani","Cortometraggi","Sport","Live e dirette","Azione","Azione e avventura","Avventura","Animazione","Commedia","Crime","Documentari","Drammatico","Famiglia","Fantasy","Storia","Horror","Kids","Korean Drama","Musica","Mistero","Reality","Romantico","Sci-Fi & Fantasy","Fantascienza","Soap Opera","Thriller","Film TV","Guerra","Guerra e politica","Western"];
 var ACTIONS = ["add", "update", "disable", "enable"];
 
@@ -23,7 +26,26 @@ function norm(s) {
 }
 function hms(s) { return Math.floor(s / 3600) + ":" + ("0" + Math.floor(s % 3600 / 60)).slice(-2) + ":" + ("0" + s % 60).slice(-2); }
 
-/* Valida tutto ciò che arriva dalla Regia: è un confine di fiducia. */
+/* Fascia predefinita dalla categoria principale (come nel catalogo esistente). */
+function fasciaOf(cat) {
+  if (cat === "Film cristiani") return "Fede";
+  if (/^(Documentari|Storia|Guerra e politica)$/.test(cat)) return "Documentari e report";
+  if (/^(Animazione|Kids)$/.test(cat)) return "Ragazzi e giovani";
+  if (/^(Fantasy|Fantascienza|Sci-Fi & Fantasy)$/.test(cat)) return "Film fantasy";
+  return "Film";
+}
+function pick(list, v, what) {
+  for (var i = 0; i < list.length; i++) if (norm(list[i]) === norm(v)) return list[i];
+  throw new Error(what + " non valida: " + v);
+}
+function opt(p, k, max, what) {
+  var v = String(p[k] || "").trim();
+  if (v.length > max) throw new Error(what + " troppo lungo.");
+  return v;
+}
+
+/* Valida tutto ciò che arriva dalla Regia o dagli inserimenti in chat: è un confine di fiducia.
+   Stesso controllo per entrambi, così regole e doppioni restano identici. */
 function clean(p) {
   p = p || {};
   var a = String(p.action || "");
@@ -31,24 +53,34 @@ function clean(p) {
   var key = vidOf(p.key);
   if (a !== "add" && !key) throw new Error("Manca il video da modificare.");
   if (a === "disable" || a === "enable") return { action: a, key: key };
-  var title = String(p.title || "").trim(), channel = String(p.channel || "").trim(), category = String(p.category || "").trim();
+  var title = String(p.title || "").trim(), channel = String(p.channel || "").trim();
+  // Una o più categorie separate da virgola: la prima è la principale.
+  var cats = String(p.category || "").split(",").map(function (c) { return c.trim(); }).filter(Boolean);
+  if (!cats.length || cats.length > 5) throw new Error("Categoria non valida.");
+  cats = cats.map(function (c) { return pick(CATS, c, "Categoria"); });
   var seconds = Number(p.seconds), start = String(p.start || "").trim(), vid = vidOf(p.url || p.vid); // «Conferma» rimanda i dati già controllati, con il video in p.vid
   if (!title || title.length > 180) throw new Error("Titolo mancante o troppo lungo.");
   if (!channel || channel.length > 120) throw new Error("Canale YouTube mancante o troppo lungo.");
-  if (CATS.indexOf(category) < 0) throw new Error("Categoria non valida.");
   if (!(seconds >= 1 && seconds < 86400 && Math.floor(seconds) === seconds)) throw new Error("Durata non valida.");
   if (start && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(start)) throw new Error("Ora di inizio non valida.");
   if (!vid) throw new Error("Serve il link di un video YouTube: senza link il film non può andare in onda.");
   // creator: video di un creator di JH STUDIO portato in TV dalla redazione (ha già autorizzato JH TV)
-  return { action: a, key: key, title: title, channel: channel, category: category, seconds: seconds, start: start, vid: vid, own: String(p.own) === "1" || p.own === true, creator: String(p.creator) === "1" || p.creator === true };
+  var fascia = p.fascia ? pick(FASCE, p.fascia, "Fascia") : "", tipo = p.tipo ? pick(TIPI, p.tipo, "Tipo") : "";
+  return { action: a, key: key, title: title, channel: channel, category: cats.join(", "), fascia: fascia, tipo: tipo,
+    label: opt(p, "label", 60, "Descrizione breve"), note: opt(p, "note", 500, "Nota"), studio: opt(p, "studio", 80, "Creator / casa di produzione"),
+    seconds: seconds, start: start, vid: vid, own: String(p.own) === "1" || p.own === true, creator: String(p.creator) === "1" || p.creator === true };
 }
 
 function headerMap(h) {
   var m = {};
   for (var k in COLS) {
     var i = -1;
-    for (var j = 0; j < h.length; j++) if (norm(h[j]) === norm(COLS[k])) { i = j; break; }
-    if (i < 0) throw new Error("Colonna mancante nella Libreria: " + COLS[k]);
+    for (var j = 0; j < h.length && i < 0; j++) {
+      var x = norm(h[j]);
+      // uguale, oppure con una spiegazione dopo il nome: «Categorie (una o più, …)»
+      for (var a = 0; a < COLS[k].length; a++) { var n = norm(COLS[k][a]); if (x === n || x.indexOf(n + " ") === 0) { i = j; break; } }
+    }
+    if (i < 0) throw new Error("Colonna mancante nella Libreria: " + COLS[k][0]);
     m[k] = i;
   }
   return m;
@@ -71,16 +103,32 @@ function findDup(rows, M, item, skip) {
 }
 function fill(row, M, item, today) {
   row[M.title] = item.title;
-  row[M.sub] = "da " + item.channel;
+  row[M.sub] = (item.label ? item.label + " · " : "") + "da " + item.channel;
   row[M.link] = "https://www.youtube.com/watch?v=" + item.vid;
   row[M.dur] = hms(item.seconds);
   row[M.gen] = item.category;
-  row[M.cr] = item.own ? "JH STUDIOS" : item.channel;
+  row[M.fascia] = item.fascia || row[M.fascia] || fasciaOf(item.category.split(",")[0]);
+  if (item.tipo) row[M.tipo] = item.tipo;
+  row[M.cr] = item.studio || (item.own ? "JH STUDIOS" : item.channel);
   row[M.dir] = item.own ? "Proprio" : item.creator ? "Autorizzazione del creator" : "Da verificare";
-  if (item.creator) row[M.note] = "Creator di JH STUDIO · scelto dalla redazione per la TV";
-  if (item.start) row[M.note] = "Inizio " + item.start;
-  if (today) { row[M.tipo] = row[M.tipo] || "Normale"; row[M.attivo] = "SI"; row[M.pub] = today; }
+  var note = [item.note, item.creator ? "Creator di JH STUDIO · scelto dalla redazione per la TV" : "", item.start ? "Inizio " + item.start : ""].filter(Boolean);
+  if (note.length) row[M.note] = note.join(" · ");
+  if (today) { row[M.tipo] = row[M.tipo] || "Normale"; row[M.attivo] = "SÌ"; row[M.pub] = today; }
   return row;
+}
+
+/* Richieste diritti: il titolo si aggiunge alla riga del canale ancora «Da inviare»;
+   se il canale non c'è (o la sua richiesta è già partita) nasce una riga nuova. Colonne: A Canale, B Contenuti, E Stato. */
+function rightsPlan(rq, channel, title) {
+  var ch = norm(channel);
+  for (var i = 1; i < rq.length; i++) {
+    var r = rq[i] || [], a = norm(r[0]);
+    if (!(a === ch || a.indexOf(ch + " ") === 0) || norm(r[4]) !== "da inviare") continue;
+    var have = String(r[1] || "");
+    if (have.split(",").some(function (t) { return norm(t) === norm(title); })) return null;
+    return { row: i + 1, contents: have ? have + ", " + title : title };
+  }
+  return { append: [channel, title, "", "", "Da inviare"] };
 }
 
 /* Applica l'azione alle righe (in memoria). Restituisce le scritture da fare. */
@@ -96,7 +144,7 @@ function plan(rows, item, today) {
   if (i < 0) throw new Error("Il video non è più in Libreria.");
   var r = rows[i].slice();
   if (item.action === "disable" || item.action === "enable") {
-    r[M.attivo] = item.action === "disable" ? "NO" : "SI";
+    r[M.attivo] = item.action === "disable" ? "NO" : "SÌ";
     return { set: { row: i + 1, values: r }, msg: "«" + r[M.title] + "» " + (item.action === "disable" ? "rimosso da palinsesto e On Demand." : "di nuovo attivo.") };
   }
   var d2 = findDup(rows, M, item, i);
@@ -108,7 +156,7 @@ function owner_() {
   var a = Session.getActiveUser().getEmail(), e = Session.getEffectiveUser().getEmail();
   if (!a || a !== e) throw new Error("Solo il proprietario della Regia può modificare la Libreria.");
 }
-function today_() { return Utilities.formatDate(new Date(), "Europe/Rome", "d/M/yyyy"); }
+function today_() { return Utilities.formatDate(new Date(), "Europe/Rome", "dd/MM/yyyy"); }
 function esc_(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
 function doGet(e) {
@@ -140,10 +188,15 @@ function applica(raw) {
     var P = plan(rows, item, today_());
     if (P.append) sh.appendRow(P.append);
     if (P.set) sh.getRange(P.set.row, 1, 1, P.set.values.length).setValues([P.set.values]);
-    if (P.rights) { var rq = ss.getSheetByName("Richieste diritti"); if (rq) rq.appendRow([P.rights[0], P.rights[1], "", "", "Da inviare"]); }
+    var rq = P.rights && ss.getSheetByName("Richieste diritti");
+    if (rq) {
+      var R = rightsPlan(rq.getDataRange().getDisplayValues(), P.rights[0], P.rights[1]);
+      if (R && R.append) rq.appendRow(R.append);
+      else if (R) rq.getRange(R.row, 2).setValue(R.contents);
+    }
     SpreadsheetApp.flush();
     return P.msg;
   } finally { lock.releaseLock(); }
 }
 
-if (typeof module !== "undefined") module.exports = { vidOf: vidOf, norm: norm, clean: clean, headerMap: headerMap, findDup: findDup, plan: plan };
+if (typeof module !== "undefined") module.exports = { vidOf: vidOf, norm: norm, hms: hms, clean: clean, headerMap: headerMap, findDup: findDup, plan: plan, rightsPlan: rightsPlan, fasciaOf: fasciaOf };

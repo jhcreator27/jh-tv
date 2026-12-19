@@ -25,5 +25,14 @@ Senza indirizzo il modulo continua a salvare solo bozze nel browser.
 
 Aggiornamenti successivi dello script: automatici a ogni modifica di `tools/apps-script/Libreria.gs`, stesso indirizzo `/exec` (vedi `docs/pubblicazione-automatica.md`).
 
+## Titoli mandati in chat: stessa logica
+Quando un titolo arriva in chat non si scrive più la riga a mano: si leggono le schede Libreria e Richieste diritti e si passa da
+`node tools/apps-script/aggiungi.js libreria.json richieste.json '{"title":…,"channel":…,"category":"Mistero, Crime","duration":"1:24:40","url":…}'`.
+Usa le stesse funzioni dello script della Regia (`Libreria.gs`): stessi controlli, stessi doppioni (stesso video, o stesso titolo dallo stesso canale), stessa riga.
+Facoltativi: `fascia`, `tipo` (es. Originals), `label` (es. «Film giallo» → «Film giallo · da Canale»), `note`, `studio` (es. APEX FRAME), `own`, `creator`.
+Se non passa i controlli esce con il motivo e non si scrive nulla. Le categorie devono essere quelle della scheda Categorie.
+Senza `fascia` viene scelta dalla categoria principale: Film cristiani → Fede; Documentari, Storia, Guerra e politica → Documentari e report; Animazione, Kids → Ragazzi e giovani; Fantasy, Fantascienza → Film fantasy; il resto → Film.
+Richieste diritti: il titolo si aggiunge alla riga del canale ancora «Da inviare»; se la richiesta è già partita o il canale è nuovo, nasce una riga nuova.
+
 ## Test
 `node tests/libreria-script.test.js` (logica dello script) e `python3 tests/regia-catalogo.py` (modulo della Regia). Entrambi in `tests/run-smoke.sh`.
