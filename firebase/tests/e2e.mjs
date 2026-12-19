@@ -191,6 +191,8 @@ try {
   });
 
   await step("On Demand: il video del creator si trova con la ricerca e si apre nella pagina video del sito", async () => {
+    await U.page.goto(BASE + "/index.html#ondemand", NAV);
+    await U.page.locator(".crrail").waitFor({ timeout: 30000 }); // i video dei creator sono stati caricati
     await U.page.locator("#odq").fill("primo corto");
     await U.page.locator("#odlist", { hasText: "Il mio primo corto" }).waitFor({ timeout: 20000 });
     await U.page.goto(BASE + "/index.html#guarda/" + videoId, NAV);
