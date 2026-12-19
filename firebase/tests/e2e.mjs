@@ -204,7 +204,7 @@ try {
     const r = await U.page.evaluate((id) => {
       const seen = new WeakSet();
       const txt = JSON.stringify(jh3State(), (k, v) => { if (v && typeof v === "object") { if (seen.has(v)) return; seen.add(v); if (v instanceof Map) return [...v.values()]; if (v instanceof Set) return [...v]; } return v; });
-      return { inLib: LIB.some(x => x.vid === id && x.src === "creator"), inTv: txt.includes(id) };
+      return { inLib: window.jhLib().some(x => x.vid === id && x.src === "creator"), inTv: txt.includes(id) };
     }, videoId);
     assert.equal(r.inLib, true, "il video deve essere nel catalogo On Demand");
     assert.equal(r.inTv, false, "il video non deve entrare nel palinsesto senza la redazione");

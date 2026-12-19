@@ -25,7 +25,7 @@ function init() {
   creatorRail();
 }
 
-function refreshSite() { try { rowsSig = ""; renderRows(); } catch (e) {} try { hxSync(); } catch (e) {} try { renderProfile(); } catch (e) {} }
+function refreshSite() { try { window.jhRefresh(); } catch (e) {} }
 
 function mergeHistory(remote, od) {
   const H = Object.assign({}, remote || {});
@@ -59,7 +59,7 @@ function schedulePush() {
   }, 1500);
 }
 
-function titleOf(vid) { try { const it = (typeof LIB !== "undefined" ? LIB : []).find(x => x.vid === vid); return it ? it.title : ""; } catch (e) { return ""; } }
+function titleOf(vid) { try { const it = window.jhLib().find(x => x.vid === vid); return it ? it.title : ""; } catch (e) { return ""; } }
 
 async function render() {
   if (!box) return;
