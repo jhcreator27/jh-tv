@@ -230,7 +230,8 @@ test("contatti: dati controllati (tipo, email, lunghezze, stato iniziale)", asyn
   await assertFails(addDoc(collection(db(null), "contatti"), lead({ created: past })));
 });
 test("contatti: li leggono e gestiscono solo gli admin", async () => {
-  const ref = await env.withSecurityRulesDisabled(async (c) => addDoc(collection(c.firestore(), "contatti"), { ...lead(), created: past }));
+  await env.withSecurityRulesDisabled(async (c) => setDoc(doc(c.firestore(), "contatti", "L1"), { ...lead(), created: past }));
+  const ref = { id: "L1" };
   await assertFails(getDoc(doc(db(null), "contatti", ref.id)));
   await assertFails(getDoc(doc(db(U), "contatti", ref.id)));
   await assertFails(getDocs(collection(db(CR), "contatti")));
