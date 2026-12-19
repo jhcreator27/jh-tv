@@ -205,6 +205,11 @@ test("eliminazione: ritrovare solo i propri like e commenti su tutti i video", a
   await assertFails(getDocs(query(collectionGroup(db(U2), "comments"), where("uid", "==", U))));
   await assertSucceeds(deleteDoc(doc(db(CR), "videos", PUB, "likes", U)));
 });
+test("eliminazione: anche un creator sospeso cancella i propri video, non quelli altrui", async () => {
+  await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "videos", "susAAAAAAAA"), { ...vid(SUS, "susAAAAAAAA"), status: "suspended", created: past, updated: past }));
+  await assertFails(deleteDoc(doc(db(U), "videos", "susAAAAAAAA")));
+  await assertSucceeds(deleteDoc(doc(db(SUS), "videos", "susAAAAAAAA")));
+});
 test("like: con il proprio uid, non con quello di altri", async () => {
   await assertSucceeds(setDoc(doc(db(U), "videos", PUB, "likes", U), { at: serverTimestamp(), uid: U }));
   await assertFails(setDoc(doc(db(U2), "videos", PUB, "likes", U2), { at: serverTimestamp(), uid: U }));

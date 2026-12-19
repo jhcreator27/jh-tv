@@ -164,7 +164,8 @@ service cloud.firestore {
         || (isAdmin() && changed().hasOnly(['status', 'modNote', 'updated'])
           && request.resource.data.status in ['review', 'approved', 'rejected', 'removed', 'suspended']
           && str(request.resource.data.get('modNote', ''), 0, 500));
-      allow delete: if (isCreator() && resource.data.owner == me()) || isAdmin();
+      // anche un creator sospeso può cancellare i propri video (diritto alla cancellazione)
+      allow delete: if (signedIn() && resource.data.owner == me()) || isAdmin();
 
       function videoDoc() { return get(/databases/$(database)/documents/videos/$(v)).data; }
       function isPublic() { return videoDoc().status == 'approved' && videoDoc().publishAt <= request.time; }

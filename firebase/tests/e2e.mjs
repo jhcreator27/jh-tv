@@ -10,7 +10,7 @@ const ROOT = new URL("../../", import.meta.url).pathname, PORT = 8765, BASE = `h
 const CFG = `window.JHTV_FIREBASE={apiKey:"demo-key",authDomain:"demo-jhtv.firebaseapp.com",projectId:"demo-jhtv",storageBucket:"demo-jhtv.appspot.com",appId:"1:1:web:1",emulator:true};`;
 let fails = 0; const pages = {}; const NAV = { waitUntil: "domcontentloaded", timeout: 60000 };
 const step = async (name, fn) => { try { await fn(); console.log("OK   " + name); } catch (e) { fails++; console.log("FAIL " + name + "\n     " + String(e.message).split("\n")[0]);
-  for (const [n, p] of Object.entries(pages)) { try { console.log("     [" + n + "] " + p.url() + " :: " + (await p.evaluate(() => (document.querySelector("main,#accBox,body")||document.body).innerText.replace(/\s+/g, " ").slice(0, 400)))); } catch (x) {} } } };
+  for (const [n, p] of Object.entries(pages)) { try { console.log("     [" + n + "] " + p.url() + " :: " + (await p.evaluate(() => (document.querySelector("#accBox")||document.querySelector("main")||document.body).innerText.replace(/\s+/g, " ").slice(0, 400)))); } catch (x) {} } } };
 
 const srv = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: ROOT, stdio: "ignore" });
 await new Promise(r => setTimeout(r, 1200));
