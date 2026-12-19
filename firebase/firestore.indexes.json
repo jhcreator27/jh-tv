@@ -1,0 +1,8 @@
+{
+  "indexes": [
+    { "collectionGroup": "videos", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "publishAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "videos", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "owner", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "publishAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "comments", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "hidden", "order": "ASCENDING" }, { "fieldPath": "created", "order": "DESCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}

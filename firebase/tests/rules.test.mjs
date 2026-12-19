@@ -1,0 +1,167 @@
+// Test delle regole di sicurezza con l'emulatore Firebase.
+// Uso (dalla cartella firebase/): npm install && npm test
+import { test, before, after, beforeEach } from "node:test";
+import { readFileSync } from "node:fs";
+import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, Timestamp, deleteField, increment } from "firebase/firestore";
+import { ref, uploadBytes, getBytes } from "firebase/storage";
+
+let env;
+const ADMIN = "admin1", CR = "creator1", U = "user1", SUS = "sospeso1", U2 = "user2";
+const db = (uid, email) => uid ? env.authenticatedContext(uid, { email: email || uid + "@example.com" }).firestore() : env.unauthenticatedContext().firestore();
+const st = (uid) => uid ? env.authenticatedContext(uid).storage() : env.unauthenticatedContext().storage();
+const past = Timestamp.fromMillis(Date.now() - 86400000), future = Timestamp.fromMillis(Date.now() + 7 * 86400000);
+const vid = (owner, extra = {}) => ({ owner, title: "Il mio corto", description: "", categories: ["Animazione"], thumbUrl: "", videoUrl: "", videoPath: "", thumbPath: "", status: "review", publishAt: past, created: serverTimestamp(), updated: serverTimestamp(), views: 0, ...extra });
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-jhtv",
+    firestore: { rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") },
+    storage: { rules: readFileSync(new URL("../storage.rules", import.meta.url), "utf8") },
+  });
+});
+after(async () => { await env.cleanup(); });
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (c) => {
+    const d = c.firestore();
+    await setDoc(doc(d, "roles", ADMIN), { role: "admin", suspended: false });
+    await setDoc(doc(d, "roles", CR), { role: "creator", suspended: false });
+    await setDoc(doc(d, "roles", SUS), { role: "creator", suspended: true });
+    await setDoc(doc(d, "videos", "pub"), { ...vid(CR), status: "approved", created: past, updated: past });
+    await setDoc(doc(d, "videos", "prog"), { ...vid(CR), status: "approved", publishAt: future, created: past, updated: past });
+    await setDoc(doc(d, "videos", "mod"), { ...vid(CR), status: "review", created: past, updated: past });
+    await setDoc(doc(d, "creatorRequests", U2), { name: "Due", email: "user2@example.com", channelName: "Canale Due", description: "Descrizione lunga abbastanza", links: "", status: "pending", created: past, updated: past });
+  });
+});
+
+// --- Ruoli
+test("un utente non può darsi il ruolo creator o admin", async () => {
+  await assertFails(setDoc(doc(db(U), "roles", U), { role: "creator", suspended: false }));
+  await assertFails(setDoc(doc(db(CR), "roles", CR), { role: "admin", suspended: false }));
+});
+test("l'admin assegna e sospende ruoli", async () => {
+  await assertSucceeds(setDoc(doc(db(ADMIN), "roles", U), { role: "creator", suspended: false, updated: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(db(ADMIN), "roles", CR), { suspended: true }));
+});
+test("i ruoli degli altri non sono leggibili", async () => {
+  await assertFails(getDoc(doc(db(U), "roles", CR)));
+  await assertSucceeds(getDoc(doc(db(CR), "roles", CR)));
+});
+
+// --- Account e dati personali
+test("account: email uguale a quella di Google, letto solo da sé e dall'admin", async () => {
+  await assertFails(setDoc(doc(db(U), "accounts", U), { email: "altro@example.com", name: "U", created: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(db(U), "accounts", U), { email: "user1@example.com", name: "U", created: serverTimestamp() }));
+  await assertFails(getDoc(doc(db(U2), "accounts", U)));
+  await assertSucceeds(getDoc(doc(db(ADMIN), "accounts", U)));
+});
+test("preferiti e cronologia: solo il proprietario", async () => {
+  await assertSucceeds(setDoc(doc(db(U), "userdata", U), { mylist: ["abc"], history: { abc: { t: 10 } }, updated: serverTimestamp() }));
+  await assertFails(getDoc(doc(db(U2), "userdata", U)));
+  await assertFails(setDoc(doc(db(U2), "userdata", U), { mylist: [], history: {}, updated: serverTimestamp() }));
+});
+
+// --- Richieste Creator
+const req = (o = {}) => ({ name: "Uno", email: "user1@example.com", channelName: "Canale Uno", description: "Faccio cortometraggi a Palermo", links: "", status: "pending", created: serverTimestamp(), updated: serverTimestamp(), ...o });
+test("richiesta creator: solo in attesa, con la propria email", async () => {
+  await assertFails(setDoc(doc(db(U), "creatorRequests", U), req({ status: "approved" })));
+  await assertFails(setDoc(doc(db(U), "creatorRequests", U), req({ email: "finta@example.com" })));
+  await assertSucceeds(setDoc(doc(db(U), "creatorRequests", U), req()));
+});
+test("richiesta creator: l'utente non può approvarsi, l'admin sì", async () => {
+  await assertFails(updateDoc(doc(db(U2), "creatorRequests", U2), { status: "approved" }));
+  await assertSucceeds(updateDoc(doc(db(ADMIN), "creatorRequests", U2), { status: "approved", note: "", updated: serverTimestamp(), decidedBy: ADMIN }));
+});
+test("richiesta creator: dopo un rifiuto si può ripresentare", async () => {
+  await env.withSecurityRulesDisabled(c => updateDoc(doc(c.firestore(), "creatorRequests", U2), { status: "rejected", note: "manca il link" }));
+  await assertSucceeds(updateDoc(doc(db(U2), "creatorRequests", U2), { status: "pending", description: "Ecco il link al mio canale", links: "https://youtube.com/@due", note: deleteField(), updated: serverTimestamp() }));
+});
+test("un account sospeso non presenta richieste", async () => {
+  await assertFails(setDoc(doc(db(SUS, "sospeso1@example.com"), "creatorRequests", SUS), req({ email: "sospeso1@example.com" })));
+});
+
+// --- Canali
+const ch = (o = {}) => ({ name: "Canale Creator", description: "", info: "", logoUrl: "", coverUrl: "", updated: serverTimestamp(), ...o });
+test("canale: solo un creator attivo crea il proprio", async () => {
+  await assertSucceeds(setDoc(doc(db(CR), "channels", CR), ch()));
+  await assertFails(setDoc(doc(db(U), "channels", U), ch()));
+  await assertFails(setDoc(doc(db(CR), "channels", U), ch()));
+  await assertFails(setDoc(doc(db(SUS), "channels", SUS), ch()));
+});
+test("canale: il creator non può togliersi il blocco dell'admin", async () => {
+  await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "channels", CR), { name: "X", hidden: true, updated: past }));
+  await assertFails(setDoc(doc(db(CR), "channels", CR), ch({ hidden: false })));
+  await assertFails(getDoc(doc(db(U), "channels", CR)));
+  await assertSucceeds(updateDoc(doc(db(ADMIN), "channels", CR), { hidden: false, updated: serverTimestamp() }));
+});
+
+// --- Video
+test("video: il creator crea solo in bozza o moderazione, mai pubblicato", async () => {
+  await assertSucceeds(setDoc(doc(db(CR), "videos", "n1"), vid(CR)));
+  await assertFails(setDoc(doc(db(CR), "videos", "n2"), vid(CR, { status: "approved" })));
+  await assertFails(setDoc(doc(db(CR), "videos", "n3"), vid(CR, { views: 999 })));
+  await assertFails(setDoc(doc(db(U), "videos", "n4"), vid(U)));
+  await assertFails(setDoc(doc(db(CR), "videos", "n5"), vid(CR, { videoPath: "creators/altro/videos/x.mp4" })));
+});
+test("video: modificare un video pubblicato lo rimanda in moderazione", async () => {
+  await assertFails(updateDoc(doc(db(CR), "videos", "pub"), { title: "Nuovo titolo", updated: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(db(CR), "videos", "pub"), { title: "Nuovo titolo", status: "review", updated: serverTimestamp() }));
+});
+test("video: visibili al pubblico solo se approvati e già usciti", async () => {
+  await assertSucceeds(getDoc(doc(db(null), "videos", "pub")));
+  await assertFails(getDoc(doc(db(null), "videos", "prog")));
+  await assertFails(getDoc(doc(db(U), "videos", "mod")));
+  await assertSucceeds(getDoc(doc(db(CR), "videos", "mod")));
+  await assertSucceeds(getDocs(query(collection(db(null), "videos"), where("status", "==", "approved"), where("publishAt", "<=", Timestamp.fromMillis(Date.now() - 120000)))));
+  await assertFails(getDocs(query(collection(db(null), "videos"), where("status", "==", "approved"))));
+});
+test("video: visualizzazioni solo +1, e solo sui pubblicati", async () => {
+  await assertSucceeds(updateDoc(doc(db(null), "videos", "pub"), { views: increment(1) }));
+  await assertFails(updateDoc(doc(db(null), "videos", "pub"), { views: 500 }));
+  await assertFails(updateDoc(doc(db(U), "videos", "mod"), { views: increment(1) }));
+});
+test("moderazione: solo l'admin approva", async () => {
+  await assertFails(updateDoc(doc(db(CR), "videos", "mod"), { status: "approved", updated: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(db(ADMIN), "videos", "mod"), { status: "approved", modNote: "", updated: serverTimestamp() }));
+});
+test("un video rimosso dall'admin non può essere rimesso dal creator", async () => {
+  await env.withSecurityRulesDisabled(c => updateDoc(doc(c.firestore(), "videos", "mod"), { status: "removed" }));
+  await assertFails(updateDoc(doc(db(CR), "videos", "mod"), { status: "review", updated: serverTimestamp() }));
+});
+
+// --- Like e commenti
+test("like: utente attivo, solo per sé, solo su video pubblicati", async () => {
+  await assertSucceeds(setDoc(doc(db(U), "videos", "pub", "likes", U), { at: serverTimestamp() }));
+  await assertFails(setDoc(doc(db(U), "videos", "pub", "likes", U2), { at: serverTimestamp() }));
+  await assertFails(setDoc(doc(db(U), "videos", "mod", "likes", U), { at: serverTimestamp() }));
+  await assertFails(setDoc(doc(db(SUS), "videos", "pub", "likes", SUS), { at: serverTimestamp() }));
+});
+const cm = (uid, o = {}) => ({ uid, name: "Utente", photo: "", text: "Bel corto!", hidden: false, created: serverTimestamp(), ...o });
+test("commenti: scritti a proprio nome, non da sospesi, non nascosti in partenza", async () => {
+  await assertSucceeds(setDoc(doc(db(U), "videos", "pub", "comments", "c1"), cm(U)));
+  await assertFails(setDoc(doc(db(U), "videos", "pub", "comments", "c2"), cm(U2)));
+  await assertFails(setDoc(doc(db(SUS), "videos", "pub", "comments", "c3"), cm(SUS)));
+  await assertFails(setDoc(doc(db(U), "videos", "pub", "comments", "c4"), cm(U, { text: "" })));
+});
+test("commenti: il creator del video li nasconde e li cancella, gli altri no", async () => {
+  await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "videos", "pub", "comments", "c9"), { ...cm(U), created: past }));
+  await assertFails(updateDoc(doc(db(U2), "videos", "pub", "comments", "c9"), { hidden: true }));
+  await assertSucceeds(updateDoc(doc(db(CR), "videos", "pub", "comments", "c9"), { hidden: true }));
+  await assertFails(getDoc(doc(db(U2), "videos", "pub", "comments", "c9")));
+  await assertSucceeds(getDoc(doc(db(U), "videos", "pub", "comments", "c9")));
+  await assertFails(deleteDoc(doc(db(U2), "videos", "pub", "comments", "c9")));
+  await assertSucceeds(deleteDoc(doc(db(CR), "videos", "pub", "comments", "c9")));
+});
+
+// --- File
+test("file: il creator carica nella propria cartella, con tipo e peso giusti", async () => {
+  const img = new Uint8Array([137, 80, 78, 71]);
+  await assertSucceeds(uploadBytes(ref(st(CR), `creators/${CR}/images/logo.png`), img, { contentType: "image/png" }));
+  await assertFails(uploadBytes(ref(st(CR), `creators/${U}/images/logo.png`), img, { contentType: "image/png" }));
+  await assertFails(uploadBytes(ref(st(U), `creators/${U}/images/logo.png`), img, { contentType: "image/png" }));
+  await assertFails(uploadBytes(ref(st(CR), `creators/${CR}/images/x.html`), img, { contentType: "text/html" }));
+  await assertSucceeds(uploadBytes(ref(st(CR), `creators/${CR}/videos/v.mp4`), img, { contentType: "video/mp4" }));
+  await assertFails(uploadBytes(ref(st(SUS), `creators/${SUS}/videos/v.mp4`), img, { contentType: "video/mp4" }));
+  await assertSucceeds(getBytes(ref(st(null), `creators/${CR}/images/logo.png`)));
+});

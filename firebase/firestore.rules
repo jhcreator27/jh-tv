@@ -1,0 +1,181 @@
+rules_version = '2';
+// JH TV · regole del database (Cloud Firestore)
+// Ruoli: nessun documento in roles/{uid} = account personale; role "creator" o "admin".
+// Solo un admin scrive in roles/. Il primo admin si crea a mano dalla console Firebase.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function roleOf(u) { return get(/databases/$(database)/documents/roles/$(u)).data; }
+    function hasRoleDoc(u) { return exists(/databases/$(database)/documents/roles/$(u)); }
+    function isAdmin() { return signedIn() && hasRoleDoc(me()) && roleOf(me()).role == 'admin'; }
+    function suspended(u) { return hasRoleDoc(u) && roleOf(u).get('suspended', false) == true; }
+    function active() { return signedIn() && !suspended(me()); }
+    function isCreator() { return active() && hasRoleDoc(me()) && roleOf(me()).role in ['creator', 'admin']; }
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function optUrl(v) { return v == '' || (v is string && v.size() <= 2000 && v.matches('https://.*')); }
+    function onlyKeys(d, keys) { return d.keys().hasOnly(keys); }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // Profilo pubblico minimo (nome e foto per i commenti)
+    match /users/{u} {
+      allow read: if true;
+      allow create, update: if signedIn() && me() == u
+        && onlyKeys(request.resource.data, ['name', 'photo', 'bio', 'updated'])
+        && str(request.resource.data.name, 1, 60)
+        && optUrl(request.resource.data.get('photo', ''))
+        && str(request.resource.data.get('bio', ''), 0, 300)
+        && request.resource.data.updated == request.time;
+      allow delete: if false;
+    }
+
+    // Dati dell'account visibili solo a sé e all'amministrazione
+    match /accounts/{u} {
+      allow read: if signedIn() && (me() == u || isAdmin());
+      allow create: if signedIn() && me() == u
+        && onlyKeys(request.resource.data, ['email', 'name', 'created'])
+        && request.resource.data.email == request.auth.token.email
+        && str(request.resource.data.name, 1, 60)
+        && request.resource.data.created == request.time;
+      allow update, delete: if false;
+    }
+
+    // Ruoli e sospensioni: solo admin
+    match /roles/{u} {
+      allow read: if signedIn() && (me() == u || isAdmin());
+      allow write: if isAdmin()
+        && (request.method == 'delete' || (
+          onlyKeys(request.resource.data, ['role', 'suspended', 'note', 'updated'])
+          && request.resource.data.role in ['creator', 'admin']
+          && request.resource.data.suspended is bool
+          && str(request.resource.data.get('note', ''), 0, 500)))
+        && !(u == me() && request.method == 'delete');
+    }
+
+    // Preferiti e cronologia personali
+    match /userdata/{u} {
+      allow read, write: if signedIn() && me() == u
+        && (request.method in ['get', 'list', 'delete'] || (
+          onlyKeys(request.resource.data, ['mylist', 'history', 'updated'])
+          && request.resource.data.mylist is list && request.resource.data.mylist.size() <= 60
+          && request.resource.data.history is map && request.resource.data.history.size() <= 300));
+    }
+
+    // Richieste per diventare Creator
+    match /creatorRequests/{u} {
+      allow read: if signedIn() && (me() == u || isAdmin());
+      allow create: if active() && me() == u && !hasRoleDoc(u)
+        && onlyKeys(request.resource.data, ['name', 'email', 'channelName', 'description', 'links', 'status', 'created', 'updated'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email
+        && str(request.resource.data.name, 1, 60)
+        && str(request.resource.data.channelName, 1, 60)
+        && str(request.resource.data.description, 10, 1500)
+        && str(request.resource.data.get('links', ''), 0, 600)
+        && request.resource.data.created == request.time
+        && request.resource.data.updated == request.time;
+      // Dopo un rifiuto si può ripresentare la richiesta
+      allow update: if (active() && me() == u && resource.data.status == 'rejected'
+          && changed().hasOnly(['channelName', 'description', 'links', 'status', 'updated', 'note'])
+          && request.resource.data.status == 'pending'
+          && !('note' in request.resource.data)
+          && str(request.resource.data.channelName, 1, 60)
+          && str(request.resource.data.description, 10, 1500)
+          && str(request.resource.data.get('links', ''), 0, 600)
+          && request.resource.data.updated == request.time)
+        || (isAdmin() && changed().hasOnly(['status', 'note', 'updated', 'decidedBy'])
+          && request.resource.data.status in ['approved', 'rejected', 'pending']
+          && str(request.resource.data.get('note', ''), 0, 500));
+      allow delete: if isAdmin();
+    }
+
+    // Pagina del canale del creator
+    match /channels/{u} {
+      allow read: if resource.data.get('hidden', false) == false || (signedIn() && (me() == u || isAdmin()));
+      allow create, update: if (isCreator() && me() == u
+          && onlyKeys(request.resource.data, ['name', 'description', 'info', 'logoUrl', 'coverUrl', 'updated', 'hidden'])
+          && request.resource.data.get('hidden', false) == (request.method == 'create' ? false : resource.data.get('hidden', false))
+          && str(request.resource.data.name, 1, 60)
+          && str(request.resource.data.get('description', ''), 0, 2000)
+          && str(request.resource.data.get('info', ''), 0, 1000)
+          && optUrl(request.resource.data.get('logoUrl', ''))
+          && optUrl(request.resource.data.get('coverUrl', ''))
+          && request.resource.data.updated == request.time)
+        || (isAdmin() && (request.method == 'create' || changed().hasOnly(['hidden', 'updated'])));
+      allow delete: if isAdmin();
+    }
+
+    // Video dei creator. Stati: draft, review (in moderazione), approved, rejected, removed, suspended.
+    match /videos/{v} {
+      function validVideo(d) {
+        return onlyKeys(d, ['owner', 'title', 'description', 'categories', 'thumbUrl', 'videoUrl', 'videoPath', 'thumbPath', 'status', 'publishAt', 'created', 'updated', 'views', 'modNote', 'duration'])
+          && str(d.title, 1, 120)
+          && str(d.get('description', ''), 0, 5000)
+          && d.categories is list && d.categories.size() >= 1 && d.categories.size() <= 5
+          && optUrl(d.get('thumbUrl', '')) && optUrl(d.get('videoUrl', ''))
+          && str(d.get('videoPath', ''), 0, 300) && str(d.get('thumbPath', ''), 0, 300)
+          && (d.get('videoPath', '') == '' || d.videoPath.matches('creators/' + d.owner + '/videos/.*'))
+          && (d.get('thumbPath', '') == '' || d.thumbPath.matches('creators/' + d.owner + '/images/.*'))
+          && d.publishAt is timestamp
+          && d.views is int && d.get('duration', 0) is number;
+      }
+      allow get, list: if (resource.data.status == 'approved' && resource.data.publishAt <= request.time)
+        || (signedIn() && (resource.data.owner == me() || isAdmin()));
+      allow create: if isCreator()
+        && request.resource.data.owner == me()
+        && validVideo(request.resource.data)
+        && request.resource.data.status in ['draft', 'review']
+        && request.resource.data.views == 0
+        && !('modNote' in request.resource.data)
+        && request.resource.data.created == request.time
+        && request.resource.data.updated == request.time;
+      allow update: if
+        // il creator modifica: torna in bozza o in moderazione
+        (isCreator() && resource.data.owner == me()
+          && resource.data.status in ['draft', 'review', 'approved', 'rejected']
+          && request.resource.data.owner == resource.data.owner
+          && request.resource.data.views == resource.data.views
+          && request.resource.data.created == resource.data.created
+          && request.resource.data.get('modNote', '') == resource.data.get('modNote', '')
+          && request.resource.data.status in ['draft', 'review']
+          && request.resource.data.updated == request.time
+          && validVideo(request.resource.data))
+        // una visualizzazione in più, da chiunque, solo sui video pubblicati
+        || (resource.data.status == 'approved' && resource.data.publishAt <= request.time
+          && changed().hasOnly(['views'])
+          && request.resource.data.views == resource.data.views + 1)
+        // moderazione
+        || (isAdmin() && changed().hasOnly(['status', 'modNote', 'updated'])
+          && request.resource.data.status in ['review', 'approved', 'rejected', 'removed', 'suspended']
+          && str(request.resource.data.get('modNote', ''), 0, 500));
+      allow delete: if (isCreator() && resource.data.owner == me()) || isAdmin();
+
+      function videoDoc() { return get(/databases/$(database)/documents/videos/$(v)).data; }
+      function isPublic() { return videoDoc().status == 'approved' && videoDoc().publishAt <= request.time; }
+
+      match /likes/{u} {
+        allow read: if true;
+        allow create: if active() && me() == u && isPublic()
+          && onlyKeys(request.resource.data, ['at']) && request.resource.data.at == request.time;
+        allow delete: if signedIn() && me() == u;
+      }
+
+      match /comments/{c} {
+        allow read: if resource.data.hidden == false
+          || (signedIn() && (resource.data.uid == me() || videoDoc().owner == me() || isAdmin()));
+        allow create: if active() && isPublic()
+          && onlyKeys(request.resource.data, ['uid', 'name', 'photo', 'text', 'hidden', 'created'])
+          && request.resource.data.uid == me()
+          && str(request.resource.data.name, 1, 60)
+          && optUrl(request.resource.data.get('photo', ''))
+          && str(request.resource.data.text, 1, 1000)
+          && request.resource.data.hidden == false
+          && request.resource.data.created == request.time;
+        allow update: if signedIn() && (videoDoc().owner == me() || isAdmin())
+          && changed().hasOnly(['hidden']) && request.resource.data.hidden is bool;
+        allow delete: if signedIn() && (resource.data.uid == me() || videoDoc().owner == me() || isAdmin());
+      }
+    }
+  }
+}
