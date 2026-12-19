@@ -67,7 +67,8 @@ async function render() {
     const b = h("button", { class: "bt g", type: "button", onclick: async () => { b.disabled = true; try { await signIn(); } catch (e) { msg.textContent = "Accesso non riuscito: " + (e.code || e.message); msg.className = "msg err"; } b.disabled = false; } });
     b.innerHTML = G_ICON; b.append(" Accedi con Google");
     const msg = h("p", { class: "msg", role: "status" });
-    box.replaceChildren(h("h3", { text: "Il tuo account JH TV" }), h("p", { text: "Un solo accesso con Google: lista, cronologia e community su tutti i tuoi dispositivi. I creator possono chiedere l'accesso a JH STUDIO." }), b, msg);
+    box.replaceChildren(h("h3", { text: "Il tuo account JH TV" }), h("p", { text: "Un solo accesso con Google: lista, cronologia e community su tutti i tuoi dispositivi. I creator possono chiedere l'accesso a JH STUDIO." }), b,
+      h("p", { class: "msg", style: "font-size:12px;font-weight:500", text: "Con l'accesso JH TV salva il tuo nome, email e foto del profilo Google, la tua lista, la cronologia di visione e i commenti che pubblichi. Non riceviamo la tua password." }), msg);
     return;
   }
   const role = s.role, badge = role === "admin" ? h("span", { class: "badge ad", text: "Admin" }) : role === "creator" ? h("span", { class: "badge cr", text: "Creator" }) : h("span", { class: "badge", text: "Account personale" });
