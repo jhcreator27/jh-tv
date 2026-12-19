@@ -15,9 +15,6 @@ service cloud.firestore {
     function isCreator() { return active() && hasRoleDoc(me()) && roleOf(me()).role in ['creator', 'admin']; }
     function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     function optUrl(v) { return v == '' || (v is string && v.size() <= 2000 && v.matches('https://.*')); }
-    // File caricati: solo dal Firebase Storage del progetto
-    // (l'indirizzo 127.0.0.1:9199 è l'emulatore dei test: in produzione non punta a nulla)
-    function fbUrl(v) { return v == '' || (v is string && v.size() <= 2000 && (v.matches('https://firebasestorage[.]googleapis[.]com/.*') || v.matches('http://127[.]0[.]0[.]1:9199/.*'))); }
     function onlyKeys(d, keys) { return d.keys().hasOnly(keys); }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
@@ -102,29 +99,30 @@ service cloud.firestore {
           && str(request.resource.data.name, 1, 60)
           && str(request.resource.data.get('description', ''), 0, 2000)
           && str(request.resource.data.get('info', ''), 0, 1000)
-          && fbUrl(request.resource.data.get('logoUrl', ''))
-          && fbUrl(request.resource.data.get('coverUrl', ''))
+          && optUrl(request.resource.data.get('logoUrl', ''))
+          && optUrl(request.resource.data.get('coverUrl', ''))
           && request.resource.data.updated == request.time)
         || (isAdmin() && (request.method == 'create' || changed().hasOnly(['hidden', 'updated'])));
       allow delete: if isAdmin();
     }
 
-    // Video dei creator. Stati: draft, review (in moderazione), approved, rejected, removed, suspended.
+    // Video dei creator: link YouTube. Il documento ha come nome l'ID del video,
+    // così lo stesso video non può essere inserito due volte sulla piattaforma.
+    // Stati: draft, review (in moderazione), approved, rejected, removed, suspended.
     match /videos/{v} {
       function validVideo(d) {
-        return onlyKeys(d, ['owner', 'title', 'description', 'categories', 'thumbUrl', 'videoUrl', 'videoPath', 'thumbPath', 'status', 'publishAt', 'created', 'updated', 'views', 'modNote', 'duration'])
+        return onlyKeys(d, ['owner', 'yt', 'title', 'description', 'categories', 'status', 'publishAt', 'created', 'updated', 'views', 'modNote', 'duration'])
+          && d.yt == v && v.matches('[A-Za-z0-9_-]{11}')
           && str(d.title, 1, 120)
           && str(d.get('description', ''), 0, 5000)
           && d.categories is list && d.categories.size() >= 1 && d.categories.size() <= 5
-          && fbUrl(d.get('thumbUrl', '')) && fbUrl(d.get('videoUrl', ''))
-          && str(d.get('videoPath', ''), 0, 300) && str(d.get('thumbPath', ''), 0, 300)
-          && (d.get('videoPath', '') == '' || d.videoPath.matches('creators/' + d.owner + '/videos/.*'))
-          && (d.get('thumbPath', '') == '' || d.thumbPath.matches('creators/' + d.owner + '/images/.*'))
           && d.publishAt is timestamp
           && d.views is int && d.get('duration', 0) is number;
       }
       allow get, list: if (resource.data.status == 'approved' && resource.data.publishAt <= request.time)
         || (signedIn() && (resource.data.owner == me() || isAdmin()));
+      // sapere che un video NON è ancora su JH TV (controllo doppioni prima di aggiungerlo)
+      allow get: if signedIn() && resource == null;
       allow create: if isCreator()
         && request.resource.data.owner == me()
         && validVideo(request.resource.data)

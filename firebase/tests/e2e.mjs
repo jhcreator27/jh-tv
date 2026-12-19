@@ -32,7 +32,7 @@ async function shot(page, name) { // schermate desktop e smartphone per il contr
 async function user(name) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.route("**/js/jhtv-firebase-config.js*", r => r.fulfill({ contentType: "text/javascript", body: CFG }));
-  await ctx.route(/youtube\.com|ytimg\.com|googlesyndication|doubleclick|ntfy\.sh/, r => r.abort());
+  await ctx.route(/youtube\.com|youtube-nocookie\.com|ytimg\.com|googlesyndication|doubleclick|ntfy\.sh/, r => r.abort());
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(name + ": " + e.message));
   page.on("console", m => { if (m.type() === "error" || m.type() === "warning") console.log("     (" + name + " console) " + m.text().slice(0, 300)); });
@@ -94,24 +94,35 @@ try {
     await C.page.getByRole("tab", { name: "Canale" }).waitFor({ timeout: 20000 });
     await C.page.getByRole("tab", { name: "Canale" }).click();
     await C.page.getByLabel("Descrizione").fill("Il canale dei corti di prova.");
-    await C.page.locator('input[type=file]').nth(1).setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: Buffer.from("89504e470d0a1a0a", "hex") });
+    await C.page.getByLabel("Indirizzo del logo").fill("https://example.com/logo.png");
     await C.page.getByRole("button", { name: "Salva il canale" }).click();
     await C.page.getByText("Canale salvato.").waitFor({ timeout: 20000 });
     const ch = (await seed(db => getDoc(doc(db, "channels", crUid)))).data();
     assert.equal(ch.description, "Il canale dei corti di prova.");
-    assert.match(ch.logoUrl, /^http/);
+    assert.equal(ch.logoUrl, "https://example.com/logo.png");
   });
 
-  await step("creator: carica un video e lo invia in revisione", async () => {
+  await step("creator: aggiunge un video con il link YouTube e lo invia in revisione", async () => {
     await C.page.getByRole("tab", { name: "Video" }).click();
-    await C.page.getByRole("button", { name: "＋ Carica un video" }).click();
-    await C.page.locator("#vedit input[type=file]").first().setInputFiles({ name: "corto.mp4", mimeType: "video/mp4", buffer: Buffer.alloc(2048, 1) });
+    await C.page.getByRole("button", { name: "＋ Aggiungi un video" }).click();
+    await C.page.getByLabel("Link del video YouTube").fill("https://youtu.be/dQw4w9WgXc0?si=prova");
     await C.page.locator("#vedit").getByLabel("Titolo").fill("Il mio primo corto");
     await C.page.locator("#vedit .cats label", { hasText: "Animazione" }).click();
     await shot(C.page, "2-studio-carica");
     await C.page.getByRole("button", { name: "Invia per la pubblicazione" }).click();
     await C.page.locator(".row", { hasText: "Il mio primo corto" }).getByText("In revisione").waitFor({ timeout: 30000 });
     await shot(C.page, "3-studio-video");
+    assert.equal((await seed(db => getDoc(doc(db, "videos", "dQw4w9WgXc0")))).data().yt, "dQw4w9WgXc0");
+  });
+
+  await step("creator: lo stesso link non si aggiunge due volte", async () => {
+    await C.page.getByRole("button", { name: "＋ Aggiungi un video" }).click();
+    await C.page.getByLabel("Link del video YouTube").fill("https://www.youtube.com/watch?v=dQw4w9WgXc0");
+    await C.page.locator("#vedit").getByLabel("Titolo").fill("Doppione");
+    await C.page.locator("#vedit .cats label", { hasText: "Animazione" }).click();
+    await C.page.getByRole("button", { name: "Invia per la pubblicazione" }).click();
+    await C.page.getByText("Questo video è già su JH TV.").waitFor({ timeout: 15000 });
+    await C.page.getByRole("button", { name: "Annulla" }).click();
   });
 
   await step("il pubblico non vede il video prima dell'approvazione", async () => {
@@ -132,7 +143,7 @@ try {
     await seed(async db => { const { Timestamp, updateDoc, collection, getDocs } = await import("firebase/firestore"); const s = await getDocs(collection(db, "videos")); for (const d of s.docs) { videoId = d.id; await updateDoc(d.ref, { publishAt: Timestamp.fromMillis(Date.now() - 600000) }); } });
     await U.page.goto(BASE + "/canale.html?c=" + crUid, NAV);
     await U.page.locator(".crc", { hasText: "Il mio primo corto" }).click();
-    await U.page.locator("video.player").waitFor({ timeout: 15000 });
+    assert.match(await U.page.locator("iframe.player").getAttribute("src"), /youtube-nocookie\.com\/embed\/dQw4w9WgXc0/);
     await U.page.getByRole("heading", { name: "Il mio primo corto" }).waitFor();
   });
 

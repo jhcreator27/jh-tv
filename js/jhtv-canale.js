@@ -1,6 +1,6 @@
 /* JH TV · pagina pubblica di un canale creator (?c=uid) e di un video (?v=id): player, mi piace, commenti. */
 const F = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
-const { enabled, fb, onAccount, h, fmtDate, whoBar, gate, signInButton, say, fill } = F;
+const { enabled, fb, onAccount, h, fmtDate, whoBar, gate, signInButton, say, fill, ytThumb, ytEmbed } = F;
 const main = document.getElementById("main");
 const P = new URLSearchParams(location.search), C = P.get("c") || "", V = P.get("v") || "";
 const okId = (x) => /^[A-Za-z0-9_-]{1,128}$/.test(x);
@@ -15,7 +15,7 @@ else {
 }
 
 const pubQuery = (owner) => fs.query(fs.collection(db, "videos"), fs.where("owner", "==", owner), fs.where("status", "==", "approved"), fs.where("publishAt", "<=", fs.Timestamp.fromMillis(Date.now() - 120000)), fs.orderBy("publishAt", "desc"), fs.limit(60));
-const card = (id, v) => h("a", { class: "crc", href: "./canale.html?v=" + encodeURIComponent(id) }, h("img", { src: v.thumbUrl || "", alt: "", loading: "lazy" }), h("div", {}, h("b", { text: v.title }), h("small", { text: fmtDate(v.publishAt) + " · " + (v.views || 0) + " visualizzazioni" })));
+const card = (id, v) => h("a", { class: "crc", href: "./canale.html?v=" + encodeURIComponent(id) }, h("img", { src: ytThumb(v.yt), alt: "", loading: "lazy" }), h("div", {}, h("b", { text: v.title }), h("small", { text: fmtDate(v.publishAt) + " · " + (v.views || 0) + " visualizzazioni" })));
 
 async function getChannel(u) { try { const c = await fs.getDoc(fs.doc(db, "channels", u)); return c.exists() ? c.data() : null; } catch (e) { return null; } }
 
@@ -51,7 +51,7 @@ async function showVideo() {
   likeBtn = h("button", { class: "bt", type: "button", "aria-pressed": "false" }, "♥ Mi piace · ", likeN);
   cList = h("ul", { class: "cmts" }); cForm = h("div");
   fill(main, 
-    h("video", { class: "player", src: v.videoUrl || "", poster: v.thumbUrl || "", controls: true, playsinline: true, preload: "metadata" }),
+    h("iframe", { class: "player", src: ytEmbed(v.yt), title: v.title, allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin", loading: "lazy", style: "border:0;display:block" }),
     h("h1", { style: "font:800 clamp(20px,3vw,28px) Sora,Inter,sans-serif;margin:16px 0 6px", text: v.title }),
     h("div", { class: "acch", style: "justify-content:space-between" },
       h("a", { href: "./canale.html?c=" + encodeURIComponent(v.owner), class: "acch", style: "color:inherit;text-decoration:none" }, h("img", { class: "accav", src: c?.logoUrl || "logo-bug.png", alt: "" }), h("div", { class: "accn" }, h("b", { text: c?.name || "Creator JH TV" }), h("small", { text: fmtDate(v.publishAt) + " · " + ((v.views || 0) + 1) + " visualizzazioni" }))),

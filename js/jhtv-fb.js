@@ -1,8 +1,8 @@
 /* JH TV · collegamento a Firebase (accesso Google, database, file). Usato da sito, JH STUDIO, Admin e pagine canale. */
 const V = "12.19.0", B = `https://www.gstatic.com/firebasejs/${V}/`;
+let core = null;
 export const cfg = window.JHTV_FIREBASE || null;
 export const enabled = !!(cfg && cfg.apiKey && cfg.projectId && cfg.authDomain);
-let core = null, store = null;
 
 export async function fb() {
   if (!enabled) return null;
@@ -18,11 +18,6 @@ export async function fb() {
     return { app, au, fs, auth, db };
   })();
   return core;
-}
-export async function storage() {
-  const m = await fb(); if (!m) return null;
-  if (!store) store = import(B + "firebase-storage.js").then(st => { const s = st.getStorage(m.app); if (cfg.emulator) st.connectStorageEmulator(s, "127.0.0.1", 9199); return { st, storage: s }; });
-  return store;
 }
 
 /* Stato dell'account: {user, role: "user"|"creator"|"admin", suspended, m} oppure {user:null} */
@@ -63,7 +58,7 @@ export function h(tag, props, ...kids) {
     if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else if (k === "src" && !v && tag === "img") e.setAttribute("src", BLANK);
-    else if (k === "src" || k === "href" || k === "poster") { if (/^(https:|\.\/|#|blob:|mailto:|logo-bug)/.test(String(v)) || (cfg && cfg.emulator && /^http:\/\/127\.0\.0\.1:9199\//.test(String(v)))) e.setAttribute(k, v); }
+    else if (k === "src" || k === "href" || k === "poster") { if (/^(https:|\.\/|#|blob:|mailto:|logo-bug)/.test(String(v))) e.setAttribute(k, v); }
     else e.setAttribute(k, v === true ? "" : v);
   }
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c));
@@ -73,6 +68,11 @@ export const CATS = ["Animazione","Azione","Avventura","Commedia","Cortometraggi
 export const STATUS = { draft: "Bozza", review: "In revisione", approved: "Pubblicato", scheduled: "Programmato", rejected: "Rifiutato", removed: "Rimosso", suspended: "Sospeso" };
 export function videoState(v) { const t = v.publishAt?.toMillis?.() || 0; return v.status === "approved" && t > Date.now() ? "scheduled" : v.status; }
 export const fmtDate = (ts) => { const d = ts?.toDate?.() || (ts instanceof Date ? ts : null); return d ? d.toLocaleString("it-IT", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""; };
+
+/* Link YouTube → ID di 11 caratteri (stesse forme accettate dal resto del sito) */
+export function ytId(u) { u = String(u || "").trim(); if (/^[\w-]{11}$/.test(u)) return u; if (/\/playlist\?/.test(u)) return ""; const m = u.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/); return m ? m[1] : ""; }
+export const ytThumb = (id) => "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg";
+export const ytEmbed = (id) => "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?rel=0&modestbranding=1";
 
 /* Intestazione e cancello d'accesso delle pagine dedicate */
 export function whoBar(el, s) {

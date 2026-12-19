@@ -1,6 +1,6 @@
 /* JH TV · pannello Admin: richieste Creator, moderazione dei video, canali, account e sospensioni. */
 const F = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
-const { enabled, onAccount, h, storage, STATUS, videoState, fmtDate, whoBar, gate, signInButton, tabs, say } = F;
+const { enabled, onAccount, h, ytThumb, STATUS, videoState, fmtDate, whoBar, gate, signInButton, tabs, say } = F;
 const main = document.getElementById("main");
 let S, fs, db, me;
 
@@ -81,15 +81,16 @@ async function tabMod(area) {
       if (snap.empty) return list.replaceChildren(h("li", { class: "empty", text: "Nessun video in questo stato." }));
       const owners = {}; await Promise.all([...new Set(snap.docs.map(d => d.data().owner))].map(async o => { try { const c = await fs.getDoc(fs.doc(db, "channels", o)); owners[o] = c.exists() ? c.data().name : o; } catch (e) { owners[o] = o; } }));
       list.replaceChildren(...snap.docs.map(d => { const v = d.data(), s = videoState(v); return h("li", { class: "row", style: "align-items:flex-start" },
-        h("video", { class: "th vid", src: v.videoUrl || "", poster: v.thumbUrl || "", controls: true, preload: "none" }),
+        h("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(v.yt), target: "_blank", rel: "noopener", "aria-label": "Guarda «" + v.title + "» su YouTube", style: "flex:none" }, h("img", { class: "th vid", src: ytThumb(v.yt), alt: "" })),
         h("div", { class: "tx" }, h("b", { text: v.title }), h("small", { text: owners[v.owner] + " · " + STATUS[s] + " · uscita " + fmtDate(v.publishAt) + " · " + (v.categories || []).join(", ") }),
           v.description ? h("p", { style: "margin:6px 0 0;white-space:pre-wrap;max-height:120px;overflow:auto", text: v.description }) : null,
-          v.modNote ? h("small", { text: "Nota: " + v.modNote }) : null),
+          v.modNote ? h("small", { text: "Nota: " + v.modNote }) : null,
+          h("a", { class: "bt sm", style: "margin-top:8px", href: "https://www.youtube.com/watch?v=" + encodeURIComponent(v.yt), target: "_blank", rel: "noopener", text: "Guarda su YouTube ↗" })),
         h("div", { class: "ac" },
           v.status !== "approved" ? h("button", { class: "bt sm main", type: "button", text: "Approva", onclick: () => set(d.id, "approved") }) : null,
           v.status === "review" ? h("button", { class: "bt sm danger", type: "button", text: "Rifiuta", onclick: () => set(d.id, "rejected", "Motivo del rifiuto (lo vedrà il creator):") }) : null,
           v.status === "approved" ? h("button", { class: "bt sm danger", type: "button", text: "Rimuovi", onclick: () => set(d.id, "removed", "Motivo della rimozione (lo vedrà il creator):") }) : null,
-          h("button", { class: "bt sm danger", type: "button", text: "Elimina", onclick: async () => { if (!confirm("Eliminare definitivamente il video «" + v.title + "»?")) return; try { await fs.deleteDoc(d.ref); for (const p of [v.videoPath, v.thumbPath]) if (p) { try { const { st, storage: sto } = await storage(); await st.deleteObject(st.ref(sto, p)); } catch (x) {} } say(msg, "Video eliminato.", "ok"); } catch (e) { say(msg, err(e), "err"); } load(); } }))); }));
+          h("button", { class: "bt sm danger", type: "button", text: "Elimina", onclick: async () => { if (!confirm("Togliere definitivamente «" + v.title + "» da JH TV? Il video resta su YouTube.")) return; try { await fs.deleteDoc(d.ref); say(msg, "Video tolto da JH TV.", "ok"); } catch (e) { say(msg, err(e), "err"); } load(); } }))); }));
     } catch (e) { list.replaceChildren(h("li", { class: "msg err", text: err(e) })); }
   };
   filter.addEventListener("change", load);
