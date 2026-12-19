@@ -20,7 +20,8 @@ function init() {
   if (lead) lead.textContent = "Accedi con Google per ritrovare lista e cronologia su tutti i tuoi dispositivi e partecipare alla community. Senza accesso, tutto resta su questo dispositivo.";
   // Ogni modifica locale a lista o progressi viene inviata all'account (se connesso).
   Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && KEYS.includes(k) && st.user && !st.suspended) schedulePush(); };
-  onAccount(async (s) => { st = s; if (s.user && !s.suspended) { try { await pull(); } catch (e) { syncMsg = "Sincronizzazione non riuscita: riprova più tardi."; } } render(); });
+  onAccount(async (s) => { st = s; if (s.user && !s.suspended) { try { await pull(); } catch (e) { syncMsg = "Sincronizzazione non riuscita: riprova più tardi."; } } render(); })
+    .catch(() => box.replaceChildren(h("p", { class: "msg", text: "Gli account non sono raggiungibili in questo momento: lista e cronologia restano su questo dispositivo." })));
   creatorRail();
 }
 
