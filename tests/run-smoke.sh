@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Aggiorna la versione del service worker e poi esegue la suite di smoke test.
+# Su GitHub gira da sola a ogni modifica (azione «Smoke test del sito», .github/workflows/smoke.yml).
 # Eseguirla prima di ogni commit.
 set -e
 cd "$(dirname "$0")/.."

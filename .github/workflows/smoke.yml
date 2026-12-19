@@ -1,0 +1,37 @@
+name: Smoke test del sito
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Europe/Rome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Browser per le prove
+        run: |
+          pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium
+      - name: Smoke test
+        run: bash tests/run-smoke.sh
+      - name: Versioni della cache aggiornate?
+        run: |
+          if ! git diff --quiet; then
+            git diff --stat
+            echo "::error::Versioni di cache non aggiornate: lancia 'python3 tools/sw-version.py' (o tests/run-smoke.sh) e rifai il commit, altrimenti i telefoni restano sulla versione vecchia."
+            exit 1
+          fi
