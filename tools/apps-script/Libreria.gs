@@ -39,7 +39,8 @@ function clean(p) {
   if (!(seconds >= 1 && seconds < 86400 && Math.floor(seconds) === seconds)) throw new Error("Durata non valida.");
   if (start && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(start)) throw new Error("Ora di inizio non valida.");
   if (!vid) throw new Error("Serve il link di un video YouTube: senza link il film non può andare in onda.");
-  return { action: a, key: key, title: title, channel: channel, category: category, seconds: seconds, start: start, vid: vid, own: String(p.own) === "1" || p.own === true };
+  // creator: video di un creator di JH STUDIO portato in TV dalla redazione (ha già autorizzato JH TV)
+  return { action: a, key: key, title: title, channel: channel, category: category, seconds: seconds, start: start, vid: vid, own: String(p.own) === "1" || p.own === true, creator: String(p.creator) === "1" || p.creator === true };
 }
 
 function headerMap(h) {
@@ -75,7 +76,8 @@ function fill(row, M, item, today) {
   row[M.dur] = hms(item.seconds);
   row[M.gen] = item.category;
   row[M.cr] = item.own ? "JH STUDIOS" : item.channel;
-  row[M.dir] = item.own ? "Proprio" : "Da verificare";
+  row[M.dir] = item.own ? "Proprio" : item.creator ? "Autorizzazione del creator" : "Da verificare";
+  if (item.creator) row[M.note] = "Creator di JH STUDIO · scelto dalla redazione per la TV";
   if (item.start) row[M.note] = "Inizio " + item.start;
   if (today) { row[M.tipo] = row[M.tipo] || "Normale"; row[M.attivo] = "SI"; row[M.pub] = today; }
   return row;
@@ -88,7 +90,7 @@ function plan(rows, item, today) {
     var d = findDup(rows, M, item, -1);
     if (d) throw new Error("Già in Libreria (riga " + d.row + ", " + d.why + "). Nessun duplicato aggiunto.");
     var nr = fill(new Array(w).fill(""), M, item, today);
-    return { append: nr, rights: item.own ? null : [item.channel, item.title], msg: "«" + item.title + "» aggiunto al catalogo." };
+    return { append: nr, rights: item.own || item.creator ? null : [item.channel, item.title], msg: "«" + item.title + "» aggiunto al catalogo" + (item.creator ? ": andrà in onda dal palinsesto di domani." : ".") };
   }
   var i = rowOf(rows, M, item.key);
   if (i < 0) throw new Error("Il video non è più in Libreria.");
@@ -118,7 +120,7 @@ function doGet(e) {
   if (item) {
     var L = { add: "Aggiungi al catalogo", update: "Aggiorna nel catalogo", disable: "Rimuovi da palinsesto e On Demand", enable: "Riattiva" }[item.action];
     lines.push("<h1>" + esc_(L) + "</h1>");
-    if (item.title) lines.push("<p><b>" + esc_(item.title) + "</b><br>da " + esc_(item.channel) + " · " + esc_(item.category) + " · " + hms(item.seconds) + (item.own ? " · Produzione propria" : " · Diritti da verificare") + "</p>");
+    if (item.title) lines.push("<p><b>" + esc_(item.title) + "</b><br>da " + esc_(item.channel) + " · " + esc_(item.category) + " · " + hms(item.seconds) + (item.own ? " · Produzione propria" : item.creator ? " · Creator di JH STUDIO (autorizzato)" : " · Diritti da verificare") + "</p>");
     else lines.push("<p>Video " + esc_(item.key) + "</p>");
   }
   var html = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;background:#0b0b0b;color:#fff;padding:24px;max-width:560px;margin:auto}button{font:700 16px system-ui;padding:12px 22px;border:0;border-radius:10px;background:#ff6600;color:#fff;cursor:pointer}#m{margin-top:16px}</style>'

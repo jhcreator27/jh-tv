@@ -113,7 +113,7 @@ service cloud.firestore {
     // Stati: draft, review (in moderazione), approved, rejected, removed, suspended.
     match /videos/{v} {
       function validVideo(d) {
-        return onlyKeys(d, ['owner', 'yt', 'title', 'description', 'categories', 'status', 'publishAt', 'created', 'updated', 'views', 'modNote', 'duration'])
+        return onlyKeys(d, ['owner', 'yt', 'title', 'description', 'categories', 'status', 'publishAt', 'created', 'updated', 'views', 'modNote', 'duration', 'rightsOk'])
           && d.yt == v && v.matches('[A-Za-z0-9_-]{11}')
           && str(d.title, 1, 120)
           && str(d.get('description', ''), 0, 5000)
@@ -125,9 +125,11 @@ service cloud.firestore {
         || (signedIn() && (resource.data.owner == me() || isAdmin()));
       // sapere che un video NON è ancora su JH TV (controllo doppioni prima di aggiungerlo)
       allow get: if signedIn() && resource == null;
+      // rightsOk: il creator dichiara che il video è suo e autorizza JH TV (On Demand e, se scelto dalla redazione, TV)
       allow create: if isCreator()
         && request.resource.data.owner == me()
         && validVideo(request.resource.data)
+        && request.resource.data.rightsOk == true
         && request.resource.data.status in ['draft', 'review']
         && request.resource.data.views == 0
         && !('modNote' in request.resource.data)
@@ -142,6 +144,7 @@ service cloud.firestore {
           && request.resource.data.created == resource.data.created
           && request.resource.data.get('modNote', '') == resource.data.get('modNote', '')
           && request.resource.data.status in ['draft', 'review']
+          && request.resource.data.rightsOk == true
           && request.resource.data.updated == request.time
           && validVideo(request.resource.data))
         // una visualizzazione in più, da chiunque, solo sui video pubblicati

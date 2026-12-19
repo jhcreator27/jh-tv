@@ -28,6 +28,11 @@ t("produzione propria: Diritti Proprio, nessuna richiesta diritti", () => {
   const P = S.plan(rows(), S.clean(Object.assign({}, base, { own: "1" })), "19/12/2026");
   assert.strictEqual(P.append[9], "Proprio"); assert.strictEqual(P.append[11], "JH STUDIOS"); assert.strictEqual(P.rights, null);
 });
+t("creator di JH STUDIO: Diritti autorizzati, nessuna richiesta diritti", () => {
+  const P = S.plan(rows(), S.clean(Object.assign({}, base, { creator: "1" })), "19/12/2026");
+  assert.strictEqual(P.append[9], "Autorizzazione del creator"); assert.strictEqual(P.append[11], "Canale Y"); assert.strictEqual(P.rights, null);
+  assert.match(P.append[7], /JH STUDIO/);
+});
 t("colonne in ordine diverso: scrive comunque nel posto giusto", () => {
   const R = rows().map(r => [r[6], ...r.slice(0, 6), ...r.slice(7)]);
   const P = S.plan(R, S.clean(base), "19/12/2026");

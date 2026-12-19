@@ -65,8 +65,12 @@ function libIdx(rows){const H=(rows[0]||[]).map(x=>String(x||"").replace(/^\uFEF
 function parseLib(rows){const I=LIBI||libIdx(rows);const c=(r,k)=>r[I[k]];
  return rows.slice(1).map((r,i)=>({id:i,title:String(c(r,"title")||"").trim(),sub:String(c(r,"sub")||"").trim(),vid:vidId(c(r,"link")),dur:toSec(c(r,"dur")),f:String(c(r,"fascia")||"").trim().toLowerCase(),tipo:String(c(r,"tipo")||"Normale").trim().toLowerCase(),gen:String(c(r,"gen")||"").trim(),dir:String(c(r,"dir")||"").trim(),ev:/^s[iì]$/i.test(String(c(r,"ev")||"").trim()),on:!/^no$/i.test(String(c(r,"attivo")||"").trim())&&dirOk(c(r,"dir")),note:String(c(r,"note")||"").trim(),cr:String(c(r,"cr")||"").trim(),pub:String(c(r,"pub")||"").trim(),plot:String(c(r,"plot")||"").trim(),cast:String(c(r,"cast")||"").trim(),yr:String(c(r,"yr")||"").trim()})).map(it=>{it.prio=!!(it.ev||it.tipo==="originals"||/anteprima|prima visione|novit[aà]|nuova produzione/i.test(it.note+" "+it.sub));it.cats=catParse(it.gen,it);it.gen=it.cats.join(" · ");return it})
  .filter(x=>x.title&&x.vid&&x.on).map(x=>Object.assign(x,{dur:x.dur||3600}))}
+/* Video dei creator (JH STUDIO, da Firebase): entrano in On Demand, categorie, ricerca e suggerimenti come gli altri titoli.
+   Non entrano mai nel palinsesto da qui (it.src==="creator"): in TV ci vanno solo se la redazione li aggiunge alla Libreria. */
+let EXTRA_LIB=[];
+function setCreatorVideos(list){EXTRA_LIB=(list||[]).filter(v=>/^[\w-]{11}$/.test(v.yt||"")).map((v,i)=>{const it={id:"cr"+i,title:String(v.title||"").slice(0,120),sub:"Creator JH TV · da "+v.channel,vid:v.yt,dur:v.dur>0?v.dur:3600,f:"film",tipo:"normale",gen:(v.cats||[]).join(", "),dir:"Autorizzazione del creator",ev:false,on:true,note:"",cr:v.channel,pub:v.pub||"",plot:String(v.desc||"").slice(0,600),cast:"",yr:v.yr||"",src:"creator",owner:v.owner};it.prio=false;it.cats=catParse(it.gen,it);it.gen=it.cats.join(" · ");return it});if(LIB)loadLib()}
 async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const RR=parseCSV(t);LIBI=libIdx(RR);BLOCKVID=new Set(RR.slice(1).filter(r=>/^no$/i.test(String(r[LIBI.attivo]||"").trim())||!dirOk(r[LIBI.dir])).map(r=>vidId(r[LIBI.link])).filter(Boolean));const L=parseLib(RR);const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};odxBuild(true);if(AUTO||CH!=="jhtv"||isXmasSpecial(new Date(),CH))refreshPal();try{renderOrig();renderApex();renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}catch(e){}}
+ const RR=parseCSV(t);LIBI=libIdx(RR);BLOCKVID=new Set(RR.slice(1).filter(r=>/^no$/i.test(String(r[LIBI.attivo]||"").trim())||!dirOk(r[LIBI.dir])).map(r=>vidId(r[LIBI.link])).filter(Boolean));const L0=parseLib(RR),have=new Set(L0.map(x=>x.vid)),L=L0.concat(EXTRA_LIB.filter(x=>!have.has(x.vid)&&!BLOCKVID.has(x.vid)));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};odxBuild(true);if(AUTO||CH!=="jhtv"||isXmasSpecial(new Date(),CH))refreshPal();try{renderOrig();renderApex();renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}catch(e){}}
 const c5=m=>Math.ceil(m/5)*5,c15=m=>Math.ceil((m-1)/15)*15;
 const THEMES={1:["Lunedì Dramma",/drammatic|storia/i],2:["Martedì Thriller",/thriller|azione/i],3:["Mercoledì Commedia",/commedia/i],4:["Giovedì Romantico",/romantic|commedia/i],5:["Venerdì Azione",/azione|fantascienza|thriller/i]};
 // Fasce: 07-12 ragazzi e giovani · 12-15 film fantasy · 15-20 documentari e report · 20-23:30 film · 23:30-07 repliche
@@ -249,7 +253,7 @@ function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);
 let JH3=null;
 function jh3State(){if(JH3&&JH3.sig===LIBSIG)return JH3;
  const FN=["ragazzi e giovani","film fantasy","documentari e report","film","nerd","fede"],items=[],SER={},apx=[],seen=new Set();
- for(const it of LIB){if(!it.on||!it.vid||!(it.dur>0))continue;
+ for(const it of LIB){if(!it.on||!it.vid||!(it.dur>0)||it.src==="creator")continue;
   if(/^apex frame\b/i.test(it.title)&&!/document|report/i.test((it.cats||[]).join(","))){apx.push(it);continue}
   let f=it.f;if(/news|notizi|telegiornal/i.test(f||""))continue;if(f==="mattina")f="documentari e report";else if(f==="pomeriggio"||f==="prima serata"||f==="seconda serata")f="film";
   const q=it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":(FN.includes(f)?f:"film");
@@ -360,7 +364,7 @@ if(REGIAM)window.__regia.hist=n=>jh3Hist(n);
 function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])return AUTO_CACHE[k];
  if(ch==="jhtv"&&dnum(d)>=dnum(JH3_START))return(AUTO_CACHE[k]=jh3Items(d));
  const EPOCH=ch!=="jhtv"?new Date(2026,11,1):new Date(2026,11,7);let start=new Date(d.getFullYear(),d.getMonth(),d.getDate());if(start>EPOCH)start=new Date(EPOCH);
- const Q={},SER={},FN=["ragazzi e giovani","film fantasy","documentari e report","film","nerd","fede"];for(const it of LIB){if(!it.on||!it.vid||!(it.dur>0))continue;if(/^apex frame\b/i.test(it.title)&&!/document|report/i.test((it.cats||[]).join(","))){if(ch==="jhtv")(Q.__apx=Q.__apx||[]).push(it);continue}let f=it.f;if(ch!=="news"&&/news|notizi|telegiornal/i.test(f||""))continue;if(f==="mattina")f="documentari e report";else if(f==="pomeriggio"||f==="prima serata"||f==="seconda serata")f="film";
+ const Q={},SER={},FN=["ragazzi e giovani","film fantasy","documentari e report","film","nerd","fede"];for(const it of LIB){if(!it.on||!it.vid||!(it.dur>0)||it.src==="creator")continue;if(/^apex frame\b/i.test(it.title)&&!/document|report/i.test((it.cats||[]).join(","))){if(ch==="jhtv")(Q.__apx=Q.__apx||[]).push(it);continue}let f=it.f;if(ch!=="news"&&/news|notizi|telegiornal/i.test(f||""))continue;if(f==="mattina")f="documentari e report";else if(f==="pomeriggio"||f==="prima serata"||f==="seconda serata")f="film";
   const qn=it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":(FN.includes(f)?f:"film");it.q=qn;
   const m=it.title.match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?|episodio|puntata)\s*(\d+)/i);
   if(m){const key=qn+"|"+m[1].trim().toLowerCase();if(!SER[key]){SER[key]={id:"s:"+key,eps:[],i:0};(Q[qn]=Q[qn]||[]).push(SER[key])}SER[key].eps.push(Object.assign({},it,{ep:+m[2]}))}
@@ -391,7 +395,7 @@ function xmasSpecialItems(d){
  for(let day=25;day<=d.getDate();day++){
   const dn=dnum(new Date(2026,11,day)),pool=new Map(),family=new Map();
   for(const it of LIB||[]){
-   if(!it.on||!it.vid||!dirOk(it.dir)||!Number.isInteger(it.dur)||it.dur<30||it.dur>86400||pubDn(it)>=dn)continue;
+   if(!it.on||!it.vid||it.src==="creator"||!dirOk(it.dir)||!Number.isInteger(it.dur)||it.dur<30||it.dur>86400||pubDn(it)>=dn)continue;
    if(it.tipo==="natale"){if(!pool.has(it.vid))pool.set(it.vid,it);continue}
    if((it.tipo==="normale"||it.tipo==="originals")&&it.dur>=2700&&
       (/^(film(?: fantasy)?|ragazzi e giovani)$/i.test(it.f||"")||(/^fede$/i.test(it.f||"")&&(it.cats||[]).includes("Kids")))&&

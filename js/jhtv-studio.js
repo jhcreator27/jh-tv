@@ -67,6 +67,7 @@ function editor(area, v) {
   const when = h("input", { type: "datetime-local", value: toLocal(v?.publishAt) });
   const cats = h("div", { class: "cats", role: "group", "aria-label": "Categorie (da 1 a 5)" }, ...CATS.map(c => h("label", {}, h("input", { type: "checkbox", value: c, checked: v?.categories?.includes(c) || false }), c)));
   const prev = h("img", { class: "th", alt: "Miniatura del video su YouTube", src: v ? ytThumb(v.yt) : "", style: "width:100%;max-width:360px;border-radius:12px;aspect-ratio:16/9;object-fit:cover;background:#222" });
+  const rights = h("input", { type: "checkbox", checked: !!v?.rightsOk });
   const msg = h("p", { class: "msg", role: "status" });
   link.addEventListener("input", () => { const id = ytId(link.value); prev.src = id ? ytThumb(id) : BLANK_IMG; say(msg, link.value && !id ? "Questo non sembra un link a un video YouTube." : "", link.value && !id ? "err" : ""); });
   const save = async (status) => {
@@ -77,10 +78,11 @@ function editor(area, v) {
     if (secs < 0) { dur.focus(); return say(msg, "Durata: minuti oppure mm:ss o hh:mm:ss.", "err"); }
     if (chosen.length < 1 || chosen.length > 5) return say(msg, "Scegli da 1 a 5 categorie.", "err");
     if (isNaN(d)) return say(msg, "Indica data e ora di pubblicazione.", "err");
+    if (!rights.checked) { rights.focus(); return say(msg, "Conferma di avere i diritti sul video.", "err"); }
     area.querySelectorAll("button").forEach(b => b.disabled = true);
     try {
       const ref = fs.doc(db, "videos", id);
-      const data = { owner: uid, yt: id, title: t, description: desc.value.trim(), categories: chosen, status, publishAt: fs.Timestamp.fromDate(d), updated: fs.serverTimestamp(), duration: secs };
+      const data = { owner: uid, yt: id, title: t, description: desc.value.trim(), categories: chosen, status, publishAt: fs.Timestamp.fromDate(d), updated: fs.serverTimestamp(), duration: secs, rightsOk: true };
       if (isNew) {
         // lo stesso video non può essere aggiunto due volte (il documento si chiama come il video)
         let taken = false; try { taken = (await fs.getDoc(ref)).exists(); } catch (e) { taken = true; }
@@ -106,6 +108,7 @@ function editor(area, v) {
       h("div", {},
         h("div", { class: "fld" }, "Miniatura", h("small", { text: "È quella del video su YouTube: per cambiarla, cambiala su YouTube." }), prev),
         h("div", { class: "fld" }, "Categorie", h("small", { text: "Da 1 a 5." }), cats))),
+    h("div", { class: "cats", style: "margin:6px 0 0" }, h("label", {}, rights, "Il video è mio (o ho i diritti) e autorizzo JH TV a mostrarlo nell'On Demand e, se la redazione lo sceglie, in TV.")),
     msg,
     h("div", { class: "btns" },
       h("button", { class: "bt main", type: "button", text: "Invia per la pubblicazione", onclick: () => save("review") }),

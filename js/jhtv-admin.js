@@ -15,6 +15,17 @@ function start(s) {
   main.replaceChildren(h("div", { class: "apptitle" }, h("h1", {}, "Pannello ", h("span", { text: "Admin" }))));
   tabs(main, [["richieste", "Richieste Creator"], ["moderazione", "Moderazione"], ["canali", "Canali"], ["account", "Account"]], (id, area) => ({ richieste: tabReq, moderazione: tabMod, canali: tabCh, account: tabAcc })[id](area));
 }
+/* «Proponi per la TV»: il video entra in Libreria con l'app Google della Regia (conferma in una finestra di Google). */
+const LIB_CATS = ["Film cristiani","Cortometraggi","Sport","Live e dirette","Azione","Azione e avventura","Avventura","Animazione","Commedia","Crime","Documentari","Drammatico","Famiglia","Fantasy","Storia","Horror","Kids","Korean Drama","Musica","Mistero","Reality","Romantico","Sci-Fi & Fantasy","Fantascienza","Soap Opera","Thriller","Film TV","Guerra","Guerra e politica","Western"];
+const libApp = (() => { try { const u = new URL(document.querySelector('meta[name="jhtv-libreria-app-url"]')?.content || ""); return u.origin === "https://script.google.com" && /^\/macros\/s\/[\w-]+\/exec$/.test(u.pathname) ? u : null; } catch (e) { return null; } })();
+function toTv(v, channel) {
+  let secs = v.duration || 0;
+  if (!secs) { const t = prompt("Durata del video (es. 12:30 oppure 1:05:00), serve per il palinsesto:", ""); if (t === null) return; const p = String(t).trim().split(":").map(Number); secs = p.some(isNaN) || !p.length ? 0 : p.reduce((a, n) => a * 60 + n, 0); if (p.length === 1) secs = p[0] * 60; if (!(secs > 0 && secs < 86400)) return alert("Durata non valida."); }
+  const u = new URL(libApp.href);
+  const q = { view: "libreria", action: "add", title: v.title, channel, category: (v.categories || []).find(c => LIB_CATS.includes(c)) || "Cortometraggi", seconds: secs, url: "https://youtu.be/" + v.yt, own: "0", creator: "1" };
+  for (const k in q) u.searchParams.set(k, String(q[k]));
+  window.open(u.href, "_blank", "noopener,noreferrer");
+}
 const err = (e) => "Operazione non riuscita (" + (e.code || e.message) + ").";
 const busy = (area, on) => area.querySelectorAll("button,select").forEach(b => b.disabled = on);
 
@@ -89,6 +100,7 @@ async function tabMod(area) {
         h("div", { class: "ac" },
           v.status !== "approved" ? h("button", { class: "bt sm main", type: "button", text: "Approva", onclick: () => set(d.id, "approved") }) : null,
           v.status === "review" ? h("button", { class: "bt sm danger", type: "button", text: "Rifiuta", onclick: () => set(d.id, "rejected", "Motivo del rifiuto (lo vedrà il creator):") }) : null,
+          v.status === "approved" && libApp ? h("button", { class: "bt sm", type: "button", text: "Proponi per la TV", title: "Aggiunge il video alla Libreria: entra nel palinsesto da domani", onclick: () => { toTv(v, owners[v.owner]); say(msg, "Conferma nella finestra di Google: il video entra in Libreria e nel palinsesto da domani.", "ok"); } }) : null,
           v.status === "approved" ? h("button", { class: "bt sm danger", type: "button", text: "Rimuovi", onclick: () => set(d.id, "removed", "Motivo della rimozione (lo vedrà il creator):") }) : null,
           h("button", { class: "bt sm danger", type: "button", text: "Elimina", onclick: async () => { if (!confirm("Togliere definitivamente «" + v.title + "» da JH TV? Il video resta su YouTube.")) return; try { await fs.deleteDoc(d.ref); say(msg, "Video tolto da JH TV.", "ok"); } catch (e) { say(msg, err(e), "err"); } load(); } }))); }));
     } catch (e) { list.replaceChildren(h("li", { class: "msg err", text: err(e) })); }

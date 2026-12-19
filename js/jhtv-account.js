@@ -139,25 +139,42 @@ async function creatorBox() {
   return sec;
 }
 
-/* On Demand: video pubblicati dai creator */
+/* Video dei creator: nel catalogo On Demand (categorie, ricerca, suggerimenti), fila dedicata e visualizzazioni */
+const CREATOR = new Map(); // ID YouTube → { id documento, owner }
 async function creatorRail() {
-  const anchor = document.querySelector("#ondemand .odseg") || document.getElementById("odlist"); // sopra Esplora/Catalogo, sempre visibile
-  if (!anchor) return;
   try {
     const m = await fb(); const { fs, db } = m;
-    const q = fs.query(fs.collection(db, "videos"), fs.where("status", "==", "approved"), fs.where("publishAt", "<=", fs.Timestamp.fromMillis(Date.now() - 120000)), fs.orderBy("publishAt", "desc"), fs.limit(24));
+    const q = fs.query(fs.collection(db, "videos"), fs.where("status", "==", "approved"), fs.where("publishAt", "<=", fs.Timestamp.fromMillis(Date.now() - 120000)), fs.orderBy("publishAt", "desc"), fs.limit(200));
     const snap = await fs.getDocs(q);
     if (snap.empty) return;
-    const owners = [...new Set(snap.docs.map(d => d.data().owner))];
     const names = {};
-    await Promise.all(owners.map(async o => { try { const c = await fs.getDoc(fs.doc(db, "channels", o)); if (c.exists()) names[o] = c.data().name; } catch (e) {} }));
+    await Promise.all([...new Set(snap.docs.map(d => d.data().owner))].map(async o => { try { const c = await fs.getDoc(fs.doc(db, "channels", o)); if (c.exists() && !c.data().hidden) names[o] = c.data().name; } catch (e) {} }));
+    const docs = snap.docs.filter(d => names[d.data().owner]); // canali nascosti dall'amministrazione: fuori anche i video
+    docs.forEach(d => CREATOR.set(d.data().yt, { id: d.id, owner: d.data().owner }));
+    if (typeof window.setCreatorVideos === "function") window.setCreatorVideos(docs.map(d => { const v = d.data(), t = v.publishAt.toDate();
+      return { yt: v.yt, title: v.title, channel: names[v.owner], dur: v.duration || 0, cats: v.categories || [], pub: t.getDate() + "/" + (t.getMonth() + 1) + "/" + t.getFullYear(), desc: v.description || "", yr: String(t.getFullYear()), owner: v.owner }; }));
+    countView();
+    const anchor = document.querySelector("#ondemand .odseg") || document.getElementById("odlist"); // sopra Esplora/Catalogo, sempre visibile
+    if (!anchor || !docs.length) return;
     const grid = h("div", { class: "crgrid" });
-    for (const d of snap.docs) {
+    for (const d of docs.slice(0, 24)) {
       const v = d.data();
-      grid.append(h("a", { class: "crc", href: "./canale.html?v=" + encodeURIComponent(d.id) },
+      grid.append(h("a", { class: "crc", href: "#guarda/" + encodeURIComponent(v.yt) },
         h("img", { src: ytThumb(v.yt), alt: "", loading: "lazy" }),
-        h("div", {}, h("b", { text: v.title }), h("small", { text: names[v.owner] || "Creator JH TV" }))));
+        h("div", {}, h("b", { text: v.title }), h("small", { text: names[v.owner] }))));
     }
     anchor.parentNode.insertBefore(h("section", { class: "crrail", "aria-labelledby": "crrailh" }, h("h3", { id: "crrailh", text: "Dai creator di JH TV" }), grid), anchor);
   } catch (e) { console.warn("JH TV creator:", e.code || e.message); }
 }
+
+/* Pagina video del sito: visualizzazione (una per sessione) e collegamento al canale del creator */
+async function countView() {
+  const mm = (location.hash || "").match(/^#guarda\/([\w-]{11})/), c = mm && CREATOR.get(mm[1]);
+  const old = document.getElementById("wcrlink"); if (old) old.remove();
+  if (!c) return;
+  const at = document.getElementById("wcrs");
+  if (at) at.after(h("a", { id: "wcrlink", class: "bt sm", style: "margin-top:6px", href: "./canale.html?c=" + encodeURIComponent(c.owner), text: "Pagina del canale ↗" }));
+  try { const k = "jh_view_" + c.id; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1");
+    const { fs, db } = await fb(); await fs.updateDoc(fs.doc(db, "videos", c.id), { views: fs.increment(1) }); } catch (e) {}
+}
+window.addEventListener("hashchange", () => setTimeout(countView, 300));

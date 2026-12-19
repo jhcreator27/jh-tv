@@ -32,6 +32,7 @@ async function shot(page, name) { // schermate desktop e smartphone per il contr
 async function user(name) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.route("**/js/jhtv-firebase-config.js*", r => r.fulfill({ contentType: "text/javascript", body: CFG }));
+  await ctx.addInitScript(() => { window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }; });
   await ctx.route(/youtube\.com|youtube-nocookie\.com|ytimg\.com|googlesyndication|doubleclick|ntfy\.sh/, r => r.abort());
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(name + ": " + e.message));
@@ -106,8 +107,12 @@ try {
     await C.page.getByRole("tab", { name: "Video" }).click();
     await C.page.getByRole("button", { name: "＋ Aggiungi un video" }).click();
     await C.page.getByLabel("Link del video YouTube").fill("https://youtu.be/dQw4w9WgXc0?si=prova");
+    await C.page.getByLabel("Durata (facoltativa)").fill("12:30");
     await C.page.locator("#vedit").getByLabel("Titolo").fill("Il mio primo corto");
     await C.page.locator("#vedit .cats label", { hasText: "Animazione" }).click();
+    await C.page.getByRole("button", { name: "Invia per la pubblicazione" }).click();
+    await C.page.getByText("Conferma di avere i diritti sul video.").waitFor({ timeout: 10000 });
+    await C.page.locator("#vedit label", { hasText: "Il video è mio" }).click();
     await shot(C.page, "2-studio-carica");
     await C.page.getByRole("button", { name: "Invia per la pubblicazione" }).click();
     await C.page.locator(".row", { hasText: "Il mio primo corto" }).getByText("In revisione").waitFor({ timeout: 30000 });
@@ -120,6 +125,7 @@ try {
     await C.page.getByLabel("Link del video YouTube").fill("https://www.youtube.com/watch?v=dQw4w9WgXc0");
     await C.page.locator("#vedit").getByLabel("Titolo").fill("Doppione");
     await C.page.locator("#vedit .cats label", { hasText: "Animazione" }).click();
+    await C.page.locator("#vedit label", { hasText: "Il video è mio" }).click();
     await C.page.getByRole("button", { name: "Invia per la pubblicazione" }).click();
     await C.page.getByText("Questo video è già su JH TV.").waitFor({ timeout: 15000 });
     await C.page.getByRole("button", { name: "Annulla" }).click();
@@ -182,6 +188,35 @@ try {
     await U.page.locator(".crrail .crc", { hasText: "Il mio primo corto" }).waitFor({ timeout: 30000 });
     await U.page.locator(".crrail").scrollIntoViewIfNeeded(); await shot(U.page, "7-ondemand-creator");
     await U.page.goto(BASE + "/canale.html?c=" + crUid, NAV); await U.page.locator(".crc").first().waitFor({ timeout: 20000 }); await shot(U.page, "8-canale-pubblico");
+  });
+
+  await step("On Demand: il video del creator si trova con la ricerca e si apre nella pagina video del sito", async () => {
+    await U.page.locator("#odq").fill("primo corto");
+    await U.page.locator("#odlist", { hasText: "Il mio primo corto" }).waitFor({ timeout: 20000 });
+    await U.page.goto(BASE + "/index.html#guarda/" + videoId, NAV);
+    await U.page.locator("#wcrlink").waitFor({ timeout: 30000 });
+    assert.equal(await U.page.locator("#wcrlink").getAttribute("href"), "./canale.html?c=" + encodeURIComponent(crUid));
+  });
+
+  await step("il video del creator non entra da solo nel palinsesto", async () => {
+    const r = await U.page.evaluate((id) => {
+      const seen = new WeakSet();
+      const txt = JSON.stringify(jh3State(), (k, v) => { if (v && typeof v === "object") { if (seen.has(v)) return; seen.add(v); if (v instanceof Map) return [...v.values()]; if (v instanceof Set) return [...v]; } return v; });
+      return { inLib: LIB.some(x => x.vid === id && x.src === "creator"), inTv: txt.includes(id) };
+    }, videoId);
+    assert.equal(r.inLib, true, "il video deve essere nel catalogo On Demand");
+    assert.equal(r.inTv, false, "il video non deve entrare nel palinsesto senza la redazione");
+  });
+
+  await step("admin: «Proponi per la TV» apre la conferma Google per la Libreria", async () => {
+    await A.page.getByRole("tab", { name: "Moderazione" }).click();
+    await A.page.locator("select").first().selectOption("approved");
+    await A.page.locator(".row", { hasText: "Il mio primo corto" }).getByRole("button", { name: "Proponi per la TV" }).click();
+    const url = new URL((await A.page.evaluate(() => window.__opened)).pop());
+    assert.equal(url.origin, "https://script.google.com");
+    assert.equal(url.searchParams.get("action"), "add"); assert.equal(url.searchParams.get("creator"), "1");
+    assert.equal(url.searchParams.get("seconds"), "750"); assert.equal(url.searchParams.get("url"), "https://youtu.be/" + videoId);
+    assert.equal(url.searchParams.get("channel"), "Canale di Prova");
   });
 
   await step("admin: sospende l'utente, che non può più commentare", async () => {

@@ -11,7 +11,7 @@ const db = (uid, email) => uid ? env.authenticatedContext(uid, { email: email ||
 const past = Timestamp.fromMillis(Date.now() - 86400000), future = Timestamp.fromMillis(Date.now() + 7 * 86400000);
 // ID YouTube di prova (11 caratteri): sono anche i nomi dei documenti
 const PUB = "pubAAAAAAAA", PROG = "progAAAAAAA", MOD = "modAAAAAAAA";
-const vid = (owner, yt, extra = {}) => ({ owner, yt, title: "Il mio corto", description: "", categories: ["Animazione"], status: "review", publishAt: past, created: serverTimestamp(), updated: serverTimestamp(), views: 0, ...extra });
+const vid = (owner, yt, extra = {}) => ({ owner, yt, title: "Il mio corto", description: "", categories: ["Animazione"], status: "review", publishAt: past, created: serverTimestamp(), updated: serverTimestamp(), views: 0, rightsOk: true, ...extra });
 
 before(async () => {
   env = await initializeTestEnvironment({
@@ -120,6 +120,7 @@ test("video: il creator crea solo in bozza o moderazione, mai pubblicato", async
   await assertFails(setDoc(doc(db(U), "videos", "n4AAAAAAAAA"), vid(U, "n4AAAAAAAAA")));
   await assertFails(setDoc(doc(db(CR), "videos", "n5AAAAAAAAA"), vid(CR, "altroAAAAAA")));
   await assertFails(setDoc(doc(db(CR), "videos", "corto"), vid(CR, "corto")));
+  await assertFails(setDoc(doc(db(CR), "videos", "n6AAAAAAAAA"), vid(CR, "n6AAAAAAAAA", { rightsOk: false })));
 });
 test("video: lo stesso link YouTube non entra due volte", async () => {
   await assertSucceeds(getDoc(doc(db(CR), "videos", "nuovoAAAAAA")));
