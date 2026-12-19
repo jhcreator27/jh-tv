@@ -36,7 +36,7 @@ async function showChannel(u) {
   } catch (e) { grid.replaceChildren(h("p", { class: "msg err", text: "Non riesco a caricare i video." })); }
 }
 
-let VID = null, likeBtn, likeN, cList, cForm;
+let VID = null, likeBtn, likeN, cList, cForm, cFormFor = null;
 async function showVideo() {
   let snap;
   try { snap = await fs.getDoc(fs.doc(db, "videos", V)); } catch (e) { snap = null; }
@@ -73,6 +73,10 @@ async function refreshVideoActions() {
   let liked = false;
   if (S.user) { try { liked = (await fs.getDoc(fs.doc(db, "videos", VID.id, "likes", S.user.uid))).exists(); } catch (e) {} }
   likeBtn.setAttribute("aria-pressed", String(liked)); likeBtn.classList.toggle("main", liked);
+  // il riquadro del commento si ricostruisce solo se cambia l'utente: non cancella un testo già scritto
+  const who = S.user ? S.user.uid + (S.suspended ? ":s" : "") : "-";
+  if (who === cFormFor) return;
+  cFormFor = who;
   const msg = h("p", { class: "msg", role: "status" });
   if (!S.user) cForm.replaceChildren(h("p", { class: "msg", text: "Accedi con Google per commentare." }), signInButton());
   else if (S.suspended) cForm.replaceChildren(h("p", { class: "msg err", text: "Il tuo account è sospeso: non puoi commentare." }));
