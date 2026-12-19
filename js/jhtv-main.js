@@ -1,4 +1,5 @@
-/* JH TV: script principale (estratto da index.html, invariato). */
+/* JH TV: script principale. FILE GENERATO da tools/build-main.js: modifica le parti in js/main/, non questo file. */
+
 
 // ================= ACCESSIBILITÀ =================
 const A11Y=(()=>{let a={};try{a=JSON.parse(localStorage.getItem("jh_a11y")||"{}")}catch(e){}
@@ -7,6 +8,7 @@ const A11Y=(()=>{let a={};try{a=JSON.parse(localStorage.getItem("jh_a11y")||"{}"
 function a11yApply(){const h=document.documentElement;["hc","simple","big","still"].forEach(k=>h.classList.toggle(k,!!A11Y[k]))}a11yApply();
 
 {
+// ---- js/main/01-palinsesto.js ----
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const JH_YT="UCAQ7OgAP_7bKdudH7Xzt-mQ"; // canale YouTube JH PLAY: va in onda quando una riga non ha un video
 const JH_DEFAULT="PLJVc5Cae7nzY";let JH_LIST=JH_DEFAULT; // playlist JH TV: va in onda nelle fasce senza link e se il foglio non è raggiungibile
@@ -68,10 +70,6 @@ function parseLib(rows){const I=LIBI||libIdx(rows);const c=(r,k)=>r[I[k]];
 /* Video dei creator (JH STUDIO, da Firebase): entrano in On Demand, categorie, ricerca e suggerimenti come gli altri titoli.
    Non entrano mai nel palinsesto da qui (it.src==="creator"): in TV ci vanno solo se la redazione li aggiunge alla Libreria. */
 let EXTRA_LIB=[];
-/* Accessi per il modulo account (js/jhtv-account.js): lo script è chiuso in un blocco */
-window.jhLib=()=>LIB||[];
-window.jhRefresh=()=>{rowsSig="";try{renderRows()}catch(e){}try{hxSync()}catch(e){}try{renderProfile()}catch(e){}};
-function setCreatorVideos(list){EXTRA_LIB=(list||[]).filter(v=>/^[\w-]{11}$/.test(v.yt||"")).map((v,i)=>{const it={id:"cr"+i,title:String(v.title||"").slice(0,120),sub:"Creator JH TV · da "+v.channel,vid:v.yt,dur:v.dur>0?v.dur:3600,f:"film",tipo:"normale",gen:(v.cats||[]).join(", "),dir:"Autorizzazione del creator",ev:false,on:true,note:"",cr:v.channel,pub:v.pub||"",plot:String(v.desc||"").slice(0,600),cast:"",yr:v.yr||"",src:"creator",owner:v.owner};it.prio=false;it.cats=catParse(it.gen,it);it.gen=it.cats.join(" · ");return it});if(LIB)loadLib()}
 async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
  const RR=parseCSV(t);LIBI=libIdx(RR);BLOCKVID=new Set(RR.slice(1).filter(r=>/^no$/i.test(String(r[LIBI.attivo]||"").trim())||!dirOk(r[LIBI.dir])).map(r=>vidId(r[LIBI.link])).filter(Boolean));const L0=parseLib(RR),have=new Set(L0.map(x=>x.vid)),L=L0.concat(EXTRA_LIB.filter(x=>!have.has(x.vid)&&!BLOCKVID.has(x.vid)));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};odxBuild(true);if(AUTO||CH!=="jhtv"||isXmasSpecial(new Date(),CH))refreshPal();try{renderOrig();renderApex();renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}catch(e){}}
 const c5=m=>Math.ceil(m/5)*5,c15=m=>Math.ceil((m-1)/15)*15;
@@ -567,7 +565,7 @@ function renderPalOld(){const sl=document.getElementById("sl");
  document.getElementById("pastbtn").hidden=false;
  const s=slot(),i=s.i;sl.innerHTML=PAL.map((p,j)=>`<li class="${j===i&&!s.gap?"on":j<=i?"past":""}"${j===i&&!s.gap?' data-watch="1" title="Guarda ora"':""}><time>${esc(p[0])}</time><div><b>${esc(p[1])}</b><span>${p[5]<0?"Dalla sera prima · ":""}${esc(p[2])}${p[6]?" · "+fmtDur(p[6]):""}</span></div>${j===i&&!s.gap?`<div class="lp"><i style="width:${s.pct.toFixed(1)}%"></i></div>`:""}</li>`).join("");
  document.getElementById("samp").textContent=fromSheet?"Palinsesto di oggi, aggiornato dalla Regia JH TV: ogni programma va in onda dall'inizio alla fine.":"Palinsesto di esempio.";updNow()}
-
+// ---- js/main/02-community-app.js ----
 // ================= COMMUNITY =================
 // Modulo Google collegato al foglio privato di moderazione. Compila dopo aver creato il modulo.
 const COMM={form:"1FAIpQLSdL2DHFy2LG6uYP3OyB0sikvjDTKkCD3r0BhAYvW7VbPhlVlw",nome:"entry.1131369318",tipo:"entry.1347346503",msg:"entry.467104709",ok:"entry.324299587"};
@@ -699,6 +697,7 @@ async function loadSettings(){try{const r=await fetch("https://docs.google.com/s
  if(changed&&typeof refreshPal==="function")refreshPal()}catch(e){}}
 try{const sv=localStorage.getItem("jh_list");if(sv)JH_LIST=sv}catch(e){}
 loadSettings();setInterval(loadSettings,300000);loadLib();setInterval(loadLib,300000);
+// ---- js/main/03-ondemand.js ----
 // ================= ON DEMAND =================
 const OD_CATS=[["","Tutti"],["originals","JH Originals"],["autori","Autori indipendenti"],["documentari e report","Documentari e report"],["film","Film"],["film fantasy","Film fantasy"],["ragazzi e giovani","Ragazzi e giovani"],["nerd","Nerd"],["fede","Fede"],["dirette","Dirette"],["tv","Dal palinsesto TV"],["natale","🎄 Natale"]];
 let odCat="",odPl=null,odCur=null,odT=null,odWasLive=false;
@@ -986,8 +985,7 @@ document.getElementById("apexframe").addEventListener("click",e=>{const o=e.targ
  if(e.target.closest("#apxmy")){const b=e.target.closest("#apxmy");const on=myToggle(b.dataset.vid);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ In la mia lista":"＋ La mia lista";return}
  if(e.target.closest("#apxshare")){const u=new URL("#apexframe",location.href).href;const txt="APEX FRAME su JH TV: i cortometraggi, ogni sera in onda e sempre on demand.\n"+u;if(navigator.share)navigator.share({title:"APEX FRAME · JH TV",text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>toast("Link copiato")).catch(()=>{})}});
 setInterval(()=>{if(curPage==="apexframe")renderApex()},60000);
-
-
+// ---- js/main/04-originals-ricerca.js ----
 // ================= JH ORIGINALS =================
 const ORIGINALS=[
  {key:"dentro la creatività",name:"Dentro la creatività",desc:"Le persone e le storie dietro le idee. Ideato e condotto da Julian Haramis.",promo:"orig_dentro_la_creativita"},
@@ -1119,6 +1117,7 @@ themeApply(themeGet());
  document.addEventListener("keydown",e=>{if(e.key==="/"&&!e.target.closest("input,textarea,select")){e.preventDefault();hdr.classList.add("hs-on");q.focus()}})})();
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&a11yP.classList.contains("on")){a11yP.classList.remove("on");document.getElementById("a11yb").focus()}
  if((e.key==="c"||e.key==="C")&&!/input|textarea|select/i.test((e.target.tagName||""))&&mode==="prog")setA11y("cc",!A11Y.cc)});
+// ---- js/main/05-moduli.js ----
 // ================= LAVORA CON NOI =================
 // Modulo Google collegato al foglio privato "JH TV Candidature e collaborazioni". Compila dopo aver creato il modulo.
 const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:""};
@@ -1232,6 +1231,7 @@ document.querySelectorAll('.menu .more a').forEach(a=>a.addEventListener('click'
   catch(err){note("Invio non riuscito: controlla la connessione e riprova.")}
   btn.disabled=false;btn.textContent=old});
 })();
+// ---- js/main/06-grafiche-news.js ----
 // --- Breaking News dalla Regia (scheda "Breaking") ---
 let BRK=null,brkPending=false;
 const BRKT={"ULTIM'ORA":{c:"red",lab:"ULTIM'ORA",big:"ULTIM'ORA",video:1},"EDIZIONE STRAORDINARIA":{c:"red",lab:"EDIZIONE STRAORDINARIA",big:"EDIZIONE STRAORDINARIA",video:1,long:1},"COMUNICAZIONE":{c:"brand",lab:"COMUNICAZIONE",big:"COMUNICAZIONE IMPORTANTE",video:0}};
@@ -1682,7 +1682,7 @@ function fasciaName(){const d=new Date(),g=d.getDay(),n=d.getHours()*60+d.getMin
 setInterval(()=>{if(mode!=="prog"||!tv.classList.contains("yt"))return;const d=new Date();const c=tv.querySelector(".tclk");if(c)c.textContent=hhmm(d.getHours()*60+d.getMinutes());
  const f=tv.querySelector(".tfas");if(f)f.textContent=fasciaName();const s=slot();const pr=tv.querySelector(".pprog i");if(pr&&!s.gap)pr.style.width=s.pct+"%";
  const nx=tv.querySelector(".pnext");if(nx&&s.next){const t=s.up[1],k=s.upAt+t;if(nx.dataset.k!==k){nx.dataset.k=k;nx.innerHTML="<small>A SEGUIRE · "+esc(s.upAt)+"</small><b>"+esc(t)+"</b>"}}},1000);
-
+// ---- js/main/07-pagine-dirette.js ----
 /* ===== Riprogetto 2026: pannello In onda + home a righe ===== */
 
 
@@ -1761,6 +1761,7 @@ document.getElementById("chl").addEventListener("click",e=>{const t=e.target;
  const g=t.closest("[data-chgo]");if(g){const c=g.dataset.chgo;if(c===CH){if(!playing)start();else if(innerWidth<=760)window.scrollTo({top:0,behavior:"smooth"})}else chSwitch(c,true);return}});
 setInterval(()=>{if(curPage==="top"&&!document.hidden)chlRender()},5000);setTimeout(chlRender,800);setTimeout(chlRender,3000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chlRender()});
+// ---- js/main/08-ondemand-esplora.js ----
 /* ===== On Demand v3 (14/12/2026): Esplora a righe, in evidenza, filtri per durata e ordinamento, La mia lista, Sorprendimi ===== */
 let odSortV="",odYearV="",odDurV="",odV=(()=>{try{return localStorage.getItem("jh_odv")||"exp"}catch(e){return"exp"}})(),odSpotI=0,odSpotT=null;
 function odTools(L){if(odYearV)L=L.filter(it=>String(it.yr)===odYearV);if(odDurV)L=L.filter(it=>{const m=(it.dur||0)/60;return odDurV==="s"?m<30:odDurV==="m"?m>=30&&m<=90:m>90});
@@ -1853,6 +1854,7 @@ function srSug(show){const box=document.getElementById("odSug");if(!box)return;c
  /* la barra di ricerca in alto (computer) porta qui: una sola ricerca per tutta la piattaforma */
  const hq=document.getElementById("hsq");if(hq){const go=()=>{const v=hq.value;hq.value="";hq.blur();if(curPage!=="ondemand")location.hash="#ondemand";setTimeout(()=>{odSetView("cat",1);if(v){q.value=v;q.dispatchEvent(new Event("input"))}q.focus()},curPage==="ondemand"?0:120)};
   hq.addEventListener("focus",go);const f=document.getElementById("hsearch");if(f)f.addEventListener("submit",e=>{e.preventDefault();go()})}})();
+// ---- js/main/09-home-profilo.js ----
 /* ===== HOME stile Pluto TV (14/12/2026): carosello di locandine, sezioni orizzontali, tutto letto da palinsesto e catalogo reali ===== */
 const PH={sig:"",live:"",act:-1,bgOn:0};
 const phT=t=>String(t||"").replace(/^(🎄|✝)\s*/,"");
@@ -2025,6 +2027,7 @@ setTimeout(chiUpdate,2500);setInterval(chiUpdate,60000);
   const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Avventura"}
  if(CH==="animazione"){document.title="JH Animazione · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Animazione <span>· il canale dell\'animazione di JH TV</span>';const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Animazione"}
  const keep=()=>{const q=CH==="azione"?"?ch=azione":"";document.querySelectorAll('a[href^="./?app=1"]').forEach(a=>{})};keep()})();
+// ---- js/main/10-in-onda-telecomando.js ----
 /* ===== Ora in onda v2 (13/12/2026): scheda cinematografica, A seguire con conto alla rovescia, Ora sugli altri canali. Tutto letto da palinsesto e Libreria ===== */
 const OA={k:"",ok:"",det:false,col:{}};
 const oaClean=t=>String(t||"").replace(/^(🎄|✝)\s*/,"").replace(/^Replica · /,"");
@@ -2234,6 +2237,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,sele
  else if((k==="+"||k==="AudioVolumeUp"||kc===447)&&(tvFocus()||curPage==="top")){e.preventDefault();volStep(10)}
  else if((k==="-"||k==="AudioVolumeDown"||kc===448)&&(tvFocus()||curPage==="top")){e.preventDefault();volStep(-10)}});
 try{if(new URLSearchParams(location.search).get("play")==="1"){history.replaceState(null,"",location.pathname+location.search.replace(/[?&]play=1/,"").replace(/^&/,"?")+location.hash);const go=()=>{try{if(!playing)start()}catch(e){}};setTimeout(go,900)}}catch(e){}
+// ---- js/main/11-home-lista.js ----
 /* ===== Home v3: saluto, "Quanto tempo hai?", Stasera, La mia lista, Scelti per te ===== */
 const myList=()=>{try{return JSON.parse(localStorage.getItem("jh_mylist")||"[]")}catch(e){return[]}};
 /* Unica funzione per «La mia lista» / preferiti di titoli: salva, dà un solo avviso e aggiorna tutti i pulsanti aperti. */
@@ -2370,6 +2374,7 @@ function xmasSlate(s){killPlayer();mode="filler";curKey=s.key;tv.classList.remov
 function filler(){if(mode!=="prog")return;if(isXmasSpecial(new Date(),CH)){xmasSlate(slot());return}killPlayer();mode="filler";tv.classList.remove("yt");const s=slot();curKey=s.key;
  const longGap=(()=>{try{return tpNext().left>600}catch(e){return false}})();tv.innerHTML=(longGap?intHTML():traPocoHTML())+`${mini}${sndBtn()}`;drawBrk();updNow();if(longGap)intTick();else tpTick();
  now.textContent="A seguire alle "+tpNext().at+" · "+tpNext().p[1]}
+// ---- js/main/12-player-epg.js ----
 /* ===== Identità grafica: "Tra poco", anticipazione del prossimo programma ===== */
 function tpNext(){const s=slot();let i=PAL.indexOf(s.next);let p=s.next,st=s.gap?s.gapMin:0;let startM=null;
  const n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
@@ -2629,6 +2634,7 @@ tick();setInterval(tick,15000);
 PAL=buildToday();renderPal();if(!REGIAM)poster();loadRegia();setInterval(loadRegia,120000);
 if(!matchMedia("(prefers-reduced-motion:reduce)").matches){autoTry=true;start()}
 setInterval(updNow,15000);
+// ---- js/main/13-modalita-tv.js ----
 // ================= MODALITÀ TV (Smart TV e telecomando) =================
 (function(){const ua=navigator.userAgent;const isTV=/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|CrKey|GoogleTV|Android TV|AndroidTV|Viera|Hisense|VIDAA|Philips|TV Safari/i.test(ua)||/[?&]tv=1/.test(location.search);
  if(!isTV)return;document.documentElement.classList.add("tvmode");
@@ -2688,5 +2694,11 @@ const _rpG=renderPal;renderPal=function(){_rpG.apply(this,arguments);gExtras()};
   if(e.target.closest("#gjump")){if(GV==="grid"){document.getElementById("egoto").click();return}const on=document.querySelector("#sl li.on")||[...document.querySelectorAll("#sl li[data-j]:not(.past)")][0];if(on){document.getElementById("sl").classList.add("showpast");on.scrollIntoView({behavior:"smooth",block:"center"});on.classList.add("flash");setTimeout(()=>on.classList.remove("flash"),1700)}}
  });
  gvSet(GV);gExtras();setInterval(()=>{if(curPage==="jhtv"||!curPage)gExtras()},30000)})();
+// ---- js/main/99-interfaccia.js ----
+/* Unica porta verso i moduli esterni (js/jhtv-account.js e gli altri moduli account).
+   Le parti di js/main/ condividono i nomi dentro un solo blocco; da fuori si passa SOLO da qui.
+   Aggiungere una funzione qui è una scelta esplicita: il resto dello script resta chiuso. */
+window.jhLib=()=>LIB||[];
+window.jhRefresh=()=>{rowsSig="";try{renderRows()}catch(e){}try{hxSync()}catch(e){}try{renderProfile()}catch(e){}};
+function setCreatorVideos(list){EXTRA_LIB=(list||[]).filter(v=>/^[\w-]{11}$/.test(v.yt||"")).map((v,i)=>{const it={id:"cr"+i,title:String(v.title||"").slice(0,120),sub:"Creator JH TV · da "+v.channel,vid:v.yt,dur:v.dur>0?v.dur:3600,f:"film",tipo:"normale",gen:(v.cats||[]).join(", "),dir:"Autorizzazione del creator",ev:false,on:true,note:"",cr:v.channel,pub:v.pub||"",plot:String(v.desc||"").slice(0,600),cast:"",yr:v.yr||"",src:"creator",owner:v.owner};it.prio=false;it.cats=catParse(it.gen,it);it.gen=it.cats.join(" · ");return it});if(LIB)loadLib()}
 }
-

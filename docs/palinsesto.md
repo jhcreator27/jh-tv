@@ -1,6 +1,6 @@
 # Motore del palinsesto JH TV
 
-Il palinsesto è generato nel browser, in `js/jhtv-main.js`, a partire da due fonti:
+Il palinsesto è generato nel browser, in `js/main/01-palinsesto.js` (ricomposto in `js/jhtv-main.js`), a partire da due fonti:
 - **Libreria** (foglio Google, letto per nome di colonna): titoli, durate, generi, diritti, data di pubblicazione.
 - **Date e calendario**: il giorno, le festività (Natale, Pasqua), i giorni della settimana.
 
@@ -40,7 +40,7 @@ Lo stesso input produce lo stesso palinsesto su tutti i dispositivi: nessun nume
 ## Limiti noti
 
 - `jh3Day` dipende da tutto il catalogo e dallo storico: non ha ancora un test con date fisse e Libreria fissa. È il prossimo passo da fare.
-- Il motore è in un unico file insieme a tutto il resto del sito: va separato quando si spezza `jhtv-main.js`.
+- Il motore ha la sua parte, `js/main/01-palinsesto.js`; condivide il blocco con le altre parti (vedi `docs/script-principale.md`).
 
 ## Speciale 25 e 26 dicembre 2026
 

@@ -1,0 +1,131 @@
+// ================= COMMUNITY =================
+// Modulo Google collegato al foglio privato di moderazione. Compila dopo aver creato il modulo.
+const COMM={form:"1FAIpQLSdL2DHFy2LG6uYP3OyB0sikvjDTKkCD3r0BhAYvW7VbPhlVlw",nome:"entry.1131369318",tipo:"entry.1347346503",msg:"entry.467104709",ok:"entry.324299587"};
+const COMM_TIPO={"Saluto in diretta":"saluto","Proposta per JH TV":"proposta","Commento a un programma":"commento","Risposta alla domanda":"commento","Dedica":"dedica"};
+const COMM_OK="Accetto il regolamento della community e confermo di non inserire dati personali";
+const COMM_CSV="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Community&headers=1";
+let CPOSTS=[],cShow=6;
+const BAD=/\b(cazz\w*|stronz\w*|vaffanc\w*|merd\w*|puttan\w*|troi\w*|coglion\w*|minchi\w*|bastard\w*|froci\w*|negr\w*|fottut\w*|porc[oa] ?d\w*)\b/i;
+const LINKY=/(https?:\/\/|www\.|\.(com|it|net|org|ly|me)\b|@\w+\.\w+)/i,PHONE=/(\+?\d[\s.-]?){8,}/;
+function cDate(t){const m=String(t).match(/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+))?/);if(m){const d=new Date(+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0));return d}
+ const n=String(t).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);if(n)return new Date(+n[3],+n[2]-1,+n[1],+(n[4]||0),+(n[5]||0));return null}
+function cWhen(d){if(!d)return"";const diff=(Date.now()-d)/6e4;if(diff<60)return Math.max(1,Math.round(diff))+" min fa";if(diff<1440)return Math.round(diff/60)+" h fa";return d.getDate()+" "+MM[d.getMonth()]}
+let cFilt="";const CTY={"Dedica":["💝","ded"],"Saluto in diretta":["👋","sal"],"Proposta per JH TV":["💡","pro"],"Commento a un programma":["💬","com"],"Risposta alla domanda":["❓","ris"]};
+function avCol(n){let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 65% 42%)`}
+function renderWall(){const w=document.getElementById("cwall"),f=cFilt;const L=CPOSTS.filter(p=>!f||(f==="rep"?!!p.rep:p.tipo===f));
+ w.innerHTML=L.length?L.slice(0,cShow).map(p=>{const ty=CTY[p.tipo]||["✉","com"];return`<article class="post ${ty[1]}${p.rep?" hasrep":""}${p.pin?" pin":""}">${p.pin?'<span class="pinl">⭐ In evidenza</span>':""}<header><span class="av" aria-hidden="true" style="background:${avCol(p.nome)}">${esc((p.nome[0]||"?").toUpperCase())}</span><div class="who"><b>${esc(p.nome)}</b><small>${esc(cWhen(p.d))}</small></div><span class="tp">${ty[0]} ${esc(p.tipo.replace(" per JH TV","").replace(" a un programma",""))}</span></header>${p.per?`<div class="dedto">💝 per <b>${esc(p.per)}</b>${p.prog?` · durante «${esc(p.prog.replace(/\s\d{1,2}:\d{2}.*$/,""))}»`:""}</div>`:""}<p>${esc(p.msg)}</p>${p.rep?`<div class="rep"><img src="logo-bug.png" alt=""><div><strong>Risposta di JH TV</strong>${esc(p.rep)}</div></div>`:""}</article>`}).join("")
+  :`<div class="empty glass">${CPOSTS.length?"Nessun messaggio di questo tipo, per ora.":"Ancora nessun messaggio pubblicato. Scrivi tu il primo!"}</div>`;
+ document.getElementById("cmore").hidden=L.length<=cShow}
+async function loadComm(){try{const r=await fetch(COMM_CSV+"&t="+Date.now());if(!r.ok)throw 0;const t=await r.text();if(/^\s*</.test(t))throw 0;
+ CPOSTS=parseCSV(t).slice(1).map(x=>{const p={d:cDate(x[0]),nome:String(x[1]||"").trim(),tipo:String(x[2]||"").trim()||"Messaggio",msg:String(x[3]||"").trim(),rep:String(x[4]||"").trim(),pin:/^s[iì]/i.test(String(x[5]||"").trim())};
+   const m=p.msg.match(/^\[Dedica per (.+?) · (.+?)\]\s*/);if(m){p.tipo="Dedica";p.per=m[1];p.prog=m[2];p.msg=p.msg.slice(m[0].length)}
+   const vv=p.msg.match(/^\[Video ([\w-]{11})(?: · risposta a (.+?))?\]\s*/);if(vv){p.vid=vv[1];p.par=vv[2]||"";p.msg=p.msg.slice(vv[0].length);p.tipo="Commento a un programma";const vi=(LIB||[]).find(x=>x.vid===p.vid);if(vi)p.prog=String(vi.title).replace(/^🎄\s*/,"")}return p})
+  .filter(p=>p.nome&&p.msg&&!/^#/.test(p.nome)).sort((a,b)=>(b.pin-a.pin)||((b.d||0)-(a.d||0)));renderWall();commExtras();try{if(WP.vid)wpComments()}catch(e){}}
+ catch(e){if(!CPOSTS.length)document.getElementById("cwall").innerHTML='<div class="empty glass">I messaggi non si caricano in questo momento. Riprova tra poco.</div>'}}
+document.getElementById("cchips").addEventListener("click",e=>{const b=e.target.closest("[data-cf]");if(!b)return;cFilt=b.dataset.cf;cShow=6;document.querySelectorAll("#cchips [data-cf]").forEach(x=>x.setAttribute("aria-selected",x===b));renderWall()});
+function commExtras(){try{commMine();commFans()}catch(e){}const wk=Date.now()-7*864e5;const sal=CPOSTS.filter(p=>p.tipo==="Saluto in diretta"&&p.d&&p.d>=wk);
+ document.getElementById("cst1").textContent=CPOSTS.length;document.getElementById("cst2").textContent=sal.length;
+ const tk=document.getElementById("cticker"),tt=document.getElementById("ctt");const S=(sal.length?sal:CPOSTS.filter(p=>p.tipo==="Saluto in diretta")).slice(0,12);
+ let ded=[];try{const s=slot();const cur=s&&!s.gap?String(s.p[1]).toLowerCase():"";ded=cur?CPOSTS.filter(p=>p.tipo==="Dedica"&&p.prog&&cur.includes(p.prog.replace(/\s\d{1,2}:\d{2}.*$/,"").toLowerCase().slice(0,40))).slice(0,6):[]}catch(e){}
+ if(!S.length&&!ded.length){tk.hidden=true;return}tk.hidden=false;document.querySelector("#cticker .ctl").textContent=ded.length?"💝 Dediche in onda":"👋 Saluti in diretta";
+ const h=ded.map(p=>`<span>💝 <b>${esc(p.nome)}</b> per <b>${esc(p.per)}</b>: ${esc(p.msg.length>100?p.msg.slice(0,97)+"…":p.msg)}</span>`).concat(S.map(p=>`<span><b>${esc(p.nome)}</b> ${esc(p.msg.length>110?p.msg.slice(0,107)+"…":p.msg)}</span>`)).join('<i>•</i>');
+ tt.innerHTML=h+'<i>•</i>'+h;tt.style.animationDuration=Math.max(20,S.reduce((a,p)=>a+p.msg.length+p.nome.length,0)/7)+"s"}
+function setCtipo(v){const r=document.querySelector('input[name=ctipo][value="'+v+'"]');if(r){r.checked=true;r.dispatchEvent(new Event("change",{bubbles:true}))}}
+document.getElementById("ctbtn").addEventListener("click",()=>setCtipo("Saluto in diretta"));
+document.getElementById("cqbtn").addEventListener("click",()=>{setCtipo("Risposta alla domanda");document.getElementById("cform").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>document.getElementById("cnome").focus(),500)});
+document.querySelector(".ctypes").addEventListener("change",()=>{const v=document.querySelector('input[name=ctipo]:checked').value;const H={"Saluto in diretta":"I saluti approvati passano anche nella striscia sotto la diretta.","Proposta per JH TV":"Un'idea per un programma, una rubrica o un miglioramento del canale.","Commento a un programma":"Scrivi il titolo del programma e cosa ne pensi.","Risposta alla domanda":"Rispondi alla domanda della settimana: le risposte migliori vanno in evidenza."};document.getElementById("chelp").textContent=H[v]||""});
+function setQuestion(q){const box=document.getElementById("cq");q=String(q||"").trim();box.hidden=!q;document.getElementById("cqopt").hidden=!q;document.getElementById("cqchip").hidden=!q;if(q)document.getElementById("cqt").textContent=q}
+function parsePrefill(url,keys){try{const u=new URL(url);const m=u.pathname.match(/\/forms\/d\/e\/([^/]+)/);if(!m)return null;const out={form:m[1]};u.searchParams.forEach((v,k)=>{if(!/^entry\.\d+$/.test(k))return;const V=v.trim().toUpperCase();for(const [field,words] of Object.entries(keys))if(words.some(w=>V===w||V.startsWith(w)))out[field]=k});return out}catch(e){return null}}
+function enableComm(){if(!COMM.form)return;const b=document.getElementById("csend");b.disabled=false;b.textContent="Invia alla redazione";try{wpFormState()}catch(e){}}
+function enableCand(){if(!CAND.form)return;[["jsend","Invia la candidatura"],["psend","Proponi il programma"],["asend","Richiedi informazioni"]].forEach(([id,t])=>{const b=document.getElementById(id);if(b&&b.disabled){b.disabled=false;b.textContent=t}})}
+document.getElementById("cmore").addEventListener("click",()=>{cShow+=6;renderWall()});
+const cmsg=document.getElementById("cmsg");cmsg.addEventListener("input",()=>{document.getElementById("ccnt").textContent=cmsg.value.length+"/500";try{localStorage.setItem("jh_comm_draft",cmsg.value)}catch(e){}});
+/* bozza: il messaggio non scritto si ritrova al ritorno sulla pagina */
+try{const dr=localStorage.getItem("jh_comm_draft");if(dr){cmsg.value=dr;document.getElementById("ccnt").textContent=dr.length+"/500"}}catch(e){}
+function cNote(txt,ok){const n=document.getElementById("cnote");n.textContent=txt;n.className="cnote on "+(ok?"ok":"err")}
+if(!COMM.form){const b=document.getElementById("csend");b.disabled=true;b.textContent="Invio messaggi in arrivo a breve";}
+document.getElementById("cform").addEventListener("submit",async e=>{e.preventDefault();
+ const nome=document.getElementById("cnome").value.trim(),tipo=document.querySelector('input[name=ctipo]:checked').value,ok=document.getElementById("cok").checked;let msg=cmsg.value.trim();const rawMsg=msg;
+ if(tipo==="Dedica"){const per=document.getElementById("cdper").value.trim(),pr=document.getElementById("cdprog").value;if(per.length<2)return cNote("Scrivi per chi è la dedica.");if(!pr)return cNote("Scegli il programma della dedica.");if(BAD.test(per)||LINKY.test(per))return cNote("Controlla il nome della dedica.");msg="[Dedica per "+per+" · "+pr+"] "+msg}
+ if(document.getElementById("chp").value)return;
+ if(!COMM.form){cNote("L'invio dei messaggi apre a breve. Torna a trovarci!");return}
+ if(nome.length<2)return cNote("Scrivi un nome o un nickname (almeno 2 lettere).");
+ if(msg.length<5)return cNote("Il messaggio è troppo corto.");
+ if(!ok)return cNote("Per inviare, accetta il regolamento.");
+ if(BAD.test(nome+" "+msg))return cNote("Il messaggio contiene parole non ammesse dal regolamento. Riscrivilo, per favore.");
+ if(LINKY.test(msg)||LINKY.test(nome))return cNote("Niente link o indirizzi email, per favore: la redazione non può pubblicarli.");
+ if(PHONE.test(msg))return cNote("Sembra che ci sia un numero di telefono: toglilo per proteggere la tua privacy.");
+ let last=0;try{last=+localStorage.getItem("jh_comm_last")||0}catch(err){}
+ if(Date.now()-last<120000)return cNote("Hai appena inviato un messaggio: aspetta un paio di minuti prima del prossimo.");
+ const btn=document.getElementById("csend");btn.disabled=true;btn.textContent="Invio in corso…";
+ const fd=new URLSearchParams();fd.append(COMM.nome,nome);fd.append(COMM.tipo,COMM_TIPO[tipo]||"commento");fd.append(COMM.msg,msg);if(COMM.ok)fd.append(COMM.ok,COMM_OK);
+ try{await fetch("https://docs.google.com/forms/d/e/"+COMM.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
+  try{localStorage.removeItem("jh_comm_draft");localStorage.setItem("jh_comm_last",Date.now());localStorage.setItem("jh_comm_nick",nome);const my=JSON.parse(localStorage.getItem("jh_comm_my")||"[]");my.unshift({nome,tipo,msg:rawMsg,at:Date.now()});localStorage.setItem("jh_comm_my",JSON.stringify(my.slice(0,10)))}catch(err){}
+  e.target.reset();document.getElementById("cnome").value=nome;document.getElementById("cded").hidden=true;commMine();document.getElementById("ccnt").textContent="0/500";
+  cNote("Grazie! Il tuo messaggio è arrivato alla redazione di JH TV. Comparirà qui dopo l'approvazione.",true)}
+ catch(err){cNote("Invio non riuscito: controlla la connessione e riprova.")}
+ btn.disabled=false;btn.textContent="Invia alla redazione"});
+
+/* Community: dediche, i miei messaggi, i più attivi */
+function dedOptions(){const sel=document.getElementById("cdprog");if(!sel)return;const keep=sel.value;const now=new Date(),nm=now.getHours()*60+now.getMinutes();const out=[];
+ try{(PAL||[]).forEach(p=>{if(p[3]&&p[5]+((p[6]||0)/60)>nm&&!/^Replica/.test(p[1]))out.push(["Oggi",p])});const t=new Date();t.setDate(t.getDate()+1);t.setHours(12,0,0,0);buildToday(t).forEach(p=>{if(p[3]&&p[5]>=0&&!/^Replica/.test(p[1]))out.push(["Domani",p])})}catch(e){}
+ sel.innerHTML='<option value="">Scegli un programma…</option>'+out.slice(0,40).map(([d,p])=>{const v=String(p[1]).replace(/^🎄\s*/,"")+" "+p[0]+" "+d.toLowerCase();return`<option value="${esc(v)}">${esc(d+" "+p[0]+" · "+String(p[1]).replace(/^🎄\s*/,""))}</option>`}).join("");if(keep)sel.value=keep}
+document.querySelector(".ctypes").addEventListener("change",()=>{const v=document.querySelector('input[name=ctipo]:checked').value;const d=document.getElementById("cded");d.hidden=v!=="Dedica";if(v==="Dedica"){dedOptions();document.getElementById("chelp").textContent="La tua dedica, se approvata, passa nella striscia sotto la diretta mentre va in onda il programma scelto."}});
+const cnorm=t=>String(t||"").toLowerCase().replace(/\s+/g," ").trim().slice(0,60);
+function commMine(){let my=[];try{my=JSON.parse(localStorage.getItem("jh_comm_my")||"[]")}catch(e){}const box=document.getElementById("cmine");if(!my.length){box.hidden=true;return}box.hidden=false;
+ document.getElementById("cminel").innerHTML=my.slice(0,5).map(m=>{const pub=CPOSTS.some(p=>cnorm(p.nome)===cnorm(m.nome)&&cnorm(p.msg).slice(0,40)===cnorm(m.msg).slice(0,40));const old=Date.now()-m.at>14*864e5;
+  return`<li><span class="pill ${pub?"ok":old?"mute":"warn"}">${pub?"✓ Pubblicato":old?"Non pubblicato":"In attesa di approvazione"}</span><b>${esc((CTY[m.tipo]||["✉"])[0]+" "+m.msg.slice(0,70))}${m.msg.length>70?"…":""}</b></li>`}).join("")}
+function commFans(){const since=Date.now()-30*864e5;const c={};CPOSTS.forEach(p=>{if(p.d&&p.d>=since){const k=p.nome.trim();c[k]=(c[k]||0)+1}});const L=Object.entries(c).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const box=document.getElementById("cfans");box.hidden=L.length<3;document.getElementById("cfansl").innerHTML=L.map(([n,k],i)=>`<li><span class="av" style="background:${avCol(n)}">${esc((n[0]||"?").toUpperCase())}</span><b>${esc(n)}</b><small>${k} ${k===1?"messaggio":"messaggi"}</small>${i===0?" 🥇":i===1?" 🥈":i===2?" 🥉":""}</li>`).join("")}
+try{const nk=localStorage.getItem("jh_comm_nick");if(nk)document.getElementById("cnome").value=nk}catch(e){}
+setInterval(()=>{try{commExtras()}catch(e){}},60000);
+loadComm();setInterval(loadComm,120000);
+
+
+// --- Annunci del prossimo programma (sopra il video, come in TV) ---
+let annKey="",annT=null;
+function annShow(s,head,ms,item,at){
+ if(tv.classList.contains("yt")){const sm=tv.querySelector(".ptxt small");if(!sm)return;const nx=item||s.next;if(!sm.dataset.orig)sm.dataset.orig=sm.textContent;
+  sm.innerHTML='<span style="color:#ff6600;font-weight:800">'+esc(head)+' · '+esc(at||s.nextAt)+'</span> '+esc(nx[1]);clearTimeout(annT);
+  if(ms)annT=setTimeout(()=>{if(sm.dataset.orig){sm.textContent=sm.dataset.orig;delete sm.dataset.orig}},ms);return}const tvx=document.getElementById("tv");tvx.querySelectorAll(".ann").forEach(e=>e.remove());clearTimeout(annT);
+ const nx=item||s.next;tvx.insertAdjacentHTML("beforeend",`<div class="ann" role="status" aria-live="polite"><span class="at">${esc(at||s.nextAt)}</span><div><small>${esc(head)}</small><b>${esc(nx[1])}</b>${nx[2]?`<i>${esc(nx[2])}</i>`:""}</div></div>`);
+ if(ms)annT=setTimeout(()=>{const a=tvx.querySelector(".ann");if(a){a.classList.add("out");setTimeout(()=>a.remove(),460)}},ms)}
+setInterval(()=>{if(mode!=="prog"||!playing)return;const s=slot();if(s.gap||s.rem==null||s.key!==curKey)return;const m=s.rem;
+ const tag=m<=1?"1":m<=2?"2":m<=5?"5":m<=10?"10":"";
+ if(!tag){const tp=primeTonight();if(tp&&s.p!==tp&&!isPrime(s.p)&&s.pct>=45&&s.pct<60&&annKey!==s.key+"|mid"&&m>12){annKey=s.key+"|mid";annShow(s,"Stasera su JH TV",12000,[0,tp[1],String(tp[2]||"")],tp[0]);return}
+  if(annKey.startsWith(s.key+"|"))return;if(s.off>=20&&s.off<60&&m>12){annKey=s.key+"|start";annShow(s,"Più tardi su JH TV",9000)}return}
+ const k=s.key+"|"+tag;if(annKey===k){if(tag==="1"){const a=document.querySelector("#tv .ann small");if(a)a.textContent="Tra "+Math.max(0,Math.round(m*60))+" secondi"}return}
+ annKey=k;
+ if(tag==="1")annShow(s,"Tra "+Math.round(m*60)+" secondi",0);
+ else annShow(s,tag==="2"?"Tra poco":"A seguire",14000)},1000);
+
+// ================= APP (PWA) =================
+if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+const instB=document.getElementById("inst"),instP=document.getElementById("instpanel");let deferredInst=null;
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInst=e;if(!isStandalone())instB.hidden=false});
+addEventListener("appinstalled",()=>{instB.hidden=true;deferredInst=null;try{toast("JH TV è stata installata!")}catch(err){}});
+if(isIOS&&!isStandalone())instB.hidden=false;
+instB.addEventListener("click",async()=>{if(deferredInst){deferredInst.prompt();const c=await deferredInst.userChoice.catch(()=>null);deferredInst=null;if(c&&c.outcome==="accepted")instB.hidden=true;return}
+ document.getElementById("instios").hidden=!isIOS;document.getElementById("instother").hidden=isIOS;instP.classList.add("on")});
+document.getElementById("instclose").addEventListener("click",()=>instP.classList.remove("on"));
+instP.addEventListener("click",e=>{if(e.target===instP)instP.classList.remove("on")});
+const offbar=document.createElement("div");offbar.className="offbar";offbar.setAttribute("role","status");offbar.textContent="Sei offline: la diretta riparte quando torna la connessione";document.body.appendChild(offbar);
+const netUpd=()=>offbar.classList.toggle("on",!navigator.onLine);addEventListener("online",()=>{netUpd();if(playing&&(mode!=="intro"||tv.querySelector(".svc.int")))svcShow("ripresa",()=>{mode="prog";prog()})});addEventListener("offline",()=>{netUpd();if(playing&&!tv.classList.contains("mini"))svcShow("torniamo",null,{off:1})});netUpd();
+// --- Collegamento playlist dalla Regia (scheda "Impostazioni", cella B2) ---
+async function loadSettings(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Impostazioni&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
+ const rows=parseCSV(t);let auto=false,newList="";for(const row of rows){const k=String(row[0]||""),v=String(row[1]||"").trim();
+  if(/playlist/i.test(k)&&!newList)newList=listId(v);if(/automatico/i.test(k))auto=/^s[iì]/i.test(v);if(/modulo community/i.test(k)&&v){const p=parsePrefill(v,{nome:["NOME"],tipo:["TIPO"],msg:["MESSAGGIO"],ok:["ACCETTO"]});if(p&&p.nome&&p.msg){Object.assign(COMM,p);enableComm()}}
+  if(/modulo candidature/i.test(k)&&v){const p=parsePrefill(v,{tipo:["TIPO"],nome:["NOME"],mail:["EMAIL","MAIL"],tel:["TELEFONO"],citta:["CITTA","CITTÀ"],area:["AREA"],link:["LINK"],msg:["MESSAGGIO"]});if(p&&p.nome){Object.assign(CAND,p);enableCand()}}
+  if(/domanda della settimana/i.test(k))setQuestion(v);
+  if(/^meteo/i.test(k)&&v){if(v!==WXC){WXC=v;try{localStorage.setItem("jh_wxc",v)}catch(e){}loadWeather()}}
+  if(/logo animato/i.test(k)){const n=parseInt(v,10);BUGANI=/^(no|off|spent)/i.test(v)?0:(n>=0?n:10);try{localStorage.setItem("jh_buga",String(BUGANI))}catch(e){}}
+  if(/logo di rete/i.test(k)){const w=!/standard|colori/i.test(v);document.documentElement.classList.toggle("bug-white",w);try{localStorage.setItem("jh_bugw",w?"1":"0")}catch(e){}}
+  if(/autorizzati/i.test(k)){const oa=/^s[iì]/i.test(v);if(oa!==ONLYAUTH){ONLYAUTH=oa;LIBSIG="";AUTO_CACHE={};setTimeout(loadLib,0)}}}
+ let changed=false;if(newList&&newList!==JH_LIST){const was=JH_LIST;JH_LIST=newList;AUTO_CACHE={};changed=true;try{localStorage.setItem("jh_list",newList)}catch(e){}
+   if(playing&&mode==="prog"){const s=slot();if(!s.p[3]&&(!s.p[4]||s.p[4]===JH_DEFAULT||s.p[4]===was))prog()}}
+ if(auto!==AUTO){AUTO=auto;changed=true;if(AUTO&&!LIB)await loadLib()}
+ if(changed&&typeof refreshPal==="function")refreshPal()}catch(e){}}
+try{const sv=localStorage.getItem("jh_list");if(sv)JH_LIST=sv}catch(e){}
+loadSettings();setInterval(loadSettings,300000);loadLib();setInterval(loadLib,300000);

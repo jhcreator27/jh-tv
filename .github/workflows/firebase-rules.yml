@@ -1,7 +1,7 @@
 name: Regole Firebase e prova account
 on:
   push:
-    paths: ["firebase/**", ".github/workflows/firebase-rules.yml", "js/jhtv-fb.js", "js/jhtv-account.js", "js/jhtv-studio.js", "js/jhtv-admin.js", "js/jhtv-canale.js", "jhstudio.html", "admin.html", "canale.html", "css/jhtv-account.css"]
+    paths: ["firebase/**", ".github/workflows/firebase-rules.yml", "js/jhtv-fb.js", "js/jhtv-account.js", "js/jhtv-studio.js", "js/jhtv-admin.js", "js/jhtv-canale.js", "jhstudio.html", "admin.html", "canale.html", "css/jhtv-account.css", "js/main/99-interfaccia.js"]
   workflow_dispatch:
 permissions:
   contents: read
