@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=f5c259ea13">
-<link rel="stylesheet" href="css/jhtv-account.css?v=f5c259ea13">
+<link rel="stylesheet" href="css/jhtv.css?v=11dd3f8430">
+<link rel="stylesheet" href="css/jhtv-account.css?v=11dd3f8430">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -159,7 +159,7 @@ html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
   <a class="logo" href="#home" aria-label="JH TV, torna alla Home"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
   <nav class="chsw" aria-label="Canali"><a href="./" data-ch="jhtv">JH TV</a><a href="./?ch=azione" data-ch="azione"><i>⚡</i>Azione</a><a href="./?ch=news" data-ch="news"><i>◆</i>News</a><a href="./?ch=avventura" data-ch="avventura"><i>🧭</i>Avventura</a><a href="./?ch=animazione" data-ch="animazione"><i>🎨</i>Animazione</a></nav>
   <div class="menu"><a href="#home">Home</a><a href="#top">Dirette TV</a><a href="#jhtv">Guida TV</a><a href="#ondemand">On Demand</a><a href="#profilo">Profilo</a></div>
-  <form class="hsearch" id="hsearch" role="search" autocomplete="off"><input id="hsq" type="search" placeholder="Cerca film, programmi, creator…" aria-label="Cerca su JH TV" aria-controls="hsres" aria-expanded="false" enterkeyhint="search"><button type="submit" class="hsgo" aria-label="Cerca"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><div class="hsres" id="hsres" role="listbox" hidden></div></form>
+  <form class="hsearch" id="hsearch" role="search" autocomplete="off"><input id="hsq" type="search" role="combobox" aria-autocomplete="list" placeholder="Cerca film, programmi, creator…" aria-label="Cerca su JH TV" aria-controls="hsres" aria-expanded="false" enterkeyhint="search"><button type="submit" class="hsgo" aria-label="Cerca"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><div class="hsres" id="hsres" role="listbox" hidden></div></form>
   <div class="hr"><button type="button" class="hicon hsopen" id="hsopen" aria-label="Cerca"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="hicon" id="themeb" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><span aria-hidden="true" id="themei">☀️</span></button><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass a11yb" id="a11yb" aria-label="Accessibilità" aria-haspopup="dialog"><span aria-hidden="true">Aa</span><span class="a11yl">&nbsp;Accessibilità</span></button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
 <nav class="pgsw" aria-label="Cambia sezione"><a href="#top" data-pgsw="top">📺 Diretta TV</a><a href="#ondemand" data-pgsw="ondemand">▶️ On Demand</a><a href="#originals" data-pgsw="originals">⭐ Originals</a></nav>
@@ -300,7 +300,7 @@ html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
     </div>
   </div>
   <div class="grow"><div class="gacts"><button type="button" class="gnowb" id="gjump" aria-label="Vai a ora"><i></i>Ora</button><div class="gview" id="gview" role="group" aria-label="Vista"><button type="button" data-gv="list" aria-pressed="true">Elenco</button><button type="button" data-gv="grid" aria-pressed="false">Griglia</button></div></div></div>
-   <div class="esrch" role="search"><span aria-hidden="true">⌕</span><input id="esq" type="search" placeholder="Cerca nel palinsesto…" aria-label="Cerca nel palinsesto dei prossimi 7 giorni" autocomplete="off" aria-controls="esres" aria-expanded="false"><kbd>/</kbd><div class="esres" id="esres" hidden></div></div>
+   <div class="esrch" role="search"><span aria-hidden="true">⌕</span><input id="esq" type="search" role="combobox" aria-autocomplete="list" placeholder="Cerca nel palinsesto…" aria-label="Cerca nel palinsesto dei prossimi 7 giorni" autocomplete="off" aria-controls="esres" aria-expanded="false"><kbd>/</kbd><div class="esres" id="esres" hidden></div></div>
   <div class="gmine" id="gmine" hidden></div>
   <div class="gprime" id="gprime" hidden></div>
   <div class="egrid" id="egrid">
@@ -357,7 +357,7 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
     <div class="odtitle"><span class="odkick">JH TV · Su richiesta</span><h2>On Demand</h2><p class="odcount" id="odCount">Tutto quello che va in onda, da guardare quando vuoi.</p></div>
     <div class="odtools2">
       <label class="odsrch"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="odq" type="search" placeholder="Cerca film, dirette, canali, creator…" aria-label="Cerca su JH TV" autocomplete="off"><button type="button" id="odqx" hidden aria-label="Cancella la ricerca"><svg aria-hidden="true"><use href="#i-close"/></svg></button><button type="button" id="odMic" class="odmic" hidden aria-pressed="false" aria-label="Cerca con la voce"><svg aria-hidden="true"><use href="#i-mic"/></svg></button></label><div class="odsug" id="odSug" hidden></div>
-      <button type="button" class="odrnd" id="odRand"><svg aria-hidden="true"><use href="#i-shuffle"/></svg><span>Sorprendimi</span></button>
+      <button type="button" class="odrnd" id="odRand" aria-label="Sorprendimi"><svg aria-hidden="true"><use href="#i-shuffle"/></svg><span>Sorprendimi</span></button>
     </div>
   </div>
   <section class="odspot" id="odSpot" hidden aria-roledescription="carousel" aria-label="Da non perdere"></section>
@@ -475,7 +475,7 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
     </ul></details>
     </div>
     <div class="wallcol">
-      <div class="cchips" id="cchips" role="tablist" aria-label="Filtra i messaggi"><button data-cf="" aria-selected="true">Tutti</button><button data-cf="Saluto in diretta">👋 Saluti</button><button data-cf="Proposta per JH TV">💡 Proposte</button><button data-cf="Commento a un programma">💬 Commenti</button><button data-cf="Dedica">💝 Dediche</button><button data-cf="Risposta alla domanda" id="cqchip" hidden>❓ Risposte</button><button data-cf="rep">⭐ Con risposta di JH TV</button></div>
+      <div class="cchips" id="cchips" role="tablist" aria-label="Filtra i messaggi"><button type="button" role="tab" data-cf="" aria-selected="true">Tutti</button><button type="button" role="tab" data-cf="Saluto in diretta">👋 Saluti</button><button type="button" role="tab" data-cf="Proposta per JH TV">💡 Proposte</button><button type="button" role="tab" data-cf="Commento a un programma">💬 Commenti</button><button type="button" role="tab" data-cf="Dedica">💝 Dediche</button><button type="button" role="tab" data-cf="Risposta alla domanda" id="cqchip" hidden>❓ Risposte</button><button type="button" role="tab" data-cf="rep">⭐ Con risposta di JH TV</button></div>
       <div id="cwall" class="wall"><div class="empty glass">Caricamento dei messaggi…</div></div>
       <button class="more" id="cmore" type="button" hidden>Mostra altri messaggi</button>
     </div>
@@ -725,9 +725,9 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#legale">Note legali e diritti</a> · <a href="./privacy.html">Privacy</a></p>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
-<script src="gfx.js?v=f5c259ea13" defer></script>
-<script src="cr.js?v=f5c259ea13" defer></script>
-<script src="js/jhtv-main.js?v=f5c259ea13"></script>
+<script src="gfx.js?v=11dd3f8430" defer></script>
+<script src="cr.js?v=11dd3f8430" defer></script>
+<script src="js/jhtv-main.js?v=11dd3f8430"></script>
 <style id="v2">
 /* ===================== JH TV · Riprogetto 2026 (look streaming scuro) ===================== */
 :root,:root[data-theme=light]{color-scheme:dark;--bg:#07070a;--ink:#f4f1ed;--mute:#a69d95;--glass:rgba(255,255,255,.045);--line:rgba(255,255,255,.09);--card:#121216;--card2:#1a1a20;--or2:#ff8a2a}
@@ -3222,9 +3222,28 @@ body[data-page=top] .pgsw a[data-pgsw=top],body[data-page=ondemand] .pgsw a[data
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<link rel="stylesheet" href="css/jhtv-live.css?v=f5c259ea13">
-<script src="js/jhtv-extras.js?v=f5c259ea13"></script>
-<script src="js/jhtv-firebase-config.js?v=f5c259ea13"></script>
-<script type="module" src="js/jhtv-account.js?v=f5c259ea13"></script>
+<link rel="stylesheet" href="css/jhtv-live.css?v=11dd3f8430">
+<script src="js/jhtv-extras.js?v=11dd3f8430"></script>
+<script src="js/jhtv-firebase-config.js?v=11dd3f8430"></script>
+<script type="module" src="js/jhtv-account.js?v=11dd3f8430"></script>
+<style id="a11y-contrasto">/* Contrasto minimo 4,5:1 (audit axe del 19/12/2026).
+   L'arancione del brand #ff6600 resta per fondi e pulsanti; sui pulsanti arancioni il testo è nero,
+   e nel tema chiaro il testo arancione usa una tonalità più scura. */
+.phgo,.phchip.og,.phchip.nw,.phcp.og,#ondemand.odx2 .odseg button.on,button[data-pf].on{color:#000!important}
+.phchip.nw{text-shadow:none}
+html.light .wkth,html.light .rmore,html.light .ekick,html.light .tdf time,html.light .ctl2 time,html.light .pmore>summary{color:#b34100!important}
+html.light .wkd li.ev time{color:#8a5300!important}
+html.light .tdf>header>span{color:#4a4a4a!important;opacity:1!important}html.light .tdf.past>header>span{color:#333!important}
+.tabbar button.on,html.light .tabbar button.on{color:#ff8a3d!important}
+/* la Guida TV resta scura anche nel tema chiaro */
+html.light #jhtv.g2 .ekick{color:#ff8a33!important}
+#credit{color:#a0a0a6!important;opacity:1!important}
+/* schede del carosello non in primo piano: attenuate, ma con testo e pulsanti leggibili */
+.phc:not(.on){opacity:.86}
+.eb.past,html.light .eb.past,#jhtv.g2 .eb.past{opacity:.78!important}
+.epg .sl li.past,.epg .sl li.egh.past,.tdf.past,.esr.past{opacity:.8!important}
+.cch.av .cchl{background:#127a40!important}
+.cch.an .cchl{background:#6d28d9!important;color:#fff!important}
+</style>
 </body>
 </html>
