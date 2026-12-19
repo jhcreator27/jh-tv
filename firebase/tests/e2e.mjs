@@ -23,7 +23,8 @@ mkdirSync(new URL("../shots/", import.meta.url), { recursive: true });
 async function shot(page, name) { // schermate desktop e smartphone per il controllo visivo
   for (const [w, hgt, tag] of [[1280, 900, "desktop"], [390, 844, "mobile"]]) {
     await page.setViewportSize({ width: w, height: hgt }); await page.waitForTimeout(400);
-    await page.screenshot({ path: new URL(`../shots/${name}-${tag}.png`, import.meta.url).pathname, fullPage: tag === "mobile" ? false : true });
+    const buf = await page.screenshot({ path: new URL(`../shots/${name}-${tag}.jpg`, import.meta.url).pathname, type: "jpeg", quality: 55, fullPage: tag !== "mobile" });
+    if (process.env.SHOTS_LOG) console.log(`SHOT ${name}-${tag} ${buf.toString("base64")}`); // leggibili anche dal registro dell'azione
   }
   await page.setViewportSize({ width: 1280, height: 900 });
 }
