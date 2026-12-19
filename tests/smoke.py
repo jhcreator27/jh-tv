@@ -159,6 +159,58 @@ def check_profile(browser, base):
     check("profilo senza errori", not errs, errs[:2])
     ctx.close()
 
+def check_conversion(browser, base):
+    """Pubblicità, Proponi, Lavora con noi: i moduli inviano (invio finto), formati, barra fissa, inviti nel sito."""
+    for w, h in ((1280, 900), (390, 844)):
+        ctx = make_ctx(browser, w, h)
+        ctx.add_init_script("window.__leads=[]")
+        pg, errs = open_page(ctx, base, "pubblicita")
+        pg.wait_for_function("typeof window.jhSendLead === 'function'")  # prima il modulo vero, poi l'invio finto
+        pg.evaluate("() => { window.jhSendLead = async (k, d) => { window.__leads.push([k, d]) } }")
+        check(f"[{w}] pubblicità: invito principale in apertura", pg.locator(".advhero [data-advgo]").is_visible())
+        check(f"[{w}] pubblicità: numeri veri del catalogo", pg.locator("#advCat").is_visible() and int(pg.inner_text("#advCat b")) > 0)
+        if w < 500:
+            check("[390] pubblicità: barra «Richiedi una proposta» nascosta in apertura", pg.locator("#advbar").is_hidden())
+            pg.evaluate("document.querySelector('#pubblicita .advsteps').scrollIntoView()")
+            pg.wait_for_timeout(400)
+            check("[390] pubblicità: barra fissa visibile scorrendo la pagina", pg.locator("#advbar").is_visible())
+        pg.click('[data-afmt="Serata speciale"]')
+        pg.wait_for_timeout(600)
+        check(f"[{w}] pubblicità: la scheda sceglie il formato nel modulo", pg.input_value("#afor") == "Serata speciale")
+        if w < 500:
+            check("[390] pubblicità: barra fissa sparisce sul modulo", pg.locator("#advbar").is_hidden())
+        pg.click("#asend")
+        check(f"[{w}] pubblicità: campo mancante segnalato e messo a fuoco", pg.evaluate("document.activeElement.id") == "aaz"
+              and "azienda" in pg.inner_text("#anote").lower())
+        pg.fill("#aaz", "Bar di Prova"); pg.fill("#aref", "Mario Rossi"); pg.fill("#amail", "mario@example.com")
+        pg.click("#asend")
+        pg.wait_for_selector("#advdone:not([hidden])", timeout=5000)
+        leads = pg.evaluate("window.__leads")
+        check(f"[{w}] pubblicità: richiesta inviata come sponsor con il formato scelto",
+              len(leads) == 1 and leads[0][0] == "sponsor" and leads[0][1]["area"] == "Serata speciale" and "Bar di Prova" in leads[0][1]["msg"], leads)
+        check(f"[{w}] pubblicità: conferma con nome ed email", "mario@example.com" in pg.inner_text("#advdone"))
+        pg.click("[data-advnew]")
+        check(f"[{w}] pubblicità: «Invia un'altra richiesta» riapre il modulo", pg.locator("#aform").is_visible())
+        pg.evaluate("() => { localStorage.removeItem('jh_adv_last'); window.jhSendLead = async () => { throw new Error('rete') } }")
+        pg.fill("#aaz", "Bar"); pg.fill("#aref", "Mario"); pg.fill("#amail", "mario@example.com")
+        pg.click("#asend"); pg.wait_for_timeout(300)
+        check(f"[{w}] pubblicità: errore di invio spiegato, modulo ancora compilato",
+              "riprova" in pg.inner_text("#anote").lower() and pg.input_value("#aaz") == "Bar")
+        check(f"[{w}] pubblicità senza errori", not errs, errs[:2])
+        pg.close()
+        if w > 500:
+            pg, errs = open_page(ctx, base, "proponi")
+            check("proponi: strada «Diventa Creator» verso il profilo", pg.get_attribute('#proponi a.pwc', "href") == "./?creator=1#profilo")
+            pg.click("#proponi [data-pgo]"); pg.wait_for_timeout(700)
+            check("proponi: «Compila la proposta» porta alla scelta del formato", pg.evaluate("document.activeElement.name") == "pfmt")
+            check("proponi: nessuna casella di consenso in più", pg.locator("#pok").count() == 0)
+            pg.close()
+            pg, errs = open_page(ctx, base, "home")
+            check("home: inviti per sponsor e creator", pg.locator(".phcolab a[href='#pubblicita']").count() == 1 and pg.locator(".phcolab a[href='#proponi']").count() == 1)
+            check("piè di pagina: collegamenti per sponsor e creator", pg.locator("footer .fcolab a").count() == 2)
+            pg.close()
+        ctx.close()
+
 def main():
     check_boot_pages()
     srv =subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT,
@@ -171,6 +223,7 @@ def main():
             b = p.chromium.launch(**({"executable_path": binary} if binary else {}))
             check_christmas_guide(b, base)
             check_profile(b, base)
+            check_conversion(b, base)
             for w in (1280, 390):
                 ctx = make_ctx(b, w, 900 if w > 500 else 844)
                 for name in PAGES:

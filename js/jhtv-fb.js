@@ -80,7 +80,7 @@ export function h(tag, props, ...kids) {
     if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else if (k === "src" && !v && tag === "img") e.setAttribute("src", BLANK);
-    else if (k === "src" || k === "href" || k === "poster") { if (/^(https:|\.\/|#|blob:|mailto:|logo-bug)/.test(String(v))) e.setAttribute(k, v); }
+    else if (k === "src" || k === "href" || k === "poster") { if (/^(https:|\.\/|#|blob:|mailto:|tel:|logo-bug)/.test(String(v))) e.setAttribute(k, v); }
     else e.setAttribute(k, v === true ? "" : v);
   }
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c));
@@ -102,6 +102,12 @@ export function whoBar(el, s) {
   if (!s.user) { el.replaceChildren(); return; }
   el.replaceChildren(h("img", { src: s.user.photoURL || "", alt: "" }), h("span", { text: s.user.displayName || s.user.email || "" }),
     h("button", { class: "bt sm", type: "button", text: "Esci", onclick: () => signOut().then(() => location.reload()) }));
+}
+/* Avviso sul telefono dell'amministrazione (app ntfy, canale qui sotto). Mai dati personali nel messaggio:
+   chi lo riceve apre il pannello Admin per i dettagli. */
+const NTFY_TOPIC = "jhtv-richieste-dae8252b6ef26aee50";
+export function notifyAdmin(title, body, tab) {
+  return fetch("https://ntfy.sh/" + NTFY_TOPIC, { method: "POST", body, headers: { Title: title, Tags: "clapper", Click: "https://jhtv.eu/admin.html#" + tab } }).catch(() => {});
 }
 export function gate(main, title, text, ...actions) {
   main.replaceChildren(h("section", { class: "gate" }, h("h1", { text: title }), h("p", { text }), h("div", { class: "btns", style: "justify-content:center" }, ...actions)));

@@ -13,7 +13,7 @@ function start(s) {
   if (s.role !== "admin" || s.suspended) return gate(main, "Accesso negato", "Questo account non è un amministratore di JH TV.", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
   ({ fs, db } = s.m); me = s.user.uid;
   main.replaceChildren(h("div", { class: "apptitle" }, h("h1", {}, "Pannello ", h("span", { text: "Admin" }))));
-  tabs(main, [["richieste", "Richieste Creator"], ["moderazione", "Moderazione"], ["canali", "Canali"], ["account", "Account"]], (id, area) => ({ richieste: tabReq, moderazione: tabMod, canali: tabCh, account: tabAcc })[id](area));
+  tabs(main, [["contatti", "Contatti"], ["richieste", "Richieste Creator"], ["moderazione", "Moderazione"], ["canali", "Canali"], ["account", "Account"]], (id, area) => ({ contatti: tabLeads, richieste: tabReq, moderazione: tabMod, canali: tabCh, account: tabAcc })[id](area));
 }
 /* «Proponi per la TV»: il video entra in Libreria con l'app Google della Regia (conferma in una finestra di Google). */
 const LIB_CATS = ["Film cristiani","Cortometraggi","Sport","Live e dirette","Azione","Azione e avventura","Avventura","Animazione","Commedia","Crime","Documentari","Drammatico","Famiglia","Fantasy","Storia","Horror","Kids","Korean Drama","Musica","Mistero","Reality","Romantico","Sci-Fi & Fantasy","Fantascienza","Soap Opera","Thriller","Film TV","Guerra","Guerra e politica","Western"];
@@ -28,6 +28,51 @@ function toTv(v, channel) {
 }
 const err = (e) => "Operazione non riuscita (" + (e.code || e.message) + ").";
 const busy = (area, on) => area.querySelectorAll("button,select").forEach(b => b.disabled = on);
+
+/* ---------- Contatti dai moduli del sito: sponsor, proposte di programmi, candidature ---------- */
+const KIND = { sponsor: "Pubblicità", programma: "Proposta di programma", candidatura: "Candidatura" };
+async function tabLeads(area) {
+  const filter = h("select", {}, ...[["nuovo", "Nuovi"], ["in corso", "In corso"], ["chiuso", "Chiusi"]].map(([v, t]) => h("option", { value: v, text: t })));
+  const kind = h("select", {}, h("option", { value: "", text: "Tutti i tipi" }), ...Object.entries(KIND).map(([v, t]) => h("option", { value: v, text: t })));
+  const list = h("ul", { class: "list" }), msg = h("p", { class: "msg", role: "status" });
+  const load = async () => {
+    list.replaceChildren(h("li", { class: "msg", text: "Caricamento…" }));
+    try {
+      const snap = await fs.getDocs(fs.query(fs.collection(db, "contatti"), fs.where("status", "==", filter.value), fs.limit(300)));
+      const docs = snap.docs.filter(d => !kind.value || d.data().kind === kind.value).sort((a, b) => (b.data().created?.toMillis?.() || 0) - (a.data().created?.toMillis?.() || 0));
+      if (!docs.length) return list.replaceChildren(h("li", { class: "empty", text: "Nessun contatto in questo stato." }));
+      list.replaceChildren(...docs.map(d => { const r = d.data();
+        const subj = "JH TV · " + (KIND[r.kind] || "Contatto");
+        const st = h("select", { "aria-label": "Stato" }, ...["nuovo", "in corso", "chiuso"].map(v => h("option", { value: v, text: v[0].toUpperCase() + v.slice(1), selected: v === r.status })));
+        st.addEventListener("change", () => setStatus(d.id, st.value));
+        return h("li", { class: "row" },
+          h("div", { class: "tx" }, h("span", { class: "badge" + (r.kind === "sponsor" ? " cr" : ""), text: KIND[r.kind] || r.kind }), " ", h("b", { text: r.nome }),
+            h("small", { text: [r.mail, r.tel, r.area, fmtDate(r.created)].filter(Boolean).join(" · ") }),
+            h("p", { style: "margin:8px 0 0;white-space:pre-wrap", text: r.msg }),
+            r.link ? h("small", { text: "Link: " + r.link }) : null, r.note ? h("small", { text: "Nota: " + r.note }) : null),
+          h("div", { class: "ac" },
+            h("a", { class: "bt sm main", href: "mailto:" + encodeURIComponent(r.mail) + "?subject=" + encodeURIComponent(subj), text: "Rispondi" }),
+            r.tel ? h("a", { class: "bt sm", href: "tel:" + r.tel.replace(/[^\d+]/g, ""), text: "Chiama" }) : null,
+            st,
+            h("button", { class: "bt sm danger", type: "button", text: "Elimina", onclick: () => del(d.id, r.nome) }))); }));
+    } catch (e) { list.replaceChildren(h("li", { class: "msg err", text: err(e) })); }
+  };
+  async function setStatus(id, v) {
+    try { await fs.updateDoc(fs.doc(db, "contatti", id), { status: v }); say(msg, "Stato aggiornato.", "ok"); } catch (e) { say(msg, err(e), "err"); }
+    load();
+  }
+  async function del(id, who) {
+    if (!confirm("Eliminare definitivamente il contatto di «" + who + "»?")) return;
+    busy(area, true);
+    try { await fs.deleteDoc(fs.doc(db, "contatti", id)); say(msg, "Contatto eliminato.", "ok"); } catch (e) { say(msg, err(e), "err"); }
+    busy(area, false); load();
+  }
+  filter.addEventListener("change", load); kind.addEventListener("change", load);
+  area.replaceChildren(h("section", { class: "panel" }, h("h2", { text: "Contatti dai moduli del sito" }),
+    h("p", { class: "msg", text: "Richieste di pubblicità, proposte di programmi e candidature arrivate da jhtv.eu. Rispondi via email e aggiorna lo stato." }),
+    h("div", { style: "display:flex;gap:12px;flex-wrap:wrap" }, h("label", { class: "fld", style: "max-width:220px" }, "Stato", filter), h("label", { class: "fld", style: "max-width:240px" }, "Tipo", kind)), msg, list));
+  load();
+}
 
 /* ---------- Richieste Creator ---------- */
 async function tabReq(area) {

@@ -3,7 +3,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, collectionGroup, query, where, getDocs, serverTimestamp, Timestamp, deleteField, increment } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, collectionGroup, query, where, getDocs, serverTimestamp, Timestamp, deleteField, increment } from "firebase/firestore";
 
 let env;
 const ADMIN = "admin1", CR = "creator1", U = "user1", SUS = "sospeso1", U2 = "user2";
@@ -213,4 +213,30 @@ test("eliminazione: anche un creator sospeso cancella i propri video, non quelli
 test("like: con il proprio uid, non con quello di altri", async () => {
   await assertSucceeds(setDoc(doc(db(U), "videos", PUB, "likes", U), { at: serverTimestamp(), uid: U }));
   await assertFails(setDoc(doc(db(U2), "videos", PUB, "likes", U2), { at: serverTimestamp(), uid: U }));
+});
+
+// --- Contatti dai moduli del sito
+const lead = (extra = {}) => ({ kind: "sponsor", tipo: "Pubblicità e sponsor", nome: "Bar Centrale", mail: "info@barcentrale.it", tel: "", area: "Spot nelle pause", link: "", msg: "AZIENDA: Bar Centrale\nFormato: Spot", status: "nuovo", created: serverTimestamp(), ...extra });
+test("contatti: chiunque invia un modulo, anche senza account", async () => {
+  await assertSucceeds(addDoc(collection(db(null), "contatti"), lead()));
+  await assertSucceeds(addDoc(collection(db(U), "contatti"), lead({ kind: "programma", tipo: "Proposta di programma" })));
+});
+test("contatti: dati controllati (tipo, email, lunghezze, stato iniziale)", async () => {
+  await assertFails(addDoc(collection(db(null), "contatti"), lead({ kind: "spam" })));
+  await assertFails(addDoc(collection(db(null), "contatti"), lead({ mail: "non-una-email" })));
+  await assertFails(addDoc(collection(db(null), "contatti"), lead({ msg: "x".repeat(4001) })));
+  await assertFails(addDoc(collection(db(null), "contatti"), lead({ status: "chiuso" })));
+  await assertFails(addDoc(collection(db(null), "contatti"), lead({ extra: "campo in più" })));
+  await assertFails(addDoc(collection(db(null), "contatti"), lead({ created: past })));
+});
+test("contatti: li leggono e gestiscono solo gli admin", async () => {
+  const ref = await env.withSecurityRulesDisabled(async (c) => addDoc(collection(c.firestore(), "contatti"), { ...lead(), created: past }));
+  await assertFails(getDoc(doc(db(null), "contatti", ref.id)));
+  await assertFails(getDoc(doc(db(U), "contatti", ref.id)));
+  await assertFails(getDocs(collection(db(CR), "contatti")));
+  await assertFails(updateDoc(doc(db(U), "contatti", ref.id), { status: "chiuso" }));
+  await assertSucceeds(getDocs(collection(db(ADMIN), "contatti")));
+  await assertSucceeds(updateDoc(doc(db(ADMIN), "contatti", ref.id), { status: "in corso", note: "Richiamare lunedì" }));
+  await assertFails(updateDoc(doc(db(ADMIN), "contatti", ref.id), { msg: "modificato" }));
+  await assertSucceeds(deleteDoc(doc(db(ADMIN), "contatti", ref.id)));
 });

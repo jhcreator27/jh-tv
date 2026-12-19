@@ -74,3 +74,4 @@ body.app{margin:0;background:var(--jhc-bg);color:#fff;font:15px/1.5 Inter,system
 html.light .badge{background:rgba(0,0,0,.08);color:#111}html.light .badge.cr{background:var(--or,#ff6600);color:#0b0b0b}html.light .badge.ad{background:#111;color:#fff}
 html.light .badge.ok{background:#dcfce7;color:#166534}html.light .badge.warn{background:#fef3c7;color:#92400e}html.light .badge.bad{background:#fee2e2;color:#991b1b}html.light .badge.mut{background:rgba(0,0,0,.06);color:#444}
 html.light .msg.ok{color:#15803d}html.light .msg.err{color:#b91c1c}
+.crrh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}.crrh a{font:800 13px Inter,sans-serif;color:var(--or,#ff6600)}html.light .crrh a{color:#b34100}

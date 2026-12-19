@@ -65,6 +65,27 @@ service cloud.firestore {
           && request.resource.data.history is map && request.resource.data.history.size() <= 300));
     }
 
+    // Contatti dai moduli del sito (Pubblicità, Proponi il tuo programma, Lavora con noi):
+    // chiunque può inviarne uno, anche senza account; li legge e gestisce solo l'amministrazione.
+    match /contatti/{id} {
+      allow create: if onlyKeys(request.resource.data, ['kind', 'tipo', 'nome', 'mail', 'tel', 'citta', 'area', 'link', 'msg', 'status', 'created'])
+        && request.resource.data.kind in ['sponsor', 'programma', 'candidatura']
+        && str(request.resource.data.tipo, 1, 80)
+        && str(request.resource.data.nome, 2, 80)
+        && str(request.resource.data.mail, 6, 120) && request.resource.data.mail.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
+        && str(request.resource.data.get('tel', ''), 0, 30)
+        && str(request.resource.data.get('citta', ''), 0, 60)
+        && str(request.resource.data.get('area', ''), 0, 80)
+        && str(request.resource.data.get('link', ''), 0, 1000)
+        && str(request.resource.data.msg, 10, 4000)
+        && request.resource.data.status == 'nuovo'
+        && request.resource.data.created == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && changed().hasOnly(['status', 'note'])
+        && request.resource.data.status in ['nuovo', 'in corso', 'chiuso']
+        && str(request.resource.data.get('note', ''), 0, 500);
+    }
+
     // Richieste per diventare Creator
     match /creatorRequests/{u} {
       allow read: if signedIn() && (me() == u || isAdmin());

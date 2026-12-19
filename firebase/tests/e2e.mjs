@@ -277,6 +277,34 @@ try {
     assert.equal((await seed(db => getDoc(doc(db, "creatorRequests", crUid)))).exists(), false, "richiesta");
   });
 
+  await step("visitatore senza account: richiesta di pubblicità, arriva nel pannello Admin", async () => {
+    const V = await user("visitatore");
+    await V.page.goto(BASE + "/index.html#pubblicita", NAV);
+    await V.page.waitForFunction(() => typeof window.jhSendLead === "function", null, { timeout: 30000 });
+    NTFY.length = 0;
+    await V.page.locator('[data-afmt="Serata speciale"]').click();
+    await V.page.fill("#aaz", "Bar di Prova"); await V.page.fill("#aref", "Mario Rossi"); await V.page.fill("#amail", "mario@example.com");
+    await V.page.getByRole("button", { name: "Richiedi la proposta gratuita" }).click();
+    await V.page.getByText("Richiesta inviata!").waitFor({ timeout: 20000 });
+    await shot(V.page, "5-pubblicita-inviata");
+    for (let i = 0; i < 50 && !NTFY.some(x => x.method === "POST"); i++) await new Promise(r => setTimeout(r, 100));
+    const posts = NTFY.filter(x => x.method === "POST");
+    assert.equal(posts.length, 1, "un avviso all'amministrazione");
+    assert.ok(!posts[0].body.includes("mario@example.com") && !posts[0].body.includes("Bar di Prova"), "niente dati personali nell'avviso");
+    assert.equal(posts[0].headers.click, "https://jhtv.eu/admin.html#contatti");
+    const { collection, getDocs } = await import("firebase/firestore");
+    const all = await seed(db => getDocs(collection(db, "contatti")));
+    assert.equal(all.size, 1); const r = all.docs[0].data();
+    assert.equal(r.kind, "sponsor"); assert.equal(r.area, "Serata speciale"); assert.equal(r.status, "nuovo"); assert.match(r.msg, /Bar di Prova/);
+    await A.page.goto(BASE + "/admin.html#contatti", NAV);
+    await A.page.getByText("Mario Rossi").waitFor({ timeout: 15000 });
+    await A.page.getByRole("combobox", { name: "Stato" }).last().selectOption("in corso");
+    for (let i = 0; i < 50; i++) { if ((await seed(db => getDoc(doc(db, "contatti", all.docs[0].id)))).data().status === "in corso") break; await new Promise(r => setTimeout(r, 100)); }
+    assert.equal((await seed(db => getDoc(doc(db, "contatti", all.docs[0].id)))).data().status, "in corso");
+    await shot(A.page, "6-admin-contatti");
+    await V.ctx.close();
+  });
+
   await step("pagina privacy raggiungibile dal sito", async () => {
     await U.page.goto(BASE + "/privacy.html", NAV);
     await U.page.getByRole("heading", { name: /Informativa/ }).waitFor({ timeout: 15000 });

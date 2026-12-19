@@ -12,9 +12,9 @@ else onAccount(start);
 function start(s) {
   S = s; whoBar(document.getElementById("who"), s);
   if (unsubV) { unsubV(); unsubV = null; }
-  if (!s.user) return gate(main, "JH STUDIO", "Il pannello dei creator di JH TV. Accedi con il tuo account Google.", signInButton());
+  if (!s.user) return gate(main, "Pubblica i tuoi video su JH TV", "JH STUDIO è il pannello gratuito dei creator: incolli il link YouTube e il video entra nell'On Demand, nelle categorie e nella ricerca di JH TV, con la tua pagina canale. Le visualizzazioni restano tue. Accedi con Google per iniziare o per chiedere l'accesso.", signInButton(), h("a", { class: "bt", href: "./#proponi", text: "Come funziona" }));
   if (s.suspended) return gate(main, "Account sospeso", "Il tuo account è sospeso dall'amministrazione di JH TV: JH STUDIO non è disponibile.", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
-  if (s.role !== "creator" && s.role !== "admin") return gate(main, "Riservato ai Creator", "JH STUDIO è per i creator approvati. Puoi chiedere l'accesso dal tuo profilo JH TV.", h("a", { class: "bt main", href: "./#profilo", text: "Richiedi l'accesso Creator" }));
+  if (s.role !== "creator" && s.role !== "admin") return gate(main, "Riservato ai Creator", "JH STUDIO è per i creator approvati: la richiesta è gratuita e la valuta la redazione di JH TV.", h("a", { class: "bt main", href: "./?creator=1#profilo", text: "Richiedi l'accesso Creator" }));
   ({ fs, db } = s.m); uid = s.user.uid;
   main.replaceChildren(h("div", { class: "apptitle" }, h("h1", {}, "JH ", h("span", { text: "STUDIO" })), h("a", { class: "bt", href: "./canale.html?c=" + encodeURIComponent(uid), text: "Vedi il tuo canale ↗" })));
   let pickTab;

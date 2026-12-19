@@ -1,19 +1,15 @@
 /* JH TV · account sul sito: accesso Google, profilo, sincronizzazione di lista e cronologia, richiesta Creator,
    fila «Dai creator di JH TV» nell'On Demand. Spento se js/jhtv-firebase-config.js non è compilato. */
-const { enabled, onAccount, signIn, signOut, h, fb, ytThumb, deleteAccount } = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
+const { enabled, onAccount, signIn, signOut, h, fb, ytThumb, deleteAccount, notifyAdmin } = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
 
 const G_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const KEYS = ["jh_mylist", "jh_od"];
-/* Avviso sul telefono dell'amministrazione (app ntfy, canale qui sotto) quando arriva una richiesta Creator.
-   Il messaggio non contiene dati personali: chi lo riceve apre il pannello Admin per i dettagli. */
-const NTFY_TOPIC = "jhtv-richieste-dae8252b6ef26aee50";
-function notifyAdmin(resubmit) {
-  fetch("https://ntfy.sh/" + NTFY_TOPIC, { method: "POST", body: resubmit ? "Una richiesta Creator è stata ripresentata: aprila nel pannello Admin." : "È arrivata una nuova richiesta per diventare Creator: aprila nel pannello Admin.",
-    headers: { Title: "JH TV - Richiesta Creator", Tags: "clapper", Click: "https://jhtv.eu/admin.html#richieste" } }).catch(() => {});
-}
+const notifyCreator = (resubmit) => notifyAdmin("JH TV - Richiesta Creator", resubmit ? "Una richiesta Creator è stata ripresentata: aprila nel pannello Admin." : "È arrivata una nuova richiesta per diventare Creator: aprila nel pannello Admin.", "richieste");
 const rawSet = Storage.prototype.setItem;
 const readJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
 let box, st = { user: null }, pushT = 0, syncMsg = "", deleted = false;
+// Arrivo da «Diventa Creator» (./?creator=1#profilo): porta dritto alla richiesta, anche dopo l'accesso con Google
+let wantCreator = new URLSearchParams(location.search).has("creator");
 
 if (enabled) init();
 
@@ -76,8 +72,10 @@ async function render() {
     const b = h("button", { class: "bt g", type: "button", onclick: async () => { b.disabled = true; try { await signIn(); } catch (e) { msg.textContent = "Accesso non riuscito: " + (e.code || e.message); msg.className = "msg err"; } b.disabled = false; } });
     b.innerHTML = G_ICON; b.append(" Accedi con Google");
     const msg = h("p", { class: "msg", role: "status" });
-    box.replaceChildren(h("h3", { text: "Il tuo account JH TV" }), h("p", { text: "Un solo accesso con Google: lista, cronologia e community su tutti i tuoi dispositivi. I creator possono chiedere l'accesso a JH STUDIO." }), b,
+    box.replaceChildren(h("h3", { text: wantCreator ? "Diventa Creator di JH TV" : "Il tuo account JH TV" }),
+      h("p", { text: wantCreator ? "Accedi con Google: subito dopo compili qui la richiesta per pubblicare i tuoi video con JH STUDIO. È gratis." : "Un solo accesso con Google: lista, cronologia e community su tutti i tuoi dispositivi. I creator possono chiedere l'accesso a JH STUDIO." }), b,
       h("p", { class: "msg", style: "font-size:12px;font-weight:500" }, "Con l'accesso JH TV salva il tuo nome, email e foto del profilo Google, la tua lista, la cronologia di visione e i commenti che pubblichi. Non riceviamo la tua password. ", h("a", { href: "./privacy.html", text: "Informativa privacy" })), msg);
+    if (wantCreator) { box.classList.add("acchl"); box.scrollIntoView({ block: "start" }); }
     return;
   }
   const role = s.role, badge = role === "admin" ? h("span", { class: "badge ad", text: "Admin" }) : role === "creator" ? h("span", { class: "badge cr", text: "Creator" }) : h("span", { class: "badge", text: "Account personale" });
@@ -96,6 +94,8 @@ async function render() {
   if (!s.suspended) parts.push(historyBox());
   parts.push(privacyBox());
   box.replaceChildren(...parts);
+  box.classList.remove("acchl");
+  if (wantCreator) { wantCreator = false; const f = box.querySelector("form input"); box.scrollIntoView({ block: "start" }); if (f) f.focus({ preventScroll: true }); }
 }
 
 function privacyBox() {
@@ -164,7 +164,7 @@ async function creatorBox() {
     try {
       if (r) await fs.updateDoc(ref, { channelName: c, description: d, links: l, status: "pending", note: fs.deleteField(), updated: fs.serverTimestamp() });
       else await fs.setDoc(ref, { name: (st.user.displayName || "Utente").slice(0, 60), email: st.user.email, channelName: c, description: d, links: l, status: "pending", created: fs.serverTimestamp(), updated: fs.serverTimestamp() });
-      notifyAdmin(!!r);
+      notifyCreator(!!r);
       render();
     } catch (x) { msg.textContent = "Invio non riuscito (" + (x.code || x.message) + ")."; msg.className = "msg err"; f.querySelector("button").disabled = false; }
   });
@@ -196,7 +196,7 @@ async function creatorRail() {
         h("img", { src: ytThumb(v.yt), alt: "", loading: "lazy" }),
         h("div", {}, h("b", { text: v.title }), h("small", { text: names[v.owner] }))));
     }
-    anchor.parentNode.insertBefore(h("section", { class: "crrail", "aria-labelledby": "crrailh" }, h("h3", { id: "crrailh", text: "Dai creator di JH TV" }), grid), anchor);
+    anchor.parentNode.insertBefore(h("section", { class: "crrail", "aria-labelledby": "crrailh" }, h("div", { class: "crrh" }, h("h3", { id: "crrailh", text: "Dai creator di JH TV" }), h("a", { href: "./?creator=1#profilo", text: "Sei un creator? Pubblica qui →" })), grid), anchor);
   } catch (e) { console.warn("JH TV creator:", e.code || e.message); }
 }
 

@@ -1118,14 +1118,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&a11yP.classList.con
  if((e.key==="c"||e.key==="C")&&!/input|textarea|select/i.test((e.target.tagName||""))&&mode==="prog")setA11y("cc",!A11Y.cc)});
 // ---- js/main/05-moduli.js ----
 // ================= LAVORA CON NOI =================
-// Modulo Google collegato al foglio privato "JH TV Candidature e collaborazioni". Compila dopo aver creato il modulo.
-const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:""};
+// I tre moduli (Lavora con noi, Proponi, Pubblicità) arrivano nel pannello Admin, scheda «Contatti» (js/jhtv-contatti.js).
+async function sendLead(kind,data){if(typeof window.jhSendLead!=="function")throw new Error("invio non pronto");await window.jhSendLead(kind,data)}
+const LEAD_ERR="Invio non riuscito: controlla la connessione e riprova tra qualche minuto.";
 (function(){const f=document.getElementById("jform"),btn=document.getElementById("jsend"),$=id=>document.getElementById(id);
  const note=(t,ok)=>{const n=$("jnote");n.textContent=t;n.className="jnote on "+(ok?"ok":"err")};
  $("jtipo").addEventListener("change",()=>{const v=$("jtipo").value;btn.textContent=v==="Candidatura"?"Invia la candidatura":"Invia la proposta";if(v==="Partnership e sponsor")$("jarea").value="Partner e sponsor"});
- if(!CAND.form){btn.disabled=true;btn.textContent="Candidature in apertura a breve"}
  f.addEventListener("submit",async e=>{e.preventDefault();if($("jhp").value)return;
-  if(!CAND.form)return note("Le candidature aprono a breve. Torna a trovarci!");
   const v={tipo:$("jtipo").value,nome:$("jnome").value.trim(),mail:$("jmail").value.trim(),tel:$("jtel").value.trim(),citta:$("jcitta").value.trim(),area:$("jarea").value,link:$("jlink").value.trim(),msg:$("jmsg").value.trim()};
   if(v.nome.length<3)return note("Scrivi nome e cognome.");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail))return note("Controlla l'indirizzo email.");
@@ -1136,10 +1135,9 @@ const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:
   let last=0;try{last=+localStorage.getItem("jh_job_last")||0}catch(err){}
   if(Date.now()-last<300000)return note("Hai appena inviato una richiesta: aspetta qualche minuto prima della prossima.");
   btn.disabled=true;const old=btn.textContent;btn.textContent="Invio in corso…";
-  const fd=new URLSearchParams();for(const k in v)if(CAND[k])fd.append(CAND[k],v[k]);
-  try{await fetch("https://docs.google.com/forms/d/e/"+CAND.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
+  try{await sendLead(v.tipo==="Partnership e sponsor"?"sponsor":"candidatura",v);
    try{localStorage.setItem("jh_job_last",Date.now())}catch(err){}f.reset();note("Grazie! La tua richiesta è arrivata a JH STUDIOS. Se il tuo profilo è in linea ti ricontatteremo via email.",true)}
-  catch(err){note("Invio non riuscito: controlla la connessione e riprova.")}
+  catch(err){note(LEAD_ERR)}
   btn.disabled=false;btn.textContent=old});
 })();
 // ================= PROPONI IL TUO PROGRAMMA (usa lo stesso modulo di Lavora con noi) =================
@@ -1180,9 +1178,7 @@ const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:
  setTimeout(propMine,1500);setInterval(propMine,60000);
  function showcase(){try{if(!LIB)return;const A=LIB.filter(it=>odCatOf(it)==="autori");const box=$("pshow");if(!A.length){box.hidden=true;return}box.hidden=false;const p=odProg();$("pshowr").innerHTML=A.slice().reverse().map(it=>odCard(it,p)).join("")}catch(e){}}
  $("pshowr").addEventListener("click",e=>{const b=e.target.closest("[data-od]");if(b)odOpen(b.dataset.od)});setInterval(showcase,5000);setTimeout(showcase,1500);
- if(!CAND.form){btn.disabled=true;btn.textContent="Proposte in apertura a breve"}
  f.addEventListener("submit",async e=>{e.preventDefault();if($("php").value)return;
-  if(!CAND.form)return note("Le proposte aprono a breve. Torna a trovarci!");
   const v={tit:$("ptit").value.trim(),gen:$("pgen").value,aut:$("paut").value.trim(),mail:$("pmail").value.trim(),link:$("plink").value.trim(),can:$("pcan").value.trim(),dur:$("pdur").value.trim(),desc:$("pdesc").value.trim()};
   if(v.tit.length<2)return note("Scrivi il titolo del programma.");
   if(v.aut.length<2)return note("Scrivi il tuo nome o nome d'arte.");
@@ -1191,7 +1187,6 @@ const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:
   if(v.desc.length<30)return note("Raccontaci qualcosa in più del programma.");
   if(!$("prights").checked)return note("Per proporre un programma devi dichiarare di averne i diritti.");
   if(!$("page").checked)return note("Per proporre un programma devi avere almeno 18 anni.");
-  if(!$("pok").checked)return note("Per inviare devi accettare il trattamento dei dati.");
   let last=0;try{last=+localStorage.getItem("jh_prop_last")||0}catch(err){}
   if(Date.now()-last<300000)return note("Hai appena inviato una proposta: aspetta qualche minuto prima della prossima.");
   btn.disabled=true;const old=btn.textContent;btn.textContent="Invio in corso…";
@@ -1199,35 +1194,42 @@ const CAND={form:"",tipo:"",nome:"",mail:"",tel:"",citta:"",area:"",link:"",msg:
   const chk=chkRes.err==null&&chkRes.d?"ok, "+fmtD(chkRes.d):chkRes.err===101||chkRes.err===150?"INCORPORAMENTO DISATTIVATO":chkRes.err===100?"privato o rimosso":"non controllato";
   const msg="PROGRAMMA: "+v.tit+"\nFormato: "+fmt()+"\nGenere: "+v.gen+"\nCanale: "+(v.can||"-")+"\nDurata e puntate: "+(v.dur||"-")+"\nControllo video: "+chk+(extra.length?"\nAltre puntate: "+extra.join(" "):"")+"\nDiritti dichiarati: sì\n\n"+v.desc;
   const map={tipo:"Proposta di programma (autore indipendente)",nome:v.aut,mail:v.mail,area:v.gen,link:v.link,msg};
-  const fd=new URLSearchParams();for(const k in map)if(CAND[k])fd.append(CAND[k],map[k]);
-  try{await fetch("https://docs.google.com/forms/d/e/"+CAND.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
+  try{await sendLead("programma",map);
    try{localStorage.setItem("jh_prop_last",Date.now());localStorage.removeItem(DK);const my=JSON.parse(localStorage.getItem("jh_prop_my")||"[]");my.unshift({t:v.tit,f:fmt(),at:Date.now(),vid:vidOf(v.link)});localStorage.setItem("jh_prop_my",JSON.stringify(my.slice(0,8)))}catch(err){}f.reset();$("pmorel").value="";chkRes={};propMine();$("pprev").hidden=true;$("pdraft").textContent="";go(0);note("Grazie! La proposta è arrivata alla redazione di JH TV. Ti risponderemo via email dopo averla guardata.",true)}
-  catch(err){note("Invio non riuscito: controlla la connessione e riprova.")}
+  catch(err){note(LEAD_ERR)}
   btn.disabled=false;btn.textContent=old});
 })();
+// Proponi: «Compila la proposta» porta alla scelta del formato e al modulo
+document.getElementById("proponi").addEventListener("click",e=>{if(!e.target.closest("[data-pgo]"))return;const h=document.querySelector("#proponi .psub");if(h)h.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const r=document.querySelector("#proponi input[name=pfmt]:checked");if(r)r.focus({preventScroll:true})},450)});
 document.querySelectorAll('.menu .more a').forEach(a=>a.addEventListener('click',()=>a.closest('details').removeAttribute('open')));
-// ================= PUBBLICITÀ (usa lo stesso modulo di Lavora con noi) =================
-(function(){const f=document.getElementById("aform"),btn=document.getElementById("asend"),$=id=>document.getElementById(id);
+// ================= PUBBLICITÀ: modulo breve, formati che scelgono il modulo, barra fissa sul telefono =================
+(function(){const f=document.getElementById("aform"),btn=document.getElementById("asend"),$=id=>document.getElementById(id),pg=document.getElementById("pubblicita");
  const note=(t,ok)=>{const n=$("anote");n.textContent=t;n.className="jnote on "+(ok?"ok":"err")};
- if(!CAND.form){btn.disabled=true;btn.textContent="Richieste in apertura a breve"}
+ const toForm=()=>{if(!f.hidden){f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("aaz").focus({preventScroll:true}),450)}else $("advdone").scrollIntoView({behavior:"smooth",block:"center"})};
+ pg.addEventListener("click",e=>{if(e.target.closest("[data-advgo]")){toForm();return}
+  const c=e.target.closest("[data-afmt]");if(c){$("afor").value=c.dataset.afmt;pg.querySelectorAll("[data-afmt]").forEach(x=>x.classList.toggle("on",x===c));toForm();return}
+  if(e.target.closest("[data-advnew]")){$("advdone").hidden=true;f.hidden=false;toForm()}});
+ // barra «Richiedi una proposta» sul telefono, finché il modulo non è a schermo
+ const bar=$("advbar");if("IntersectionObserver"in window){let formIn=false,heroIn=true;const upd=()=>{bar.hidden=formIn||heroIn};
+  new IntersectionObserver(E=>{formIn=E[0].isIntersecting;upd()}).observe($("advwrap"));new IntersectionObserver(E=>{heroIn=E[0].isIntersecting;upd()}).observe(pg.querySelector(".advcta"))}
+ // numeri veri del catalogo
+ const cat=()=>{if(!LIB||!LIB.length)return setTimeout(cat,2000);const li=$("advCat");li.querySelector("b").textContent=LIB.filter(x=>x.on!==false).length;li.hidden=false};cat();
  f.addEventListener("submit",async e=>{e.preventDefault();if($("ahp").value)return;
-  if(!CAND.form)return note("Le richieste aprono a breve. Torna a trovarci!");
   const v={az:$("aaz").value.trim(),ref:$("aref").value.trim(),mail:$("amail").value.trim(),tel:$("atel").value.trim(),fo:$("afor").value,bud:$("abud").value,site:$("asite").value.trim(),msg:$("amsg").value.trim()};
-  if(v.az.length<2)return note("Scrivi il nome dell'azienda o dell'attività.");
-  if(v.ref.length<2)return note("Scrivi il nome del referente.");
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail))return note("Controlla l'indirizzo email.");
-  if(v.site&&!/^https?:\/\/\S+\.\S+/.test(v.site))return note("Il sito deve iniziare con https://");
-  if(v.msg.length<15)return note("Raccontaci qualcosa in più della tua attività.");
-  if(!$("aok").checked)return note("Per inviare devi accettare il trattamento dei dati.");
+  const bad=(id,t)=>{note(t);const el=$(id);if(el){if(el.closest("details"))el.closest("details").open=true;el.focus()}};
+  if(v.az.length<2)return bad("aaz","Scrivi il nome della tua azienda o attività.");
+  if(v.ref.length<2)return bad("aref","Scrivi il tuo nome.");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail))return bad("amail","Controlla l'indirizzo email: ti rispondiamo lì.");
+  if(v.site&&!/^https?:\/\/\S+\.\S+/.test(v.site))return bad("asite","Il sito deve iniziare con https://");
   let last=0;try{last=+localStorage.getItem("jh_adv_last")||0}catch(err){}
   if(Date.now()-last<300000)return note("Hai appena inviato una richiesta: aspetta qualche minuto prima della prossima.");
   btn.disabled=true;const old=btn.textContent;btn.textContent="Invio in corso…";
-  const msg="AZIENDA: "+v.az+"\nFormato: "+v.fo+"\nBudget: "+v.bud+"\n\n"+v.msg;
-  const map={tipo:"Pubblicità e sponsor",nome:v.ref,mail:v.mail,tel:v.tel,area:"Partner e sponsor",link:v.site,msg};
-  const fd=new URLSearchParams();for(const k in map)if(CAND[k]&&map[k])fd.append(CAND[k],map[k]);
-  try{await fetch("https://docs.google.com/forms/d/e/"+CAND.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd});
-   try{localStorage.setItem("jh_adv_last",Date.now())}catch(err){}f.reset();note("Grazie! La richiesta è arrivata a JH STUDIOS: ti contatteremo con una proposta su misura.",true)}
-  catch(err){note("Invio non riuscito: controlla la connessione e riprova.")}
+  const msg="AZIENDA: "+v.az+"\nFormato: "+v.fo+"\nBudget: "+v.bud+(v.msg?"\n\n"+v.msg:"");
+  try{await sendLead("sponsor",{tipo:"Pubblicità e sponsor",nome:v.ref,mail:v.mail,tel:v.tel,area:v.fo,link:v.site,msg});
+   try{localStorage.setItem("jh_adv_last",Date.now())}catch(err){}
+   $("advdonet").textContent="Grazie "+v.ref.split(" ")[0]+"! Ti scriviamo a "+v.mail+" con una proposta per «"+v.az+"».";
+   f.reset();$("anote").className="jnote";f.hidden=true;$("advdone").hidden=false;$("advdone").focus({preventScroll:true});$("advdone").scrollIntoView({behavior:"smooth",block:"center"})}
+  catch(err){note(LEAD_ERR)}
   btn.disabled=false;btn.textContent=old});
 })();
 // ---- js/main/06-grafiche-news.js ----

@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=5b05c5d6d3">
-<link rel="stylesheet" href="css/jhtv-account.css?v=5b05c5d6d3">
+<link rel="stylesheet" href="css/jhtv.css?v=bcbc581937">
+<link rel="stylesheet" href="css/jhtv-account.css?v=bcbc581937">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -105,10 +105,11 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<link rel="stylesheet" href="css/jhtv-2.css?v=5b05c5d6d3">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=5b05c5d6d3">
-<link rel="stylesheet" href="css/jhtv-live.css?v=5b05c5d6d3">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=5b05c5d6d3">
+<link rel="stylesheet" href="css/jhtv-2.css?v=bcbc581937">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=bcbc581937">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=bcbc581937">
+<link rel="stylesheet" href="css/jhtv-live.css?v=bcbc581937">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=bcbc581937">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -239,6 +240,10 @@ document.body.dataset.page=/^guarda\//.test(h)?"ondemand":P.indexOf(h)>=0?h:(A[h
     <div class="phdots" id="phDots" aria-hidden="true"></div>
   </section>
   <div class="phrows" id="phRows"></div>
+  <section class="phcolab" aria-labelledby="phcolabh"><h3 id="phcolabh">Collabora con JH TV</h3><div class="colab">
+    <a href="#pubblicita"><i aria-hidden="true">📣</i><span><b>Hai un'attività?</b><small>Fatti vedere su JH TV con spot e sponsorizzazioni: proposta gratuita.</small></span><em>Scopri →</em></a>
+    <a href="#proponi"><i aria-hidden="true">🎬</i><span><b>Crei video?</b><small>Porta i tuoi programmi su JH TV: in palinsesto o nell'On Demand, gratis.</small></span><em>Inizia →</em></a>
+  </div></section>
   <dialog class="pharticle" id="phArt" aria-labelledby="phArtT"><div class="pharti"><button type="button" class="phx" data-pa="artclose" aria-label="Chiudi"><svg aria-hidden="true"><use href="#i-close"/></svg></button><div id="phArtB"></div></div></dialog>
 </section>
 <section class="band herov2" aria-labelledby="jhl-title">
@@ -537,6 +542,10 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
     <div class="pbadges"><span>✓ Gratis</span><span>✓ Nessuna esclusiva</span><span>✓ Le visualizzazioni restano tue</span><span>✓ Risposta via email</span></div></div>
     <ol class="ptl2"><li><b>1</b><div><strong>Invia la proposta</strong><small>Titolo, descrizione e il link a una puntata o a un trailer su YouTube.</small></div></li><li><b>2</b><div><strong>La redazione la guarda</strong><small>Valutiamo qualità, durata e la fascia più adatta.</small></div></li><li><b>3</b><div><strong>Vai in onda</strong><small>In palinsesto e nell'On Demand, con i tuoi crediti.</small></div></li></ol>
   </div>
+  <div class="pway">
+    <a class="pwc glass" href="./?creator=1#profilo"><span class="pwk">Hai già un canale YouTube?</span><b>Diventa Creator con JH STUDIO</b><small>Pubblichi tu i tuoi video su JH TV: compaiono nell'On Demand, nelle categorie e nella ricerca, con la tua pagina canale.</small><span class="pwgo">Diventa Creator →</span></a>
+    <button type="button" class="pwc glass" data-pgo><span class="pwk">Hai un format o una serie?</span><b>Proponila alla redazione</b><small>Per andare in onda nel palinsesto di JH TV, nella fascia più adatta. Ti rispondiamo via email.</small><span class="pwgo">Compila la proposta ↓</span></button>
+  </div>
   <h3 class="psub">Che cosa vuoi proporre?</h3>
   <div class="pfmts" role="radiogroup" aria-label="Formato">
     <label><input type="radio" name="pfmt" value="Format" checked><span><i>🎬</i><b>Format</b><small>Un programma a puntate con un'idea forte</small></span></label>
@@ -569,7 +578,7 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
         <div class="plook"><small>Così apparirà su JH TV</small><div class="plookc" id="plook"></div></div>
         <label class="ck"><input type="checkbox" id="prights"><span>Dichiaro di essere l'autore o di avere tutti i diritti del materiale (video, musica, immagini) e il consenso delle persone che compaiono.</span></label>
         <label class="ck"><input type="checkbox" id="page"><span>Ho almeno 18 anni.</span></label>
-        <label class="ck"><input type="checkbox" id="pok"><span>Acconsento al trattamento dei miei dati per essere ricontattato da JH STUDIOS (vedi l'informativa nella sezione Lavora con noi).</span></label>
+        <p class="advpriv">Usiamo i tuoi dati solo per risponderti sulla proposta. <a href="./privacy.html">Informativa privacy</a></p>
         <input id="php" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <div class="pnavb"><button type="button" class="pback" data-go="1">← Indietro</button><button type="submit" id="psend">Proponi il programma</button></div>
       </fieldset>
@@ -595,36 +604,58 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 
 <section class="band adv" id="pubblicita"><div class="wrap">
-  <h2>Pubblicità su JH TV</h2>
-  <p class="lead">Fai conoscere la tua attività a chi guarda JH TV: da Palermo e da tutta Italia, su telefono, computer e Smart TV. Formati pensati per sponsor, aziende e attività commerciali del territorio.</p>
-  <div class="afmt">
-    <div class="af glass"><span class="ic">📺</span><b>Spot nelle pause</b><small>Il tuo spot da 15 o 30 secondi nel player di JH TV, tra un programma e l'altro, introdotto dalla sigla «Pubblicità». Mai sopra o dentro i video di altri canali.</small><span class="tag">SPOT TV</span></div>
-    <div class="af glass"><span class="ic">🎬</span><b>Programma offerto da</b><small>Sponsorizzi una produzione JH STUDIOS, come i JH Originals: il tuo marchio in apertura e chiusura, con la dicitura «offerto da».</small><span class="tag">SPONSORSHIP</span></div>
-    <div class="af glass"><span class="ic">⭐</span><b>Serata speciale</b><small>Una prima serata o un evento dedicato, per esempio a Natale, a Pasqua o per un'inaugurazione.</small><span class="tag">EVENTI</span></div>
-    <div class="af glass"><span class="ic">🎥</span><b>Contenuto su misura</b><small>JH STUDIOS realizza per te un video, un reportage o uno spot in stile JH, poi lo mandiamo in onda.</small><span class="tag">PRODUZIONE</span></div>
-    <div class="af glass"><span class="ic">📍</span><b>Attività di Palermo</b><small>Pacchetti semplici per negozi, locali e professionisti della città, anche insieme a Il Vespro.</small><span class="tag">LOCALE</span></div>
-    <div class="af glass"><span class="ic">📱</span><b>Sito e canali social</b><small>Presenza sul sito di JH TV e sui canali WhatsApp e Telegram, insieme agli spot.</small><span class="tag">WEB E SOCIAL</span></div>
+  <div class="advhero">
+    <div>
+      <span class="ekick">Per aziende e attività</span>
+      <h2>Fai conoscere la tua attività su JH TV</h2>
+      <p class="lead">Spot, sponsorizzazioni e contenuti su misura sulla web TV di Palermo, in onda 24 ore su 24 su telefono, computer e Smart TV.</p>
+      <div class="advcta"><button type="button" class="advbtn" data-advgo>Richiedi una proposta gratuita</button><span>1 minuto per scriverci · preventivo su misura · nessun impegno</span></div>
+      <ul class="advproof" aria-label="JH TV in numeri"><li><b>5</b><span>canali</span></li><li id="advCat" hidden><b>0</b><span>titoli in catalogo</span></li><li><b>24/7</b><span>in onda</span></li><li><b>3</b><span>schermi: telefono, PC, Smart TV</span></li></ul>
+    </div>
+    <ol class="advsteps" aria-label="Come funziona">
+      <li><b>1</b><div><strong>Ci scrivi</strong><small>Il nome della tua attività e come contattarti: basta un minuto.</small></div></li>
+      <li><b>2</b><div><strong>Ricevi la proposta</strong><small>Formato, periodo, fascia oraria e preventivo, su misura per te.</small></div></li>
+      <li><b>3</b><div><strong>Vai in onda</strong><small>Se non hai uno spot pronto, lo realizza JH STUDIOS.</small></div></li>
+    </ol>
   </div>
-  <div class="jwrap">
-    <form class="jform glass" id="aform" novalidate>
-      <div class="two"><label>Azienda o attività<input id="aaz" maxlength="80" autocomplete="organization" required></label><label>Referente<input id="aref" maxlength="60" autocomplete="name" required></label></div>
-      <div class="two"><label>Email<input id="amail" type="email" maxlength="80" autocomplete="email" required></label><label>Telefono (facoltativo)<input id="atel" type="tel" maxlength="20" autocomplete="tel"></label></div>
-      <div class="two"><label>Formato che ti interessa<select id="afor"><option>Spot nelle pause</option><option>Programma offerto da</option><option>Serata speciale</option><option>Contenuto su misura</option><option>Pacchetto attività di Palermo</option><option>Sito e canali social</option><option>Non lo so, consigliatemi</option></select></label>
-      <label>Budget indicativo<select id="abud"><option>Da definire</option><option>Fino a 100 €</option><option>100 – 500 €</option><option>500 – 1.000 €</option><option>Oltre 1.000 €</option></select></label></div>
-      <label>Sito o pagina social (facoltativo)<input id="asite" type="url" maxlength="200" placeholder="https://"></label>
-      <label>Raccontaci la tua attività e cosa vuoi comunicare<textarea id="amsg" maxlength="1200" required></textarea></label>
-      <label class="ck"><input type="checkbox" id="aok"><span>Acconsento al trattamento dei dati per essere ricontattato da JH STUDIOS (vedi l'informativa nella sezione Lavora con noi).</span></label>
+  <h3 class="psub">Scegli come farti vedere</h3>
+  <div class="afmt">
+    <button type="button" class="af glass" data-afmt="Spot nelle pause"><span class="ic" aria-hidden="true">📺</span><span class="tag">SPOT TV</span><b>Spot nelle pause</b><small>Il tuo spot da 15 o 30 secondi nel player di JH TV, tra un programma e l'altro, sempre separato dai programmi.</small><span class="afgo">Scegli questo formato →</span></button>
+    <button type="button" class="af glass" data-afmt="Programma offerto da"><span class="ic" aria-hidden="true">🎬</span><span class="tag">SPONSORSHIP</span><b>Programma offerto da</b><small>Il tuo marchio in apertura e chiusura di una produzione JH STUDIOS, come i JH Originals.</small><span class="afgo">Scegli questo formato →</span></button>
+    <button type="button" class="af glass" data-afmt="Serata speciale"><span class="ic" aria-hidden="true">⭐</span><span class="tag">EVENTI</span><b>Serata speciale</b><small>Una prima serata o un evento dedicato: Natale, Pasqua, un'inaugurazione.</small><span class="afgo">Scegli questo formato →</span></button>
+    <button type="button" class="af glass" data-afmt="Contenuto su misura"><span class="ic" aria-hidden="true">🎥</span><span class="tag">PRODUZIONE</span><b>Contenuto su misura</b><small>JH STUDIOS realizza per te un video, un reportage o uno spot, poi lo mandiamo in onda.</small><span class="afgo">Scegli questo formato →</span></button>
+    <button type="button" class="af glass" data-afmt="Pacchetto attività di Palermo"><span class="ic" aria-hidden="true">📍</span><span class="tag">LOCALE</span><b>Attività di Palermo</b><small>Pacchetti semplici per negozi, locali e professionisti della città, anche con Il Vespro.</small><span class="afgo">Scegli questo formato →</span></button>
+    <button type="button" class="af glass" data-afmt="Sito e canali social"><span class="ic" aria-hidden="true">📱</span><span class="tag">WEB E SOCIAL</span><b>Sito e canali social</b><small>Presenza sul sito di JH TV e sui canali WhatsApp e Telegram, insieme agli spot.</small><span class="afgo">Scegli questo formato →</span></button>
+  </div>
+  <div class="jwrap" id="advwrap">
+    <form class="jform glass" id="aform" novalidate aria-labelledby="advfh">
+      <h3 id="advfh">Richiedi una proposta</h3>
+      <p class="advsub">Ti rispondiamo via email con una proposta. Gratis e senza impegno.</p>
+      <div class="two"><label>Azienda o attività<input id="aaz" maxlength="80" autocomplete="organization" required></label><label>Il tuo nome<input id="aref" maxlength="60" autocomplete="name" required></label></div>
+      <div class="two"><label>Email<input id="amail" type="email" maxlength="80" autocomplete="email" inputmode="email" required></label><label>Telefono o WhatsApp (facoltativo)<input id="atel" type="tel" maxlength="20" autocomplete="tel" inputmode="tel"></label></div>
+      <label>Formato che ti interessa<select id="afor"><option>Spot nelle pause</option><option>Programma offerto da</option><option>Serata speciale</option><option>Contenuto su misura</option><option>Pacchetto attività di Palermo</option><option>Sito e canali social</option><option>Non lo so, consigliatemi</option></select></label>
+      <details class="advmore"><summary>Aggiungi dettagli (facoltativo)</summary>
+        <label>Budget indicativo<select id="abud"><option>Da definire</option><option>Fino a 100 €</option><option>100 – 500 €</option><option>500 – 1.000 €</option><option>Oltre 1.000 €</option></select></label>
+        <label>Sito o pagina social<input id="asite" type="url" maxlength="200" placeholder="https://"></label>
+        <label>Cosa vuoi comunicare<textarea id="amsg" maxlength="1200" placeholder="La tua attività, il periodo che ti interessa, un'offerta da promuovere…"></textarea></label>
+      </details>
       <input id="ahp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <button type="submit" id="asend">Richiedi informazioni</button>
+      <button type="submit" id="asend">Richiedi la proposta gratuita</button>
+      <p class="advpriv">Usiamo i tuoi dati solo per risponderti. <a href="./privacy.html">Informativa privacy</a></p>
       <div class="jnote" id="anote" role="status"></div>
     </form>
+    <div class="advdone glass" id="advdone" hidden tabindex="-1">
+      <span class="advok" aria-hidden="true">✓</span>
+      <h3>Richiesta inviata!</h3>
+      <p id="advdonet">Ti scriviamo presto con una proposta su misura.</p>
+      <div class="btns"><a class="pfb" href="#top">Guarda JH TV in diretta</a><button type="button" class="pfb" data-advnew>Invia un'altra richiesta</button></div>
+    </div>
     <aside class="preq glass">
-      <h3>Come funziona</h3>
-      <ul><li>Ci scrivi con il modulo: ti rispondiamo con una proposta e un preventivo su misura.</li><li>Concordiamo insieme formato, periodo, fascia oraria e numero di passaggi.</li><li>Se non hai uno spot pronto, possiamo realizzarlo noi.</li></ul>
       <h3>Regole della pubblicità su JH TV</h3>
       <ul><li>Ogni spot è sempre riconoscibile come pubblicità, separato dai programmi.</li><li>Niente gioco d'azzardo, scommesse, armi, tabacco o contenuti ingannevoli.</li><li>Nessuna pubblicità durante i programmi per ragazzi.</li><li>JH TV può rifiutare messaggi non in linea con i suoi valori.</li><li>Sponsor e spot riguardano solo le produzioni di JH STUDIOS e gli spazi propri di JH TV: non vendiamo pubblicità su video di altri autori.</li></ul>
     </aside>
   </div>
+  <button type="button" class="advbar" id="advbar" data-advgo hidden>Richiedi una proposta gratuita</button>
 </div></section>
 <section class="band jobs" id="lavora"><div class="wrap">
   <h2>Lavora con noi</h2>
@@ -753,12 +784,12 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
     <div class="lg glass"><b>Nessuna affiliazione</b><p>JH TV non è affiliata, sponsorizzata o approvata da YouTube, da Google o dai canali di cui mostra i video. I marchi citati appartengono ai rispettivi proprietari.</p></div>
   </div>
 </div></section>
-<footer><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#legale">Note legali e diritti</a> · <a href="./privacy.html">Privacy</a></p>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
+<footer><p class="fcolab">Per aziende: <a href="#pubblicita">pubblicità su JH TV</a> · Per autori e creator: <a href="#proponi">porta il tuo programma su JH TV</a></p><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#legale">Note legali e diritti</a> · <a href="./privacy.html">Privacy</a></p>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
-<script src="gfx.js?v=5b05c5d6d3" defer></script>
-<script src="cr.js?v=5b05c5d6d3" defer></script>
-<script src="js/jhtv-colonne.js?v=5b05c5d6d3"></script>
-<script src="js/jhtv-main.js?v=5b05c5d6d3"></script>
+<script src="gfx.js?v=bcbc581937" defer></script>
+<script src="cr.js?v=bcbc581937" defer></script>
+<script src="js/jhtv-colonne.js?v=bcbc581937"></script>
+<script src="js/jhtv-main.js?v=bcbc581937"></script>
 
 
 
@@ -769,8 +800,9 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-extras.js?v=5b05c5d6d3"></script>
-<script src="js/jhtv-firebase-config.js?v=5b05c5d6d3"></script>
-<script type="module" src="js/jhtv-account.js?v=5b05c5d6d3"></script>
+<script src="js/jhtv-extras.js?v=bcbc581937"></script>
+<script src="js/jhtv-firebase-config.js?v=bcbc581937"></script>
+<script type="module" src="js/jhtv-account.js?v=bcbc581937"></script>
+<script type="module" src="js/jhtv-contatti.js?v=bcbc581937"></script>
 </body>
 </html>
