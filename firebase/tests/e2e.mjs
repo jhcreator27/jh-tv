@@ -254,6 +254,35 @@ try {
     await p.getByText("Video non disponibile").waitFor({ timeout: 20000 }); await ctx.close();
   });
 
+  await step("«Elimina il mio account»: l'utente cancella tutti i suoi dati (anche se sospeso)", async () => {
+    const likeBefore = await seed(db => getDoc(doc(db, "videos", videoId, "likes", fanUid)));
+    assert.ok(likeBefore.exists() && likeBefore.data().uid === fanUid, "il like registra chi lo ha messo");
+    await U.page.goto(BASE + "/index.html#profilo", NAV);
+    await U.page.getByText("Privacy e dati").click();
+    await U.page.getByRole("button", { name: "Elimina il mio account" }).click();
+    await U.page.getByText("Account eliminato").waitFor({ timeout: 30000 });
+    for (const c of ["users", "accounts", "userdata"]) assert.equal((await seed(db => getDoc(doc(db, c, fanUid)))).exists(), false, c);
+    assert.equal((await seed(db => getDoc(doc(db, "videos", videoId, "likes", fanUid)))).exists(), false, "like");
+    const { collectionGroup, query, where, getDocs } = await import("firebase/firestore");
+    assert.equal((await seed(db => getDocs(query(collectionGroup(db, "comments"), where("uid", "==", fanUid))))).size, 0, "commenti");
+  });
+
+  await step("«Elimina il mio account»: il creator cancella anche canale e video", async () => {
+    await C.page.goto(BASE + "/index.html#profilo", NAV);
+    await C.page.getByText("Privacy e dati").click();
+    await C.page.getByRole("button", { name: "Elimina il mio account" }).click();
+    await C.page.getByText("Account eliminato").waitFor({ timeout: 30000 });
+    assert.equal((await seed(db => getDoc(doc(db, "videos", videoId)))).exists(), false, "video");
+    assert.equal((await seed(db => getDoc(doc(db, "channels", crUid)))).exists(), false, "canale");
+    assert.equal((await seed(db => getDoc(doc(db, "creatorRequests", crUid)))).exists(), false, "richiesta");
+  });
+
+  await step("pagina privacy raggiungibile dal sito", async () => {
+    await U.page.goto(BASE + "/privacy.html", NAV);
+    await U.page.getByRole("heading", { name: /Informativa/ }).waitFor({ timeout: 15000 });
+    await U.page.getByText("Elimina il mio account").first().waitFor();
+  });
+
   await step("nessun errore JavaScript nelle pagine", async () => { assert.deepEqual(errors, []); });
 } finally {
   await browser.close(); await env.cleanup(); srv.kill();

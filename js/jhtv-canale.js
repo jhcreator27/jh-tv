@@ -100,7 +100,7 @@ async function toggleLike() {
   if (S.suspended) return;
   const ref = fs.doc(db, "videos", VID.id, "likes", S.user.uid);
   likeBtn.disabled = true;
-  try { if (likeBtn.getAttribute("aria-pressed") === "true") await fs.deleteDoc(ref); else await fs.setDoc(ref, { at: fs.serverTimestamp() }); } catch (e) {}
+  try { if (likeBtn.getAttribute("aria-pressed") === "true") await fs.deleteDoc(ref); else await fs.setDoc(ref, { at: fs.serverTimestamp(), uid: S.user.uid }); } catch (e) {}
   likeBtn.disabled = false; refreshVideoActions();
 }
 async function loadComments() {

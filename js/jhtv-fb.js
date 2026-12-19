@@ -50,6 +50,26 @@ export async function signIn() {
 }
 export async function signOut() { const m = await fb(); if (m) await m.au.signOut(m.auth); }
 
+/* «Elimina il mio account»: cancella tutti i dati della persona, poi l'accesso Google.
+   Resta solo l'eventuale documento roles/{uid} (gestito dall'amministrazione: contiene ruolo e sospensione, nessun dato personale). */
+export async function deleteAccount(m, user, step = () => {}) {
+  const { fs, db, au } = m, uid = user.uid;
+  step("Video e canale…");
+  const vids = await fs.getDocs(fs.query(fs.collection(db, "videos"), fs.where("owner", "==", uid)));
+  for (const v of vids.docs) {
+    for (const sub of ["likes", "comments"]) { const s = await fs.getDocs(fs.collection(v.ref, sub)); await Promise.all(s.docs.map(d => fs.deleteDoc(d.ref))); }
+    await fs.deleteDoc(v.ref);
+  }
+  await fs.deleteDoc(fs.doc(db, "channels", uid));
+  step("Commenti e «mi piace»…");
+  for (const g of ["comments", "likes"]) { const s = await fs.getDocs(fs.query(fs.collectionGroup(db, g), fs.where("uid", "==", uid))); await Promise.all(s.docs.map(d => fs.deleteDoc(d.ref))); }
+  step("Profilo, lista e cronologia…");
+  for (const c of ["creatorRequests", "userdata", "users", "accounts"]) await fs.deleteDoc(fs.doc(db, c, uid));
+  step("Accesso con Google…");
+  try { await au.deleteUser(user); }
+  catch (e) { if (e.code !== "auth/requires-recent-login") throw e; await au.reauthenticateWithPopup(user, new au.GoogleAuthProvider()); await au.deleteUser(user); }
+}
+
 /* Costruisce elementi senza innerHTML: i testi degli utenti restano testo. */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"; // immagine vuota: resta lo sfondo, niente icona rotta
 export function h(tag, props, ...kids) {

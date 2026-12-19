@@ -29,7 +29,7 @@ service cloud.firestore {
         && optUrl(request.resource.data.get('photo', ''))
         && str(request.resource.data.get('bio', ''), 0, 300)
         && request.resource.data.updated == request.time;
-      allow delete: if false;
+      allow delete: if signedIn() && (me() == u || isAdmin()); // «Elimina il mio account»
     }
 
     // Dati dell'account visibili solo a sé e all'amministrazione
@@ -40,7 +40,8 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && str(request.resource.data.name, 1, 60)
         && request.resource.data.created == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if signedIn() && (me() == u || isAdmin());
     }
 
     // Ruoli e sospensioni: solo admin
@@ -89,7 +90,7 @@ service cloud.firestore {
         || (isAdmin() && changed().hasOnly(['status', 'note', 'updated', 'decidedBy'])
           && request.resource.data.status in ['approved', 'rejected', 'pending']
           && str(request.resource.data.get('note', ''), 0, 500));
-      allow delete: if isAdmin();
+      allow delete: if signedIn() && (me() == u || isAdmin());
     }
 
     // Pagina del canale del creator
@@ -105,7 +106,15 @@ service cloud.firestore {
           && optUrl(request.resource.data.get('coverUrl', ''))
           && request.resource.data.updated == request.time)
         || (isAdmin() && (request.method == 'create' || changed().hasOnly(['hidden', 'updated'])));
-      allow delete: if isAdmin();
+      allow delete: if signedIn() && (me() == u || isAdmin());
+    }
+
+    // «Elimina il mio account»: ritrovare i propri like e commenti su tutti i video
+    match /{path=**}/likes/{l} {
+      allow list: if signedIn() && resource.data.uid == me();
+    }
+    match /{path=**}/comments/{c} {
+      allow list: if signedIn() && resource.data.uid == me();
     }
 
     // Video dei creator: link YouTube. Il documento ha come nome l'ID del video,
@@ -163,8 +172,10 @@ service cloud.firestore {
       match /likes/{u} {
         allow read: if true;
         allow create: if active() && me() == u && isPublic()
-          && onlyKeys(request.resource.data, ['at']) && request.resource.data.at == request.time;
-        allow delete: if signedIn() && me() == u;
+          && onlyKeys(request.resource.data, ['at', 'uid']) && request.resource.data.at == request.time
+          && request.resource.data.get('uid', u) == u;
+        // chi ha messo il like, il creator del video (quando elimina video o account) e l'admin
+        allow delete: if signedIn() && (me() == u || videoDoc().owner == me() || isAdmin());
       }
 
       match /comments/{c} {

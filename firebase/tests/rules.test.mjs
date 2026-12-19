@@ -3,7 +3,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, Timestamp, deleteField, increment } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, collectionGroup, query, where, getDocs, serverTimestamp, Timestamp, deleteField, increment } from "firebase/firestore";
 
 let env;
 const ADMIN = "admin1", CR = "creator1", U = "user1", SUS = "sospeso1", U2 = "user2";
@@ -179,3 +179,33 @@ test("commenti: il creator del video li nasconde e li cancella, gli altri no", a
 });
 
 
+
+// --- «Elimina il mio account»
+test("eliminazione: ognuno cancella i propri dati, non quelli degli altri", async () => {
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "users", U), { name: "U", updated: past }); await setDoc(doc(d, "accounts", U), { email: "user1@example.com", name: "U", created: past });
+    await setDoc(doc(d, "userdata", U), { mylist: [], history: {}, updated: past });
+    await setDoc(doc(d, "channels", CR), { name: "C", updated: past }); });
+  await assertFails(deleteDoc(doc(db(U2), "users", U)));
+  await assertFails(deleteDoc(doc(db(U2), "accounts", U)));
+  await assertSucceeds(deleteDoc(doc(db(U), "users", U)));
+  await assertSucceeds(deleteDoc(doc(db(U), "accounts", U)));
+  await assertSucceeds(deleteDoc(doc(db(U), "userdata", U)));
+  await assertSucceeds(deleteDoc(doc(db(U2), "creatorRequests", U2)));
+  await assertFails(deleteDoc(doc(db(U), "channels", CR)));
+  await assertSucceeds(deleteDoc(doc(db(CR), "channels", CR)));
+  await assertFails(deleteDoc(doc(db(U), "roles", U)));
+});
+test("eliminazione: ritrovare solo i propri like e commenti su tutti i video", async () => {
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "videos", PUB, "likes", U), { at: past, uid: U });
+    await setDoc(doc(d, "videos", PUB, "comments", "k1"), { uid: U, name: "U", photo: "", text: "ciao", hidden: true, created: past }); });
+  await assertSucceeds(getDocs(query(collectionGroup(db(U), "likes"), where("uid", "==", U))));
+  await assertSucceeds(getDocs(query(collectionGroup(db(U), "comments"), where("uid", "==", U))));
+  await assertFails(getDocs(query(collectionGroup(db(U2), "comments"), where("uid", "==", U))));
+  await assertSucceeds(deleteDoc(doc(db(CR), "videos", PUB, "likes", U)));
+});
+test("like: con il proprio uid, non con quello di altri", async () => {
+  await assertSucceeds(setDoc(doc(db(U), "videos", PUB, "likes", U), { at: serverTimestamp(), uid: U }));
+  await assertFails(setDoc(doc(db(U2), "videos", PUB, "likes", U2), { at: serverTimestamp(), uid: U }));
+});

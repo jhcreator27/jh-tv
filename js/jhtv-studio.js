@@ -54,7 +54,11 @@ function tabVideo(area) {
 
 async function del(v) {
   if (!confirm("Togliere «" + v.title + "» da JH TV? Il video resta sul tuo canale YouTube.")) return;
-  try { await fs.deleteDoc(fs.doc(db, "videos", v.id)); }
+  try {
+    const ref = fs.doc(db, "videos", v.id);
+    for (const sub of ["likes", "comments"]) { const s = await fs.getDocs(fs.collection(ref, sub)); await Promise.all(s.docs.map(d => fs.deleteDoc(d.ref))); }
+    await fs.deleteDoc(ref);
+  }
   catch (e) { alert("Eliminazione non riuscita: " + (e.code || e.message)); }
 }
 
