@@ -8,3 +8,5 @@ python3 tests/smoke.py
 node tests/palinsesto.test.js
 python3 tests/apex-campagna.py
 python3 tests/canale-animazione.py
+node tests/libreria-script.test.js
+python3 tests/regia-catalogo.py

@@ -154,6 +154,7 @@ th{position:sticky;top:0;background:var(--card)}
 
 #reg-drafts{width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #684b34;border-radius:16px;background:#1f1b18;color:#f8f2ea;padding:20px;box-shadow:0 20px 70px #000b}
 #reg-drafts::backdrop{background:#000b}.rd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rd-head p{margin:0;color:#ffad6d;font-size:12px;font-weight:800;letter-spacing:.1em}.rd-head h2{margin:2px 0 0}.rd-note{margin:8px 0 14px;color:#dac8b7;font-size:13px}.rd-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.rd-fields label{min-width:0;display:grid;gap:4px;font-weight:650;font-size:13px}.rd-fields label:first-child,.rd-video-url{grid-column:1/-1}.rd-fields input,.rd-fields select{width:100%;min-height:44px;border:1px solid #6c5542;border-radius:7px;background:#29231d;color:#fff;padding:8px 10px;font-size:16px}.rd-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.rd-status{min-height:18px;margin:9px 0;color:#ffd2af;font-size:13px}.rd-list{border-top:1px solid #654633;margin-top:10px;padding-top:12px}.rd-list h3{margin:0 0 5px}.rd-list ul{list-style:none;padding:0;margin:0}.rd-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #4b3b31;overflow-wrap:anywhere}.rd-list small{display:block;color:#cebaa9}.rd-row-actions{display:flex;flex-shrink:0;gap:6px;flex-wrap:wrap}.rd-row-actions .qb{padding:5px 8px;min-height:34px;font-size:12px}.rd-empty{color:#dac8b7;font-size:13px;margin:4px 0}.rd-actions [hidden],#reg-drafts [hidden]{display:none!important}.rd-fields :focus-visible,#reg-drafts button:focus-visible{outline:2px solid #ff9a49;outline-offset:3px}
+.rd-own{display:flex!important;align-items:center;gap:8px;grid-column:1/-1}.rd-own input{width:auto}#rd-cat-q{width:100%;margin:6px 0 4px}
 @media(max-width:520px){#reg-drafts{padding:14px}.rd-fields{grid-template-columns:1fr}.rd-list li{flex-wrap:wrap}}
 
 .rd-ocr{margin:0 0 15px;padding:12px;border:1px dashed #956640;border-radius:10px;background:#282019}
@@ -163,6 +164,8 @@ th{position:sticky;top:0;background:var(--card)}
 @media(max-width:850px){.ps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.ps-grid{grid-template-columns:1fr}.ps-head{flex-wrap:wrap}}
 </style>
 <meta name="jhtv-blocchi-app-url" content="">
+<!-- Indirizzo dell'app web Google che scrive nella Libreria (tools/apps-script/Libreria.gs). Vuoto = solo bozze. -->
+<meta name="jhtv-libreria-app-url" content="">
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -307,14 +310,18 @@ th{position:sticky;top:0;background:var(--card)}
    <label>Categoria cinema<select id="rd-category" name="category" required><option value="">Scegli una categoria</option><option>Film cristiani</option><option>Cortometraggi</option><option>Sport</option><option>Live e dirette</option><option>Azione</option><option>Azione e avventura</option><option>Avventura</option><option>Animazione</option><option>Commedia</option><option>Crime</option><option>Documentari</option><option>Drammatico</option><option>Famiglia</option><option>Fantasy</option><option>Storia</option><option>Horror</option><option>Kids</option><option>Korean Drama</option><option>Musica</option><option>Mistero</option><option>Reality</option><option>Romantico</option><option>Sci-Fi &amp; Fantasy</option><option>Fantascienza</option><option>Soap Opera</option><option>Thriller</option><option>Film TV</option><option>Guerra</option><option>Guerra e politica</option><option>Western</option></select></label>
    <label>Durata totale<input id="rd-duration" name="duration" maxlength="12" required placeholder="Es. 25 oppure 25:30" aria-describedby="rd-duration-help"><small id="rd-duration-help">Minuti, mm:ss oppure hh:mm:ss.</small></label>
    <label>Ora di inizio <small>(se presente)</small><input id="rd-start" name="start" type="time" step="60"></label>
-   <label class="rd-video-url">Link del video YouTube <small>(se presente)</small><input id="rd-url" name="videoUrl" type="url" maxlength="400" placeholder="https://youtu.be/…"></label>
+   <label class="rd-video-url">Link del video YouTube <small id="rd-url-note">(se presente)</small><input id="rd-url" name="videoUrl" type="url" maxlength="400" placeholder="https://youtu.be/…"></label>
    <div class="rd-actions rd-video-url" style="margin-top:0;"><button type="button" class="qb" id="rd-copy-url">Copia link</button><a class="qb" id="rd-find-url" target="_blank" rel="noopener noreferrer">Cerca il video su YouTube</a></div>
+   <label class="rd-own" id="rd-own-wrap" hidden><input id="rd-own" type="checkbox"> Produzione propria (JH STUDIOS)</label>
   </div>
   <div class="rd-actions"><button type="submit" class="qb pri" id="rd-save">Salva bozza</button><button type="button" class="qb" id="rd-cancel" hidden>Annulla modifica</button></div>
  </form>
  <p id="rd-status" class="rd-status" role="status" aria-live="polite"></p>
  <section class="rd-list" aria-labelledby="rd-list-title">
   <h3 id="rd-list-title">Bozze salvate</h3><p class="rd-empty" id="rd-empty">Non ci sono ancora bozze.</p><ul id="rd-rows"></ul>
+ </section>
+ <section class="rd-list" id="rd-cat-sec" aria-labelledby="rd-cat-title" hidden>
+  <h3 id="rd-cat-title">Nel catalogo</h3><input id="rd-cat-q" type="search" placeholder="Cerca un titolo nel catalogo" aria-label="Cerca un titolo nel catalogo"><p class="rd-empty" id="rd-cat-empty">Scrivi almeno due lettere per cercare.</p><ul id="rd-cat"></ul>
  </section>
 </dialog>
 <iframe id="eng" src="index.html?regia=1" title="Motore del palinsesto" tabindex="-1" aria-hidden="true"></iframe>
@@ -345,7 +352,7 @@ document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.cl
 if(location.hash){const b=document.querySelector('.tabs [data-p="'+location.hash.slice(1)+'"]');b&&b.click()}
 
 /* ===== collegamento al motore del palinsesto (stesso codice del sito) ===== */
-let R=null,ROWS=[];const CHL=["jhtv","azione","news","avventura","animazione"];const CHN={jhtv:"JH TV",azione:"JH Azione",news:"JH NEWS",avventura:"JH Avventura",animazione:"JH Animazione"};const CHT={jhtv:["","JH TV","./"],azione:["az","AZIONE","./?ch=azione"],news:["nw","NEWS","./?ch=news"],avventura:["av","AVVENTURA","./?ch=avventura"],animazione:["an","ANIMAZIONE","./?ch=animazione"]};
+let R=null,ROWS=[];window.regiaRows=()=>ROWS;/* il modulo «Aggiungi» legge la Libreria da qui */const CHL=["jhtv","azione","news","avventura","animazione"];const CHN={jhtv:"JH TV",azione:"JH Azione",news:"JH NEWS",avventura:"JH Avventura",animazione:"JH Animazione"};const CHT={jhtv:["","JH TV","./"],azione:["az","AZIONE","./?ch=azione"],news:["nw","NEWS","./?ch=news"],avventura:["av","AVVENTURA","./?ch=avventura"],animazione:["an","ANIMAZIONE","./?ch=animazione"]};
 function ends(L){return L.map((p,j)=>{const nx=j+1<L.length?L[j+1][5]:null;let e=p[6]?p[5]+p[6]/60:(nx!=null?nx:p[5]+90);if(nx!=null)e=Math.min(e,nx);if(nx==null&&!p[6])e=Math.max(e,1440);return e})}
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()+n.getSeconds()/60};
 function libByVid(){const m={};(R.lib()||[]).forEach(it=>{if(it.vid)m[it.vid]=it});return m}
@@ -540,7 +547,14 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  const by=id=>document.getElementById(id);
  const dialog=by("reg-drafts"), form=by("rd-form"), name=by("rd-name"), channel=by("rd-channel"), category=by("rd-category"), url=by("rd-url"), duration=by("rd-duration"), start=by("rd-start"), list=by("rd-rows");
  const key="jhtv-regia-bozze-v1", categories=new Map(Array.from(category.options,x=>[x.value.toLowerCase(),x.value]).filter(([k])=>k));
- let editId=null;
+ let editId=null,catKey=null;
+ /* Scrittura nella Libreria tramite l'app web Google (conferma in una finestra di Google). */
+ const app=(()=>{try{const raw=document.querySelector('meta[name="jhtv-libreria-app-url"]')?.content?.trim();if(!raw)return null;const u=new URL(raw);return u.origin==="https://script.google.com"&&/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)&&!u.username&&!u.password&&!u.search&&!u.hash?u:null}catch{return null}})();
+ const SAVE=app?"Salva nel catalogo":"Salva bozza";
+ const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+ const catRows=()=>{try{const L=window.regiaRows?.();return Array.isArray(L)?L:[]}catch{return[]}};
+ function catDup(title,ch,vid,except){return catRows().find(r=>r.vid!==except&&(vid&&r.vid===vid||nrm(r.title)===nrm(title)&&(" "+nrm(r.sub)+" ").includes(" "+nrm(ch)+" ")))}
+ function sendApp(params){const u=new URL(app.href);u.searchParams.set("view","libreria");for(const k in params)u.searchParams.set(k,String(params[k]??""));window.open(u.href,"_blank","noopener,noreferrer")}
  const announce=message=>{by("rd-status").textContent=message};
  const safe=fn=>{try{return fn()}catch(e){announce("Il browser non permette di leggere o salvare le bozze. Non è stato modificato nessun dato su Google.");return null}};
  const read=()=>{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value.filter(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&Number.isInteger(x.seconds)&&x.seconds>0&&x.seconds<86400):[]};
@@ -751,7 +765,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  ocr.addEventListener("dragleave",()=>ocr.classList.remove("rd-drop-active"));
  ocr.addEventListener("drop",e=>{e.preventDefault();ocr.classList.remove("rd-drop-active");if(e.dataTransfer?.files[0])scanImage(e.dataTransfer.files[0]);});
 
- function reset(){clearOCR();editId=null;form.reset();duration.setCustomValidity("");name.setCustomValidity("");channel.setCustomValidity("");url.setCustomValidity("");updateURLActions();by("rd-save").textContent="Salva bozza";by("rd-cancel").hidden=true;}
+ function reset(){clearOCR();editId=null;catKey=null;form.reset();duration.setCustomValidity("");name.setCustomValidity("");channel.setCustomValidity("");url.setCustomValidity("");updateURLActions();by("rd-save").textContent=SAVE;by("rd-cancel").hidden=true;}
  function button(text,action,row){
   const b=document.createElement("button");b.type="button";b.className="qb";b.textContent=text;b.setAttribute("aria-label",text+" "+row.name);
   b.addEventListener("click",action);return b;
@@ -800,6 +814,14 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
   if(start.value&&!isStart(start.value)){start.reportValidity();return;}
   const ytUrl=url.value.trim()?videoURL(url.value):"";
   if(url.value.trim()&&!ytUrl){url.setCustomValidity("Incolla il link completo a un video YouTube.");url.reportValidity();return;}
+  if(app){
+   const vid=vidId(ytUrl);
+   if(!vid){url.setCustomValidity("Per il catalogo serve il link del video YouTube.");url.reportValidity();return;}
+   const d=catDup(title,channel.value.trim(),vid,catKey);
+   if(d){announce("È già nel catalogo: «"+d.title+"» (riga "+d.n+"). Nessun duplicato inviato.");return;}
+   sendApp({action:catKey?"update":"add",key:catKey||"",title,channel:channel.value.trim(),category:category.value,seconds,start:start.value,url:ytUrl,own:by("rd-own").checked?"1":"0"});
+   if(catKey){reset();announce("Conferma nella finestra di Google: la modifica arriva in palinsesto, On Demand e Regia.");return;}
+  }
   const saved=safe(()=>{
    const data=read(), index=editId?data.findIndex(x=>x.id===editId):-1;
    if(editId&&index<0){announce("Questa bozza non è più disponibile. Riapri il modulo per ricaricare l’elenco.");return false;}
@@ -808,9 +830,31 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
    if(index>=0)data[index]=item;else data.unshift(item);
    localStorage.setItem(key,JSON.stringify(data));return true;
   });
-  if(saved){const editing=Boolean(editId);reset();paint();announce(editing?"Bozza aggiornata in questo browser.":"Bozza salvata in questo browser.");name.focus();}
+  if(saved){const editing=Boolean(editId);reset();paint();announce(app?"Conferma nella finestra di Google: il film entra nel catalogo, nell’On Demand e nella programmazione automatica.":editing?"Bozza aggiornata in questo browser.":"Bozza salvata in questo browser.");name.focus();}
  });
  window.addEventListener("storage",e=>{if(e.key===key&&dialog.open)paint()});
+ /* Catalogo: modifica e rimozione dei film già in Libreria */
+ const catQ=by("rd-cat-q"),catUl=by("rd-cat");
+ function catPaint(){
+  const q=nrm(catQ.value);catUl.replaceChildren();
+  const L=q.length<2?[]:catRows().filter(r=>r.vid&&nrm(r.title+" "+r.sub).includes(q)).slice(0,20);
+  by("rd-cat-empty").hidden=L.length>0;by("rd-cat-empty").textContent=q.length<2?"Scrivi almeno due lettere per cercare.":"Nessun titolo trovato.";
+  for(const r of L){
+   const li=document.createElement("li"),text=document.createElement("div"),title=document.createElement("b"),small=document.createElement("small"),actions=document.createElement("div");
+   title.textContent=r.title;small.textContent=[r.sub,r.gen,r.raw,r.on?"Attivo":"Non in onda"].filter(Boolean).join(" · ");text.append(title,small);actions.className="rd-row-actions";
+   const row={name:r.title};
+   actions.append(button("Modifica",()=>{
+    reset();catKey=r.vid;name.value=r.title;channel.value=String(r.sub||"").replace(/^da\s+/i,"");category.value=String(r.gen||"").split(/[,·]/).map(x=>categories.get(x.trim().toLowerCase())).find(Boolean)||"";
+    const s=parse(r.raw.replace(/^(\d+):(\d\d):(\d\d)$/,"$1:$2:$3"))||(r.sheet||0);duration.value=s?fmt(s):"";url.value=r.link;by("rd-own").checked=/propri/i.test(r.dir);updateURLActions();
+    by("rd-save").textContent="Aggiorna nel catalogo";by("rd-cancel").hidden=false;name.focus();announce("Modifica di «"+r.title+"» dal catalogo.");
+   },row),button(r.on?"Rimuovi":"Riattiva",()=>{
+    if(r.on&&!window.confirm("Togliere «"+r.title+"» da palinsesto e On Demand? La riga resta in Libreria con Attivo = NO."))return;
+    sendApp({action:r.on?"disable":"enable",key:r.vid});announce("Conferma nella finestra di Google.");
+   },row));
+   li.append(text,actions);catUl.append(li);
+  }
+ }
+ if(app){by("rd-cat-sec").hidden=false;by("rd-own-wrap").hidden=false;by("rd-url-note").textContent="(obbligatorio per il catalogo)";by("rd-save").textContent=SAVE;catQ.addEventListener("input",catPaint);}
 })();
 </script>
 
