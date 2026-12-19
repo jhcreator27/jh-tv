@@ -88,8 +88,20 @@ def check_christmas_guide(browser, base):
           not pg.locator("#ytp").count())
     ctx.close()
 
+def check_boot_pages():
+    """Lo script iniziale di index.html (pagina decisa prima del primo disegno) deve conoscere le stesse pagine del router."""
+    import re
+    html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    js = open(os.path.join(ROOT, "js", "jhtv-main.js"), encoding="utf-8").read()
+    router = re.findall(r'(\w+):\{t:"', re.search(r"const PAGES=\{(.*?)\};", js).group(1))
+    boot = re.findall(r'"(\w+)"', re.search(r"P=\[(.*?)\]", html).group(1))
+    check("avvio: stesse pagine del router", boot == router, f"{boot} != {router}")
+    for k in router:
+        check(f"avvio: regola che nasconde '{k}' fin dal primo disegno", f"body:not([data-page={k}])" in html)
+
 def main():
-    srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT,
+    check_boot_pages()
+    srv =subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
     base = f"http://localhost:{PORT}"

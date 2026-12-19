@@ -1,0 +1,19 @@
+/* ===== blocco «a11y-contrasto» (spostato dal fondo della pagina) ===== */
+/* Contrasto minimo 4,5:1 (audit axe del 19/12/2026).
+   L'arancione del brand #ff6600 resta per fondi e pulsanti; sui pulsanti arancioni il testo è nero,
+   e nel tema chiaro il testo arancione usa una tonalità più scura. */
+.phgo,.phchip.og,.phchip.nw,.phcp.og,#ondemand.odx2 .odseg button.on,button[data-pf].on{color:#000!important}
+.phchip.nw{text-shadow:none}
+html.light .wkth,html.light .rmore,html.light .ekick,html.light .tdf time,html.light .ctl2 time,html.light .pmore>summary{color:#b34100!important}
+html.light .wkd li.ev time{color:#8a5300!important}
+html.light .tdf>header>span{color:#4a4a4a!important;opacity:1!important}html.light .tdf.past>header>span{color:#333!important}
+.tabbar button.on,html.light .tabbar button.on{color:#ff8a3d!important}
+/* la Guida TV resta scura anche nel tema chiaro */
+html.light #jhtv.g2 .ekick{color:#ff8a33!important}
+#credit{color:#a0a0a6!important;opacity:1!important}
+/* schede del carosello non in primo piano: attenuate, ma con testo e pulsanti leggibili */
+.phc:not(.on){opacity:.86}
+.eb.past,html.light .eb.past,#jhtv.g2 .eb.past{opacity:.78!important}
+.epg .sl li.past,.epg .sl li.egh.past,.tdf.past,.esr.past{opacity:.8!important}
+.cch.av .cchl{background:#127a40!important}
+.cch.an .cchl{background:#6d28d9!important;color:#fff!important}
