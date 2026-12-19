@@ -33,7 +33,7 @@ async function user(name) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.route("**/js/jhtv-firebase-config.js*", r => r.fulfill({ contentType: "text/javascript", body: CFG }));
   await ctx.addInitScript(() => { window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }; });
-  await ctx.route(/ntfy\.sh/, r => { NTFY.push({ url: r.request().url(), body: r.request().postData() || "", headers: r.request().headers() }); r.fulfill({ status: 200, body: "{}" }); });
+  await ctx.route(/ntfy\.sh/, r => { NTFY.push({ method: r.request().method(), url: r.request().url(), body: r.request().postData() || "", headers: r.request().headers() }); r.fulfill({ status: 200, body: "{}" }); });
   await ctx.route(/youtube\.com|youtube-nocookie\.com|ytimg\.com|googlesyndication|doubleclick/, r => r.abort());
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(name + ": " + e.message));
@@ -73,7 +73,9 @@ try {
     await C.page.locator("#accBox textarea[name=desc]").fill("Cortometraggi d'animazione girati a Palermo");
     await C.page.getByRole("button", { name: "Invia la richiesta" }).click();
     await C.page.getByText("In revisione").waitFor({ timeout: 15000 });
-    assert.equal(NTFY.length, 1, "un avviso all'amministrazione");
+    for (let i = 0; i < 50 && !NTFY.some(x => x.method === "POST"); i++) await new Promise(r => setTimeout(r, 100));
+    const posts = NTFY.filter(x => x.method === "POST"); NTFY.length = 0; NTFY.push(...posts);
+    assert.equal(NTFY.length, 1, "un avviso all'amministrazione (ricevuti: " + posts.length + ")");
     assert.match(NTFY[0].url, /^https:\/\/ntfy\.sh\/jhtv-richieste-/);
     assert.match(NTFY[0].body, /nuova richiesta/i);
     assert.ok(!NTFY[0].body.includes("creator1@example.com") && !NTFY[0].body.includes("Canale di Prova"), "niente dati personali nell'avviso");
