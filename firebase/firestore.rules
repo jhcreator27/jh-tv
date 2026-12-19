@@ -15,6 +15,8 @@ service cloud.firestore {
     function isCreator() { return active() && hasRoleDoc(me()) && roleOf(me()).role in ['creator', 'admin']; }
     function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     function optUrl(v) { return v == '' || (v is string && v.size() <= 2000 && v.matches('https://.*')); }
+    // File caricati: solo dal Firebase Storage del progetto
+    function fbUrl(v) { return v == '' || (v is string && v.size() <= 2000 && v.matches('https://firebasestorage[.]googleapis[.]com/.*')); }
     function onlyKeys(d, keys) { return d.keys().hasOnly(keys); }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
@@ -47,7 +49,7 @@ service cloud.firestore {
       allow write: if isAdmin()
         && (request.method == 'delete' || (
           onlyKeys(request.resource.data, ['role', 'suspended', 'note', 'updated'])
-          && request.resource.data.role in ['creator', 'admin']
+          && request.resource.data.role in ['user', 'creator', 'admin']
           && request.resource.data.suspended is bool
           && str(request.resource.data.get('note', ''), 0, 500)))
         && !(u == me() && request.method == 'delete');
@@ -65,7 +67,7 @@ service cloud.firestore {
     // Richieste per diventare Creator
     match /creatorRequests/{u} {
       allow read: if signedIn() && (me() == u || isAdmin());
-      allow create: if active() && me() == u && !hasRoleDoc(u)
+      allow create: if active() && me() == u && (!hasRoleDoc(u) || roleOf(u).role == 'user')
         && onlyKeys(request.resource.data, ['name', 'email', 'channelName', 'description', 'links', 'status', 'created', 'updated'])
         && request.resource.data.status == 'pending'
         && request.resource.data.email == request.auth.token.email
@@ -99,8 +101,8 @@ service cloud.firestore {
           && str(request.resource.data.name, 1, 60)
           && str(request.resource.data.get('description', ''), 0, 2000)
           && str(request.resource.data.get('info', ''), 0, 1000)
-          && optUrl(request.resource.data.get('logoUrl', ''))
-          && optUrl(request.resource.data.get('coverUrl', ''))
+          && fbUrl(request.resource.data.get('logoUrl', ''))
+          && fbUrl(request.resource.data.get('coverUrl', ''))
           && request.resource.data.updated == request.time)
         || (isAdmin() && (request.method == 'create' || changed().hasOnly(['hidden', 'updated'])));
       allow delete: if isAdmin();
@@ -113,7 +115,7 @@ service cloud.firestore {
           && str(d.title, 1, 120)
           && str(d.get('description', ''), 0, 5000)
           && d.categories is list && d.categories.size() >= 1 && d.categories.size() <= 5
-          && optUrl(d.get('thumbUrl', '')) && optUrl(d.get('videoUrl', ''))
+          && fbUrl(d.get('thumbUrl', '')) && fbUrl(d.get('videoUrl', ''))
           && str(d.get('videoPath', ''), 0, 300) && str(d.get('thumbPath', ''), 0, 300)
           && (d.get('videoPath', '') == '' || d.videoPath.matches('creators/' + d.owner + '/videos/.*'))
           && (d.get('thumbPath', '') == '' || d.thumbPath.matches('creators/' + d.owner + '/images/.*'))

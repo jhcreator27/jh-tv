@@ -49,6 +49,12 @@ test("i ruoli degli altri non sono leggibili", async () => {
   await assertSucceeds(getDoc(doc(db(CR), "roles", CR)));
 });
 
+test("l'admin sospende anche un account personale (ruolo user)", async () => {
+  await assertSucceeds(setDoc(doc(db(ADMIN), "roles", U), { role: "user", suspended: true }));
+  await assertFails(setDoc(doc(db(U), "videos", "pub", "likes", U), { at: serverTimestamp() }));
+  await assertFails(setDoc(doc(db(ADMIN), "roles", U2), { role: "superuser", suspended: false }));
+});
+
 // --- Account e dati personali
 test("account: email uguale a quella di Google, letto solo da sé e dall'admin", async () => {
   await assertFails(setDoc(doc(db(U), "accounts", U), { email: "altro@example.com", name: "U", created: serverTimestamp() }));
@@ -88,6 +94,7 @@ test("canale: solo un creator attivo crea il proprio", async () => {
   await assertFails(setDoc(doc(db(U), "channels", U), ch()));
   await assertFails(setDoc(doc(db(CR), "channels", U), ch()));
   await assertFails(setDoc(doc(db(SUS), "channels", SUS), ch()));
+  await assertFails(setDoc(doc(db(CR), "channels", CR), ch({ logoUrl: "https://sito-esterno.example/logo.png" })));
 });
 test("canale: il creator non può togliersi il blocco dell'admin", async () => {
   await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "channels", CR), { name: "X", hidden: true, updated: past }));
@@ -103,6 +110,8 @@ test("video: il creator crea solo in bozza o moderazione, mai pubblicato", async
   await assertFails(setDoc(doc(db(CR), "videos", "n3"), vid(CR, { views: 999 })));
   await assertFails(setDoc(doc(db(U), "videos", "n4"), vid(U)));
   await assertFails(setDoc(doc(db(CR), "videos", "n5"), vid(CR, { videoPath: "creators/altro/videos/x.mp4" })));
+  await assertFails(setDoc(doc(db(CR), "videos", "n6"), vid(CR, { videoUrl: "https://sito-esterno.example/v.mp4" })));
+  await assertSucceeds(setDoc(doc(db(CR), "videos", "n7"), vid(CR, { videoUrl: "https://firebasestorage.googleapis.com/v0/b/x/o/v.mp4?alt=media&token=1" })));
 });
 test("video: modificare un video pubblicato lo rimanda in moderazione", async () => {
   await assertFails(updateDoc(doc(db(CR), "videos", "pub"), { title: "Nuovo titolo", updated: serverTimestamp() }));
