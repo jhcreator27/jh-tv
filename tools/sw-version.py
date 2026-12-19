@@ -2,12 +2,15 @@
 """Genera automaticamente la versione del service worker dal contenuto del sito.
 Calcola un'impronta di index.html, css/, js/, gfx.js, cr.js e la scrive in sw.js
 come const V = "jhtv-<impronta>". Se nulla è cambiato, sw.js non viene toccato.
+Scrive la stessa impronta come ?v=<impronta> negli indirizzi di CSS e JS in index.html,
+così il browser scarica i file nuovi a ogni versione invece di riusare quelli in cache.
 Uso: python3 tools/sw-version.py"""
 import hashlib, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INPUTS = ["index.html", "gfx.js", "cr.js"]
 DIRS = ["css", "js"]
+ASSET = re.compile(r'((?:src|href)="(?:css/[\w.-]+\.css|js/[\w.-]+\.js|gfx\.js|cr\.js))(?:\?v=[0-9a-f]+)?"')
 
 def files():
     out = [os.path.join(ROOT, f) for f in INPUTS if os.path.exists(os.path.join(ROOT, f))]
@@ -22,13 +25,23 @@ def fingerprint():
     h = hashlib.sha256()
     for p in files():
         h.update(os.path.relpath(p, ROOT).encode())
-        h.update(open(p, "rb").read())
+        data = open(p, "rb").read()
+        if p.endswith("index.html"):  # l'impronta non deve dipendere dai ?v= che essa stessa scrive
+            data = ASSET.sub(lambda m: m.group(1) + '"', data.decode("utf-8")).encode("utf-8")
+        h.update(data)
     return h.hexdigest()[:10]
 
 def main():
     sw_path = os.path.join(ROOT, "sw.js")
     sw = open(sw_path, encoding="utf-8").read()
-    new = f'jhtv-{fingerprint()}'
+    fp = fingerprint()
+    new = f'jhtv-{fp}'
+    ip = os.path.join(ROOT, "index.html")
+    html = open(ip, encoding="utf-8").read()
+    html2 = ASSET.sub(lambda m: f'{m.group(1)}?v={fp}"', html)
+    if html2 != html:
+        open(ip, "w", encoding="utf-8").write(html2)
+        print(f"index.html: indirizzi di CSS e JS con ?v={fp}")
     m = re.search(r'const V = "([^"]+)";', sw)
     if not m:
         sys.exit("sw.js: riga 'const V = ...' non trovata")
