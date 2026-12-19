@@ -17,7 +17,7 @@ await new Promise(r => setTimeout(r, 1200));
 const env = await initializeTestEnvironment({ projectId: "demo-jhtv", firestore: { host: "127.0.0.1", port: 8080 } });
 const seed = async (fn) => { let out; await env.withSecurityRulesDisabled(async c => { out = await fn(c.firestore()); }); return out; };
 const browser = await chromium.launch();
-const errors = [];
+const errors = [], NTFY = [];
 import { mkdirSync } from "node:fs";
 mkdirSync(new URL("../shots/", import.meta.url), { recursive: true });
 async function shot(page, name) { // schermate desktop e smartphone per il controllo visivo
@@ -33,7 +33,8 @@ async function user(name) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.route("**/js/jhtv-firebase-config.js*", r => r.fulfill({ contentType: "text/javascript", body: CFG }));
   await ctx.addInitScript(() => { window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }; });
-  await ctx.route(/youtube\.com|youtube-nocookie\.com|ytimg\.com|googlesyndication|doubleclick|ntfy\.sh/, r => r.abort());
+  await ctx.route(/ntfy\.sh/, r => { NTFY.push({ url: r.request().url(), body: r.request().postData() || "", headers: r.request().headers() }); r.fulfill({ status: 200, body: "{}" }); });
+  await ctx.route(/youtube\.com|youtube-nocookie\.com|ytimg\.com|googlesyndication|doubleclick/, r => r.abort());
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(name + ": " + e.message));
   page.on("console", m => { if (m.type() === "error" || m.type() === "warning") console.log("     (" + name + " console) " + m.text().slice(0, 300)); });
@@ -72,6 +73,11 @@ try {
     await C.page.locator("#accBox textarea[name=desc]").fill("Cortometraggi d'animazione girati a Palermo");
     await C.page.getByRole("button", { name: "Invia la richiesta" }).click();
     await C.page.getByText("In revisione").waitFor({ timeout: 15000 });
+    assert.equal(NTFY.length, 1, "un avviso all'amministrazione");
+    assert.match(NTFY[0].url, /^https:\/\/ntfy\.sh\/jhtv-richieste-/);
+    assert.match(NTFY[0].body, /nuova richiesta/i);
+    assert.ok(!NTFY[0].body.includes("creator1@example.com") && !NTFY[0].body.includes("Canale di Prova"), "niente dati personali nell'avviso");
+    assert.equal(NTFY[0].headers.click, "https://jhtv.eu/admin.html#richieste");
     await C.page.locator("#accBox").scrollIntoViewIfNeeded(); await shot(C.page, "1-profilo-account");
   });
 
