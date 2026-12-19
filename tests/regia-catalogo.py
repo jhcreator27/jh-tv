@@ -18,6 +18,8 @@ srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROO
 time.sleep(1)
 def page(b, with_app):
     ctx = sm.make_ctx(b, 1280, 900)
+    if not with_app:  # la Regia reale ha l'app configurata: per provare il modulo bozze la togliamo
+        ctx.add_init_script("new MutationObserver((l,o)=>{const m=document.querySelector('meta[name=jhtv-libreria-app-url]');if(m){m.content='';o.disconnect()}}).observe(document,{childList:true,subtree:true})")
     if with_app:
         ctx.add_init_script("new MutationObserver((l,o)=>{const m=document.querySelector('meta[name=jhtv-libreria-app-url]');if(m){m.content='%s';o.disconnect()}}).observe(document,{childList:true,subtree:true})" % APP)
     ctx.add_init_script("window.__opened=[];window.open=(u)=>{window.__opened.push(u);return null}")
