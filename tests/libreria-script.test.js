@@ -24,6 +24,16 @@ t("aggiunta: riga scritta per nome di colonna", () => {
   assert.strictEqual(r[9], "Da verificare"); assert.strictEqual(r[12], "19/12/2026");
   assert.deepStrictEqual([...P.rights], ["Canale Y", "Nuovo film"]);
 });
+t("conferma: i dati del riepilogo vengono riaccettati così come sono (giro completo)", () => {
+  const preview = S.clean(base);                       // doGet: riepilogo dalla Regia
+  const confirmed = S.clean(JSON.parse(JSON.stringify(preview))); // applica(): stessi dati dopo «Conferma»
+  assert.strictEqual(confirmed.vid, "M7lc1UVf-VE");
+  assert.strictEqual(confirmed.title, preview.title);
+  assert.strictEqual(confirmed.own, false);
+  const own = S.clean(JSON.parse(JSON.stringify(S.clean(Object.assign({}, base, { own: "1", creator: "1" })))));
+  assert.strictEqual(own.own, true); assert.strictEqual(own.creator, true);
+  assert.ok(S.plan(rows(), confirmed, "19/12/2026").append);
+});
 t("produzione propria: Diritti Proprio, nessuna richiesta diritti", () => {
   const P = S.plan(rows(), S.clean(Object.assign({}, base, { own: "1" })), "19/12/2026");
   assert.strictEqual(P.append[9], "Proprio"); assert.strictEqual(P.append[11], "JH STUDIOS"); assert.strictEqual(P.rights, null);

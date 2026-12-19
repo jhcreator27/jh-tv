@@ -32,7 +32,7 @@ function clean(p) {
   if (a !== "add" && !key) throw new Error("Manca il video da modificare.");
   if (a === "disable" || a === "enable") return { action: a, key: key };
   var title = String(p.title || "").trim(), channel = String(p.channel || "").trim(), category = String(p.category || "").trim();
-  var seconds = Number(p.seconds), start = String(p.start || "").trim(), vid = vidOf(p.url);
+  var seconds = Number(p.seconds), start = String(p.start || "").trim(), vid = vidOf(p.url || p.vid); // «Conferma» rimanda i dati già controllati, con il video in p.vid
   if (!title || title.length > 180) throw new Error("Titolo mancante o troppo lungo.");
   if (!channel || channel.length > 120) throw new Error("Canale YouTube mancante o troppo lungo.");
   if (CATS.indexOf(category) < 0) throw new Error("Categoria non valida.");
