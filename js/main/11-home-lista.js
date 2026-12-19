@@ -1,8 +1,10 @@
 /* ===== Home v3: saluto, "Quanto tempo hai?", Stasera, La mia lista, Scelti per te ===== */
 const myList=()=>{try{return JSON.parse(localStorage.getItem("jh_mylist")||"[]")}catch(e){return[]}};
 /* Unica funzione per «La mia lista» / preferiti di titoli: salva, dà un solo avviso e aggiorna tutti i pulsanti aperti. */
-function myToggle(vid){if(!vid)return false;const L=myList();const i=L.indexOf(vid);if(i>=0)L.splice(i,1);else L.unshift(vid);try{localStorage.setItem("jh_mylist",JSON.stringify(L.slice(0,60)))}catch(e){}
- try{toast(i>=0?"Tolto da «La mia lista»":"Aggiunto a «La mia lista»")}catch(e){}rowsSig="";renderRows();hxSync();try{wpFavPaint()}catch(e){}try{deckSync()}catch(e){}return i<0}
+function myToggle(vid){if(!vid)return false;const L=myList();const i=L.indexOf(vid);if(i>=0)L.splice(i,1);else L.unshift(vid);mySave(L);
+ try{toast(i>=0?"Tolto da «La mia lista»":"Aggiunto a «La mia lista»")}catch(e){}return i<0}
+/* Salva la lista e aggiorna tutti i punti che la mostrano (Home, slider, pagina video, On Demand). */
+function mySave(L){try{localStorage.setItem("jh_mylist",JSON.stringify(L.slice(0,60)))}catch(e){}rowsSig="";renderRows();hxSync();try{wpFavPaint()}catch(e){}try{deckSync()}catch(e){}}
 function forYou(p){const seen=Object.keys(p);if(!seen.length||!LIB)return null;const cnt={},gen={};
  seen.forEach(v=>{const it=LIB.find(x=>x.vid===v);if(!it)return;const c=odCatOf(it);cnt[c]=(cnt[c]||0)+1;if(it.gen)gen[it.gen]=(gen[it.gen]||0)+1});
  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(!top)return null;const tg=Object.keys(gen).sort((a,b)=>gen[b]-gen[a])[0];

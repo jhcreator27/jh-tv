@@ -87,29 +87,106 @@ document.getElementById("phome").addEventListener("click",e=>{const b=e.target.c
  else if(a==="tab"){const el=k==="top"?document.getElementById("phome"):document.getElementById("ph-"+k);if(el){const y=el.getBoundingClientRect().top+scrollY-(k==="top"?0:document.getElementById("phTabs").offsetHeight+12);window.scrollTo({top:Math.max(0,y),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}});
 document.getElementById("phArt").addEventListener("click",e=>{if(e.target.id==="phArt")e.target.close()});
 setInterval(()=>{if(curPage==="home"&&!document.hidden){phHero();phRows()}},30000);
-/* --- Profilo: tutto salvato solo su questo dispositivo --- */
-function renderProfile(){const b=document.getElementById("profBody");if(!b)return;const p=odProg();const card=(it,o)=>phCard({vid:it.vid,title:it.title,it},o);
- const cont=Object.keys(p).map(v=>({it:odFind(v),p:p[v]})).filter(x=>x.it).sort((a,c)=>c.p.at-a.p.at);const my=myList().map(v=>odFind(v)).filter(Boolean);
- const rem=(typeof remList==="function"?remList():[]).filter(r=>r.at>Date.now()).sort((a,c)=>a.at-c.at);const th=(()=>{try{return localStorage.getItem("jh_theme")||"light"}catch(e){return"light"}})();
- const canInst=!document.getElementById("inst").hidden;const live=(()=>{try{return phLive()}catch(e){return[]}})();
- const tile=(href,ic,t,s)=>`<a class="pft" href="${href}"><span class="pfi"><svg aria-hidden="true"><use href="#i-${ic}"/></svg></span><span><b>${t}</b><small>${s}</small></span></a>`;
- const act=(k,ic,t,s)=>`<button type="button" class="pft" data-pf="${k}"><span class="pfi"><svg aria-hidden="true"><use href="#i-${ic}"/></svg></span><span><b>${t}</b><small>${s}</small></span></button>`;
- b.innerHTML=`<div class="pfstats"><span><b>${my.length}</b> nella tua lista</span><span><b>${cont.length}</b> da riprendere</span><span><b>${rem.length}</b> promemoria</span></div>
- <section class="pfsec"><h3>Scopri</h3><div class="pfgrid">${tile("#jhtv","guide","Guida TV","Il palinsesto ora per ora")+tile("#originals","star","JH Originals","Le produzioni di JH STUDIOS")+tile("#apexframe","film","APEX FRAME","Il cortometraggio e il progetto")}</div></section>
- `+
- phRow("pmy","La mia lista",my.map(it=>card(it)))+phRow("pcont","Continua a guardare",cont.map(x=>card(x.it,{pct:x.p.d?x.p.t/x.p.d*100:0,lab:"Riprendi"})))+
- (!my.length&&!cont.length?'<p class="profempty">La tua lista e la cronologia sono vuote: aggiungi un programma con «La mia lista» o guarda qualcosa On Demand, lo ritrovi qui.</p>':"")+
- (rem.length?`<section class="pfsec"><h3>Promemoria</h3><ul class="profrem">${rem.map(r=>{const d=new Date(r.at);return`<li><time>${["Dom","Lun","Mar","Mer","Gio","Ven","Sab"][d.getDay()]} ${d.getDate()}/${d.getMonth()+1} · ${hhmm(d.getHours()*60+d.getMinutes())}</time><span>${esc(phT(r.t||""))}${r.ch&&CHS[r.ch]?" · "+esc(CHS[r.ch].name):""}</span></li>`}).join("")}</ul></section>`:"")+
- `<section class="pfsec"><h3>Preferenze</h3><div class="profset">
+/* ===== Profilo e La mia lista (riprogetto 19/12/2026): schede, lista ordinabile e filtrabile, «In TV oggi», promemoria e cronologia gestibili ===== */
+let PFTAB=(()=>{try{return localStorage.getItem("jh_pftab")||"lista"}catch(e){return"lista"}})(),PFSORT="rec",PFCAT="",PFDUR="",PFUNDO=null;
+const PFTABS=[["lista","La mia lista"],["cont","Continua"],["rem","Promemoria"],["imp","Impostazioni"],["altro","Esplora JH TV"]];
+/* Continua a guardare = iniziato e non finito (stessa regola della sincronizzazione account). */
+const pfOpen=x=>x&&x.d&&x.t>30&&x.t/x.d<.95,pfDone=x=>x&&x.d&&x.t/x.d>=.95;
+/* Quando un titolo della lista passa in TV oggi o domani, su uno dei 5 canali. */
+function pfOnTv(){const M={},n=new Date(),now=n.getHours()*60+n.getMinutes(),tom=new Date(n);tom.setDate(n.getDate()+1);
+ for(const c of CHORD)for(const[day,d]of[[0,null],[1,tom]]){let L=[];try{L=buildToday(d,c)}catch(e){}
+  L.forEach(q=>{const v=q[3];if(!v||q[7]||isSpot(q))return;const st=q[5]+day*1440,en=st+(q[6]||0)/60;if(en<=now||st>=2880)return;
+   if(!M[v]||st<M[v].st)M[v]={st,ch:c,live:st<=now,t:q[1],day:st>=1440?1:0}})}
+ return M}
+const pfTvLab=x=>x.live?"In onda ora · "+CHS[x.ch].name:(x.day?"Domani ":"Oggi ")+hhmm(((x.st%1440)+1440)%1440)+" · "+CHS[x.ch].name;
+const pfAt=x=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()+x.st*60000};
+function pfMonth(p){let sec=0,done=0;const g={},lim=Date.now()-30*864e5;
+ for(const v in p){const x=p[v];if(!x||(x.at||0)<lim)continue;sec+=Math.min(x.t||0,x.d||x.t||0);if(pfDone(x))done++;const it=odFind(v);const c=it&&(it.cats||[])[0];if(c)g[c]=(g[c]||0)+(x.t||0)}
+ const top=Object.keys(g).sort((a,b)=>g[b]-g[a])[0]||"";return{sec,done,top}}
+function renderProfile(){const b=document.getElementById("profBody");if(!b)return;if(!LIB){b.innerHTML='<p class="profempty" role="status">Caricamento della tua lista…</p>';return}const p=odProg(),LS=myList();
+ const my=LS.map(v=>odFind(v)).filter(Boolean),gone=LS.filter(v=>!odFind(v));
+ const cont=Object.keys(p).filter(v=>pfOpen(p[v])).map(v=>({it:odFind(v),p:p[v]})).filter(x=>x.it).sort((a,c)=>c.p.at-a.p.at);
+ const seen=Object.keys(p).filter(v=>pfDone(p[v])).map(v=>({it:odFind(v),p:p[v]})).filter(x=>x.it).sort((a,c)=>c.p.at-a.p.at).slice(0,12);
+ const rem=remList().filter(r=>r.at>Date.now()).sort((a,c)=>a.at-c.at);const M=pfMonth(p);
+ if(!PFTABS.some(t=>t[0]===PFTAB))PFTAB="lista";
+ const n={lista:my.length,cont:cont.length,rem:rem.length};
+ const hrs=M.sec>=3600?Math.floor(M.sec/3600)+" h "+Math.round(M.sec%3600/60)+" min":Math.round(M.sec/60)+" min";
+ const stat=(k,v,l)=>`<button type="button" class="pfst" data-pt="${k}"><b>${v}</b><span>${l}</span></button>`;
+ const head=`<div class="pfstats2">${stat("lista",n.lista,"nella tua lista")+stat("cont",n.cont,"da riprendere")+stat("rem",n.rem,"promemoria")}<div class="pfst pfmo"><b>${M.sec?hrs:"—"}</b><span>${M.sec?"visti negli ultimi 30 giorni"+(M.top?" · più "+esc(M.top):""):"Inizia a guardare: qui trovi il tuo mese"}</span></div></div>
+ <div class="pftabs" role="tablist" aria-label="Sezioni del profilo">${PFTABS.map(([k,l])=>`<button type="button" role="tab" id="pft-${k}" aria-controls="pfp" aria-selected="${PFTAB===k}" tabindex="${PFTAB===k?0:-1}" data-pt="${k}">${l}${n[k]?`<em>${n[k]}</em>`:""}</button>`).join("")}</div>`;
+ const empty=(t,s,btns)=>`<div class="pfempty2"><b>${t}</b><p>${s}</p><div>${btns.map(([h,l])=>`<a class="pfb" href="${h}">${l}</a>`).join("")}</div></div>`;
+ let body="";
+ if(PFTAB==="lista"){
+  const tv=my.length?pfOnTv():{};const cats=[...new Set(my.map(it=>(it.cats||[])[0]).filter(Boolean))];if(PFCAT&&!cats.includes(PFCAT))PFCAT="";
+  const durOk=it=>!PFDUR||(PFDUR==="s"?it.dur<3600:PFDUR==="m"?it.dur>=3600&&it.dur<=7200:it.dur>7200);
+  let L=my.filter(it=>(!PFCAT||(it.cats||[])[0]===PFCAT)&&durOk(it));
+  if(PFSORT==="az")L=L.slice().sort((a,c)=>phT(a.title).localeCompare(phT(c.title),"it"));
+  else if(PFSORT==="dur")L=L.slice().sort((a,c)=>(a.dur||0)-(c.dur||0));
+  else if(PFSORT==="tv")L=L.slice().sort((a,c)=>(tv[a.vid]?tv[a.vid].st:1e9)-(tv[c.vid]?tv[c.vid].st:1e9));
+  const chip=(k,v,l,on)=>`<button type="button" class="pfcb${on?" on":""}" aria-pressed="${on}" data-${k}="${esc(v)}">${esc(l)}</button>`;
+  const nTv=my.filter(it=>tv[it.vid]).length;
+  body=!my.length?empty("La tua lista è vuota","Tocca «La mia lista» su un film o un programma: lo ritrovi qui, con l'avviso quando passa in TV.",[["#ondemand","Esplora l'On Demand"],["#jhtv","Apri la Guida TV"]])
+  :`<div class="pftool"><label class="pfsort">Ordina<select data-ps="1"><option value="rec"${PFSORT==="rec"?" selected":""}>Aggiunti di recente</option><option value="tv"${PFSORT==="tv"?" selected":""}>In TV per primi</option><option value="az"${PFSORT==="az"?" selected":""}>Titolo A–Z</option><option value="dur"${PFSORT==="dur"?" selected":""}>Più brevi</option></select></label>
+   <button type="button" class="pfb pfrand" data-pf="rand"><svg aria-hidden="true"><use href="#i-shuffle"/></svg>Guarda a caso</button></div>
+   <div class="pfchips" role="group" aria-label="Quanto tempo hai?">${chip("pd","","Qualsiasi durata",!PFDUR)+chip("pd","s","Meno di 1 ora",PFDUR==="s")+chip("pd","m","1–2 ore",PFDUR==="m")+chip("pd","l","Più di 2 ore",PFDUR==="l")}</div>
+   ${cats.length>1?`<div class="pfchips" role="group" aria-label="Genere">${chip("pc","","Tutti i generi",!PFCAT)+cats.map(c=>chip("pc",c,c,PFCAT===c)).join("")}</div>`:""}
+   ${nTv?`<p class="pfnote"><svg aria-hidden="true"><use href="#i-tv"/></svg>${nTv===1?"1 titolo della tua lista passa":nTv+" titoli della tua lista passano"} in TV oggi o domani: tocca l'orario per guardarlo o per il promemoria.</p>`:""}
+   ${gone.length?`<p class="pfnote warn">${gone.length===1?"1 titolo salvato non è più disponibile":gone.length+" titoli salvati non sono più disponibili"}. <button type="button" class="pflink" data-pf="gone">Toglili dalla lista</button></p>`:""}
+   ${L.length?`<div class="pfgl">${L.map(it=>{const x=tv[it.vid];const at=x&&!x.live?pfAt(x):0;const on=at&&remHas(it.vid,at);
+    return`<div class="pfit">${phCard({vid:it.vid,title:it.title,it})}<button type="button" class="pfx" data-pf="del" data-v="${esc(it.vid)}" aria-label="Togli «${esc(phT(it.title))}» dalla lista"><svg aria-hidden="true"><use href="#i-close"/></svg></button>${x?`<button type="button" class="pftv${x.live?" live":""}${on?" on":""}" ${x.live?`data-pa="live" data-ch="${x.ch}"`:`data-pf="rem" data-v="${esc(it.vid)}" data-at="${at}" data-ch="${x.ch}"`}>${x.live?"● ":on?'<svg aria-hidden="true"><use href="#i-bellon"/></svg>':""}${esc(pfTvLab(x))}<span class="sr">${x.live?", guarda in diretta":on?", promemoria attivo":", tocca per il promemoria"}</span></button>`:""}</div>`}).join("")}</div>`
+   :`<p class="profempty">Nessun titolo con questi filtri. <button type="button" class="pflink" data-pf="nofil">Togli i filtri</button></p>`}`;
+ }else if(PFTAB==="cont"){
+  body=(cont.length?`<div class="pfgl">${cont.map(x=>`<div class="pfit">${phCard({vid:x.it.vid,title:x.it.title,it:x.it},{pct:x.p.t/x.p.d*100,lab:"Riprendi · mancano "+(phDur(x.p.d-x.p.t)||"pochi secondi")})}<button type="button" class="pfx" data-pf="hide" data-v="${esc(x.it.vid)}" aria-label="Togli «${esc(phT(x.it.title))}» da Continua a guardare"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>`).join("")}</div>`
+   :empty("Niente da riprendere","Quando inizi un video On Demand e lo interrompi, lo ritrovi qui dal punto in cui eri.",[["#ondemand","Vai all'On Demand"]]))
+   +(seen.length?phRow("pseen","Visti di recente",seen.map(x=>phCard({vid:x.it.vid,title:x.it.title,it:x.it},{lab:"Rivedi"}))):"")
+   +(Object.keys(p).length?`<div class="psr2"><span><b>Cronologia On Demand</b><small>${Object.keys(p).length} video su questo dispositivo</small></span><button type="button" class="pfb" data-pf="clear">Cancella tutto</button></div>`:"");
+ }else if(PFTAB==="rem"){
+  body=rem.length?`<ul class="profrem">${rem.map(r=>{const d=new Date(r.at);return`<li><time>${["Dom","Lun","Mar","Mer","Gio","Ven","Sab"][d.getDay()]} ${d.getDate()}/${d.getMonth()+1} · ${hhmm(d.getHours()*60+d.getMinutes())}</time><span>${esc(phT(r.t||""))}${r.ch&&CHS[r.ch]?" · "+esc(CHS[r.ch].name):""}</span><button type="button" class="pfb sm" data-pf="unrem" data-v="${esc(r.vid||"")}" data-at="${r.at}">Togli</button></li>`}).join("")}</ul><p class="bkn">L'avviso arriva 5 minuti prima, solo se JH TV è aperta nel browser.</p>`
+   :empty("Nessun promemoria","Nella Guida TV tocca un programma in arrivo, o l'orario di un titolo della tua lista: ti avvisiamo 5 minuti prima.",[["#jhtv","Apri la Guida TV"]]);
+ }else if(PFTAB==="imp"){
+  const th=(()=>{try{return localStorage.getItem("jh_theme")||"light"}catch(e){return"light"}})();
+  body=`<section class="pfsec"><h3>Preferenze</h3><div class="profset">
   <div class="psr2"><span><b>Tema</b><small>Home, Dirette TV e On Demand restano in stile cinema</small></span><span class="seg2">${[["light","Chiaro"],["dark","Scuro"],["auto","Auto"]].map(([v,l])=>`<button type="button" data-pf="theme:${v}" aria-pressed="${th===v}" class="${th===v?"on":""}">${l}</button>`).join("")}</span></div>
   <div class="psr2"><span><b>Sottotitoli</b><small>Quando il video li ha</small></span><button type="button" class="tg2${A11Y&&A11Y.cc?" on":""}" data-pf="cc" role="switch" aria-checked="${!!(A11Y&&A11Y.cc)}" aria-label="Sottotitoli"><i></i></button></div>
   <div class="psr2"><span><b>Accessibilità</b><small>Testo più grande, alto contrasto, movimento ridotto</small></span><button type="button" class="pfb" data-pf="a11y">Apri</button></div>
- </div></section>
- <section class="pfsec"><h3>Partecipa</h3><div class="pfgrid">${tile("#community","chat","Community","Saluti, proposte, commenti")+tile("#proponi","film","Proponi il tuo programma","Spazio agli autori indipendenti")}</div></section>
- <section class="pfsec"><h3>App e condivisione</h3><div class="pfgrid">${(canInst?act("inst","download","Installa l'app","JH TV sulla schermata Home"):"")+act("share","share","Condividi JH TV","Invia il link a chi vuoi")}<a class="pft" href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener"><span class="pfi wa"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><span><b>Canale WhatsApp</b><small>Palinsesto e prima serata ogni giorno</small></span></a><a class="pft" href="https://t.me/jh_television" target="_blank" rel="noopener"><span class="pfi tg"><svg aria-hidden="true"><use href="#i-send"/></svg></span><span><b>Canale Telegram</b><small>Novità e dirette</small></span></a></div></section>
- <section class="pfsec"><h3>JH TV</h3><div class="pfgrid">${tile("#chisiamo","info","Chi siamo","Identità, redazione e missione")+tile("#lavora","brief","Lavora con noi","Candidature e collaborazioni")+tile("#pubblicita","mega","Pubblicità","Sponsor e attività commerciali")+tile("#legale","shield","Note legali e diritti","Contenuti, privacy, rimozioni")}</div></section>
- <section class="pfsec"><h3>Backup dei tuoi dati</h3><p class="bkn">Lista, preferiti, like, progressi, promemoria e tema restano su questo dispositivo. Esporta un file per portarli su un altro telefono o browser.</p><div class="bkb"><button type="button" class="pfb" data-bk="exp">Esporta</button><button type="button" class="pfb" data-bk="imp">Importa</button><input type="file" id="bkFile" accept="application/json,.json" hidden aria-label="File di backup da importare"></div><p class="bkn" id="bkmsg" role="status"></p></section>${cont.length||my.length?`<section class="pfsec"><h3>I tuoi dati</h3><div class="profset">${cont.length?'<div class="psr2"><span><b>Cronologia On Demand</b><small>I video iniziati su questo dispositivo</small></span><button type="button" class="pfb" data-pf="clear">Cancella</button></div>':""}${my.length?'<div class="psr2"><span><b>La mia lista</b><small>I titoli salvati</small></span><button type="button" class="pfb" data-pf="clearlist">Svuota</button></div>':""}</div></section>`:""}`}
-document.getElementById("profilo").addEventListener("click",e=>{const pf=e.target.closest("[data-pf]");if(pf){const v=pf.dataset.pf;if(v.startsWith("theme:"))themeSet(v.slice(6));else if(v==="cc")setA11y("cc",!A11Y.cc);else if(v==="a11y"){try{a11yP.classList.add("on")}catch(e){}}else if(v==="clear"){if(confirm("Cancellare la cronologia On Demand di questo dispositivo?")){try{localStorage.removeItem("jh_od")}catch(e){}toast("Cronologia cancellata")}}else if(v==="clearlist"){if(confirm("Svuotare «La mia lista»?")){try{localStorage.removeItem("jh_mylist")}catch(e){}toast("Lista svuotata")}}else if(v==="inst"){document.getElementById("inst").click();return}else if(v==="share"){document.getElementById("share").click();return}renderProfile();return}
+  </div></section>
+  <section class="pfsec"><h3>Backup dei tuoi dati</h3><p class="bkn">Lista, preferiti, like, progressi, promemoria e tema restano su questo dispositivo. Esporta un file per portarli su un altro telefono o browser.</p><div class="bkb"><button type="button" class="pfb" data-bk="exp">Esporta</button><button type="button" class="pfb" data-bk="imp">Importa</button><input type="file" id="bkFile" accept="application/json,.json" hidden aria-label="File di backup da importare"></div><p class="bkn" id="bkmsg" role="status"></p></section>
+  ${my.length?`<section class="pfsec"><h3>I tuoi dati</h3><div class="profset"><div class="psr2"><span><b>La mia lista</b><small>${my.length} titoli salvati</small></span><button type="button" class="pfb" data-pf="clearlist">Svuota</button></div></div></section>`:""}`;
+ }else{
+  const canInst=!document.getElementById("inst").hidden;
+  const tile=(href,ic,t,s)=>`<a class="pft" href="${href}"><span class="pfi"><svg aria-hidden="true"><use href="#i-${ic}"/></svg></span><span><b>${t}</b><small>${s}</small></span></a>`;
+  const act=(k,ic,t,s)=>`<button type="button" class="pft" data-pf="${k}"><span class="pfi"><svg aria-hidden="true"><use href="#i-${ic}"/></svg></span><span><b>${t}</b><small>${s}</small></span></button>`;
+  body=`<section class="pfsec"><h3>Scopri</h3><div class="pfgrid">${tile("#jhtv","guide","Guida TV","Il palinsesto ora per ora")+tile("#originals","star","JH Originals","Le produzioni di JH STUDIOS")+tile("#apexframe","film","APEX FRAME","Il cortometraggio e il progetto")}</div></section>
+  <section class="pfsec"><h3>Partecipa</h3><div class="pfgrid">${tile("#community","chat","Community","Saluti, proposte, commenti")+tile("#proponi","film","Proponi il tuo programma","Spazio agli autori indipendenti")}</div></section>
+  <section class="pfsec"><h3>App e condivisione</h3><div class="pfgrid">${(canInst?act("inst","download","Installa l'app","JH TV sulla schermata Home"):"")+act("share","share","Condividi JH TV","Invia il link a chi vuoi")}<a class="pft" href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener"><span class="pfi wa"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><span><b>Canale WhatsApp</b><small>Palinsesto e prima serata ogni giorno</small></span></a><a class="pft" href="https://t.me/jh_television" target="_blank" rel="noopener"><span class="pfi tg"><svg aria-hidden="true"><use href="#i-send"/></svg></span><span><b>Canale Telegram</b><small>Novità e dirette</small></span></a></div></section>
+  <section class="pfsec"><h3>JH TV</h3><div class="pfgrid">${tile("#chisiamo","info","Chi siamo","Identità, redazione e missione")+tile("#lavora","brief","Lavora con noi","Candidature e collaborazioni")+tile("#pubblicita","mega","Pubblicità","Sponsor e attività commerciali")+tile("#legale","shield","Note legali e diritti","Contenuti, privacy, rimozioni")}</div></section>`}
+ const undo=PFUNDO?`<div class="pfundo" role="status"><span>${esc(PFUNDO.msg)}</span><button type="button" class="pflink" data-pf="undo">Annulla</button></div>`:"";
+ const foc=document.activeElement&&b.contains(document.activeElement)?document.activeElement.closest("[data-pt]"):null;
+ b.innerHTML=head+`<div class="pfpanel" id="pfp" role="tabpanel" aria-labelledby="pft-${PFTAB}">${body}</div>`+undo;
+ if(foc){const t=b.querySelector(`.pftabs [data-pt="${PFTAB}"]`);if(t)t.focus()}}
+function pfUndo(msg,restore){clearTimeout(pfUndo.t);PFUNDO={msg,restore};pfUndo.t=setTimeout(()=>{PFUNDO=null;if(curPage==="profilo")renderProfile()},7000)}
+function pfTab(k){PFTAB=k;try{localStorage.setItem("jh_pftab",k)}catch(e){}renderProfile()}
+document.getElementById("profilo").addEventListener("change",e=>{if(e.target.matches("[data-ps]")){PFSORT=e.target.value;renderProfile();const s=document.querySelector("#profBody [data-ps]");if(s)s.focus()}});
+document.getElementById("profilo").addEventListener("keydown",e=>{const t=e.target.closest(".pftabs [data-pt]");if(!t||!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();e.stopPropagation();
+ const K=PFTABS.map(x=>x[0]),i=K.indexOf(t.dataset.pt);const j=e.key==="Home"?0:e.key==="End"?K.length-1:(i+(e.key==="ArrowRight"?1:-1)+K.length)%K.length;pfTab(K[j])});
+document.getElementById("profilo").addEventListener("click",e=>{
+ const tb=e.target.closest("[data-pt]");if(tb){pfTab(tb.dataset.pt);return}
+ const ch=e.target.closest("[data-pd],[data-pc]");if(ch){if("pd"in ch.dataset)PFDUR=ch.dataset.pd;else PFCAT=ch.dataset.pc;renderProfile();return}
+ const pf=e.target.closest("[data-pf]");if(pf){const v=pf.dataset.pf;
+  if(v.startsWith("theme:"))themeSet(v.slice(6));else if(v==="cc")setA11y("cc",!A11Y.cc);else if(v==="a11y"){try{a11yP.classList.add("on")}catch(e){}}
+  else if(v==="clear"){if(confirm("Cancellare la cronologia On Demand di questo dispositivo?")){try{localStorage.removeItem("jh_od")}catch(e){}toast("Cronologia cancellata")}}
+  else if(v==="clearlist"){if(confirm("Svuotare «La mia lista»?")){mySave([]);toast("Lista svuotata")}}
+  else if(v==="inst"){document.getElementById("inst").click();return}else if(v==="share"){document.getElementById("share").click();return}
+  else if(v==="del"){const L0=myList(),it=odFind(pf.dataset.v);mySave(L0.filter(x=>x!==pf.dataset.v));pfUndo("«"+phT(it?it.title:"Titolo")+"» tolto dalla lista",()=>mySave(L0))}
+  else if(v==="gone"){const L0=myList();mySave(L0.filter(x=>odFind(x)));pfUndo("Titoli non disponibili tolti",()=>mySave(L0))}
+  else if(v==="hide"){const P=odProg(),x=P[pf.dataset.v];if(x){const old=Object.assign({},x);P[pf.dataset.v]=Object.assign({},x,{t:x.d,at:Date.now()});try{localStorage.setItem("jh_od",JSON.stringify(P))}catch(e){}
+    const it=odFind(pf.dataset.v);pfUndo("«"+phT(it?it.title:"Video")+"» tolto da Continua a guardare",()=>{const Q=odProg();Q[pf.dataset.v]=Object.assign(old,{at:Date.now()});try{localStorage.setItem("jh_od",JSON.stringify(Q))}catch(e){}})}}
+  else if(v==="rem"){const it=odFind(pf.dataset.v);remToggle({vid:pf.dataset.v,at:+pf.dataset.at,t:it?phT(it.title):"",ch:pf.dataset.ch})}
+  else if(v==="unrem"){remSave(remList().filter(r=>!((r.vid||"")===pf.dataset.v&&r.at===+pf.dataset.at)));toast("Promemoria tolto")}
+  else if(v==="rand"){const L=myList().filter(x=>odFind(x));if(L.length){odOpen(L[Math.floor(Math.random()*L.length)]);return}}
+  else if(v==="nofil"){PFCAT="";PFDUR=""}
+  else if(v==="undo"){if(PFUNDO){PFUNDO.restore();PFUNDO=null;clearTimeout(pfUndo.t);toast("Ripristinato")}}
+  renderProfile();return}
  const b=e.target.closest("[data-pa]");if(!b)return;if(b.dataset.pa==="play"){if(odFind(b.dataset.v))odOpen(b.dataset.v)}else if(b.dataset.pa==="live")phGoLive(b.dataset.ch)});
 /* ===== Home v2 (14/12/2026): guida rapida dei canali, Scelti per te, In arrivo con promemoria, frecce e scorrimento automatico ===== */
 const PHW=180,PHPX=4; // finestra della guida rapida: 3 ore, 4 px al minuto

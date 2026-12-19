@@ -99,6 +99,66 @@ def check_boot_pages():
     for k in router:
         check(f"avvio: regola che nasconde '{k}' fin dal primo disegno", f"body:not([data-page={k}])" in html)
 
+def check_profile(browser, base):
+    """Profilo: schede, La mia lista (togli/annulla, filtri, ordine, non disponibili), Continua, Promemoria, tastiera."""
+    head = CSV.splitlines()[0]
+    rows = [("Zeta film", "ProfZeta001", "1:30:00", "Commedia"), ("Alfa documentario", "ProfAlfa002", "0:40:00", "Documentari"),
+            ("Mondo grande", "ProfMond003", "2:20:00", "Commedia"), ("Beta corto", "ProfBeta004", "0:20:00", "Documentari")]
+    csv_text = head + "\n" + "\n".join(f"{t},da Canale,https://www.youtube.com/watch?v={v},{d},Film,Normale,SI,,{c},Proprio,,JH STUDIOS,1/12/2026,,," for t, v, d, c in rows) + "\n"
+    ctx = make_ctx(browser, 1280, 900, csv_text)
+    pg, errs = open_page(ctx, base, "home")
+    pg.wait_for_function("window.jhLib().filter(x => x.vid).length >= 4")
+    vids = pg.evaluate("window.jhLib().filter(x => x.vid).slice(0, 4).map(x => x.vid)")
+    pg.evaluate("""v => { localStorage.setItem('jh_mylist', JSON.stringify(v.slice(0, 3).concat(['ZZZZZZZZZZZ'])));
+      localStorage.setItem('jh_od', JSON.stringify({[v[0]]: {t: 600, d: 3600, at: Date.now()}, [v[1]]: {t: 3600, d: 3600, at: Date.now() - 1000}}));
+      localStorage.setItem('jh_rems', JSON.stringify([{vid: v[2], at: Date.now() + 36e5, t: 'Prova', ch: 'jhtv'}]));
+      localStorage.removeItem('jh_pftab') }""", vids)
+    pg.goto(f"{base}/index.html#profilo", wait_until="domcontentloaded")
+    pg.wait_for_selector(".pfgl .pfit")
+    my = lambda: pg.evaluate("JSON.parse(localStorage.getItem('jh_mylist'))")
+    check("profilo: si apre su «La mia lista» con i titoli disponibili", pg.locator(".pfgl .pfit").count() == 3)
+    check("profilo: avviso dei titoli non più disponibili", pg.locator("[data-pf=gone]").count() == 1)
+    pg.click("[data-pf=gone]")
+    check("profilo: titoli non disponibili tolti", my() == vids[:3], my())
+    pg.click(".pfundo [data-pf=undo]")
+    check("profilo: «Annulla» li rimette", len(my()) == 4, my())
+    pg.click(".pfit .pfx >> nth=0")
+    check("profilo: la × toglie il titolo dalla lista", vids[0] not in my() and pg.locator(".pfgl .pfit").count() == 2, my())
+    pg.click(".pfundo [data-pf=undo]")
+    check("profilo: «Annulla» lo rimette nello stesso posto", my()[:3] == vids[:3], my())
+    pg.select_option("[data-ps]", "az")
+    t = pg.evaluate("[...document.querySelectorAll('.pfgl .phk b')].map(x => x.textContent)")
+    check("profilo: ordine A–Z", t == sorted(t, key=str.lower), t)
+    pg.click("[data-pd=s]")
+    durs = pg.evaluate("[...document.querySelectorAll('.pfgl [data-v]')].map(b => (window.jhLib().find(x => x.vid === b.dataset.v) || {}).dur)")
+    check("profilo: filtro «Meno di 1 ora»", all(d is not None and d < 3600 for d in durs), durs)
+    pg.click("[data-pd='']")
+    pg.focus(".pftabs [data-pt=lista]")
+    pg.keyboard.press("ArrowRight")
+    check("profilo: frecce della tastiera tra le schede", pg.evaluate("document.activeElement.dataset.pt") == "cont"
+          and pg.get_attribute(".pftabs [data-pt=cont]", "aria-selected") == "true")
+    check("profilo: Continua mostra solo i video non finiti", pg.locator(".pfgl .pfit").count() == 1)
+    check("profilo: i video finiti sono in «Visti di recente»", pg.locator("#ph-pseen .phk").count() == 1)
+    pg.click(".pfgl .pfx")
+    od = pg.evaluate("JSON.parse(localStorage.getItem('jh_od'))")
+    check("profilo: togliere da Continua lo segna come visto (vale anche sugli altri dispositivi)", od[vids[0]]["t"] == od[vids[0]]["d"], od)
+    pg.click(".pfundo [data-pf=undo]")
+    check("profilo: «Annulla» lo rimette in Continua", pg.evaluate("JSON.parse(localStorage.getItem('jh_od'))")[vids[0]]["t"] == 600)
+    pg.click(".pftabs [data-pt=rem]")
+    check("profilo: promemoria elencati", pg.locator(".profrem li").count() == 1)
+    pg.click("[data-pf=unrem]")
+    check("profilo: un promemoria si toglie da solo", pg.locator(".profrem li").count() == 0
+          and pg.evaluate("JSON.parse(localStorage.getItem('jh_rems'))") == [])
+    pg.click(".pftabs [data-pt=altro]")
+    check("profilo: «Esplora JH TV» con i collegamenti", pg.locator(".pfgrid .pft").count() >= 8)
+    check("profilo: la scheda scelta viene ricordata", pg.evaluate("localStorage.getItem('jh_pftab')") == "altro")
+    pg.evaluate("localStorage.setItem('jh_pftab', 'lista')")
+    pg.reload(wait_until="domcontentloaded")
+    pg.wait_for_selector(".pfgl .pfit", timeout=10000)
+    check("profilo aperto direttamente: la lista compare quando arriva il catalogo", pg.locator(".pfgl .pfit").count() == 3)
+    check("profilo senza errori", not errs, errs[:2])
+    ctx.close()
+
 def main():
     check_boot_pages()
     srv =subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT,
@@ -110,6 +170,7 @@ def main():
             binary = os.environ.get("CHROMIUM_EXECUTABLE")
             b = p.chromium.launch(**({"executable_path": binary} if binary else {}))
             check_christmas_guide(b, base)
+            check_profile(b, base)
             for w in (1280, 390):
                 ctx = make_ctx(b, w, 900 if w > 500 else 844)
                 for name in PAGES:
@@ -156,6 +217,7 @@ def main():
                     # backup dati: esporta e importa
                     pg, errs = open_page(ctx, base, "profilo")
                     pg.evaluate("localStorage.setItem('jh_favch','[\"azione\"]')")
+                    pg.click(".pftabs [data-pt=imp]")
                     pg.wait_for_selector("[data-bk=exp]", timeout=5000)
                     with pg.expect_download() as d:
                         pg.click("[data-bk=exp]")
