@@ -32,3 +32,33 @@ jobs:
           name: schermate-account
           path: firebase/shots/
           retention-days: 7
+
+  # Pubblica regole e indici su Firebase solo se tutte le prove sopra sono passate.
+  pubblica:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency: pubblica-firebase
+    defaults:
+      run:
+        working-directory: firebase
+    env:
+      CHIAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Chiave presente?
+        id: k
+        run: |
+          if [ -z "$CHIAVE" ]; then
+            echo "::warning::Pubblicazione saltata: manca il segreto FIREBASE_SERVICE_ACCOUNT (vedi docs/pubblicazione-automatica.md)"
+            echo "ok=no" >> "$GITHUB_OUTPUT"
+          else echo "ok=si" >> "$GITHUB_OUTPUT"; fi
+      - name: Pubblica regole e indici
+        if: steps.k.outputs.ok == 'si'
+        run: |
+          printf '%s' "$CHIAVE" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx -y firebase-tools@14 deploy --only firestore:rules,firestore:indexes --project jhtv-ba214 --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"

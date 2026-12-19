@@ -1,0 +1,46 @@
+name: Script della Regia (Libreria)
+on:
+  push:
+    branches: [main]
+    paths: ["tools/apps-script/**", "tests/libreria-script.test.js", "tests/apps-script-prepara.test.js", ".github/workflows/regia-script.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: pubblica-regia
+env:
+  # Pubblicazione web app già usata da regia.html e admin.html: aggiornandola il link resta lo stesso.
+  DEPLOYMENT_ID: AKfycbxFW4LCoGdKxafPm9mWn-twLPPGWLI6JFAjjCx6bgoKlbUfyvIdMv2cUDB9hWgZF0yJ
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prove dello script
+        run: node tests/libreria-script.test.js && node tests/apps-script-prepara.test.js
+      - name: Credenziali presenti?
+        id: k
+        env:
+          CLASPRC: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ vars.APPS_SCRIPT_ID }}
+        run: |
+          if [ -z "$CLASPRC" ] || [ -z "$SCRIPT_ID" ]; then
+            echo "::warning::Pubblicazione saltata: mancano il segreto CLASPRC_JSON o la variabile APPS_SCRIPT_ID (vedi docs/pubblicazione-automatica.md)"
+            echo "ok=no" >> "$GITHUB_OUTPUT"
+          else echo "ok=si" >> "$GITHUB_OUTPUT"; fi
+      - name: Scarica il progetto, aggiorna la Libreria, pubblica
+        if: steps.k.outputs.ok == 'si'
+        env:
+          CLASPRC: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ vars.APPS_SCRIPT_ID }}
+        run: |
+          npm install -g --no-audit --no-fund @google/clasp@3
+          printf '%s' "$CLASPRC" > ~/.clasprc.json
+          mkdir "$RUNNER_TEMP/gas" && cd "$RUNNER_TEMP/gas"
+          clasp clone "$SCRIPT_ID"
+          node "$GITHUB_WORKSPACE/tools/apps-script/prepara.js" .
+          clasp push -f
+          clasp redeploy "$DEPLOYMENT_ID" -d "jhtv ${GITHUB_SHA::7}"
+          rm -f ~/.clasprc.json

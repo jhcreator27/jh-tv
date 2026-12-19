@@ -19,6 +19,7 @@ e una prova completa nel browser con gli emulatori (dalla richiesta Creator alla
 3. **Firestore Database** → Crea database (modalità produzione, regione `europe-west`).
 4. Pubblica regole e indici: con Firebase CLI dalla cartella `firebase/`: `npx firebase deploy --only firestore --project <id>`
    (oppure copia `firestore.rules` nella scheda *Regole* della console e crea gli indici di `firestore.indexes.json`).
+   Dopo la prima volta si pubblicano da soli a ogni modifica, se le prove passano: vedi `docs/pubblicazione-automatica.md`.
    Non serve Storage né il piano Blaze: basta il piano gratuito Spark.
 5. **Impostazioni progetto → Le tue app → Web** → registra l'app e copia l'oggetto `firebaseConfig`.
 6. Incollalo in `js/jhtv-firebase-config.js`: `window.JHTV_FIREBASE = { apiKey: "...", authDomain: "...", projectId: "...", storageBucket: "...", appId: "..." };`

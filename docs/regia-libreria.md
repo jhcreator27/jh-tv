@@ -23,5 +23,7 @@ con il proprio account: nessuna password o chiave sta nel sito.
 
 Senza indirizzo il modulo continua a salvare solo bozze nel browser.
 
+Aggiornamenti successivi dello script: automatici a ogni modifica di `tools/apps-script/Libreria.gs`, stesso indirizzo `/exec` (vedi `docs/pubblicazione-automatica.md`).
+
 ## Test
 `node tests/libreria-script.test.js` (logica dello script) e `python3 tests/regia-catalogo.py` (modulo della Regia). Entrambi in `tests/run-smoke.sh`.
