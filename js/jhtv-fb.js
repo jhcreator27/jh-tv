@@ -54,6 +54,7 @@ export async function signIn() {
 export async function signOut() { const m = await fb(); if (m) await m.au.signOut(m.auth); }
 
 /* Costruisce elementi senza innerHTML: i testi degli utenti restano testo. */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"; // immagine vuota: resta lo sfondo, niente icona rotta
 export function h(tag, props, ...kids) {
   const e = document.createElement(tag);
   for (const k in props || {}) {
@@ -61,6 +62,7 @@ export function h(tag, props, ...kids) {
     if (v == null || v === false) continue;
     if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "src" && !v && tag === "img") e.setAttribute("src", BLANK);
     else if (k === "src" || k === "href" || k === "poster") { if (/^(https:|\.\/|#|blob:|mailto:|logo-bug)/.test(String(v)) || (cfg && cfg.emulator && /^http:\/\/127\.0\.0\.1:9199\//.test(String(v)))) e.setAttribute(k, v); }
     else e.setAttribute(k, v === true ? "" : v);
   }

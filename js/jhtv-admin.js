@@ -81,7 +81,7 @@ async function tabMod(area) {
       if (snap.empty) return list.replaceChildren(h("li", { class: "empty", text: "Nessun video in questo stato." }));
       const owners = {}; await Promise.all([...new Set(snap.docs.map(d => d.data().owner))].map(async o => { try { const c = await fs.getDoc(fs.doc(db, "channels", o)); owners[o] = c.exists() ? c.data().name : o; } catch (e) { owners[o] = o; } }));
       list.replaceChildren(...snap.docs.map(d => { const v = d.data(), s = videoState(v); return h("li", { class: "row", style: "align-items:flex-start" },
-        h("video", { class: "th", src: v.videoUrl || "", poster: v.thumbUrl || "", controls: true, preload: "none", style: "width:260px" }),
+        h("video", { class: "th vid", src: v.videoUrl || "", poster: v.thumbUrl || "", controls: true, preload: "none" }),
         h("div", { class: "tx" }, h("b", { text: v.title }), h("small", { text: owners[v.owner] + " · " + STATUS[s] + " · uscita " + fmtDate(v.publishAt) + " · " + (v.categories || []).join(", ") }),
           v.description ? h("p", { style: "margin:6px 0 0;white-space:pre-wrap;max-height:120px;overflow:auto", text: v.description }) : null,
           v.modNote ? h("small", { text: "Nota: " + v.modNote }) : null),
