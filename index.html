@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=bcbc581937">
-<link rel="stylesheet" href="css/jhtv-account.css?v=bcbc581937">
+<link rel="stylesheet" href="css/jhtv.css?v=b15fd3982b">
+<link rel="stylesheet" href="css/jhtv-account.css?v=b15fd3982b">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -105,11 +105,11 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<link rel="stylesheet" href="css/jhtv-2.css?v=bcbc581937">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=bcbc581937">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=bcbc581937">
-<link rel="stylesheet" href="css/jhtv-live.css?v=bcbc581937">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=bcbc581937">
+<link rel="stylesheet" href="css/jhtv-2.css?v=b15fd3982b">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=b15fd3982b">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=b15fd3982b">
+<link rel="stylesheet" href="css/jhtv-live.css?v=b15fd3982b">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=b15fd3982b">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -240,7 +240,7 @@ document.body.dataset.page=/^guarda\//.test(h)?"ondemand":P.indexOf(h)>=0?h:(A[h
     <div class="phdots" id="phDots" aria-hidden="true"></div>
   </section>
   <div class="phrows" id="phRows"></div>
-  <section class="phcolab" aria-labelledby="phcolabh"><h3 id="phcolabh">Collabora con JH TV</h3><div class="colab">
+  <section class="phcolab" aria-labelledby="phcolabh"><div class="phcolabh"><img class="buddy bsm" src="img/buddy/saluto.webp" width="248" height="300" alt="" loading="lazy" decoding="async"><h3 id="phcolabh">Collabora con JH TV</h3></div><div class="colab">
     <a href="#pubblicita"><i aria-hidden="true">📣</i><span><b>Hai un'attività?</b><small>Fatti vedere su JH TV con spot e sponsorizzazioni: proposta gratuita.</small></span><em>Scopri →</em></a>
     <a href="#proponi"><i aria-hidden="true">🎬</i><span><b>Crei video?</b><small>Porta i tuoi programmi su JH TV: in palinsesto o nell'On Demand, gratis.</small></span><em>Inizia →</em></a>
   </div></section>
@@ -543,7 +543,7 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
     <ol class="ptl2"><li><b>1</b><div><strong>Invia la proposta</strong><small>Titolo, descrizione e il link a una puntata o a un trailer su YouTube.</small></div></li><li><b>2</b><div><strong>La redazione la guarda</strong><small>Valutiamo qualità, durata e la fascia più adatta.</small></div></li><li><b>3</b><div><strong>Vai in onda</strong><small>In palinsesto e nell'On Demand, con i tuoi crediti.</small></div></li></ol>
   </div>
   <div class="pway">
-    <a class="pwc glass" href="./?creator=1#profilo"><span class="pwk">Hai già un canale YouTube?</span><b>Diventa Creator con JH STUDIO</b><small>Pubblichi tu i tuoi video su JH TV: compaiono nell'On Demand, nelle categorie e nella ricerca, con la tua pagina canale.</small><span class="pwgo">Diventa Creator →</span></a>
+    <a class="pwc glass pwbud" href="./?creator=1#profilo"><img class="buddy pwimg" src="img/buddy/entusiasta.webp" width="280" height="300" alt="" loading="lazy" decoding="async"><span class="pwk">Hai già un canale YouTube?</span><b>Diventa Creator con JH STUDIO</b><small>Pubblichi tu i tuoi video su JH TV: compaiono nell'On Demand, nelle categorie e nella ricerca, con la tua pagina canale.</small><span class="pwgo">Diventa Creator →</span></a>
     <button type="button" class="pwc glass" data-pgo><span class="pwk">Hai un format o una serie?</span><b>Proponila alla redazione</b><small>Per andare in onda nel palinsesto di JH TV, nella fascia più adatta. Ti rispondiamo via email.</small><span class="pwgo">Compila la proposta ↓</span></button>
   </div>
   <h3 class="psub">Che cosa vuoi proporre?</h3>
@@ -612,11 +612,12 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
       <div class="advcta"><button type="button" class="advbtn" data-advgo>Richiedi una proposta gratuita</button><span>1 minuto per scriverci · preventivo su misura · nessun impegno</span></div>
       <ul class="advproof" aria-label="JH TV in numeri"><li><b>5</b><span>canali</span></li><li id="advCat" hidden><b>0</b><span>titoli in catalogo</span></li><li><b>24/7</b><span>in onda</span></li><li><b>3</b><span>schermi: telefono, PC, Smart TV</span></li></ul>
     </div>
+    <div class="advside"><img class="buddy advbud" src="img/buddy/presentazione.webp" width="286" height="300" alt="" loading="lazy" decoding="async">
     <ol class="advsteps" aria-label="Come funziona">
       <li><b>1</b><div><strong>Ci scrivi</strong><small>Il nome della tua attività e come contattarti: basta un minuto.</small></div></li>
       <li><b>2</b><div><strong>Ricevi la proposta</strong><small>Formato, periodo, fascia oraria e preventivo, su misura per te.</small></div></li>
       <li><b>3</b><div><strong>Vai in onda</strong><small>Se non hai uno spot pronto, lo realizza JH STUDIOS.</small></div></li>
-    </ol>
+    </ol></div>
   </div>
   <h3 class="psub">Scegli come farti vedere</h3>
   <div class="afmt">
@@ -645,7 +646,7 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
       <div class="jnote" id="anote" role="status"></div>
     </form>
     <div class="advdone glass" id="advdone" hidden tabindex="-1">
-      <span class="advok" aria-hidden="true">✓</span>
+      <img class="buddy advokb" src="img/buddy/pollice.webp" width="252" height="300" alt="" loading="lazy" decoding="async">
       <h3>Richiesta inviata!</h3>
       <p id="advdonet">Ti scriviamo presto con una proposta su misura.</p>
       <div class="btns"><a class="pfb" href="#top">Guarda JH TV in diretta</a><button type="button" class="pfb" data-advnew>Invia un'altra richiesta</button></div>
@@ -786,10 +787,10 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <footer><p class="fcolab">Per aziende: <a href="#pubblicita">pubblicità su JH TV</a> · Per autori e creator: <a href="#proponi">porta il tuo programma su JH TV</a></p><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#legale">Note legali e diritti</a> · <a href="./privacy.html">Privacy</a></p>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
-<script src="gfx.js?v=bcbc581937" defer></script>
-<script src="cr.js?v=bcbc581937" defer></script>
-<script src="js/jhtv-colonne.js?v=bcbc581937"></script>
-<script src="js/jhtv-main.js?v=bcbc581937"></script>
+<script src="gfx.js?v=b15fd3982b" defer></script>
+<script src="cr.js?v=b15fd3982b" defer></script>
+<script src="js/jhtv-colonne.js?v=b15fd3982b"></script>
+<script src="js/jhtv-main.js?v=b15fd3982b"></script>
 
 
 
@@ -800,9 +801,9 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-extras.js?v=bcbc581937"></script>
-<script src="js/jhtv-firebase-config.js?v=bcbc581937"></script>
-<script type="module" src="js/jhtv-account.js?v=bcbc581937"></script>
-<script type="module" src="js/jhtv-contatti.js?v=bcbc581937"></script>
+<script src="js/jhtv-extras.js?v=b15fd3982b"></script>
+<script src="js/jhtv-firebase-config.js?v=b15fd3982b"></script>
+<script type="module" src="js/jhtv-account.js?v=b15fd3982b"></script>
+<script type="module" src="js/jhtv-contatti.js?v=b15fd3982b"></script>
 </body>
 </html>

@@ -85,3 +85,18 @@ html.light .colab em{color:#b34100}
 .phcolab{max-width:1500px;margin:6px auto 30px;padding:0 max(4vw,14px)}
 .phcolab h3{margin:0 0 10px;font:800 20px Sora,Inter,sans-serif}
 #phome .colab em{color:#ff8a33!important}
+/* --- JH BUDDY, la mascotte ufficiale --- */
+.buddy{display:block;height:auto;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28))}
+.phcolabh{display:flex;align-items:flex-end;gap:10px;margin:0 0 6px}
+.phcolabh h3{margin:0 0 10px}
+.bsm{width:auto;height:84px}
+.advside{display:grid;gap:10px;justify-items:center}
+.advbud{width:auto;height:170px;margin-bottom:-14px}
+.advokb{width:auto;height:150px}
+.pwbud{position:relative;padding-right:120px}
+.pwimg{position:absolute;right:10px;bottom:10px;width:auto;height:118px}
+.pfbud{width:auto;height:150px;margin:0 auto 8px}
+.odbud{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.odbud .buddy{width:auto;height:130px}
+@media(max-width:700px){.pwbud{padding-right:96px}.pwimg{height:80px;right:10px;bottom:auto;top:14px}.advbud{height:130px}}
+@media(prefers-reduced-motion:no-preference){.advokb{animation:bdin .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes bdin{from{transform:translateY(16px) scale(.9);opacity:.4}}}
