@@ -32,7 +32,7 @@ function oaRender(force){try{if(!PAL||!PAL.length)return;const box=document.getE
   const plot=it.plot||"";
   box.innerHTML=`<div class="oaimg${v?"":" noimg"}" id="oaI"${v?` style="background-image:url(https://i.ytimg.com/vi/${esc(v)}/hqdefault.jpg)"`:""}>
    <span class="oalab${st.soon?" soon":""}"><i></i><em>${lab}</em></span>
-   <span class="oachl" aria-label="Canale ${esc(CHS[CH].name)}"><img src="logo-bug.png" alt=""><b>${CHBADGE[CH]||"TV"}</b></span></div>
+   <span class="oachl" aria-label="Canale ${esc(CHS[CH].name)}"><img src="${BUG}" alt=""><b>${CHBADGE[CH]||"TV"}</b></span></div>
   <div class="oainfo"><p class="oaras">${esc(oaRas(p))}</p><h2 id="oaT">${esc(t)}</h2>
    ${chips.length?`<p class="oameta">${chips.map(c=>`<span${c==="VM 14"?' class="vm" title="Vietato ai minori di 14 anni"':""}>${esc(c)}</span>`).join("")}</p>`:""}
    ${plot?`<p class="oaplot">${esc(plot)}</p>`:""}

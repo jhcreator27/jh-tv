@@ -8,7 +8,7 @@ function traPocoHTML(){const N=tpNext(),p=N.p,it=(LIB||[]).find(x=>x.vid===p[3])
  const t=String(p[1]||"").replace(/^(🎄|✝)\s*/,"").replace(/^Replica · /,"");const meta=[it.gen,p[6]?Math.round(p[6]/60)+" min":"",vmOf(p[3])?"VM 14":"",/^Replica · /.test(p[1])?"Replica":""].filter(Boolean);
  return`<div class="idn tp${chCls()}" role="status" aria-live="off" aria-label="${soon?"Tra poco":"A seguire"} alle ${N.at}: ${esc(t)}">
  ${p[3]?`<div class="idbg" style="background-image:url(https://i.ytimg.com/vi/${esc(p[3])}/hqdefault.jpg)"></div>`:""}<div class="idsweep"></div>
- <div class="idtop"><img src="logo-bug.png" alt="JH TV"><span class="idlab tpl"><i></i>${soon?"TRA POCO":"A SEGUIRE"}</span><span class="idth">alle ${esc(N.at)}</span></div>
+ <div class="idtop"><img src="${BUG}" alt="JH TV"><span class="idlab tpl"><i></i>${soon?"TRA POCO":"A SEGUIRE"}</span><span class="idth">alle ${esc(N.at)}</span></div>
  <div class="idmain">${p[3]?`<div class="idthumb"><img alt="" src="https://i.ytimg.com/vi/${esc(p[3])}/mqdefault.jpg" onerror="this.parentNode.remove()"></div>`:""}<div class="idtxt"><h2>${esc(t)}</h2>${p[2]?`<p>${esc(p[2])}</p>`:""}<div class="idmeta">${meta.map(m=>`<span${m==="VM 14"?' class="vm"':""}>${esc(m)}</span>`).join("")}</div></div></div>
  <div class="tpcd" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bgc"/><circle cx="50" cy="50" r="44" class="fgc" pathLength="100"/></svg><b class="tpn">--:--</b><small>${soon?"all'inizio":"inizia tra"}</small></div>
  ${N.after.length?`<div class="tplater"><small>PIÙ TARDI</small>${N.after.map(q=>`<span><time>${hhmm(((q[5]%1440)+1440)%1440)}</time>${esc(String(q[1]).replace(/^(🎄|✝)\s*/,""))}</span>`).join("")}</div>`:""}</div>`}
@@ -72,7 +72,7 @@ function svcHTML(k,o){o=o||{};const S=SVC[k],n=CHS[CH].name,d=new Date(),nm=d.ge
  else if(k==="ripresa"){h="Ripresa delle trasmissioni";let q=null;try{q=slot().p}catch(e){}sub=q&&q[1]?`Si riprende con «${esc(svT(q))}»`:`Bentornati su ${esc(n)}`}
  const star=S.c==="pm"?`<div class="svstars" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="--x:${(i*37)%100}%;--y:${(i*53)%62}%;--d:${(i%7)*.4}s"></i>`).join("")}</div>`:"";
  return`<div class="svc ${S.c}${chCls()}" role="status" aria-label="${esc(S.lab)}: ${esc(sub.replace(/<[^>]+>/g,""))}"><div class="svbg" aria-hidden="true"></div>${star}
- <div class="svin"><img class="svlogo" src="logo-bug.png" alt="${esc(n)}"><span class="svlab">${CHNUM[CH]} · ${esc(n.toUpperCase())}</span><h2>${h}</h2><p>${sub}</p>${x}</div>
+ <div class="svin"><img class="svlogo" src="${BUG}" alt="${esc(n)}"><span class="svlab">${CHNUM[CH]} · ${esc(n.toUpperCase())}</span><h2>${h}</h2><p>${sub}</p>${x}</div>
  <div class="svft"><span class="svclk">${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}</span><span>${esc(date)}</span></div>${S.ms?'<div class="svbar"><i></i></div>':""}</div>`}
 function svcShow(k,after,o){const S=SVC[k];killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");tv.innerHTML=svcHTML(k,o)+(S.ms?`<button class="skip" data-skip="1">Salta ›</button>`:"")+sndBtn();updNow();
  if(!S.ms){skipFn=null;return}const b=tv.querySelector(".svbar i");if(b)b.style.animationDuration=S.ms+"ms";let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after&&after()};const tm=setTimeout(go,S.ms);skipFn=go}
@@ -170,7 +170,7 @@ function epgDetail(ch,dd,j){let L=[];try{L=epgList(ch,dd)}catch(e){}const p=L&&L
   st==="next"?`<button type="button" class="ea bell${ron?" on":""}" data-erem="1" aria-pressed="${ron}">🔔 <span>${ron?"Avviso attivo":"Ricordamelo"}</span></button><button type="button" class="ea" data-eics="1">📅 Calendario</button>`:"",
   `<button type="button" class="ea" data-eshare="1">↗ Condividi</button>`].join("");
  dlg.innerHTML=`<div class="epgdw${chCls(ch)}"><button type="button" class="epgx" data-ex="1" aria-label="Chiudi la scheda">✕</button>
-  <div class="epgdv${vid?"":" nov"}"${vid?` style="background-image:url(https://i.ytimg.com/vi/${esc(vid)}/hqdefault.jpg)"`:""}>${vid?`<button type="button" class="epgpv" data-epv="1" aria-label="Guarda un'anteprima di 40 secondi senza audio"><i aria-hidden="true">▶</i> Anteprima</button>`:`<img src="logo-bug.png" alt="">`}<span class="epgch">${CHNUM[ch]} · ${esc(CHS[ch].name)}</span>${st==="on"?'<span class="epglive"><i></i>IN ONDA</span>':""}</div>
+  <div class="epgdv${vid?"":" nov"}"${vid?` style="background-image:url(https://i.ytimg.com/vi/${esc(vid)}/hqdefault.jpg)"`:""}>${vid?`<button type="button" class="epgpv" data-epv="1" aria-label="Guarda un'anteprima di 40 secondi senza audio"><i aria-hidden="true">▶</i> Anteprima</button>`:`<img src="${BUG}" alt="">`}<span class="epgch">${CHNUM[ch]} · ${esc(CHS[ch].name)}</span>${st==="on"?'<span class="epglive"><i></i>IN ONDA</span>':""}</div>
   <div class="epgdb"><small class="epgwhen">${dayLab} · ${hhmm(((p[5]%1440)+1440)%1440)}–${hhmm(Math.round(((end%1440)+1440)%1440))}${p[6]?" · "+fmtDur(p[6]):""}${leftTxt?` · <b>${leftTxt}</b>`:""}</small>
   <h3 id="epgdt">${esc(wkT(p))}</h3>${st==="on"?`<div class="lp" role="progressbar" aria-label="Avanzamento" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct.toFixed(1)}%"></i></div>`:""}
   <div class="epgtags">${tags.map(t=>`<em>${esc(t)}</em>`).join("")}</div>

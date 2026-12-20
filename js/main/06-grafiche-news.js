@@ -16,7 +16,7 @@ const brkTime=()=>{if(!BRK||!BRK.at)return"";const d=new Date(BRK.at);return"ore
 function brkHTML(){if(!BRK)return"";const tk=(BRK.text||BRK.title)+"  ·  "+CHS[CH].name+"  ·  ";return`<div class="brk on ${BRK.ty.c}" aria-live="polite"><div class="bt"><span class="tag"><i></i>${esc(BRK.ty.lab)}</span><span class="ttl">${esc(BRK.title)}</span><span class="btm">${esc(brkTime())}</span></div><div class="tk"><span style="--d:${Math.max(14,Math.round(tk.length*0.28))}s">${esc(tk+tk)}</span></div></div>`}
 function brkCard(after){if(!BRK){after();return}killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");const T=BRK.ty,ms=T.long?9000:6500;
  tv.innerHTML=`<div class="bkc ${T.c}" role="alert" aria-label="${esc(T.lab)}: ${esc(BRK.title)}"><div class="bkbars"><i></i><i></i></div><div class="bkg"></div>
-  <div class="bktop"><img src="logo-bug.png" alt="${esc(CHS[CH].name)}"><span class="bklab"><i></i>${esc(T.big)}</span><span class="bktime">${esc(brkTime())}</span></div>
+  <div class="bktop"><img src="${BUG}" alt="${esc(CHS[CH].name)}"><span class="bklab"><i></i>${esc(T.big)}</span><span class="bktime">${esc(brkTime())}</span></div>
   <div class="bkmain"><h2>${esc(BRK.title)}</h2>${BRK.text?`<p>${esc(BRK.text)}</p>`:""}</div>
   <div class="bkfoot"><span>${esc(CHS[CH].name)} · Redazione</span><span>Tra poco riprendono i programmi</span></div><div class="idbar"><i></i></div></div><button class="skip" data-skip="1">Riprendi ›</button>${sndBtn()}`;
  tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after()};const tm=setTimeout(go,ms);skipFn=go}
@@ -91,7 +91,7 @@ function identHTML(s,short){const p=s.p,it=(LIB||[]).find(x=>x.vid===p[3])||{};c
  const nx=s.up&&!isSpot(s.up)?s.up:null;
  return`<div class="idn${short?" short":""}${chCls()}" role="status" aria-live="polite" aria-label="${lab}: ${esc(t)}">
  ${p[3]?`<div class="idbg" style="background-image:url(https://i.ytimg.com/vi/${esc(p[3])}/hqdefault.jpg)"></div>`:""}<div class="idsweep"></div>
- <div class="idtop"><img src="logo-bug.png" alt="JH TV"><span class="idlab"><i></i>${lab}</span>${th?`<span class="idth">${esc(th)}</span>`:""}</div>
+ <div class="idtop"><img src="${BUG}" alt="JH TV"><span class="idlab"><i></i>${lab}</span>${th?`<span class="idth">${esc(th)}</span>`:""}</div>
  <div class="idmain">${p[3]?`<div class="idthumb"><img alt="" src="https://i.ytimg.com/vi/${esc(p[3])}/mqdefault.jpg" onerror="this.parentNode.remove()"></div>`:""}<div class="idtxt"><h2>${esc(t)}</h2>${p[2]?`<p>${esc(p[2])}</p>`:""}<div class="idmeta">${meta.map(m=>`<span${m==="VM 14"?' class="vm"':""}>${esc(m)}</span>`).join("")}</div></div></div>
  ${nx?`<div class="idnext"><small>A SEGUIRE</small><b>${esc(s.upAt||s.nextAt)} · ${esc(String(nx[1]).replace(/^(🎄|✝)\s*/,""))}</b></div>`:""}
  <div class="idbar"><i></i></div></div>`}
@@ -106,7 +106,7 @@ function adBumper(kind,after){killPlayer();mode="intro";tv.classList.remove("yt"
  const sub=kind==="open"?(t?`<small>DOPO LA PUBBLICITÀ</small><b>${esc(t)}</b>`:""):(t?`<small>${started?"ORA IN ONDA":"TRA POCO · ALLE "+esc(at)}</small><b>${esc(t)}</b>`:"");
  tv.innerHTML=`<div class="bmp ${kind}${chCls()}" role="status" aria-live="polite" aria-label="${kind==="open"?"Pubblicità":"Si ritorna su "+esc(CHS[CH].name)}">
   <div class="bmst"><i></i><i></i><i></i></div>
-  <div class="bmc"><img src="logo-bug.png" alt="${esc(CHS[CH].name)}"><h2>${kind==="open"?"PUBBLICITÀ":"SI RITORNA"}</h2><p>${kind==="open"?"Restate con noi":"su "+esc(CHS[CH].name)}</p></div>
+  <div class="bmc"><img src="${BUG}" alt="${esc(CHS[CH].name)}"><h2>${kind==="open"?"PUBBLICITÀ":"SI RITORNA"}</h2><p>${kind==="open"?"Restate con noi":"su "+esc(CHS[CH].name)}</p></div>
   ${sub?`<div class="bmn">${sub}</div>`:""}</div>${sndBtn()}`;updNow();
  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after()};const tm=setTimeout(go,kind==="open"?3200:3000);skipFn=go}
 
@@ -119,7 +119,7 @@ function nextEvent(ch){ch=ch||CH;const now=Date.now();try{for(let dd=0;dd<8;dd++
  for(const p of L){if(!isEv(p))continue;const at=d.getTime()+p[5]*60000;const end=at+(p[6]||1200)*1000;if(end>now)return{p,at,end,live:at<=now,dd}}}}catch(e){}return null}
 function evCount10(p,after){killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");const t=evClean(p[1]);
  tv.innerHTML=`<div class="evc${chCls()}" role="timer" aria-live="assertive" aria-label="${esc(evLabel(p))}: ${esc(t)} sta per iniziare"><div class="evrays"></div>
-  <div class="evtop"><img src="logo-bug.png" alt=""><span class="evlab"><i></i>${esc(evLabel(p))}</span></div>
+  <div class="evtop"><img src="${BUG}" alt=""><span class="evlab"><i></i>${esc(evLabel(p))}</span></div>
   <div class="evnum"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="bgc"/><circle cx="50" cy="50" r="46" class="fgc" pathLength="100"/></svg><b>10</b></div>
   <div class="evtitle"><small>STA PER INIZIARE</small><h2>${esc(t)}</h2></div></div><button class="skip" data-skip="1">Salta ›</button>${sndBtn()}`;updNow();
  let n=10,done=false;const b=tv.querySelector(".evnum b"),c=tv.querySelector(".evnum .fgc");
@@ -153,7 +153,7 @@ function intHTML(o){o=o||{};let N=null;try{N=tpNext()}catch(e){}const p=N&&N.p;c
  const ticks=Array.from({length:12},(_,k)=>`<line x1="50" y1="${k%3?8:5}" x2="50" y2="${k%3?12:14}" transform="rotate(${k*30} 50 50)"/>`).join("");
  return`<div class="int${o.err?" err":""}${chCls()}" role="status" aria-label="${o.err?"Interruzione momentanea":"Intervallo"}${p?" — riprende alle "+N.at+" con "+esc(t):""}">
  <div class="intsky"><i></i><i></i><i></i><i></i><i></i></div>
- <div class="inttop"><img src="logo-bug.png" alt="${esc(CHS[CH].name)}"><span class="intlab">${o.err?"TORNIAMO TRA POCO":p?"BREVE INTERVALLO":"TRASMISSIONE IN PREPARAZIONE"}</span></div>
+ <div class="inttop"><img src="${BUG}" alt="${esc(CHS[CH].name)}"><span class="intlab">${o.err?"TORNIAMO TRA POCO":p?"BREVE INTERVALLO":"TRASMISSIONE IN PREPARAZIONE"}</span></div>
  <div class="intmid"><svg class="intclk" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" class="f"/><g class="tk">${ticks}</g><line class="hh" x1="50" y1="50" x2="50" y2="27"/><line class="mm" x1="50" y1="50" x2="50" y2="15"/><line class="ss" x1="50" y1="56" x2="50" y2="12"/><circle cx="50" cy="50" r="2.6" class="c"/></svg>
   <div class="inttxt">${o.err?`<small>IL PROGRAMMA NON È PARTITO</small><h2>${esc(o.title||"")}</h2><p>${o.auto?"Riproviamo da soli tra un minuto.":"Il prossimo programma partirà regolarmente."}</p><div class="intbtn"><button data-retry="1">↻ Riprova ora</button>${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener">Video originale ↗</a>`:""}</div>`
   :p?`<small>LE TRASMISSIONI RIPRENDERANNO ALLE ${esc(N.at)}</small><h2>${esc(t)}</h2><p class="intin">tra <b class="intleft">--</b></p>`:`<small>STIAMO PREPARANDO IL PROSSIMO PROGRAMMA</small><h2>Tra pochi istanti</h2>`}
@@ -180,7 +180,7 @@ function trailerHTML(P,inline){const it=P.it,p=P.p,v=esc(p[3]);const t=String(it
   <div class="trshade"></div>
   <div class="trcap c1">${esc(it.gen?(CH==="animazione"?"Un film d'animazione":CH==="avventura"?"Un film d'avventura":"Un "+(it.gen.toLowerCase()==="azione"?"film d'azione":it.gen.toLowerCase())):"Un programma")} che non puoi perdere</div>
   <div class="trcap c2">${esc(it.sub||p[2]||"Solo su "+CHS[CH].name)}</div>
-  <div class="trend"><img src="logo-bug.png" alt=""><small>PROSSIMAMENTE SU ${esc(CHS[CH].name.toUpperCase())}</small><h2>${esc(t)}</h2><b class="trwhen">${esc(whenTxt(P))}</b><div class="idmeta">${meta.map(x=>`<span${x==="VM 14"?' class="vm"':""}>${esc(x)}</span>`).join("")}</div>
+  <div class="trend"><img src="${BUG}" alt=""><small>PROSSIMAMENTE SU ${esc(CHS[CH].name.toUpperCase())}</small><h2>${esc(t)}</h2><b class="trwhen">${esc(whenTxt(P))}</b><div class="idmeta">${meta.map(x=>`<span${x==="VM 14"?' class="vm"':""}>${esc(x)}</span>`).join("")}</div>
    <button type="button" class="psrem trrem" data-trrem="1" aria-pressed="${remHas(p[3],P.at)}">${remHas(p[3],P.at)?"🔔 Ti avviso io":"🔔 Ricordamelo"}</button></div>
   <div class="trletter t"></div><div class="trletter b"></div><div class="idbar"><i></i></div></div>`}
 let trCur=null;
@@ -251,7 +251,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-tdlive],[d
 let tdAt=Date.now()-200*60000;
 function todayDue(){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m<390||m>1290)return false;return Date.now()-tdAt>240*60000&&todayPlan().filter(f=>f.state!=="past").length>=2}
 function todayPromo(after){const F=todayPlan().filter(f=>f.state!=="past");if(!F.length){after();return}killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");const ms=11000;const d=new Date();
- tv.innerHTML=`<div class="tdp-tv wkp-tv${chCls()}" role="region" aria-label="Oggi su ${esc(CHS[CH].name)}"><div class="idsweep"></div><div class="wkhd"><img src="logo-bug.png" alt=""><div><small>${DAYS[d.getDay()].toUpperCase()} ${d.getDate()} ${MESI[d.getMonth()].toUpperCase()}</small><h2>OGGI SU ${esc(CHS[CH].name.toUpperCase())}</h2></div></div>
+ tv.innerHTML=`<div class="tdp-tv wkp-tv${chCls()}" role="region" aria-label="Oggi su ${esc(CHS[CH].name)}"><div class="idsweep"></div><div class="wkhd"><img src="${BUG}" alt=""><div><small>${DAYS[d.getDay()].toUpperCase()} ${d.getDate()} ${MESI[d.getMonth()].toUpperCase()}</small><h2>OGGI SU ${esc(CHS[CH].name.toUpperCase())}</h2></div></div>
   <ol>${F.map((f,i)=>{const q=(f.state==="now"&&f.cur)||f.main;return`<li class="${f.state}${f.a===1200?" prime":""}" style="--i:${i}"><span class="d">${f.state==="now"?"<i></i>ORA":esc(f.name.toUpperCase())}</span><span class="t">${hhmm(q[5])}</span><span class="n">${esc(wkT(q))}</span><span class="g">${esc(tdGen(q)||"")}</span></li>`}).join("")}</ol><div class="idbar"><i></i></div></div><button class="skip" data-skip="1">Salta ›</button>${sndBtn()}`;
  tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after()};const tm=setTimeout(go,ms);skipFn=go}
 
@@ -259,7 +259,7 @@ function todayPromo(after){const F=todayPlan().filter(f=>f.state!=="past");if(!F
 let wkAt=Date.now()-150*60000;
 function weekDue(){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m<540||m>1320)return false;return Date.now()-wkAt>180*60000}
 function weekPromo(after){killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");const W=weekPlan().filter(w=>w.prime).slice(0,7);const ms=10000;
- tv.innerHTML=`<div class="wkp-tv${chCls()}" role="region" aria-label="Questa settimana su ${esc(CHS[CH].name)}"><div class="idsweep"></div><div class="wkhd"><img src="logo-bug.png" alt=""><div><small>GLI APPUNTAMENTI PRINCIPALI</small><h2>QUESTA SETTIMANA</h2></div></div>
+ tv.innerHTML=`<div class="wkp-tv${chCls()}" role="region" aria-label="Questa settimana su ${esc(CHS[CH].name)}"><div class="idsweep"></div><div class="wkhd"><img src="${BUG}" alt=""><div><small>GLI APPUNTAMENTI PRINCIPALI</small><h2>QUESTA SETTIMANA</h2></div></div>
   <ol>${W.map((w,i)=>`<li style="--i:${i}"><span class="d">${w.dd===0?"OGGI":w.dd===1?"DOMANI":DAYS[w.dn].toUpperCase()}</span><span class="t">${hhmm(w.prime[5])}</span><span class="n">${esc(wkT(w.prime))}</span><span class="g">${esc(w.th)}</span></li>`).join("")}</ol><div class="idbar"><i></i></div></div><button class="skip" data-skip="1">Salta ›</button>${sndBtn()}`;
  tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);after()};const tm=setTimeout(go,ms);skipFn=go}
 
@@ -267,7 +267,7 @@ function weekPromo(after){killPlayer();mode="intro";tv.classList.remove("yt","ha
 function bugMode(p){try{if(!p)return"standard";if(p[7])return LIVEST[p[3]]===false?"differita":"onair";if(isEvent(p))return"evento";if(/^Replica/.test(p[1]))return"replica";if(vmOf(p[3]))return"vm14";if(isXmasDay(new Date())&&/^🎄/.test(p[1]))return"natale"}catch(e){}return"standard"}
 const BUGTAG={onair:"LIVE",differita:"DIFFERITA",diretta:"DIRETTA",evento:"SPECIALE",replica:"REPLICA",vm14:"VM 14",natale:"NATALE"};
 function bugHTML(p){const m=bugMode(p);const tag=BUGTAG[m];const name=CHS[CH].name;
- return`<span class="pbug jhb b-${m}${m==="onair"&&LIVEST[p[3]]?" ok":""}${chCls()}" data-bug="${m}" role="img" aria-label="${esc(name)}${m==="onair"?" LIVE, in diretta":tag?" · "+tag.toLowerCase():""}"><img src="logo-bug.png" alt="">${CH==="animazione"?`<span class="jhbch an">ANIMAZIONE</span>`:CH==="azione"?`<span class="jhbch">AZIONE</span>`:CH==="avventura"?`<span class="jhbch av">AVVENTURA</span>`:CH==="news"?`<span class="jhbch nw">NEWS</span>`:""}${tag?`<span class="jhbt"><em>${tag}</em></span>`:""}</span>`}
+ return`<span class="pbug jhb b-${m}${m==="onair"&&LIVEST[p[3]]?" ok":""}${chCls()}" data-bug="${m}" role="img" aria-label="${esc(name)}${m==="onair"?" LIVE, in diretta":tag?" · "+tag.toLowerCase():""}"><img src="${BUG}" alt="">${CH==="animazione"?`<span class="jhbch an">ANIMAZIONE</span>`:CH==="azione"?`<span class="jhbch">AZIONE</span>`:CH==="avventura"?`<span class="jhbch av">AVVENTURA</span>`:CH==="news"?`<span class="jhbch nw">NEWS</span>`:""}${tag?`<span class="jhbt"><em>${tag}</em></span>`:""}</span>`}
 
 /* JH TV LIVE: il bollino LIVE si accende solo se YouTube conferma che lo streaming è davvero in diretta */
 function liveVerify(){try{const s=slot();if(!s.p||!s.p[7]||!player||!player.getVideoData)return;const v=player.getVideoData();if(!v||v.video_id!==s.p[3])return;
@@ -360,11 +360,11 @@ function artPageHTML(a,pg){const h=pg.h?`<h3>${esc(pg.h)}</h3>`:"";
  if(pg.k==="text")return`<div class="anp">${h}${pg.ps.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`;
  if(pg.k==="list")return`<div class="anp">${h}<ul class="alist">${pg.items.map(x=>{const m=x.match(/^(.*?)\s+(\d+\s*[-–]\s*\d+)$/);return m?`<li><span>${esc(m[1])}</span><b>${esc(m[2])}</b></li>`:`<li><span>${esc(x)}</span></li>`}).join("")}</ul></div>`;
  if(pg.k==="table")return`<div class="anp">${h}<table class="atab"><thead><tr>${pg.head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${pg.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
- return`<div class="anp aend"><img src="logo-bug.png" alt=""><b>${esc(a.firma)}</b><p>Dite la vostra nella Community di JH</p></div>`}
+ return`<div class="anp aend"><img src="${BUG}" alt=""><b>${esc(a.firma)}</b><p>Dite la vostra nella Community di JH</p></div>`}
 let artT=null;
 function artPlay(s){killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");const id=String(s.p[4]).slice(4);const a=ARTS.find(x=>x.id===id);if(!a){mode="prog";filler();return}
  mode="article";curKey=s.key;label(s);let off=Math.max(0,s.off||0);let k=0;while(k<a.pages.length-1&&off>=a.pages[k].d){off-=a.pages[k].d;k++}
- tv.innerHTML=`<div class="art nw" role="region" aria-label="JH NEWS: ${esc(a.title)}"><div class="artbg"></div><div class="arthd"><img src="logo-bug.png" alt=""><span class="artlab">JH NEWS</span><span class="artrub">${esc(a.rub)}</span><span class="artclk"></span></div><div class="artbody"></div><div class="artft"><span class="artttl">${esc(a.title)}${a.src?` <small class="artsrc">· Fonte: ${esc(a.src)}</small>`:""}</span><span class="artpg"></span></div><div class="idbar"><i></i></div></div>${sndBtn()}`;updNow();
+ tv.innerHTML=`<div class="art nw" role="region" aria-label="JH NEWS: ${esc(a.title)}"><div class="artbg"></div><div class="arthd"><img src="${BUG}" alt=""><span class="artlab">JH NEWS</span><span class="artrub">${esc(a.rub)}</span><span class="artclk"></span></div><div class="artbody"></div><div class="artft"><span class="artttl">${esc(a.title)}${a.src?` <small class="artsrc">· Fonte: ${esc(a.src)}</small>`:""}</span><span class="artpg"></span></div><div class="idbar"><i></i></div></div>${sndBtn()}`;updNow();
  const show=()=>{if(mode!=="article")return;const pg=a.pages[k];const box=tv.querySelector(".artbody");if(!box)return;box.innerHTML=artPageHTML(a,pg);tv.querySelector(".artpg").textContent=(k+1)+" / "+a.pages.length;
   const bar=tv.querySelector(".idbar i");bar.style.animation="none";void bar.offsetWidth;bar.style.animation=`idbar ${pg.d}s linear both`;const d=new Date();tv.querySelector(".artclk").textContent=hhmm(d.getHours()*60+d.getMinutes());
   clearTimeout(artT);artT=setTimeout(()=>{k++;if(k>=a.pages.length){mode="prog";const n=slot();if(n.key!==s.key)transition();else filler();return}show()},(k===0&&off?Math.max(2,pg.d-off):pg.d)*1000)};show()}
@@ -399,7 +399,7 @@ function psHTML(T){const it=T.it,q=T.q;const st=hhmm(((q[5]%1440)+1440)%1440);co
  const on=remHas(it.vid,T.at);
  return`<div class="idn ps${chCls()}" role="status" aria-live="polite" aria-label="Stasera in prima serata alle ${st}: ${esc(t)}">
  <div class="idbg" style="background-image:url(https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg)"></div><div class="idsweep"></div>
- <div class="idtop"><img src="logo-bug.png" alt="JH TV"><span class="idlab"><i></i>STASERA</span><span class="idth">${esc(T.th||"In prima serata")}</span></div>
+ <div class="idtop"><img src="${BUG}" alt="JH TV"><span class="idlab"><i></i>STASERA</span><span class="idth">${esc(T.th||"In prima serata")}</span></div>
  <div class="psmain"><div class="pstime"><small>IN PRIMA SERATA</small><b>${st}</b><span>${rel}</span></div>
   <div class="idthumb"><img alt="" src="https://i.ytimg.com/vi/${esc(it.vid)}/mqdefault.jpg" onerror="this.parentNode.remove()"></div>
   <div class="idtxt"><h2>${esc(t)}</h2>${it.sub?`<p>${esc(it.sub)}</p>`:""}<div class="idmeta">${meta.map(x=>`<span${x==="VM 14"?' class="vm"':""}>${esc(x)}</span>`).join("")}</div>
@@ -412,7 +412,7 @@ function psPromo(T,after){killPlayer();mode="intro";tv.classList.remove("yt","ha
  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);psCur=null;after()};const tm=setTimeout(go,ms);skipFn=go}
 function start(){playing=true;wake(true);if(isXmasSpecial(new Date(),CH)){intro=true;prog();return}if(!intro){intro=true;const s0=slot();(isEvent(s0.p)&&s0.off<300?f=>evCount10(s0.p,()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],f)):f=>chain([[sigla(),"Salta sigla ›"]],f))(()=>ident(prog,true))}else prog()}
 async function prog(){const s0=slot();if(isPromo(s0.p)&&!s0.gap){promoPlay(s0);return}const s=s0;if(s.p[4]===XMAS_SLATE){xmasSlate(s);return}curKey=s.key;try{const d0=new Date();d0.setHours(0,0,0,0);HOLD=s.p&&s.p[6]&&!s.p[7]?{key:s.key,end:d0.getTime()+s.p[5]*60000+s.p[6]*1000}:null}catch(e){HOLD=null}if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
- tv.innerHTML=`<div id="ytp"><div class="svload" role="status"><div><div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div><small>PROGRAMMA IN CARICAMENTO</small><b>${esc(String(s.p[1]||"").replace(/^(🎄|✝)\s*/,""))}</b></div></div></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><div class="tvbug${chCls()}" aria-hidden="true"><img src="logo-bug.png" alt="">${CHBADGE[CH]?`<em>${CHBADGE[CH]}</em>`:""}</div><img class="bug" src="logo-bug.png" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':CH==="avventura"?'<span class="chbug av">AVVENTURA</span>':""}
+ tv.innerHTML=`<div id="ytp"><div class="svload" role="status"><div><div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div><small>PROGRAMMA IN CARICAMENTO</small><b>${esc(String(s.p[1]||"").replace(/^(🎄|✝)\s*/,""))}</b></div></div></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><div class="tvbug${chCls()}" aria-hidden="true"><img src="${BUG}" alt="">${CHBADGE[CH]?`<em>${CHBADGE[CH]}</em>`:""}</div><img class="bug" src="${BUG}" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':CH==="avventura"?'<span class="chbug av">AVVENTURA</span>':""}
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.upAt)}</small><b>${esc(s.up[1])}</b></div>
  <button class="pbtn vmb${muted?" vmon":""}" data-vm="1" aria-label="${muted?"Attiva audio (M)":"Togli audio (M)"}">${muted?'🔇<span class="vmt">Attiva audio</span>':"🔊"}</button><input class="vol" type="range" min="0" max="100" value="${VOL}" aria-label="Volume" data-vol="1" style="--v:${VOL}%">

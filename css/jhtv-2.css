@@ -9,7 +9,7 @@ h1,h2,h3{letter-spacing:-.02em}
 /* Header fisso */
 header#top{position:sticky;top:0;z-index:65;padding-top:10px;padding-bottom:10px!important;background:linear-gradient(180deg,rgba(7,7,10,.92),rgba(7,7,10,.72));backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.06)}
 header#top nav{display:flex;align-items:center;gap:18px}
-header#top .logo img{height:38px;width:auto;content:url(logo-bug.png)}
+header#top .logo img{height:38px;width:auto;content:url(../logo-bug.png)}
 header#top .menu{flex:1;gap:2px}
 header#top .menu a,header#top .more summary{position:relative;min-height:40px;padding:0 12px;font-size:15px;font-weight:600;color:rgba(244,241,237,.78);background:none}
 header#top .menu a:hover,header#top .more summary:hover{color:#fff;background:none}
@@ -104,7 +104,7 @@ header#top .menu a,header#top .more summary{white-space:nowrap}
 .onair .kick{justify-self:start}
 @media(max-width:1240px){header#top .clock,header#top .xmas{display:none}}
 @media(max-width:1080px){header#top .a11yl{display:none}header#top #share{display:none}header#top .menu a{padding:0 9px;font-size:14px}}
-.jhlogo{content:url(logo-bug.png);width:96px}
+.jhlogo{content:url(../logo-bug.png);width:96px}
 
 /* ===== Guida TV stile televisione ===== */
 section[id]{scroll-margin-top:70px}
@@ -1427,7 +1427,7 @@ html.ch-news .tvbox.ytbox{padding-top:calc(max(56.25%, 203px) + 122px)!important
 .tv.yt .tvbug img{height:86%;width:auto;filter:brightness(0) invert(1);opacity:.55}
 .tv.yt .tvbug em{font:800 clamp(9px,1.4cqw,14px)/1 Sora,system-ui,sans-serif;font-style:normal;letter-spacing:.2em;color:#fff;opacity:.55}
 .tv.yt .tvbug.az em{color:#ff4d5e;opacity:.85}.tv.yt .tvbug.nw em{color:#d4af37;opacity:.9}.tv.yt .tvbug.av em{color:#2fbf6b;opacity:.9}
-html.light .tv.yt:not(.isfs) .tvbug img{filter:none;content:url(logo.png);opacity:.55}
+html.light .tv.yt:not(.isfs) .tvbug img{filter:none;content:url(../logo.png);opacity:.55}
 html.light .tv.yt:not(.isfs) .tvbug em{color:#0f0f0f;opacity:.5}
 html.light .tv.yt:not(.isfs) .tvbug.az em{color:#b00321;opacity:.8}html.light .tv.yt:not(.isfs) .tvbug.nw em{color:#8a6d12;opacity:.85}html.light .tv.yt:not(.isfs) .tvbug.av em{color:#11703c;opacity:.85}
 .tv.yt:not(.mini):not(.hasbrk) .bug,.tv.yt:not(.mini):not(.hasbrk) .chbug,.tv.yt:not(.mini):not(.hasbrk) .tstrip,.tv.yt.yt:not(.mini):not(.hasbrk) .pctl .jhb{display:none!important}
@@ -1574,7 +1574,7 @@ html.light.ch-azione body,html.light.ch-news body,html.light.ch-avventura body{b
 html.light header#top{background:rgba(255,255,255,.96)!important;border-bottom:1px solid rgba(0,0,0,.08)!important}
 html.light header#top .menu a,html.light header#top .more summary{color:#0f0f0f}
 html.light header#top .menu a:hover{background:rgba(0,0,0,.05)}
-html.light header#top .logo img{content:url(logo.png)}
+html.light header#top .logo img{content:url(../logo.png)}
 html.light .glass{background:#ffffff;border-color:rgba(0,0,0,.09);box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px -14px rgba(0,0,0,.18)}
 html.light .hsearch{background:#fff;border-color:#ccc}html.light .hsgo{background:#f8f8f8;border-left-color:#ccc}
 html.light .hsres{background:#fff;border-color:rgba(0,0,0,.1);box-shadow:0 12px 40px rgba(0,0,0,.18)}
@@ -2484,3 +2484,11 @@ body[data-page=top] .pgsw a[data-pgsw=top],body[data-page=ondemand] .pgsw a[data
 .lastch:focus-visible{outline:3px solid #ff6600;outline-offset:2px}
 .bkn{color:var(--mute);font-size:14px;margin:8px 0 12px}.bkb{display:flex;gap:10px;flex-wrap:wrap}.bkb .pfb{min-height:44px;padding:0 18px}
 
+/* ===== JH AZIONE: logo ufficiale (bianco e rosso su nero) ===== */
+img[src*="jh-azione"]{object-fit:contain}
+.brandline .chlogo,.cch .cchimg{background:#0a0a0a;border-radius:10px;padding:6px 10px;box-sizing:content-box}
+.brandline .chlogo{height:1.4em;width:auto;vertical-align:middle;margin-right:4px}
+.cch .cchimg{display:block;height:64px;width:auto;margin:0 0 8px}
+html.ch-azione .jhb img[src*="jh-azione"]{opacity:.95}
+html.bug-white .jhb img[src*="jh-azione"]{filter:none;opacity:.85}
+html.ch-azione header#top .logo img,html.ch-azione.light header#top .logo img{content:url(../img/canali/jh-azione.webp)}

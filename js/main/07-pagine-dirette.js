@@ -57,7 +57,7 @@ function chlRender(){const box=document.getElementById("chRows");if(!box||!LIB)r
   return`<li class="chr c-${c}${cur?" cur":""}" data-ch="${c}">
   <button type="button" class="chfav" data-chfav="${c}" aria-pressed="${x.fav}" aria-label="${x.fav?"Togli":"Aggiungi"} ${esc(CHS[c].name)} ${x.fav?"dai":"ai"} preferiti"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
   <button type="button" class="chmain" data-chgo="${c}"${cur?' aria-current="true"':""}>${cur?`<span class="sr">${playing?"In riproduzione: ":"Canale selezionato: "}</span>`:""}
-   <span class="chlg"><img src="logo-bug.png" alt="" width="40" height="40"><b>${CHNUM[c]}</b><small>${esc(CHBADGE[c]||"JH TV")}</small></span>
+   <span class="chlg"><img src="${CHLOGO(c)}" alt="" width="40" height="40"><b>${CHNUM[c]}</b><small>${esc(CHBADGE[c]||"JH TV")}</small></span>
    <span class="chth${v?"":" noimg"}">${v?`<img alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg" onload="this.classList.add('phok')">`:""}${cur&&playing?'<i class="cheq" aria-hidden="true"><b></b><b></b><b></b></i>':""}</span>
    <span class="chtx"><small class="chnm">${esc(CHS[c].name)}${x.live?' · <em class="chlv">LIVE</em>':""}</small><b>${esc(t)}</b><small class="chrm" data-rem="${c}">${x.soon?"Inizia alle "+hhmm(((q[5]%1440)+1440)%1440):x.live?"In diretta":x.rem+" min rimasti"}</small><span class="chpb"><i data-pb="${c}" style="width:${Math.round(x.pct)}%"></i></span></span>
   </button>

@@ -131,7 +131,7 @@ function goLive(){if(!player)return;const s=slot();try{if(s.p[3]&&s.p[7]){const 
 tv.addEventListener("pointermove",()=>{if(mode==="prog")showUI()});
 tv.addEventListener("input",e=>{if(e.target.matches("[data-vol]")){const v=+e.target.value;e.target.style.setProperty("--v",v+"%");if(v>0){VOL=v;try{localStorage.setItem("jh_vol",String(v))}catch(err){}}}if(e.target.matches("[data-vol]")&&player){const v=+e.target.value;try{player.setVolume(v);if(v>0&&muted)setMute(false);if(v===0)setMute(true)}catch(err){}}});
 function xmasSlate(s){killPlayer();mode="filler";curKey=s.key;tv.classList.remove("yt","hasbrk");
- tv.innerHTML=`<div class="idn" role="status"><div class="idtop"><img src="logo-bug.png" alt="JH TV"><span class="idlab">25 E 26 DICEMBRE</span></div><div class="idsweep" aria-hidden="true"></div><div class="idmain"><div class="idtxt"><h2>Buon Natale da JH TV</h2><p>Intervallo natalizio</p></div></div></div>${mini}`;
+ tv.innerHTML=`<div class="idn" role="status"><div class="idtop"><img src="${BUG}" alt="JH TV"><span class="idlab">25 E 26 DICEMBRE</span></div><div class="idsweep" aria-hidden="true"></div><div class="idmain"><div class="idtxt"><h2>Buon Natale da JH TV</h2><p>Intervallo natalizio</p></div></div></div>${mini}`;
  now.textContent="🎄 Natale su JH TV";updNow()}
 function filler(){if(mode!=="prog")return;if(isXmasSpecial(new Date(),CH)){xmasSlate(slot());return}killPlayer();mode="filler";tv.classList.remove("yt");const s=slot();curKey=s.key;
  const longGap=(()=>{try{return tpNext().left>600}catch(e){return false}})();tv.innerHTML=(longGap?intHTML():traPocoHTML())+`${mini}${sndBtn()}`;drawBrk();updNow();if(longGap)intTick();else tpTick();
