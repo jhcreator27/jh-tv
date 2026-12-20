@@ -36,7 +36,7 @@ const CHNUM={jhtv:1,azione:2,news:3,avventura:4,animazione:5},CHORD=["jhtv","azi
 const CHBADGE={jhtv:"",azione:"AZIONE",news:"NEWS",avventura:"AVVENTURA",animazione:"ANIMAZIONE"};
 const chCls=c=>{c=c||CH;return c==="azione"?" az":c==="news"?" nw":c==="avventura"?" av":c==="animazione"?" an":""};
 let CH=(()=>{try{const c=new URLSearchParams(location.search).get("ch");return c==="azione"||c==="news"||c==="avventura"||c==="animazione"?c:"jhtv"}catch(e){return"jhtv"}})(),CH2=CH==="jhtv"?"azione":"jhtv",CHNEXT=CHORD[(CHORD.indexOf(CH)+1)%CHORD.length];
-const CHLOGO=c=>c==="azione"?"img/canali/jh-azione.webp":"logo-bug.png",BUG=CHLOGO(CH);
+const BUG=CH==="azione"?"img/canali/jh-azione.webp":"logo-bug.png"; // logo di rete in onda: JH Azione ha il suo, il sito resta JH TV
 /* ===== Categorie dei contenuti (colonna I della Libreria, una o più separate da virgola) ===== */
 const CATS=["Film cristiani","Cortometraggi","Sport","Live e dirette","Azione","Azione e avventura","Avventura","Animazione","Commedia","Crime","Documentari","Drammatico","Famiglia","Fantasy","Storia","Horror","Kids","Korean Drama","Musica","Mistero","Reality","Romantico","Sci-Fi & Fantasy","Fantascienza","Soap Opera","Thriller","Film TV","Guerra","Guerra e politica","Western"];
 const CATIC={"Film cristiani":"✝","Cortometraggi":"🎬","Sport":"⚽","Live e dirette":"🔴","Azione":"💥","Azione e avventura":"🧭","Avventura":"🗺️","Animazione":"🎨","Commedia":"😄","Crime":"🕵️","Documentari":"🎥","Drammatico":"🎭","Famiglia":"👨‍👩‍👧","Fantasy":"🧙","Storia":"🏛️","Horror":"👻","Kids":"🧸","Korean Drama":"🇰🇷","Musica":"🎵","Mistero":"🔍","Reality":"📺","Romantico":"❤️","Sci-Fi & Fantasy":"🪐","Fantascienza":"🚀","Soap Opera":"💬","Thriller":"🔪","Film TV":"📼","Guerra":"🎖️","Guerra e politica":"🌍","Western":"🤠"};
@@ -523,9 +523,9 @@ function renderPal(){const sl=document.getElementById("sl");const d0=new Date();
  try{const oth=(ch,rid,nid,bid,nowid)=>{const L2=buildToday(selDay>0?d0:null,ch);const E2=epgEnds(L2);let cur2=-1;if(selDay===0)L2.forEach((p,j)=>{if(p[5]<=nowM&&E2[j]>nowM)cur2=j});
    document.getElementById(rid).innerHTML=L2.map((p,j)=>{if(isSpot(p))return"";const a=Math.max(0,p[5]),b=Math.min(1440,E2[j]);if(b<=a)return"";const w=(b-a)*EPX-4;const c=selDay>0?"":(j===cur2?"on":E2[j]<=nowM?"past":"");const pc=c==="on"?Math.min(100,(nowM-p[5])/(E2[j]-p[5])*100):0;
     return `<button class="eb oth ${c}${GSEL.size&&!gMatch(p)?" gdim":""}${vmOf(p[3])?" vm14":""}${w<120?" sm":""}" style="left:${a*EPX}px;width:${w}px" data-dch="${ch}" data-j="${j}" title="${esc(CHS[ch].name+" · "+p[0]+" · "+p[1])}"><small>${esc(p[0])}${c==="on"?' <em>IN ONDA</em>':""}</small><b>${esc(p[1])}</b>${w>220?`<span>${esc(p[2]||"")}</span>`:""}${c==="on"?`<i class="ebp" style="width:${pc.toFixed(1)}%"></i>`:""}</button>`}).join("");
-   document.getElementById(nowid).textContent=cur2>=0?"ora: "+L2[cur2][1]:"";document.getElementById(nid).textContent=CHS[ch].name;document.getElementById(bid).textContent=CHBADGE[ch]||"";document.getElementById(bid).dataset.ch=ch;document.getElementById(bid).previousElementSibling.src=CHLOGO(ch)};
+   document.getElementById(nowid).textContent=cur2>=0?"ora: "+L2[cur2][1]:"";document.getElementById(nid).textContent=CHS[ch].name;document.getElementById(bid).textContent=CHBADGE[ch]||"";document.getElementById(bid).dataset.ch=ch};
   oth(CH2,"erow2","ech2n","ech2b","echnow2");if(CH3)oth(CH3,"erow3","ech3n","ech3b","echnow3");if(CH4)oth(CH4,"erow4","ech4n","ech4b","echnow4");if(CH5)oth(CH5,"erow5","ech5n","ech5b","echnow5");
-  document.getElementById("ech1n").textContent=CHS[CH].name;document.getElementById("ech1b").textContent=CHBADGE[CH]||"";document.getElementById("ech1b").dataset.ch=CH;document.getElementById("ech1b").previousElementSibling.src=BUG}catch(e){}
+  document.getElementById("ech1n").textContent=CHS[CH].name;document.getElementById("ech1b").textContent=CHBADGE[CH]||"";document.getElementById("ech1b").dataset.ch=CH}catch(e){}
  const en=document.getElementById("enow");if(selDay===0){en.hidden=false;en.style.left=(nowM*EPX)+"px";en.firstChild.textContent=hhmm(Math.floor(nowM));document.getElementById("echnow").textContent=cur>=0?"ora: "+L[cur][1]:""}else{en.hidden=true;document.getElementById("echnow").textContent=""}
  document.getElementById("egoto").hidden=selDay!==0;
  if(epgDayShown!==selDay||!epgTouched){if(epgDayShown!==selDay)epgTouched=false;epgDayShown=selDay;const sc=document.getElementById("escroll");const x=selDay===0?Math.max(0,(nowM-45)*EPX):360*EPX-20;sc.scrollLeft=x;requestAnimationFrame(()=>{if(!epgTouched)sc.scrollLeft=x})}
@@ -1744,7 +1744,7 @@ function chlRender(){const box=document.getElementById("chRows");if(!box||!LIB)r
   return`<li class="chr c-${c}${cur?" cur":""}" data-ch="${c}">
   <button type="button" class="chfav" data-chfav="${c}" aria-pressed="${x.fav}" aria-label="${x.fav?"Togli":"Aggiungi"} ${esc(CHS[c].name)} ${x.fav?"dai":"ai"} preferiti"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
   <button type="button" class="chmain" data-chgo="${c}"${cur?' aria-current="true"':""}>${cur?`<span class="sr">${playing?"In riproduzione: ":"Canale selezionato: "}</span>`:""}
-   <span class="chlg"><img src="${CHLOGO(c)}" alt="" width="40" height="40"><b>${CHNUM[c]}</b><small>${esc(CHBADGE[c]||"JH TV")}</small></span>
+   <span class="chlg"><img src="logo-bug.png" alt="" width="40" height="40"><b>${CHNUM[c]}</b><small>${esc(CHBADGE[c]||"JH TV")}</small></span>
    <span class="chth${v?"":" noimg"}">${v?`<img alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg" onload="this.classList.add('phok')">`:""}${cur&&playing?'<i class="cheq" aria-hidden="true"><b></b><b></b><b></b></i>':""}</span>
    <span class="chtx"><small class="chnm">${esc(CHS[c].name)}${x.live?' · <em class="chlv">LIVE</em>':""}</small><b>${esc(t)}</b><small class="chrm" data-rem="${c}">${x.soon?"Inizia alle "+hhmm(((q[5]%1440)+1440)%1440):x.live?"In diretta":x.rem+" min rimasti"}</small><span class="chpb"><i data-pb="${c}" style="width:${Math.round(x.pct)}%"></i></span></span>
   </button>
@@ -2100,7 +2100,7 @@ setTimeout(chiUpdate,2500);setInterval(chiUpdate,60000);
 (function(){try{if(localStorage.getItem("jh_bugw")!=="0")document.documentElement.classList.add("bug-white")}catch(e){document.documentElement.classList.add("bug-white")}})();
 (function(){document.documentElement.classList.add("ch-"+CH);document.querySelectorAll(".chsw a").forEach(a=>{const on=a.dataset.ch===CH;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page")});
  if(CH==="news"){document.title="JH NEWS · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH NEWS <span>· l\'informazione di JH STUDIOS</span>'}
- if(CH==="azione"){document.title="JH Azione · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='<img class="chlogo" src="img/canali/jh-azione.webp" width="655" height="402" alt="JH Azione"> <span>· il canale d\'azione di JH TV</span>';
+ if(CH==="azione"){document.title="JH Azione · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Azione <span>· il canale d\'azione di JH TV</span>';
   const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Azione"}
  if(CH==="avventura"){document.title="JH Avventura · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Avventura <span>· il canale dell\'avventura di JH TV</span>';
   const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Avventura"}

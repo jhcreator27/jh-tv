@@ -2484,11 +2484,7 @@ body[data-page=top] .pgsw a[data-pgsw=top],body[data-page=ondemand] .pgsw a[data
 .lastch:focus-visible{outline:3px solid #ff6600;outline-offset:2px}
 .bkn{color:var(--mute);font-size:14px;margin:8px 0 12px}.bkb{display:flex;gap:10px;flex-wrap:wrap}.bkb .pfb{min-height:44px;padding:0 18px}
 
-/* ===== JH AZIONE: logo ufficiale (bianco e rosso su nero) ===== */
+/* ===== JH AZIONE: logo ufficiale solo per il canale in diretta (logo di rete e grafiche in onda); il sito resta col logo JH TV ===== */
 img[src*="jh-azione"]{object-fit:contain}
-.brandline .chlogo,.cch .cchimg{background:#0a0a0a;border-radius:10px;padding:6px 10px;box-sizing:content-box}
-.brandline .chlogo{height:1.4em;width:auto;vertical-align:middle;margin-right:4px}
-.cch .cchimg{display:block;height:64px;width:auto;margin:0 0 8px}
 html.ch-azione .jhb img[src*="jh-azione"]{opacity:.95}
 html.bug-white .jhb img[src*="jh-azione"]{filter:none;opacity:.85}
-html.ch-azione header#top .logo img,html.ch-azione.light header#top .logo img{content:url(../img/canali/jh-azione.webp)}
