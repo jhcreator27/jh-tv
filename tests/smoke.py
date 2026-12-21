@@ -198,6 +198,20 @@ def check_palinsesto(browser, base):
     ctx.close()
 
 
+def check_remote(browser, base):
+    """Telecomando: 1–5 cambiano canale da qualsiasi pagina, 0 torna all'ultimo, tasto Cerca apre la ricerca."""
+    ctx = make_ctx(browser, 1280, 720)
+    pg, errs = open_page(ctx, base, "home")
+    pg.keyboard.press("2"); pg.wait_for_timeout(1200)
+    check("telecomando: «2» dalla Home porta a JH Azione in Diretta", pg.evaluate("location.hash") == "#top" and pg.evaluate("document.documentElement.classList.contains('ch-azione')"))
+    pg.keyboard.press("0"); pg.wait_for_timeout(1200)
+    check("telecomando: «0» torna all'ultimo canale", not pg.evaluate("document.documentElement.classList.contains('ch-azione')"))
+    pg.evaluate("document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'BrowserSearch', keyCode: 170, bubbles: true}))"); pg.wait_for_timeout(800)
+    check("telecomando: il tasto Cerca apre la ricerca con il campo pronto", pg.evaluate("location.hash") == "#ondemand" and pg.evaluate("document.activeElement && document.activeElement.id") == "odq")
+    check("telecomando: nessun errore JavaScript", not errs, "; ".join(errs[:2]))
+    ctx.close()
+
+
 def check_creator_link(browser, base):
     """jhtv.eu/@nome: la pagina 404 porta alla pagina pubblica del creator."""
     ctx = make_ctx(browser, 390, 844)
@@ -281,6 +295,7 @@ def main():
             check_conversion(b, base)
             check_creator_link(b, base)
             check_palinsesto(b, base)
+            check_remote(b, base)
             for w in (1280, 390):
                 ctx = make_ctx(b, w, 900 if w > 500 else 844)
                 for name in PAGES:

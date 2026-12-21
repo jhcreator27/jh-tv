@@ -84,6 +84,8 @@ function srSug(show){const box=document.getElementById("odSug");if(!box)return;c
  sug.addEventListener("click",e=>{const c=e.target.closest("[data-sg]");if(c){try{localStorage.removeItem("jh_srch")}catch(x){}srSug(true);return}const b=e.target.closest("[data-sgq]");if(!b)return;q.value=b.dataset.sgq;srSave(q.value);q.dispatchEvent(new Event("input"));sug.hidden=true});
  /* ricerca vocale, dove il browser la supporta */
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=document.getElementById("odMic");
+ /* Smart TV senza ricerca vocale nel browser: il microfono del telecomando detta nel campo; lo diciamo una volta */
+ if(!SR)q.addEventListener("focus",()=>{if(!document.documentElement.classList.contains("tvmode"))return;q.placeholder="Premi il microfono del telecomando e di' cosa cerchi";try{if(sessionStorage.getItem("jh_mich"))return;sessionStorage.setItem("jh_mich","1")}catch(e){}toast("Usa il tasto microfono del telecomando per cercare a voce")})
  if(SR&&mic){mic.hidden=false;let rec=null;mic.addEventListener("click",()=>{if(rec){rec.stop();return}try{rec=new SR();rec.lang="it-IT";rec.interimResults=true;rec.maxAlternatives=1;mic.classList.add("on");mic.setAttribute("aria-pressed","true");toast("Parla pure: ti ascolto");
   rec.onresult=ev=>{let t="";for(const r of ev.results)t+=r[0].transcript;q.value=t.trim();q.dispatchEvent(new Event("input"))};
   rec.onend=()=>{mic.classList.remove("on");mic.setAttribute("aria-pressed","false");if(q.value)srSave(q.value);rec=null};rec.onerror=()=>{toast("Ricerca vocale non disponibile");};rec.start()}catch(e){rec=null;mic.classList.remove("on")}})}

@@ -187,7 +187,13 @@ setInterval(deckSync,4000);document.addEventListener("fullscreenchange",()=>setT
 /* Navigazione con telecomando e frecce (Smart TV): ci si muove tra i comandi della barra e del pannello */
 const navEls=()=>[...pdeck.querySelectorAll("button"),...(pdp.hidden?[]:pdp.querySelectorAll("button,a,summary")),...document.querySelectorAll("#onair button,#onair a,#oaOth a,#oaOth button,#phome button,#phome a,#profilo button,.tabbar.tb5 button,#chl button,#chl a,#ondemand.odx2 button,#ondemand.odx2 a")].filter(x=>x.offsetParent!==null&&!x.disabled);
 const BACK=new Set([8,461,10009,27]);
-document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,kc=e.keyCode;const inBar=pdeck.contains(document.activeElement)||pdp.contains(document.activeElement)||!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#onair,#oaOth,#phome,#profilo,.tabbar.tb5,#chl,#ondemand"));
+/* Telecomando: 1–5 cambiano canale (anche dalle altre pagine), 0 torna all'ultimo canale */
+function numKey(d){if(d==="0"){const l=lastchGet();if(l)numKey(String(CHNUM[l]));else toast("Nessun canale precedente");return}
+ const to=CHORD.find(c=>String(CHNUM[c])===d);if(!to)return;if(to===CH)toast(d+" · "+CHS[to].name+": ci sei già");else zap(to);if(curPage!=="top")location.hash="#top"}
+/* Ricerca dal telecomando (tasto Cerca, tasto blu o «/»): apre la ricerca col campo pronto per il microfono del telecomando */
+function openSearch(){const go=()=>{const q=document.getElementById("odq");if(!q)return;q.scrollIntoView({block:"center"});q.focus()};if(curPage!=="ondemand"){location.hash="#ondemand";setTimeout(go,250)}else go()}
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,kc=e.keyCode;
+ const dg=/^[0-9]$/.test(k)?k:kc>=48&&kc<=57?String(kc-48):kc>=96&&kc<=105?String(kc-96):"";const inBar=pdeck.contains(document.activeElement)||pdp.contains(document.activeElement)||!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#onair,#oaOth,#phome,#profilo,.tabbar.tb5,#chl,#ondemand"));
  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(k)){
   if(inBar){const L=navEls();const i=L.indexOf(document.activeElement);if(i<0)return;e.preventDefault();
    const a=document.activeElement.getBoundingClientRect();const cx=a.left+a.width/2,cy=a.top+a.height/2;
@@ -201,7 +207,8 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,sele
  if(BACK.has(kc)&&kc!==8&&pdOpen){e.preventDefault();const kk=pdOpen;pdToggle(pdOpen);const b=pdeck.querySelector(`[data-dk="${kk}"]`);if(b&&b.offsetParent)b.focus();return}
  if((kc===461||kc===10009)&&!pdOpen)return;
  if(k==="i"||k==="I"){e.preventDefault();if(pdOpen!=="info")pdToggle("info");pdp.scrollIntoView({block:"nearest",behavior:"smooth"})}
- else if(k==="1"&&CH!=="jhtv")zap("jhtv");else if(k==="2"&&CH!=="azione")zap("azione");else if(k==="3"&&CH!=="news")zap("news");else if(k==="4"&&CH!=="avventura")zap("avventura");else if(k==="5"&&CH!=="animazione")zap("animazione");
+ else if(dg){e.preventDefault();numKey(dg)}
+ else if(k==="BrowserSearch"||k==="Search"||kc===170||kc===406||k==="/"){e.preventDefault();openSearch()}
  else if(k==="PageUp"||k==="ChannelUp"||kc===427){if(tvFocus()||curPage==="top"&&scrollY<innerHeight){e.preventDefault();zapStep(1)}}
  else if(k==="PageDown"||k==="ChannelDown"||kc===428){if(tvFocus()||curPage==="top"&&scrollY<innerHeight){e.preventDefault();zapStep(-1)}}
  else if((k==="+"||k==="AudioVolumeUp"||kc===447)&&(tvFocus()||curPage==="top")){e.preventDefault();volStep(10)}
