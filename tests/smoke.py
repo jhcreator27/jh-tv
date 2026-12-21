@@ -189,7 +189,7 @@ def check_palinsesto(browser, base):
       const j = L.findIndex((q, k) => q[5] <= m && E[k] > m + 2 && !P.isSpot(q) && q[3]); return j < 0 ? "" : L[j][3] }""")
     if v:
         pg.evaluate("v => localStorage.setItem('jh_mylist', JSON.stringify([v]))", v)
-        pg.goto(base + "/index.html#home"); pg.wait_for_timeout(3500)
+        pg.goto(base + "/index.html#home", wait_until="commit"); pg.wait_for_timeout(3500)
         lv = pg.locator("#phRows .phlive")
         check("Home: avviso quando un film della tua lista è in onda", lv.count() == 1 and "JH Azione" in lv.inner_text() and lv.locator("[data-pa=live]").is_visible())
         lv.locator(".phlx").click(); pg.wait_for_timeout(300)
