@@ -2495,3 +2495,13 @@ body[data-page="top"] .herov2 .chnx{color:var(--jhl-muted)}
 .howto{margin-top:8px;font-size:14px;max-width:640px}
 .howto summary{cursor:pointer;color:var(--or,#ff6600);font-weight:700;min-height:44px;display:inline-flex;align-items:center}
 .howto ul{margin:4px 0 0;padding-left:18px;display:grid;gap:4px}
+/* Home: avviso «un tuo titolo è in TV» */
+.phlive{position:relative;display:flex;align-items:center;gap:14px;margin:0 max(4vw,14px) 22px;padding:12px 48px 12px 12px;border-radius:16px;background:linear-gradient(90deg,rgba(255,102,0,.22),rgba(255,255,255,.05));border:1px solid rgba(255,102,0,.55);color:#fff}
+.phlth{flex:0 0 auto;width:128px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#222}.phlth img{width:100%;height:100%;object-fit:cover;display:block}
+.phltx{flex:1 1 auto;min-width:0}.phltx em{display:block;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#ff8a3d}
+.phltx b{display:block;font-size:18px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.phltx small{display:block;font-size:13px;color:rgba(255,255,255,.78)}
+.phlbt{display:flex;gap:8px;flex-wrap:wrap;flex:0 0 auto}
+.phlbt button{min-height:44px;padding:0 16px;border-radius:999px;font:700 14px Inter,sans-serif;cursor:pointer;border:0}
+.phlgo{background:#fff;color:#000}.phlrs{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)!important}
+.phlx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center}.phlx svg{width:18px;height:18px}
+@media(max-width:700px){.phlfull{display:none}.phlive{flex-wrap:wrap}.phlth{width:96px}.phltx b{font-size:16px;white-space:normal}.phlbt{width:100%}.phlbt button{flex:1}}

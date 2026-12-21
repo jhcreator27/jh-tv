@@ -184,6 +184,16 @@ def check_palinsesto(browser, base):
     check("Guida TV: JH Azione mostra il programma vero appena arriva il catalogo", az.count() > 0 and az.inner_text().strip() != "JH Azione")
     check("Guida TV: le schede In onda adesso dicono cosa c'è dopo", pg.locator("#gnow .gnx").count() >= 3)
     check("Guida TV: c'è la spiegazione «Come funziona»", pg.locator("#jhtv details.howto summary").is_visible())
+    # Home: un film della mia lista in onda ora su un canale → avviso con «Guarda in diretta»
+    v = pg.evaluate("""() => { const P = window.__pal, L = P.buildToday(null, "azione"), E = P.epgEnds(L), n = new Date(), m = n.getHours() * 60 + n.getMinutes();
+      const j = L.findIndex((q, k) => q[5] <= m && E[k] > m + 2 && !P.isSpot(q) && q[3]); return j < 0 ? "" : L[j][3] }""")
+    if v:
+        pg.evaluate("v => localStorage.setItem('jh_mylist', JSON.stringify([v]))", v)
+        pg.goto(base + "/index.html#home"); pg.wait_for_timeout(3500)
+        lv = pg.locator("#phRows .phlive")
+        check("Home: avviso quando un film della tua lista è in onda", lv.count() == 1 and "JH Azione" in lv.inner_text() and lv.locator("[data-pa=live]").is_visible())
+        lv.locator(".phlx").click(); pg.wait_for_timeout(300)
+        check("Home: l'avviso si chiude con ×", pg.locator("#phRows .phlive").count() == 0)
     check("palinsesto: nessun errore JavaScript", not errs, "; ".join(errs[:2]))
     ctx.close()
 

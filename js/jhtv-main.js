@@ -1907,11 +1907,20 @@ const phRow=(id,title,cards,more,cls)=>cards.length?`<section class="phrow${cls?
 const PH_SIC=/sicili|palerm|catani|messin|trapan|agrigent|siracus|ragus|caltanisset|\benna\b|mistretta|telejato|cefal|monreale|marsala|etna|mondello|taormin/i;
 function phSeries(){const S={};for(const it of phOD()){const k=serKey(it);if(!k)continue;const key=k.name.toLowerCase();if(!S[key])S[key]={name:k.name,gen:(it.cats||[])[0]||"Serie",eps:[]};S[key].eps.push(Object.assign({ep:k.ep},it))}
  Object.values(S).forEach(s=>s.eps.sort((a,b)=>a.ep-b.ep));Object.keys(S).forEach(k=>{if(!SERIES[k])SERIES[k]=S[k]});return S}
+/* «Riprendi da dove eri anche in TV»: cerca in onda ora (o entro 30 minuti) un titolo di «La mia lista» o di «Continua a guardare» */
+function phLiveMine(p){let x=null;try{let hid=[];try{hid=JSON.parse(sessionStorage.getItem("jh_lvx")||"[]")}catch(e){}
+ const mine=new Set(myList().concat(Object.keys(p).filter(v=>!(p[v].d&&p[v].t>p[v].d-120))));
+ for(const ch of [CH].concat(CHORD.filter(c=>c!==CH))){const o=gOn(ch);if(!o||!o.q[3]||!mine.has(o.q[3])||(o.soon&&o.left>30))continue;const k=o.q[3]+"@"+ch+"@"+Math.round(o.q[5]);if(hid.includes(k))continue;x={o,ch,k};break}}catch(e){}
+ if(!x)return"";const q=x.o.q,v=q[3],it=odFind(v),pr=p[v],t=esc(phT(q[1]));
+ const when=x.o.soon?"Inizia tra "+x.o.left+" min su "+esc(CHS[x.ch].name):"In onda ora su "+esc(CHS[x.ch].name)+" · fino alle "+hhmm(Math.floor(((x.o.end%1440)+1440)%1440));
+ return`<section class="phlive" aria-label="Un tuo titolo è in TV"><span class="phlth">${phImg(v)}</span><div class="phltx"><em>${pr?"Lo stavi guardando":"Dalla tua lista"}</em><b>${t}</b><small>${when}</small></div><div class="phlbt"><button type="button" class="phlgo" data-pa="live" data-ch="${x.ch}">${x.o.soon?"Vai al canale":"Guarda in diretta"}</button>${pr&&it?`<button type="button" class="phlrs" data-pa="play" data-v="${esc(v)}">Riprendi<span class="phlfull"> da dove eri</span>${pr.d?" · "+Math.max(1,Math.round((pr.d-pr.t)/60))+" min":""}</button>`:""}</div><button type="button" class="phlx" data-pa="lvx" data-k="${esc(x.k)}" aria-label="Chiudi l'avviso"><svg aria-hidden="true"><use href="#i-close"/></svg></button></section>`}
 function phRows(){const box=document.getElementById("phRows");if(!box||!LIB)return;const all=phOD(),p=odProg(),out=[];const has=(it,c)=>(it.cats||[]).includes(c);
  const card=(it,o)=>phCard({vid:it.vid,title:it.title,it},o);const R=[];
  /* Continua a guardare: dallo storico di visione On Demand salvato su questo dispositivo */
  const cont=Object.keys(p).map(v=>({it:odFind(v),p:p[v]})).filter(x=>x.it).sort((a,b)=>b.p.at-a.p.at).slice(0,15);
  R.push(["cont","Continua a guardare",cont.map(x=>`<div class="phkw">${card(x.it,{pct:x.p.d?x.p.t/x.p.d*100:0,lab:"Riprendi · "+(x.p.d?Math.max(1,Math.round((x.p.d-x.p.t)/60))+" min rimasti":"")}).replace('',"")}<button type="button" class="phx2" data-pa="contrm" data-v="${esc(x.it.vid)}" aria-label="Togli ${esc(phT(x.it.title))} da Continua a guardare"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>`)]);
+ /* Avviso: un titolo della tua lista o che stavi guardando è in onda (o sta per iniziare) su un canale */
+ R.unshift({raw:phLiveMine(p)});
  /* Scelti per te */
  R.push(["perte","Scelti per te",phForYou(all).map(it=>card(it,{poster:1}))]);
  /* I canali: guida rapida ora e dopo */
@@ -1944,6 +1953,7 @@ document.getElementById("phome").addEventListener("click",e=>{const b=e.target.c
  if(a==="live")phGoLive(b.dataset.ch);else if(a==="play"){if(odFind(v))odOpen(v);else location.hash="#guarda/"+v}else if(a==="info")location.hash="#guarda/"+v;
  else if(a==="guide"){location.hash="#jhtv"}else if(a==="ser"){phSeries();odOpenSeries(k)}else if(a==="gen")odGo("gen",k);else if(a==="cat")odGo("cat",k);else if(a==="page")location.hash="#"+k;
  else if(a==="rem"){const on=remToggle({vid:k,at:+b.dataset.at,t:b.dataset.t,ch:b.dataset.ch});PH.rows="";phRows();return}
+ else if(a==="lvx"){try{const h=JSON.parse(sessionStorage.getItem("jh_lvx")||"[]");h.push(k);sessionStorage.setItem("jh_lvx",JSON.stringify(h.slice(-20)))}catch(x){}PH.rows="";phRows();return}
  else if(a==="contrm"){try{const o=odProg();delete o[v];localStorage.setItem("jh_od",JSON.stringify(o))}catch(x){}toast("Tolto da Continua a guardare");PH.rows="";phRows();return}
  else if(a==="art")phArt(k);else if(a==="artclose")document.getElementById("phArt").close();else if(a==="menu")openDrawer();
  else if(a==="tab"){const el=k==="top"?document.getElementById("phome"):document.getElementById("ph-"+k);if(el){const y=el.getBoundingClientRect().top+scrollY-(k==="top"?0:document.getElementById("phTabs").offsetHeight+12);window.scrollTo({top:Math.max(0,y),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}});
