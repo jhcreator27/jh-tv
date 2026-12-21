@@ -21,10 +21,13 @@ function tonight(ch){ch=ch||CH;try{const n=new Date(),m=n.getHours()*60+n.getMin
  const th=ch==="jhtv"?(d.getDay()===0?"Il film della domenica":(THEMES[d.getDay()]||[""])[0]):ch==="animazione"?"Prima serata d'animazione":ch==="avventura"?"Prima serata d'avventura":"Prima serata d'azione";
  return{q,it,day,at,live:!day&&q[5]<=m,th}}catch(e){return null}}
 function remList(){let L=[];try{L=JSON.parse(localStorage.getItem("jh_rems")||"[]")}catch(e){}try{const o=JSON.parse(localStorage.getItem("jh_rem")||"null");if(o){L.push(o);localStorage.removeItem("jh_rem")}}catch(e){}return L}
-const remSave=L=>{try{localStorage.setItem("jh_rems",JSON.stringify(L.slice(-40)))}catch(e){}};
+const remSave=L=>{L=L.slice(-40);try{const keep=new Set(L.map(r=>r.pid));remList().forEach(r=>{if(r.pid&&!keep.has(r.pid)&&window.jhPushDel)window.jhPushDel(r.pid)})}catch(e){}try{localStorage.setItem("jh_rems",JSON.stringify(L))}catch(e){}};
+// notifica anche a sito chiuso (js/jhtv-push.js): il documento salvato si ricorda nel promemoria (pid) per poterlo togliere
+const remPush=o=>{if(!window.jhPushAdd||Notification.permission==="denied")return false;window.jhPushAdd(o).then(id=>{if(!id)return;const L=remList(),r=L.find(x=>x.vid===o.vid&&x.at===o.at);if(r){r.pid=id;remSave(L)}else window.jhPushDel(id)});return true};
 const remHas=(vid,at)=>remList().some(r=>r.vid===vid&&r.at===at);
 function remToggle(o){const L=remList();const i=L.findIndex(r=>r.vid===o.vid&&r.at===o.at);if(i>=0){L.splice(i,1);remSave(L);toast("Promemoria tolto");return false}
- L.push(o);remSave(L);try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}toast("Promemoria attivo: ti avviso 5 minuti prima solo se JH TV è aperta nel browser. Con il sito chiuso non ricevi avvisi.");return true}
+ L.push(o);remSave(L);if(remPush(o)){toast("Promemoria attivo: ti mandiamo una notifica 5 minuti prima, anche a sito chiuso.");return true}
+ try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}toast("Promemoria attivo: ti avviso 5 minuti prima solo se JH TV è aperta nel browser. Con il sito chiuso non ricevi avvisi.");return true}
 const remGet=()=>null;
 /* Slider "In evidenza" */
 let HXS=[],hxSig="",hxIdx=0,hxTimer=null,hxPause=0;const hxRM=matchMedia("(prefers-reduced-motion: reduce)");

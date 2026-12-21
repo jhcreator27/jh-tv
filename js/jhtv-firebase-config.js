@@ -9,3 +9,6 @@ window.JHTV_FIREBASE = {
   messagingSenderId: "829291307353",
   appId: "1:829291307353:web:8ec6707d3b636a2772ec48"
 };
+/* Chiave PUBBLICA delle notifiche dei promemoria (creata con tools/chiavi-notifiche.html).
+   Vuota = promemoria solo con il sito aperto. La chiave privata sta solo nei Secrets di GitHub. */
+window.JHTV_PUSH_KEY = "";

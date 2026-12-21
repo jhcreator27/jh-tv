@@ -1,0 +1,40 @@
+# Notifiche dei promemoria a sito chiuso: ogni 5 minuti invia quelle in arrivo (tools/push/invia.mjs).
+# Serve configurare una volta i segreti FIREBASE_PUSH_ACCOUNT e VAPID_PRIVATE_KEY (docs/notifiche-promemoria.md).
+name: Promemoria
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: promemoria
+  cancel-in-progress: false
+jobs:
+  invia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Chiavi presenti?
+        id: k
+        env:
+          A: ${{ secrets.FIREBASE_PUSH_ACCOUNT }}
+          B: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: |
+          if [ -z "$A" ] || [ -z "$B" ]; then echo "::warning::Promemoria saltati: mancano FIREBASE_PUSH_ACCOUNT o VAPID_PRIVATE_KEY (vedi docs/notifiche-promemoria.md)"; echo "ok=0" >> "$GITHUB_OUTPUT"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.k.outputs.ok == '1'
+      - uses: actions/setup-node@v4
+        if: steps.k.outputs.ok == '1'
+        with:
+          node-version: 22
+      - name: Invia
+        if: steps.k.outputs.ok == '1'
+        working-directory: tools/push
+        env:
+          FIREBASE_PUSH_ACCOUNT: ${{ secrets.FIREBASE_PUSH_ACCOUNT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: |
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund firebase-admin@13 web-push@3 >/dev/null
+          node invia.mjs

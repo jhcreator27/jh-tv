@@ -130,6 +130,20 @@ test("link @nome: un creator lo prende, nessun altro può rubarlo", async () => 
   await assertSucceeds(deleteDoc(doc(db(CR), "handles", "mio.canale")));
 });
 
+// --- Promemoria con notifica web
+test("promemoria: si crea senza account, non si legge, si toglie con il suo ID", async () => {
+  const pm = (o = {}) => ({ endpoint: "https://fcm.googleapis.com/fcm/send/abcdefghij", p256dh: "B".repeat(87), auth: "a".repeat(22), at: Timestamp.fromMillis(Date.now() + 3600000), title: "Film della sera", ch: "jhtv", created: serverTimestamp(), ...o });
+  await assertSucceeds(setDoc(doc(db(), "promemoria", "p1"), pm()));
+  await assertFails(getDoc(doc(db(), "promemoria", "p1")));
+  await assertFails(getDocs(collection(db(ADMIN), "promemoria")));
+  await assertFails(setDoc(doc(db(), "promemoria", "p2"), pm({ endpoint: "http://evil.example/x/yyyyyyyyyyyy" })));
+  await assertFails(setDoc(doc(db(), "promemoria", "p3"), pm({ at: Timestamp.fromMillis(Date.now() + 30 * 86400000) })));
+  await assertFails(setDoc(doc(db(), "promemoria", "p4"), pm({ ch: "altro" })));
+  await assertFails(setDoc(doc(db(), "promemoria", "p5"), pm({ extra: 1 })));
+  await assertFails(updateDoc(doc(db(), "promemoria", "p1"), { title: "Cambiato" }));
+  await assertSucceeds(deleteDoc(doc(db(), "promemoria", "p1")));
+});
+
 // --- Video
 test("video: il creator crea solo in bozza o moderazione, mai pubblicato", async () => {
   await assertSucceeds(setDoc(doc(db(CR), "videos", "n1AAAAAAAAA"), vid(CR, "n1AAAAAAAAA")));

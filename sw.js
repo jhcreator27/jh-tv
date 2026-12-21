@@ -1,5 +1,5 @@
 // JH TV – service worker
-const V = "jhtv-475c280e58";
+const V = "jhtv-0d9127dcee";
 const SHELL = ["./", "./index.html", "./logo.png", "./icon.png", "./icon512.png", "./icon-maskable-512.png", "./manifest.webmanifest", "./css/jhtv.css", "./css/jhtv-live.css", "./js/jhtv-colonne.js", "./js/jhtv-main.js", "./js/jhtv-extras.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
@@ -35,3 +35,14 @@ async function cacheFirst(r) {
   try { const res = await fetch(r); if (res.ok || res.type === "opaque") c.put(r, res.clone()); return res; } catch (err) { return hit || Response.error(); }
 }
 
+
+// Promemoria con notifiche web (inviati da tools/push/invia.mjs)
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "JH TV", { body: d.body || "Sta per iniziare un programma", icon: "icon.png", badge: "logo-bug.png", tag: d.tag || "jh-rem", data: { url: d.url || "./" } }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => { const w = ws.find(c => c.url.startsWith(self.registration.scope)); return w ? w.navigate(url).then(c => (c || w).focus()) : self.clients.openWindow(url); }));
+});

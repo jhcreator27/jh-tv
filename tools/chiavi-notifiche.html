@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>JH TV · chiavi delle notifiche</title>
+<style>body{margin:0;padding:24px;max-width:720px;background:#0a0a0a;color:#fff;font:16px/1.5 Inter,system-ui,sans-serif}h1{font-size:22px}textarea{width:100%;box-sizing:border-box;background:#161616;color:#fff;border:1px solid #444;border-radius:10px;padding:10px;font:14px ui-monospace,monospace}button{font:inherit;font-weight:700;background:#ff6600;color:#000;border:0;border-radius:10px;padding:12px 18px;min-height:44px;margin:6px 6px 6px 0}label{display:block;margin-top:18px;font-weight:700}small{color:#bbb;display:block;font-weight:400}</style>
+</head>
+<body>
+<h1>Chiavi delle notifiche dei promemoria</h1>
+<p>Le chiavi si creano qui, nel tuo browser: non vengono inviate a nessuno. Fallo <b>una volta sola</b>: rifarlo blocca le notifiche già attive.</p>
+<button id="go" type="button">Crea le chiavi</button>
+<label>1. Chiave privata <small>GitHub → jh-tv → Settings → Secrets and variables → Actions → New repository secret, nome <code>VAPID_PRIVATE_KEY</code>. Non mandarla a nessuno.</small><textarea id="priv" rows="2" readonly></textarea></label>
+<button type="button" data-c="priv">Copia la chiave privata</button>
+<label>2. Chiave pubblica <small>Mandala a Claude (è pubblica): va nel sito.</small><textarea id="pub" rows="3" readonly></textarea></label>
+<button type="button" data-c="pub">Copia la chiave pubblica</button>
+<script>
+const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+document.getElementById("go").onclick = async () => {
+  const k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  document.getElementById("pub").value = b64u(await crypto.subtle.exportKey("raw", k.publicKey));
+  document.getElementById("priv").value = (await crypto.subtle.exportKey("jwk", k.privateKey)).d;
+};
+document.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => navigator.clipboard.writeText(document.getElementById(b.dataset.c).value).then(() => { b.textContent = "Copiata ✓"; }));
+</script>
+</body>
+</html>

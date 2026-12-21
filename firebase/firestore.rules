@@ -132,6 +132,21 @@ service cloud.firestore {
       allow delete: if signedIn() && (me() == u || isAdmin());
     }
 
+    // Promemoria con notifica web: chiunque lo crea, nessuno lo legge dal sito (li invia l'azione GitHub «Promemoria»).
+    // L'ID è casuale e non elencabile: chi lo conosce (il dispositivo che l'ha creato) può toglierlo.
+    match /promemoria/{id} {
+      allow create: if onlyKeys(request.resource.data, ['endpoint', 'p256dh', 'auth', 'at', 'title', 'ch', 'created'])
+          && str(request.resource.data.endpoint, 20, 1000) && request.resource.data.endpoint.matches('^https://.+')
+          && str(request.resource.data.p256dh, 40, 200) && str(request.resource.data.auth, 10, 100)
+          && request.resource.data.at is timestamp
+          && request.resource.data.at > request.time - duration.value(10, 'm')
+          && request.resource.data.at < request.time + duration.value(15, 'd')
+          && str(request.resource.data.title, 1, 200)
+          && request.resource.data.ch in ['jhtv', 'azione', 'news', 'avventura', 'animazione']
+          && request.resource.data.created == request.time;
+      allow delete: if true;
+    }
+
     // Link pubblici dei creator: jhtv.eu/@nome → il documento con quel nome dice di chi è (uno solo per nome)
     match /handles/{n} {
       allow read: if true;

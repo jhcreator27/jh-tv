@@ -15,3 +15,4 @@ node tests/apps-script-prepara.test.js
 node tests/main-parti.test.js
 node tests/colonne.test.js
 python3 tests/regia-catalogo.py
+node tests/push.test.mjs
