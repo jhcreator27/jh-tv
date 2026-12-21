@@ -159,6 +159,35 @@ def check_profile(browser, base):
     check("profilo senza errori", not errs, errs[:2])
     ctx.close()
 
+def check_palinsesto(browser, base):
+    """Catalogo reale (fixture): ogni canale ha una giornata senza sovrapposizioni né buchi,
+    e la Guida TV mostra subito i programmi dei canali tematici con «Poi»."""
+    real = open(os.path.join(ROOT, "tests", "fixtures", "libreria-reale.csv"), encoding="utf-8").read()
+    src = open(os.path.join(ROOT, "js", "jhtv-main.js"), encoding="utf-8").read()
+    k = src.rstrip().rfind("}")
+    src = src[:k] + ";window.__pal={buildToday,epgEnds,isSpot,n:()=>LIB?LIB.length:0};\n" + src[k:]
+    ctx = make_ctx(browser, 1280, 900, real)
+    ctx.route("**/js/jhtv-main.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=src))
+    pg, errs = open_page(ctx, base, "jhtv")
+    pg.wait_for_function("window.__pal && window.__pal.n() > 50", timeout=20000)
+    bad = pg.evaluate("""() => { const P = window.__pal, out = [];
+      for (const ch of ["jhtv", "azione", "news", "avventura", "animazione"]) for (let k = 0; k < 7; k++) {
+        const d = new Date(); d.setDate(d.getDate() + k); d.setHours(12, 0, 0, 0);
+        const L = P.buildToday(d, ch);
+        for (let j = 0; j + 1 < L.length; j++) { const a = L[j], b = L[j + 1], end = a[5] + (a[6] || 0) / 60;
+          if (!P.isSpot(a) && a[6] && end > b[5] + 1) out.push(ch + " " + k + ": " + a[1] + " si sovrappone a " + b[1]);
+          if (ch !== "jhtv" && a[6] && a[5] >= 360 && b[5] - end > 10) out.push(ch + " " + k + ": buco dopo " + a[1]); } }
+      return out }""")
+    check("palinsesto: nessuna sovrapposizione e nessun buco in 7 giorni su 5 canali", not bad, "; ".join(bad[:3]))
+    pg.wait_for_timeout(500)
+    az = pg.locator("#gnow .gn.az .gnt b").first
+    check("Guida TV: JH Azione mostra il programma vero appena arriva il catalogo", az.count() > 0 and az.inner_text().strip() != "JH Azione")
+    check("Guida TV: le schede In onda adesso dicono cosa c'è dopo", pg.locator("#gnow .gnx").count() >= 3)
+    check("Guida TV: c'è la spiegazione «Come funziona»", pg.locator("#jhtv details.howto summary").is_visible())
+    check("palinsesto: nessun errore JavaScript", not errs, "; ".join(errs[:2]))
+    ctx.close()
+
+
 def check_creator_link(browser, base):
     """jhtv.eu/@nome: la pagina 404 porta alla pagina pubblica del creator."""
     ctx = make_ctx(browser, 390, 844)
@@ -241,6 +270,7 @@ def main():
             check_profile(b, base)
             check_conversion(b, base)
             check_creator_link(b, base)
+            check_palinsesto(b, base)
             for w in (1280, 390):
                 ctx = make_ctx(b, w, 900 if w > 500 else 844)
                 for name in PAGES:
