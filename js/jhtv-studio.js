@@ -30,6 +30,7 @@ function start(s) {
 const toLocal = (ts) => { const d = ts?.toDate?.() || new Date(); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 const mmss = (s) => s ? (s >= 3600 ? Math.floor(s / 3600) + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") : Math.floor(s / 60)) + ":" + String(s % 60).padStart(2, "0") : "";
 function parseDur(t) { t = String(t || "").trim(); if (!t) return 0; if (/^\d{1,4}$/.test(t)) return +t * 60; if (!/^\d{1,3}:[0-5]\d(?::[0-5]\d)?$/.test(t)) return -1; return t.split(":").map(Number).reduce((a, n) => a * 60 + n, 0); }
+const HANDLE_OK = /^[a-z0-9][a-z0-9._-]{2,29}$/, normH = (v) => String(v || "").trim().toLowerCase().replace(/^@/, "");
 const httpsOk = (u) => u === "" || (/^https:\/\/\S+$/.test(u) && u.length <= 2000);
 
 /* ---------- Video ---------- */
@@ -129,6 +130,11 @@ async function tabCanale(area) {
   const name = h("input", { maxlength: "60", required: true, value: c.name || S.user.displayName || "" });
   const desc = h("textarea", { maxlength: "2000" }); desc.value = c.description || "";
   const info = h("textarea", { maxlength: "1000", placeholder: "Contatti, sito, social, città…" }); info.value = c.info || "";
+  const hnd = h("input", { maxlength: "31", value: c.handle || "", placeholder: "ilmiocanale", autocapitalize: "off", autocomplete: "off", spellcheck: "false", "aria-describedby": "hndhelp" });
+  const hndLink = h("code", { text: "jhtv.eu/@" + (c.handle || "…") });
+  const copyBtn = h("button", { class: "bt sm", type: "button", text: "Copia il link", disabled: !c.handle });
+  copyBtn.addEventListener("click", async () => { try { await navigator.clipboard.writeText("https://jhtv.eu/@" + c.handle); say(msg, "Link copiato: condividilo con il tuo pubblico.", "ok"); } catch (e) {} });
+  hnd.addEventListener("input", () => { hndLink.textContent = "jhtv.eu/@" + (normH(hnd.value) || "…"); });
   const logoU = h("input", { type: "url", maxlength: "2000", placeholder: "https://…/logo.png", value: c.logoUrl || "" });
   const coverU = h("input", { type: "url", maxlength: "2000", placeholder: "https://…/copertina.jpg", value: c.coverUrl || "" });
   const logo = h("img", { src: c.logoUrl || "", alt: "Anteprima del logo", style: "width:96px;height:96px;border-radius:50%;object-fit:cover;background:#222;flex:none" });
@@ -141,13 +147,23 @@ async function tabCanale(area) {
     const lu = logoU.value.trim(), cu = coverU.value.trim();
     if (!name.value.trim()) { name.focus(); return say(msg, "Scrivi il nome del canale.", "err"); }
     if (!httpsOk(lu) || !httpsOk(cu)) return say(msg, "Logo e copertina: incolla un indirizzo che inizia con https://", "err");
+    const hn = normH(hnd.value), old = c.handle || "", newName = hn !== old;
+    if (hn && !HANDLE_OK.test(hn)) { hnd.focus(); return say(msg, "Link: da 3 a 30 caratteri, solo lettere minuscole, numeri, punto, trattino e trattino basso.", "err"); }
     saveBtn.disabled = true;
     try {
-      const data = { name: name.value.trim(), description: desc.value.trim(), info: info.value.trim(), logoUrl: lu, coverUrl: cu, updated: fs.serverTimestamp() };
+      const data = { name: name.value.trim(), description: desc.value.trim(), info: info.value.trim(), logoUrl: lu, coverUrl: cu, handle: hn, updated: fs.serverTimestamp() };
       if (c.hidden !== undefined) data.hidden = c.hidden;
-      await fs.setDoc(ref, data);
-      c = { ...c, ...data }; say(msg, "Canale salvato.", "ok");
-    } catch (e) { say(msg, "Salvataggio non riuscito (" + (e.code || e.message) + ").", "err"); }
+      const b = fs.writeBatch(db);
+      if (newName && hn) {
+        const ex = await fs.getDoc(fs.doc(db, "handles", hn));
+        if (ex.exists() && ex.data().owner !== uid) { saveBtn.disabled = false; hnd.focus(); return say(msg, "Il link jhtv.eu/@" + hn + " è già usato da un altro creator: scegline un altro.", "err"); }
+        if (!ex.exists()) b.set(fs.doc(db, "handles", hn), { owner: uid, updated: fs.serverTimestamp() });
+      }
+      if (newName && old) b.delete(fs.doc(db, "handles", old));
+      b.set(ref, data);
+      await b.commit();
+      c = { ...c, ...data }; copyBtn.disabled = !hn; say(msg, hn ? "Canale salvato. Il tuo link: jhtv.eu/@" + hn : "Canale salvato.", "ok");
+    } catch (e) { say(msg, newName && e.code === "permission-denied" ? "Questo link non è disponibile: scegline un altro." : "Salvataggio non riuscito (" + (e.code || e.message) + ").", "err"); }
     saveBtn.disabled = false;
   });
   area.replaceChildren(h("section", { class: "panel" },
@@ -157,6 +173,7 @@ async function tabCanale(area) {
     h("label", { class: "fld" }, "Indirizzo dell'immagine di copertina", h("small", { text: "Link https a un'immagine (consigliato 1600 × 400), ad esempio il banner del tuo canale YouTube." }), coverU),
     h("div", { class: "acch", style: "margin:0 0 14px;align-items:flex-end" }, logo, h("label", { class: "fld", style: "flex:1;margin:0" }, "Indirizzo del logo", h("small", { text: "Link https a un'immagine quadrata." }), logoU)),
     h("label", { class: "fld", style: "margin-top:14px" }, "Nome del canale", name),
+    h("label", { class: "fld" }, "Il tuo link da condividere", h("small", { id: "hndhelp", text: "Mettilo nella bio di Instagram, TikTok e YouTube: chi lo apre arriva al tuo canale su JH TV." }), hnd, h("div", { class: "acch", style: "margin-top:6px;gap:10px" }, hndLink, copyBtn)),
     h("label", { class: "fld" }, "Descrizione", desc),
     h("label", { class: "fld" }, "Informazioni", info),
     msg, h("div", { class: "btns" }, saveBtn, h("a", { class: "bt", href: "./canale.html?c=" + encodeURIComponent(uid), target: "_blank", rel: "noopener", text: "Anteprima ↗" }))));

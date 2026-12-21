@@ -2,22 +2,36 @@
 const F = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
 const { enabled, fb, onAccount, h, fmtDate, whoBar, gate, signInButton, say, fill, ytThumb, ytEmbed } = F;
 const main = document.getElementById("main");
-const P = new URLSearchParams(location.search), C = P.get("c") || "", V = P.get("v") || "";
+const P = new URLSearchParams(location.search), C = P.get("c") || "", V = P.get("v") || "", HN = (P.get("h") || "").toLowerCase();
+const okHandle = (x) => /^[a-z0-9][a-z0-9._-]{2,29}$/.test(x);
 const okId = (x) => /^[A-Za-z0-9_-]{1,128}$/.test(x);
 let S = { user: null }, fs, db;
 
 if (!enabled) gate(main, "Pagina non disponibile", "I canali dei creator di JH TV non sono ancora attivi.", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
-else if (!(okId(C) || okId(V))) gate(main, "Pagina non trovata", "Il collegamento non è valido.", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
+else if (!(okId(C) || okId(V) || okHandle(HN))) gate(main, "Pagina non trovata", "Il collegamento non è valido.", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
 else {
   ({ fs, db } = await fb());
   let first = true;
-  onAccount((s) => { S = s; whoBar(document.getElementById("who"), s); if (!s.user) document.getElementById("who").replaceChildren(signInButton("Accedi")); if (first) { first = false; V ? showVideo() : showChannel(C); } else if (V) refreshVideoActions(); });
+  onAccount((s) => { S = s; whoBar(document.getElementById("who"), s); if (!s.user) document.getElementById("who").replaceChildren(signInButton("Accedi")); if (first) { first = false; V ? showVideo() : HN && !C ? showHandle(HN) : showChannel(C); } else if (V) refreshVideoActions(); });
 }
 
 const pubQuery = (owner) => fs.query(fs.collection(db, "videos"), fs.where("owner", "==", owner), fs.where("status", "==", "approved"), fs.where("publishAt", "<=", fs.Timestamp.fromMillis(Date.now() - 120000)), fs.orderBy("publishAt", "desc"), fs.limit(60));
 const card = (id, v) => h("a", { class: "crc", href: "./canale.html?v=" + encodeURIComponent(id) }, h("img", { src: ytThumb(v.yt), alt: "", loading: "lazy" }), h("div", {}, h("b", { text: v.title }), h("small", { text: fmtDate(v.publishAt) + " · " + (v.views || 0) + " visualizzazioni" })));
 
 async function getChannel(u) { try { const c = await fs.getDoc(fs.doc(db, "channels", u)); return c.exists() ? c.data() : null; } catch (e) { return null; } }
+
+// jhtv.eu/@nome (404.html la porta qui come ?h=nome)
+async function showHandle(n) {
+  let o = ""; try { const s = await fs.getDoc(fs.doc(db, "handles", n)); o = s.exists() ? s.data().owner : ""; } catch (e) {}
+  if (!okId(o)) return gate(main, "Canale non trovato", "Nessun creator usa il link jhtv.eu/@" + n + ".", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
+  try { history.replaceState(null, "", "/@" + n); } catch (e) {}
+  showChannel(o);
+}
+const chLink = (u, c) => c.handle ? "https://jhtv.eu/@" + c.handle : location.origin + "/canale.html?c=" + encodeURIComponent(u);
+async function shareChannel(u, c) {
+  const url = chLink(u, c);
+  try { if (navigator.share) await navigator.share({ title: c.name + " su JH TV", url }); else { await navigator.clipboard.writeText(url); alert("Link copiato: " + url); } } catch (e) {}
+}
 
 async function showChannel(u) {
   const c = await getChannel(u);
@@ -26,7 +40,8 @@ async function showChannel(u) {
   const grid = h("div", { class: "crgrid" }, h("p", { class: "msg", text: "Caricamento dei video…" }));
   fill(main, 
     h("div", { class: "cover" }, c.coverUrl ? h("img", { src: c.coverUrl, alt: "" }) : null),
-    h("div", { class: "chhead" }, h("img", { class: "logo", src: c.logoUrl || "logo-bug.png", alt: "" }), h("div", {}, h("h1", { text: c.name }), h("span", { class: "badge cr", text: "Creator JH TV" }))),
+    h("div", { class: "chhead" }, h("img", { class: "logo", src: c.logoUrl || "logo-bug.png", alt: "" }), h("div", {}, h("h1", { text: c.name }), h("span", { class: "badge cr", text: "Creator JH TV" }), c.handle ? h("span", { class: "badge mut", style: "margin-left:6px", text: "@" + c.handle }) : null),
+      h("button", { class: "bt", type: "button", style: "margin-left:auto", text: "Condividi il canale", onclick: () => shareChannel(u, c) })),
     c.description ? h("p", { style: "white-space:pre-wrap;max-width:780px", text: c.description }) : null,
     c.info ? h("p", { class: "msg", style: "white-space:pre-wrap", text: c.info }) : null,
     h("h2", { style: "font:800 20px Sora,Inter,sans-serif;margin:26px 0 12px", text: "Video" }), grid);

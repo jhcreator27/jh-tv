@@ -104,11 +104,22 @@ try {
     await C.page.getByRole("tab", { name: "Canale" }).click();
     await C.page.getByLabel("Descrizione").fill("Il canale dei corti di prova.");
     await C.page.getByLabel("Indirizzo del logo").fill("https://example.com/logo.png");
+    await C.page.getByLabel("Il tuo link da condividere").fill("@Corti.Prova");
     await C.page.getByRole("button", { name: "Salva il canale" }).click();
     await C.page.getByText("Canale salvato.").waitFor({ timeout: 20000 });
     const ch = (await seed(db => getDoc(doc(db, "channels", crUid)))).data();
     assert.equal(ch.description, "Il canale dei corti di prova.");
     assert.equal(ch.logoUrl, "https://example.com/logo.png");
+    assert.equal(ch.handle, "corti.prova");
+    assert.equal((await seed(db => getDoc(doc(db, "handles", "corti.prova")))).data().owner, crUid);
+  });
+
+  await step("pubblico: il link jhtv.eu/@nome apre il canale del creator", async () => {
+    await U.page.goto(BASE + "/canale.html?h=corti.prova", NAV);
+    await U.page.getByRole("button", { name: "Condividi il canale" }).waitFor({ timeout: 20000 });
+    await U.page.getByText("@corti.prova").waitFor();
+    await U.page.goto(BASE + "/canale.html?h=nessuno.qui", NAV);
+    await U.page.getByText("Canale non trovato").waitFor({ timeout: 20000 });
   });
 
   await step("creator: aggiunge un video con il link YouTube e lo invia in revisione", async () => {

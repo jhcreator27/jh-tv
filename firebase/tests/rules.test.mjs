@@ -3,7 +3,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, collectionGroup, query, where, getDocs, serverTimestamp, Timestamp, deleteField, increment } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, collectionGroup, query, where, getDocs, writeBatch, serverTimestamp, Timestamp, deleteField, increment } from "firebase/firestore";
 
 let env;
 const ADMIN = "admin1", CR = "creator1", U = "user1", SUS = "sospeso1", U2 = "user2";
@@ -110,6 +110,24 @@ test("canale: il creator non può togliersi il blocco dell'admin", async () => {
   await assertFails(setDoc(doc(db(CR), "channels", CR), ch({ hidden: false })));
   await assertFails(getDoc(doc(db(U), "channels", CR)));
   await assertSucceeds(updateDoc(doc(db(ADMIN), "channels", CR), { hidden: false, updated: serverTimestamp() }));
+});
+
+// --- Link pubblici jhtv.eu/@nome
+test("link @nome: un creator lo prende, nessun altro può rubarlo", async () => {
+  const hd = (o) => ({ owner: o, updated: serverTimestamp() });
+  await assertSucceeds(getDoc(doc(db(), "handles", "chi")));
+  await assertFails(setDoc(doc(db(U), "handles", "utente"), hd(U)));
+  await assertFails(setDoc(doc(db(CR), "handles", "altro"), hd(U)));
+  await assertFails(setDoc(doc(db(CR), "handles", "Maiuscole"), hd(CR)));
+  await assertFails(setDoc(doc(db(CR), "handles", "jhtv"), hd(CR)));
+  await assertFails(setDoc(doc(db(CR), "channels", CR), ch({ handle: "mio.canale" })));
+  const b = writeBatch(db(CR));
+  b.set(doc(db(CR), "handles", "mio.canale"), hd(CR)); b.set(doc(db(CR), "channels", CR), ch({ handle: "mio.canale" }));
+  await assertSucceeds(b.commit());
+  await assertSucceeds(getDoc(doc(db(), "handles", "mio.canale")));
+  await assertFails(setDoc(doc(db(ADMIN), "handles", "mio.canale"), hd(ADMIN)));
+  await assertFails(deleteDoc(doc(db(U), "handles", "mio.canale")));
+  await assertSucceeds(deleteDoc(doc(db(CR), "handles", "mio.canale")));
 });
 
 // --- Video

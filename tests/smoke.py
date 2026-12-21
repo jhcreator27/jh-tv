@@ -159,6 +159,20 @@ def check_profile(browser, base):
     check("profilo senza errori", not errs, errs[:2])
     ctx.close()
 
+def check_creator_link(browser, base):
+    """jhtv.eu/@nome: la pagina 404 porta alla pagina pubblica del creator."""
+    ctx = make_ctx(browser, 390, 844)
+    body = open(os.path.join(ROOT, "404.html"), encoding="utf-8").read()
+    ctx.route("**/@*", lambda route: route.fulfill(status=404, content_type="text/html", body=body))
+    pg = ctx.new_page()
+    pg.goto(base + "/@Corti.Prova")
+    pg.wait_for_url("**/canale.html?h=corti.prova", timeout=10000)
+    check("link @nome: porta a canale.html?h=nome (minuscolo)", "canale.html?h=corti.prova" in pg.url)
+    pg.goto(base + "/@x")
+    check("link @nome troppo corto: resta la pagina «non trovata»", pg.locator("h1", has_text="Pagina non trovata").is_visible())
+    ctx.close()
+
+
 def check_conversion(browser, base):
     """Pubblicità, Proponi, Lavora con noi: i moduli inviano (invio finto), formati, barra fissa, inviti nel sito."""
     for w, h in ((1280, 900), (390, 844)):
@@ -226,6 +240,7 @@ def main():
             check_christmas_guide(b, base)
             check_profile(b, base)
             check_conversion(b, base)
+            check_creator_link(b, base)
             for w in (1280, 390):
                 ctx = make_ctx(b, w, 900 if w > 500 else 844)
                 for name in PAGES:

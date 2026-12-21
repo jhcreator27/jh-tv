@@ -118,16 +118,30 @@ service cloud.firestore {
     match /channels/{u} {
       allow read: if resource.data.get('hidden', false) == false || (signedIn() && (me() == u || isAdmin()));
       allow create, update: if (isCreator() && me() == u
-          && onlyKeys(request.resource.data, ['name', 'description', 'info', 'logoUrl', 'coverUrl', 'updated', 'hidden'])
+          && onlyKeys(request.resource.data, ['name', 'description', 'info', 'logoUrl', 'coverUrl', 'updated', 'hidden', 'handle'])
           && request.resource.data.get('hidden', false) == (request.method == 'create' ? false : resource.data.get('hidden', false))
           && str(request.resource.data.name, 1, 60)
           && str(request.resource.data.get('description', ''), 0, 2000)
           && str(request.resource.data.get('info', ''), 0, 1000)
           && optUrl(request.resource.data.get('logoUrl', ''))
           && optUrl(request.resource.data.get('coverUrl', ''))
+          && (request.resource.data.get('handle', '') == ''
+              || getAfter(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.owner == u)
           && request.resource.data.updated == request.time)
         || (isAdmin() && (request.method == 'create' || changed().hasOnly(['hidden', 'updated'])));
       allow delete: if signedIn() && (me() == u || isAdmin());
+    }
+
+    // Link pubblici dei creator: jhtv.eu/@nome → il documento con quel nome dice di chi è (uno solo per nome)
+    match /handles/{n} {
+      allow read: if true;
+      allow create: if isCreator()
+          && n.matches('^[a-z0-9][a-z0-9._-]{2,29}$')
+          && !(n in ['admin', 'jhtv', 'jh-tv', 'jhstudios', 'jh-studios', 'regia', 'studio', 'jhstudio', 'canale', 'pubblicita', 'privacy', 'supporto', 'help', 'official', 'ufficiale'])
+          && onlyKeys(request.resource.data, ['owner', 'updated'])
+          && request.resource.data.owner == me()
+          && request.resource.data.updated == request.time;
+      allow delete: if signedIn() && (resource.data.owner == me() || isAdmin());
     }
 
     // «Elimina il mio account»: ritrovare i propri like e commenti su tutti i video
