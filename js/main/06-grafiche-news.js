@@ -57,6 +57,9 @@ function guideHint(){let seen=false;try{seen=!!localStorage.getItem("jh_guide_se
 document.addEventListener("fullscreenchange",()=>setTimeout(guideHint,600));document.addEventListener("webkitfullscreenchange",()=>setTimeout(guideHint,600));
 new MutationObserver(()=>{if(document.body.classList.contains("watching"))setTimeout(guideHint,600)}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 let playing=false,mode="off",intro=false,curKey="",player=null,lock=null,muted=true;
+// "Il tuo spot qui": sotto il player (mai sopra il video) solo durante le pause pubblicitarie
+{const ad=document.getElementById("adslot");if(ad){const upd=()=>{ad.hidden=!(playing&&(String(curKey).includes(SPOT.vid)||tv.querySelector(".bmp.open,video.promo")))};
+ new MutationObserver(upd).observe(tv,{childList:true});setInterval(upd,1000)}}
 const muteB=document.getElementById("mute"),nowsub=document.getElementById("nowsub"),pbar=document.getElementById("pbar");
 const sndBtn=()=>muted?`<button class="snd" data-snd="1">🔊 Attiva audio</button>`:"";
 const mini=`<button class="mbtn mup" data-up="1" aria-label="Torna al player">↑</button><button class="mbtn msl" data-slim="1" aria-label="Riduci a barra">‒</button><button class="mbtn mx" data-x="1" aria-label="Chiudi">✕</button>`;

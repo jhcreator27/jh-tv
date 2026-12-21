@@ -168,6 +168,8 @@ def check_conversion(browser, base):
         pg.wait_for_function("typeof window.jhSendLead === 'function'")  # prima il modulo vero, poi l'invio finto
         pg.evaluate("() => { window.jhSendLead = async (k, d) => { window.__leads.push([k, d]) } }")
         check(f"[{w}] pubblicità: invito principale in apertura", pg.locator(".advhero [data-advgo]").is_visible())
+        check(f"[{w}] spazio «Il tuo spot qui» fuori dal video e nascosto fuori dalle pause",
+              pg.evaluate("() => { const a = document.getElementById('adslot'); return !!a && a.hidden && !a.closest('#tv') && a.getAttribute('href') === '#pubblicita' }"))
         check(f"[{w}] pubblicità: numeri veri del catalogo", pg.locator("#advCat").is_visible() and int(pg.inner_text("#advCat b")) > 0)
         if w < 500:
             check("[390] pubblicità: barra «Richiedi una proposta» nascosta in apertura", pg.locator("#advbar").is_hidden())

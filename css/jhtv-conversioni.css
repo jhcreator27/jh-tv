@@ -100,3 +100,9 @@ html.light .colab em{color:#b34100}
 .odbud .buddy{width:auto;height:130px}
 @media(max-width:700px){.pwbud{padding-right:96px}.pwimg{height:80px;right:10px;bottom:auto;top:14px}.advbud{height:130px}}
 @media(prefers-reduced-motion:no-preference){.advokb{animation:bdin .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes bdin{from{transform:translateY(16px) scale(.9);opacity:.4}}}
+/* --- Spazio pubblicitario sotto il player, solo nelle pause «Pubblicità» --- */
+.adslot{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 0;padding:10px 14px;min-height:44px;border-radius:12px;border:1px dashed var(--or,#ff6600);color:inherit;text-decoration:none;font-size:15px}
+.adslot[hidden]{display:none}
+.adslot b{color:var(--or,#ff6600)}
+.adslot:hover span,.adslot:focus-visible span{text-decoration:underline}
+html.simple .adslot,.pfs .adslot{display:none!important}
