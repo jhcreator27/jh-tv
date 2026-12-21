@@ -121,8 +121,8 @@ test("link @nome: un creator lo prende, nessun altro può rubarlo", async () => 
   await assertFails(setDoc(doc(db(CR), "handles", "Maiuscole"), hd(CR)));
   await assertFails(setDoc(doc(db(CR), "handles", "jhtv"), hd(CR)));
   await assertFails(setDoc(doc(db(CR), "channels", CR), ch({ handle: "mio.canale" })));
-  const b = writeBatch(db(CR));
-  b.set(doc(db(CR), "handles", "mio.canale"), hd(CR)); b.set(doc(db(CR), "channels", CR), ch({ handle: "mio.canale" }));
+  const dc = db(CR), b = writeBatch(dc);
+  b.set(doc(dc, "handles", "mio.canale"), hd(CR)); b.set(doc(dc, "channels", CR), ch({ handle: "mio.canale" }));
   await assertSucceeds(b.commit());
   await assertSucceeds(getDoc(doc(db(), "handles", "mio.canale")));
   await assertFails(setDoc(doc(db(ADMIN), "handles", "mio.canale"), hd(ADMIN)));
