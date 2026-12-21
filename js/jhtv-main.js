@@ -962,29 +962,36 @@ function odOpenSeries(k,vid){const S=SERIES[k];if(!S)return;const p=odProg();
  const ep=vid?S.eps.find(e=>e.vid===vid):(S.eps.find(e=>p[e.vid])||S.eps[0]);odOpen(ep.vid);
  const box=document.getElementById("oeps");box.hidden=false;box.innerHTML=S.eps.map(e=>`<button class="${e.vid===ep.vid?"on":""}" data-sep="${esc(e.vid)}" data-sk="${esc(k)}">Ep. ${e.ep}${p[e.vid]?" ·  in corso":""}</button>`).join("")}
 document.getElementById("oeps").addEventListener("click",e=>{const b=e.target.closest("[data-sep]");if(b){odClose(1);setTimeout(()=>odOpenSeries(b.dataset.sk,b.dataset.sep),50)}});
-/* ===== APEX FRAME: pagina dedicata negli Originals e corto della sera nel palinsesto ===== */
+/* ===== Studi JH ORIGINALS con pagina dedicata (APEX FRAME, RAWFFAME): stessa pagina, identità e testi propri ===== */
+const STUDI=[
+ {id:"apexframe",p:"apx",name:"APEX FRAME",re:/^apex frame\b/i,slot:"Il corto della sera",one:"cortometraggio",many:"cortometraggi",none:"I corti di APEX FRAME arrivano presto.",share:"APEX FRAME su JH TV: i cortometraggi, ogni sera in onda e sempre on demand."},
+ {id:"rawffame",p:"rwf",name:"RAWFFAME",re:/^rawffame\b/i,slot:"JH TV",one:"film",many:"film",none:"I film di RAWFFAME arrivano presto su JH TV.",share:"RAWFFAME su JH TV: cinema indipendente, in onda e sempre on demand."}];
 const APXMARK='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14V4h10M34 4h10v10M44 34v10H34M14 44H4V34" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 12 37 36H11z" fill="#d7ff3a"/></svg>';
-const apxItems=()=>(LIB||[]).filter(it=>it.on&&it.vid&&/^apex frame\b/i.test(it.title));
-const apxT=t=>String(t).replace(/^apex frame\s*[–\-:·]\s*/i,"");
-function apxAirs(){const R=[];const now=Date.now();for(let dd=0;dd<7&&R.length<4;dd++){let L=[];try{L=buildToday(dd?epgDay(dd):null,"jhtv")}catch(e){}const d0=epgDay(dd);d0.setHours(0,0,0,0);
-  L.forEach(p=>{if(/^apex frame\b/i.test(p[1])&&p[5]>=0){const at=d0.getTime()+p[5]*60000;if(at+(p[6]||400)*1000>now)R.push({p,at,dd})}})}return R.slice(0,4)}
-/* Campagna Kickstarter di APEX FRAME: visibile solo se configurata e con link ufficiale */
-function apxKsPaint(){const c=(window.JHTV_CAMPAIGNS||{}).apexframe||{};const ok=/^https:\/\/www\.kickstarter\.com\//.test(c.url||"")&&!!c.title&&!!c.desc;
- const b=document.getElementById("apxks"),card=document.getElementById("apxksc");if(!b||!card)return;
- b.hidden=!ok;card.hidden=!ok;if(ok){b.href=c.url;document.getElementById("apxksl").href=c.url;document.getElementById("apxksh").textContent=c.title;document.getElementById("apxksd").textContent=c.desc}}
-function renderApex(){const sec=document.getElementById("apexframe");if(!sec)return;const A=apxItems();apxKsPaint();
- document.getElementById("apxn").textContent=A.length?A.length:"";
- document.getElementById("apxgrid").innerHTML=A.length?A.slice().reverse().map(it=>`<button type="button" class="apxc" data-apxod="${esc(it.vid)}"><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><i aria-hidden="true"></i><em>${esc(odFmt(it.dur))}</em><span class="pl" aria-hidden="true">▶</span></span><b>${esc(apxT(it.title))}</b><small>${esc(it.sub||"")}</small></button>`).join(""):'<p class="apxnone">I corti di APEX FRAME arrivano presto.</p>';
- let air=[];try{air=apxAirs()}catch(e){}
- document.getElementById("apxair").innerHTML=air.length?`<h3 class="apxh3">In onda su JH TV</h3><div class="apxairl">${air.map(r=>{const d=new Date(r.at);const live=Date.now()>=r.at;const on=!live&&remHas(r.p[3],r.at);
-   return`<div class="apxa${live?" live":""}"><span class="w"><b>${live?"● ORA IN ONDA":r.dd===0?"Oggi":r.dd===1?"Domani":GGL[d.getDay()]+" "+d.getDate()}</b>${hhmm(r.p[5])}</span><span class="n">${esc(apxT(r.p[1]))}<small>Il corto della sera · JH TV</small></span>${live?`<button type="button" class="apxsm on" data-apxlive="1">▶ Guarda</button>`:`<button type="button" class="apxsm" data-apxrem="${r.at}" data-v="${esc(r.p[3])}" data-t="${esc(r.p[1])}" aria-pressed="${on}">${on?"🔔 Avviso attivo":"🔔 Ricordamelo"}</button>`}</div>`}).join("")}</div>`:"";
- const hero=A[A.length-1];const pb=document.getElementById("apxplay"),mb=document.getElementById("apxmy");pb.hidden=!hero;mb.hidden=!hero;const tot=A.reduce((a,it)=>a+(+it.dur||0),0);document.getElementById("apxstat").textContent=A.length?A.length+" "+(A.length===1?"cortometraggio":"cortometraggi")+(tot?" · "+odFmt(tot)+" di visione":""):"";if(hero){pb.dataset.apxod=hero.vid;mb.dataset.vid=hero.vid;mb.setAttribute("aria-pressed",myList().includes(hero.vid));mb.textContent=myList().includes(hero.vid)?"✓ In la mia lista":"＋ La mia lista";sec.querySelector(".apxbg").style.backgroundImage=`url(https://i.ytimg.com/vi/${hero.vid}/maxresdefault.jpg),url(https://i.ytimg.com/vi/${hero.vid}/hqdefault.jpg)`}}
-document.getElementById("apexframe").addEventListener("click",e=>{const o=e.target.closest("[data-apxod]");if(o){odOpen(o.dataset.apxod);return}
+const stItems=S=>(LIB||[]).filter(it=>it.on&&it.vid&&S.re.test(it.title));
+const apxItems=()=>stItems(STUDI[0]);
+const stT=(S,t)=>String(t).replace(new RegExp(S.re.source+"\\s*[–\\-:·]\\s*","i"),"");
+const apxT=t=>stT(STUDI[0],t);
+function stAirs(S){const R=[];const now=Date.now();for(let dd=0;dd<7&&R.length<4;dd++){let L=[];try{L=buildToday(dd?epgDay(dd):null,"jhtv")}catch(e){}const d0=epgDay(dd);d0.setHours(0,0,0,0);
+  L.forEach(p=>{if(S.re.test(p[1])&&p[5]>=0){const at=d0.getTime()+p[5]*60000;if(at+(p[6]||400)*1000>now)R.push({p,at,dd})}})}return R.slice(0,4)}
+const $s=(S,k)=>document.getElementById(S.p+k);
+/* Campagna Kickstarter dello studio: visibile solo se configurata e con link ufficiale */
+function stKsPaint(S){const c=(window.JHTV_CAMPAIGNS||{})[S.id]||{};const ok=/^https:\/\/www\.kickstarter\.com\//.test(c.url||"")&&!!c.title&&!!c.desc;
+ const b=$s(S,"ks"),card=$s(S,"ksc");if(!b||!card)return;
+ b.hidden=!ok;card.hidden=!ok;if(ok){b.href=c.url;$s(S,"ksl").href=c.url;$s(S,"ksh").textContent=c.title;$s(S,"ksd").textContent=c.desc}}
+function renderStudio(S){const sec=document.getElementById(S.id);if(!sec)return;const A=stItems(S);stKsPaint(S);
+ $s(S,"n").textContent=A.length?A.length:"";
+ $s(S,"grid").innerHTML=A.length?A.slice().reverse().map(it=>`<button type="button" class="apxc" data-apxod="${esc(it.vid)}"><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><i aria-hidden="true"></i><em>${esc(odFmt(it.dur))}</em><span class="pl" aria-hidden="true">▶</span></span><b>${esc(stT(S,it.title))}</b><small>${esc(it.sub||"")}</small></button>`).join(""):`<p class="apxnone">${esc(S.none)}</p>`;
+ let air=[];try{air=stAirs(S)}catch(e){}
+ $s(S,"air").innerHTML=air.length?`<h3 class="apxh3">In onda su JH TV</h3><div class="apxairl">${air.map(r=>{const d=new Date(r.at);const live=Date.now()>=r.at;const on=!live&&remHas(r.p[3],r.at);
+   return`<div class="apxa${live?" live":""}"><span class="w"><b>${live?"● ORA IN ONDA":r.dd===0?"Oggi":r.dd===1?"Domani":GGL[d.getDay()]+" "+d.getDate()}</b>${hhmm(r.p[5])}</span><span class="n">${esc(stT(S,r.p[1]))}<small>${esc(S.slot)} · JH TV</small></span>${live?`<button type="button" class="apxsm on" data-apxlive="1">▶ Guarda</button>`:`<button type="button" class="apxsm" data-apxrem="${r.at}" data-v="${esc(r.p[3])}" data-t="${esc(r.p[1])}" aria-pressed="${on}">${on?"🔔 Avviso attivo":"🔔 Ricordamelo"}</button>`}</div>`}).join("")}</div>`:"";
+ const hero=A[A.length-1];const pb=$s(S,"play"),mb=$s(S,"my");pb.hidden=!hero;mb.hidden=!hero;const tot=A.reduce((a,it)=>a+(+it.dur||0),0);$s(S,"stat").textContent=A.length?A.length+" "+(A.length===1?S.one:S.many)+(tot?" · "+odFmt(tot)+" di visione":""):"";if(hero){pb.dataset.apxod=hero.vid;mb.dataset.vid=hero.vid;mb.setAttribute("aria-pressed",myList().includes(hero.vid));mb.textContent=myList().includes(hero.vid)?"✓ In la mia lista":"＋ La mia lista";sec.querySelector(".apxbg").style.backgroundImage=`url(https://i.ytimg.com/vi/${hero.vid}/maxresdefault.jpg),url(https://i.ytimg.com/vi/${hero.vid}/hqdefault.jpg)`}}
+function renderApex(){STUDI.forEach(renderStudio)}
+STUDI.forEach(S=>{const sec=document.getElementById(S.id);if(!sec)return;sec.addEventListener("click",e=>{const o=e.target.closest("[data-apxod]");if(o){odOpen(o.dataset.apxod);return}
  if(e.target.closest("[data-apxlive]")){toLive();if(!playing)start();return}
  const r=e.target.closest("[data-apxrem]");if(r){const on=remToggle({vid:r.dataset.v,at:+r.dataset.apxrem,t:r.dataset.t,ch:"jhtv"});r.setAttribute("aria-pressed",on);r.textContent=on?"🔔 Avviso attivo":"🔔 Ricordamelo";return}
- if(e.target.closest("#apxmy")){const b=e.target.closest("#apxmy");const on=myToggle(b.dataset.vid);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ In la mia lista":"＋ La mia lista";return}
- if(e.target.closest("#apxshare")){const u=new URL("#apexframe",location.href).href;const txt="APEX FRAME su JH TV: i cortometraggi, ogni sera in onda e sempre on demand.\n"+u;if(navigator.share)navigator.share({title:"APEX FRAME · JH TV",text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>toast("Link copiato")).catch(()=>{})}});
-setInterval(()=>{if(curPage==="apexframe")renderApex()},60000);
+ const my=e.target.closest("#"+S.p+"my");if(my){const on=myToggle(my.dataset.vid);my.setAttribute("aria-pressed",on);my.textContent=on?"✓ In la mia lista":"＋ La mia lista";return}
+ if(e.target.closest("#"+S.p+"share")){const u=new URL("#"+S.id,location.href).href;const txt=S.share+"\n"+u;if(navigator.share)navigator.share({title:S.name+" · JH TV",text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>toast("Link copiato")).catch(()=>{})}})});
+setInterval(()=>{const S=STUDI.find(x=>x.id===curPage);if(S)renderStudio(S)},60000);
 // ---- js/main/04-originals-ricerca.js ----
 // ================= JH ORIGINALS =================
 const ORIGINALS=[
@@ -995,7 +1002,7 @@ const ORIGINALS=[
  {key:"il vespro",name:"Il Vespro",desc:"Attualità, territorio, cultura e storie delle persone di Palermo.",promo:"orig_il_vespro"}];
 let ORIG={};
 const normT=t=>String(t).toLowerCase().replace(/[’`]/g,"'").replace(/^🎄\s*/,"");
-function origData(){ORIG={};const extra=[];for(const it of (LIB||[])){if(it.tipo!=="originals"||/^apex frame\b/i.test(it.title))continue;const t=normT(it.title);const f=ORIGINALS.find(o=>t.startsWith(o.key.replace(/\?/g,"")));
+function origData(){ORIG={};const extra=[];for(const it of (LIB||[])){if(it.tipo!=="originals"||/^(apex frame|rawffame)\b/i.test(it.title))continue;const t=normT(it.title);const f=ORIGINALS.find(o=>t.startsWith(o.key.replace(/\?/g,"")));
   const m=String(it.title).match(/(?:ep\.?|episodio|puntata)\s*(\d+)/i);const e=Object.assign({ep:m?+m[1]:0},it);
   if(f)(ORIG[f.key]=ORIG[f.key]||[]).push(e);else extra.push(e)}
  Object.values(ORIG).forEach(a=>a.sort((x,y)=>x.ep-y.ep));return extra}
@@ -1004,7 +1011,7 @@ const ogNew=it=>{const t=ogPub(it);return t&&Date.now()-t<14*864e5&&Date.now()>=
 const ogShort=(it,o)=>{let t=String(it.title);if(o){const k=o.name.replace(/\?/g,"");t=t.replace(new RegExp("^"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\??\\s*[–—:·|-]*\\s*","i"),"")}return t||it.title};
 const ogImg=(v,q)=>"https://i.ytimg.com/vi/"+esc(v)+"/"+(q||"mqdefault")+".jpg";
 function ogEp(it,o,lab){const nw=ogNew(it);return`<button type="button" class="ogc" data-od="${esc(it.vid)}"><span class="th"><img loading="lazy" alt="" src="${ogImg(it.vid)}" onerror="this.remove()">${nw?`<span class="nw">NUOVO</span>`:""}<span class="du">${esc(odFmt(it.dur))}</span></span><b>${esc(ogShort(it,o))}</b><small>${esc(lab||(o?o.name:(it.sub||"JH STUDIOS")))}</small></button>`}
-function ogAll(){const extra=origData();const out=[];ORIGINALS.forEach(o=>(ORIG[o.key]||[]).forEach(e=>out.push({it:e,o})));extra.forEach(e=>out.push({it:e,o:null}));let AX=[];try{AX=apxItems()}catch(e){}return{items:out,AX,extra}}
+function ogAll(){const extra=origData();const out=[];ORIGINALS.forEach(o=>(ORIG[o.key]||[]).forEach(e=>out.push({it:e,o})));extra.forEach(e=>out.push({it:e,o:null}));let AX=[];try{AX=apxItems().concat(stItems(STUDI[1]))}catch(e){}return{items:out,AX,extra}}
 function ogAir(){const box=document.getElementById("ogair");if(!box)return;const now=Date.now();const R=[];const seen=new Set();
  try{CHORD.forEach(ch=>{const d0=new Date();d0.setHours(12,0,0,0);const base=new Date(d0);base.setHours(0,0,0,0);let L=[];try{L=ch===CH?PAL:buildToday(null,ch)}catch(e){}L.forEach(p=>{if(isSpot(p)||!p[3])return;const it=odFind(p[3]);if(!it||it.tipo!=="originals")return;const at=base.getTime()+p[5]*60000;if(at<now-300000)return;const k=ch+p[3]+p[5];if(seen.has(k))return;seen.add(k);R.push({ch,p,at,it})})})}catch(e){}
  R.sort((a,b)=>a.at-b.at);if(!R.length){box.hidden=true;box.innerHTML="";return}
@@ -1016,7 +1023,7 @@ function renderOrig(){const {items,AX,extra}=ogAll();const g=document.getElement
  // hero: l'ultimo episodio uscito
  const hh=document.getElementById("oghero");const cand=items.concat(AX.map(x=>({it:x,o:null,apx:1})));
  cand.sort((a,b)=>(ogPub(b.it)-ogPub(a.it))||((b.it.id||0)-(a.it.id||0)));const F=cand[0];
- if(F){const it=F.it,o=F.o;const sk=o?o.name:F.apx?"APEX FRAME":"JH ORIGINALS";const my=myList().includes(it.vid);const eps=o?(ORIG[o.key]||[]):[];
+ if(F){const it=F.it,o=F.o;const sk=o?o.name:F.apx?(/^rawffame/i.test(it.title)?"RAWFFAME":"APEX FRAME"):"JH ORIGINALS";const my=myList().includes(it.vid);const eps=o?(ORIG[o.key]||[]):[];
   hh.innerHTML=`<img class="hbg" alt="" src="${ogImg(it.vid,"maxresdefault")}" onerror="this.src='${ogImg(it.vid,"hqdefault")}'"><div class="hsh"></div><div class="hin"><span class="hk">${ogNew(it)?"NUOVO · ":""}IN EVIDENZA</span><small class="hs">${esc(sk)}</small><h3>${esc(it.title)}</h3><p>${esc(it.plot||(o?o.desc:"Una produzione originale JH STUDIOS."))}</p><div class="hm"><span>${esc(odFmt(it.dur))}</span>${it.yr?`<span>${esc(it.yr)}</span>`:""}${eps.length>1?`<span>${eps.length} episodi</span>`:""}</div><div class="hb"><button type="button" class="ogb big" data-od="${esc(it.vid)}"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg>Guarda ora</button><button type="button" class="ogb ghost" data-ogmy="${esc(it.vid)}" aria-pressed="${my}">${my?"✓ Nella tua lista":"＋ La mia lista"}</button>${o&&eps.length>1?`<button type="button" class="ogb ghost" data-orig="${esc(o.key)}">Tutti gli episodi</button>`:""}</div></div>`;hh.hidden=false}
  else{const o=ORIGINALS[0];hh.innerHTML=`<img class="hbg" alt="" src="${o.promo}.jpg" onerror="this.remove()"><div class="hsh"></div><div class="hin"><span class="hk">PROSSIMAMENTE</span><h3>Nuove produzioni originali in arrivo</h3><p>${ORIGINALS.length} format ideati e realizzati a Palermo da JH STUDIOS. Guarda i promo.</p><div class="hb"><button type="button" class="ogb big" data-orig="${esc(o.key)}"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg>Guarda il promo</button></div></div>`;hh.hidden=false}
  // ultimi episodi
@@ -1024,7 +1031,9 @@ function renderOrig(){const {items,AX,extra}=ogAll();const g=document.getElement
  if(last.length>1){lw.hidden=false;lw.innerHTML=`<div class="ogsh"><h3>Ultimi episodi</h3><span>appena arrivati</span></div><div class="ogstrip">${last.map(x=>ogEp(x.it,x.o)).join("")}</div>`}else{lw.hidden=true;lw.innerHTML=""}
  // scaffali per serie
  let H="";
- if(AX.length)H+=`<section class="ogshelf" data-k="corti"><div class="ogsh"><div><h3>APEX FRAME</h3><p>Il cinema breve di APEX FRAME: cortometraggi in onda ogni sera su JH TV.</p></div><a class="ogall" href="#apexframe">Pagina dedicata ›</a></div><div class="ogstrip">${AX.slice().reverse().slice(0,10).map(x=>ogEp(x,null,"APEX FRAME · cortometraggio")).join("")}</div></section>`;
+ const AP=AX.filter(x=>/^apex frame/i.test(x.title)),RW=AX.filter(x=>/^rawffame/i.test(x.title));
+ if(AP.length)H+=`<section class="ogshelf" data-k="corti"><div class="ogsh"><div><h3>APEX FRAME</h3><p>Il cinema breve di APEX FRAME: cortometraggi in onda ogni sera su JH TV.</p></div><a class="ogall" href="#apexframe">Pagina dedicata ›</a></div><div class="ogstrip">${AP.slice().reverse().slice(0,10).map(x=>ogEp(x,null,"APEX FRAME · cortometraggio")).join("")}</div></section>`;
+ H+=`<section class="ogshelf" data-k="film"><div class="ogsh"><div><h3>RAWFFAME</h3><p>Independent Film Production: il cinema indipendente di RAWFFAME su JH TV.</p></div><a class="ogall" href="#rawffame">Pagina dedicata ›</a></div>${RW.length?`<div class="ogstrip">${RW.slice().reverse().slice(0,10).map(x=>ogEp(x,null,"RAWFFAME · film")).join("")}</div>`:'<p class="ogsoon">I primi film arrivano presto.</p>'}</section>`;
  H+=ORIGINALS.map(o=>{const eps=ORIG[o.key]||[];if(eps.length){return`<section class="ogshelf" data-k="serie"><div class="ogsh"><div><h3>${esc(o.name)}</h3><p>${esc(o.desc)}</p></div><button type="button" class="ogall" data-orig="${esc(o.key)}">${eps.length===1?"1 episodio":eps.length+" episodi"} · Tutti ›</button></div><div class="ogstrip">${eps.slice(0,10).map(e=>ogEp(e,o,e.ep?"Episodio "+e.ep:o.name)).join("")}</div></section>`}
   return`<section class="ogshelf soon" data-k="soon"><button type="button" class="ogpromo" data-orig="${esc(o.key)}"><span class="th"><img loading="lazy" alt="" src="${o.promo}.jpg" onerror="this.remove()"><span class="bd">PROSSIMAMENTE</span><span class="pl">▶</span></span><span class="tx"><b>${esc(o.name)}</b><small>${esc(o.desc)}</small><em>Guarda il promo ›</em></span></button></section>`}).join("");
  if(extra.length)H+=`<section class="ogshelf" data-k="serie"><div class="ogsh"><div><h3>Altre produzioni</h3><p>Speciali, inchieste e reportage di JH STUDIOS.</p></div></div><div class="ogstrip">${extra.map(e=>ogEp(e,null,e.sub||"JH STUDIOS")).join("")}</div></section>`;
@@ -1094,7 +1103,7 @@ themeApply(themeGet());
 /* ===== Ricerca in alto, come YouTube: film, programmi, creator, canali e sezioni ===== */
 (()=>{const f=document.getElementById("hsearch"),q=document.getElementById("hsq"),box=document.getElementById("hsres"),hdr=document.querySelector("header#top");let sel=-1,items=[];
  const N=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
- const PG=[["Diretta","#top","📺"],["Guida TV","#jhtv","🗓️"],["On Demand","#ondemand","▶"],["Originals","#originals","★"],["APEX FRAME","#apexframe","🎬"],["Community","#community","💬"],["Chi siamo","#chisiamo","ℹ️"],["Lavora con noi","#lavora","💼"],["Pubblicità","#pubblicita","📣"]];
+ const PG=[["Diretta","#top","📺"],["Guida TV","#jhtv","🗓️"],["On Demand","#ondemand","▶"],["Originals","#originals","★"],["APEX FRAME","#apexframe","🎬"],["RAWFFAME","#rawffame","🎞️"],["Community","#community","💬"],["Chi siamo","#chisiamo","ℹ️"],["Lavora con noi","#lavora","💼"],["Pubblicità","#pubblicita","📣"]];
  function close(){box.hidden=true;q.setAttribute("aria-expanded","false");sel=-1}
  function go(i){const it=items[i];if(!it)return;close();q.blur();hdr.classList.remove("hs-on");
   if(it.k==="vid"){try{if(document.getElementById("odm").classList.contains("on"))odClose(1)}catch(e){}setTimeout(()=>{try{wpGo?wpGo(it.v):odOpen(it.v)}catch(e){odOpen(it.v)}},60)}
@@ -1692,7 +1701,7 @@ setInterval(()=>{if(mode!=="prog"||!tv.classList.contains("yt"))return;const d=n
 
 
 /* ===== Pagine e menu: ogni sezione ha la sua pagina ===== */
-const PAGES={home:{t:"Home",els:["#phome"]},profilo:{t:"Profilo",els:["#profilo"]},top:{t:"Diretta",els:[".herov2","#home"]},jhtv:{t:"Guida TV",els:["#jhtv"]},ondemand:{t:"On Demand",els:["#ondemand"]},originals:{t:"JH Originals",els:["#originals"]},apexframe:{t:"APEX FRAME · JH Originals",els:["#apexframe"]},community:{t:"Community",els:["#community"]},proponi:{t:"Proponi il tuo programma",els:["#proponi"]},chisiamo:{t:"Chi siamo",els:["#chisiamo"]},lavora:{t:"Lavora con noi",els:["#lavora"]},pubblicita:{t:"Pubblicità",els:["#pubblicita"]},legale:{t:"Note legali e diritti",els:["#legale"]}};
+const PAGES={home:{t:"Home",els:["#phome"]},profilo:{t:"Profilo",els:["#profilo"]},top:{t:"Diretta",els:[".herov2","#home"]},jhtv:{t:"Guida TV",els:["#jhtv"]},ondemand:{t:"On Demand",els:["#ondemand"]},originals:{t:"JH Originals",els:["#originals"]},apexframe:{t:"APEX FRAME · JH Originals",els:["#apexframe"]},rawffame:{t:"RAWFFAME · JH Originals",els:["#rawffame"]},community:{t:"Community",els:["#community"]},proponi:{t:"Proponi il tuo programma",els:["#proponi"]},chisiamo:{t:"Chi siamo",els:["#chisiamo"]},lavora:{t:"Lavora con noi",els:["#lavora"]},pubblicita:{t:"Pubblicità",els:["#pubblicita"]},legale:{t:"Note legali e diritti",els:["#legale"]}};
 const PALIAS={film:"ondemand",replay:"ondemand",tv:"top",live:"top",diretta:"top","":"home",inizio:"home"};let curPage="";
 function toLive(){if(curPage!=="top")location.hash="#top";setTimeout(()=>{try{box.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}},80)}
 function route(){const h=decodeURIComponent((location.hash||"#home").slice(1));if(h==="messaggio")return;const gm=h.match(/^guarda\/([\w-]{11})/);if(gm)setTimeout(()=>wpWant(gm[1]),0);const pg=gm?"ondemand":PAGES[h]?h:(PALIAS[h]!=null?PALIAS[h]:"home");
@@ -1825,7 +1834,7 @@ document.getElementById("odDurF").addEventListener("click",e=>{const b=e.target.
 setInterval(()=>{if(curPage==="ondemand"&&LIB){if(!document.getElementById("odCount").dataset.ok){document.getElementById("odCount").dataset.ok=1;odRefresh3()}}},1000);
 setInterval(()=>{if(curPage==="ondemand"&&LIB&&odV==="exp"&&!document.hidden)odExp()},60000);
 /* ===== Ricerca unica (14/12/2026): un solo pulsante «Cerca e guarda»; la ricerca dell'On Demand trova anche dirette, palinsesto, canali, creator e sezioni ===== */
-const SR_PAGES=[["Guida TV","#jhtv","guide","Il palinsesto ora per ora"],["JH Originals","#originals","star","Le produzioni di JH STUDIOS"],["APEX FRAME","#apexframe","film","Il cortometraggio e il progetto"],["Community","#community","chat","Saluti, proposte, commenti"],["Proponi il tuo programma","#proponi","film","Spazio agli autori indipendenti"],["Chi siamo","#chisiamo","info","Identità, redazione e missione"],["Lavora con noi","#lavora","brief","Candidature e collaborazioni"],["Pubblicità","#pubblicita","mega","Sponsor e attività commerciali"],["Note legali e diritti","#legale","shield","Contenuti, privacy, rimozioni"],["Profilo","#profilo","user","Lista, cronologia e impostazioni"],["Dirette TV","#top","tv","I 4 canali in onda ora"],["Home","#home","home","In evidenza e novità"]];
+const SR_PAGES=[["Guida TV","#jhtv","guide","Il palinsesto ora per ora"],["JH Originals","#originals","star","Le produzioni di JH STUDIOS"],["APEX FRAME","#apexframe","film","Il cortometraggio e il progetto"],["RAWFFAME","#rawffame","film","Cinema indipendente"],["Community","#community","chat","Saluti, proposte, commenti"],["Proponi il tuo programma","#proponi","film","Spazio agli autori indipendenti"],["Chi siamo","#chisiamo","info","Identità, redazione e missione"],["Lavora con noi","#lavora","brief","Candidature e collaborazioni"],["Pubblicità","#pubblicita","mega","Sponsor e attività commerciali"],["Note legali e diritti","#legale","shield","Contenuti, privacy, rimozioni"],["Profilo","#profilo","user","Lista, cronologia e impostazioni"],["Dirette TV","#top","tv","I 4 canali in onda ora"],["Home","#home","home","In evidenza e novità"]];
 const srNorm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 const srRecent=()=>{try{return JSON.parse(localStorage.getItem("jh_srch")||"[]")}catch(e){return[]}};
 function srSave(q){q=String(q||"").trim();if(q.length<2)return;const L=srRecent().filter(x=>srNorm(x)!==srNorm(q));L.unshift(q);try{localStorage.setItem("jh_srch",JSON.stringify(L.slice(0,8)))}catch(e){}}
@@ -2030,7 +2039,7 @@ function renderProfile(){const b=document.getElementById("profBody");if(!b)retur
   const canInst=!document.getElementById("inst").hidden;
   const tile=(href,ic,t,s)=>`<a class="pft" href="${href}"><span class="pfi"><svg aria-hidden="true"><use href="#i-${ic}"/></svg></span><span><b>${t}</b><small>${s}</small></span></a>`;
   const act=(k,ic,t,s)=>`<button type="button" class="pft" data-pf="${k}"><span class="pfi"><svg aria-hidden="true"><use href="#i-${ic}"/></svg></span><span><b>${t}</b><small>${s}</small></span></button>`;
-  body=`<section class="pfsec"><h3>Scopri</h3><div class="pfgrid">${tile("#jhtv","guide","Guida TV","Il palinsesto ora per ora")+tile("#originals","star","JH Originals","Le produzioni di JH STUDIOS")+tile("#apexframe","film","APEX FRAME","Il cortometraggio e il progetto")}</div></section>
+  body=`<section class="pfsec"><h3>Scopri</h3><div class="pfgrid">${tile("#jhtv","guide","Guida TV","Il palinsesto ora per ora")+tile("#originals","star","JH Originals","Le produzioni di JH STUDIOS")+tile("#apexframe","film","APEX FRAME","Il cortometraggio e il progetto")+tile("#rawffame","film","RAWFFAME","Cinema indipendente")}</div></section>
   <section class="pfsec"><h3>Partecipa</h3><div class="pfgrid">${tile("#community","chat","Community","Saluti, proposte, commenti")+tile("#proponi","film","Proponi il tuo programma","Spazio agli autori indipendenti")}</div></section>
   <section class="pfsec"><h3>App e condivisione</h3><div class="pfgrid">${(canInst?act("inst","download","Installa l'app","JH TV sulla schermata Home"):"")+act("share","share","Condividi JH TV","Invia il link a chi vuoi")}<a class="pft" href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener"><span class="pfi wa"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><span><b>Canale WhatsApp</b><small>Palinsesto e prima serata ogni giorno</small></span></a><a class="pft" href="https://t.me/jh_television" target="_blank" rel="noopener"><span class="pfi tg"><svg aria-hidden="true"><use href="#i-send"/></svg></span><span><b>Canale Telegram</b><small>Novità e dirette</small></span></a></div></section>
   <section class="pfsec"><h3>JH TV</h3><div class="pfgrid">${tile("#chisiamo","info","Chi siamo","Identità, redazione e missione")+tile("#lavora","brief","Lavora con noi","Candidature e collaborazioni")+tile("#pubblicita","mega","Pubblicità","Sponsor e attività commerciali")+tile("#legale","shield","Note legali e diritti","Contenuti, privacy, rimozioni")}</div></section>`}
@@ -2769,7 +2778,7 @@ if(GV!=="list"&&GV!=="grid")GV=innerWidth>=1051?"grid":"list";
 function gvSet(v){GV=v;try{localStorage.setItem("jh_gview",v)}catch(e){}const sec=document.getElementById("jhtv");sec.dataset.gv=v;document.querySelectorAll("#gview [data-gv]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.gv===v)))}
 function gOn(ch){try{const L=buildToday(null,ch);if(!L.length)return null;const E=epgEnds(L);const n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
  let j=L.findIndex((q,k)=>q[5]<=m&&E[k]>m&&!isSpot(q));let soon=false;if(j<0){j=L.findIndex(q=>q[5]>m&&!isSpot(q));if(j<0)return null;soon=true}
- const q=L[j];const pct=soon?0:Math.min(100,Math.max(0,(m-q[5])/(E[j]-q[5])*100));const nx=L.slice(j+1).find(p=>!isSpot(p)&&p[1]);return{ch,j,q,soon,pct,nx,end:E[j],left:soon?Math.round(q[5]-m):Math.max(1,Math.round(E[j]-m))}}catch(e){return null}}
+ const q=L[j];const pct=soon?0:Math.min(100,Math.max(0,(m-q[5])/(E[j]-q[5])*100));let nx=L.slice(j+1).find(p=>!isSpot(p)&&p[1]);if(!nx)try{nx=buildToday(epgDay(1),ch).find(p=>!isSpot(p)&&p[1]&&p[5]>=0)}catch(e){}/* dopo mezzanotte: il primo di domani */return{ch,j,q,soon,pct,nx,end:E[j],left:soon?Math.round(q[5]-m):Math.max(1,Math.round(E[j]-m))}}catch(e){return null}}
 const gTitle=p=>String(p[1]).replace(/^🎄\s*/,"");
 function gNow(){const box=document.getElementById("gnow");if(!box)return;const ord=[CH].concat(CHORD.filter(c=>c!==CH));
  box.innerHTML=ord.map(ch=>{const o=gOn(ch);if(!o)return"";const q=o.q;const cls=chCls(ch).trim();

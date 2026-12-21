@@ -26,7 +26,7 @@ if(GV!=="list"&&GV!=="grid")GV=innerWidth>=1051?"grid":"list";
 function gvSet(v){GV=v;try{localStorage.setItem("jh_gview",v)}catch(e){}const sec=document.getElementById("jhtv");sec.dataset.gv=v;document.querySelectorAll("#gview [data-gv]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.gv===v)))}
 function gOn(ch){try{const L=buildToday(null,ch);if(!L.length)return null;const E=epgEnds(L);const n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
  let j=L.findIndex((q,k)=>q[5]<=m&&E[k]>m&&!isSpot(q));let soon=false;if(j<0){j=L.findIndex(q=>q[5]>m&&!isSpot(q));if(j<0)return null;soon=true}
- const q=L[j];const pct=soon?0:Math.min(100,Math.max(0,(m-q[5])/(E[j]-q[5])*100));const nx=L.slice(j+1).find(p=>!isSpot(p)&&p[1]);return{ch,j,q,soon,pct,nx,end:E[j],left:soon?Math.round(q[5]-m):Math.max(1,Math.round(E[j]-m))}}catch(e){return null}}
+ const q=L[j];const pct=soon?0:Math.min(100,Math.max(0,(m-q[5])/(E[j]-q[5])*100));let nx=L.slice(j+1).find(p=>!isSpot(p)&&p[1]);if(!nx)try{nx=buildToday(epgDay(1),ch).find(p=>!isSpot(p)&&p[1]&&p[5]>=0)}catch(e){}/* dopo mezzanotte: il primo di domani */return{ch,j,q,soon,pct,nx,end:E[j],left:soon?Math.round(q[5]-m):Math.max(1,Math.round(E[j]-m))}}catch(e){return null}}
 const gTitle=p=>String(p[1]).replace(/^🎄\s*/,"");
 function gNow(){const box=document.getElementById("gnow");if(!box)return;const ord=[CH].concat(CHORD.filter(c=>c!==CH));
  box.innerHTML=ord.map(ch=>{const o=gOn(ch);if(!o)return"";const q=o.q;const cls=chCls(ch).trim();

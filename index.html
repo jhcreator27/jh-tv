@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=aca6d20c55">
-<link rel="stylesheet" href="css/jhtv-account.css?v=aca6d20c55">
+<link rel="stylesheet" href="css/jhtv.css?v=b5a4f27dec">
+<link rel="stylesheet" href="css/jhtv-account.css?v=b5a4f27dec">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -105,11 +105,11 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<link rel="stylesheet" href="css/jhtv-2.css?v=aca6d20c55">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=aca6d20c55">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=aca6d20c55">
-<link rel="stylesheet" href="css/jhtv-live.css?v=aca6d20c55">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=aca6d20c55">
+<link rel="stylesheet" href="css/jhtv-2.css?v=b5a4f27dec">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=b5a4f27dec">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=b5a4f27dec">
+<link rel="stylesheet" href="css/jhtv-live.css?v=b5a4f27dec">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=b5a4f27dec">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -119,6 +119,7 @@ body:not([data-page=jhtv]) #jhtv{display:none!important}
 body:not([data-page=ondemand]) #ondemand{display:none!important}
 body:not([data-page=originals]) #originals{display:none!important}
 body:not([data-page=apexframe]) #apexframe{display:none!important}
+body:not([data-page=rawffame]) #rawffame{display:none!important}
 body:not([data-page=community]) #community{display:none!important}
 body:not([data-page=proponi]) #proponi{display:none!important}
 body:not([data-page=chisiamo]) #chisiamo{display:none!important}
@@ -135,7 +136,7 @@ body[data-page=ondemand] #ondemand,body[data-page=jhtv] #jhtv{min-height:100vh}
 <body>
 <script>/* Pagina corrente decisa subito, prima del primo disegno: niente salti mentre carica.
    Stessa regola di route() in js/main/07-pagine-dirette.js (le pagine nascoste sono quelle di PAGES; il test tests/smoke.py lo verifica). */
-(function(){var h=decodeURIComponent((location.hash||"#home").slice(1)),P=["home","profilo","top","jhtv","ondemand","originals","apexframe","community","proponi","chisiamo","lavora","pubblicita","legale"],A={film:"ondemand",replay:"ondemand",tv:"top",live:"top",diretta:"top","":"home",inizio:"home"};
+(function(){var h=decodeURIComponent((location.hash||"#home").slice(1)),P=["home","profilo","top","jhtv","ondemand","originals","apexframe","rawffame","community","proponi","chisiamo","lavora","pubblicita","legale"],A={film:"ondemand",replay:"ondemand",tv:"top",live:"top",diretta:"top","":"home",inizio:"home"};
 document.body.dataset.page=/^guarda\//.test(h)?"ondemand":P.indexOf(h)>=0?h:(A[h]!=null?A[h]:"home")})();</script>
 
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -379,7 +380,7 @@ document.body.dataset.page=/^guarda\//.test(h)?"ondemand":P.indexOf(h)>=0?h:(A[h
   <div class="ogrid" id="ogrid"></div>
 </div></section>
 <script>/* Campagne Kickstarter per studio. Attiva solo con url https://www.kickstarter.com/… e title/desc compilati. */
-window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""}};</script>
+window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""},rawffame:{url:"",title:"",desc:""}};</script>
 <section class="band apx" id="apexframe" aria-labelledby="apxh"><div class="wrap">
   <a class="apxback" href="#originals">‹ JH Originals</a>
   <header class="apxhero"><div class="apxbg" aria-hidden="true"></div>
@@ -391,6 +392,18 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
   <div id="apxair" aria-live="polite"></div>
   <section class="apxksc" id="apxksc" hidden aria-labelledby="apxksh"><span class="apxkstag">Campagna attiva</span><h3 class="apxh3" id="apxksh"></h3><p id="apxksd"></p><a class="apxks" id="apxksl" target="_blank" rel="noopener">Sostieni su Kickstarter ↗</a></section>
   <h3 class="apxh3">Tutti i corti <small id="apxn"></small></h3><div class="apxgrid" id="apxgrid"></div>
+</div></section>
+<section class="band apx rwf" id="rawffame" aria-labelledby="rwfh"><div class="wrap">
+  <a class="apxback" href="#originals">‹ JH Originals</a>
+  <header class="apxhero"><div class="apxbg" aria-hidden="true"></div>
+   <div class="apxid"><div><span class="apxkick">JH ORIGINALS · CINEMA INDIPENDENTE</span><h2 id="rwfh"><img class="apxlg" src="rawffame-logo-white.webp" width="1100" height="205" alt="RAWFFAME · Independent Film Production"></h2></div></div>
+   <p class="apxlead">Il cinema indipendente di RAWFFAME su JH TV: film da guardare in onda e qui quando vuoi.</p>
+   <div class="apxcta"><button type="button" class="apxplay" id="rwfplay" hidden>▶ Guarda l'ultimo film</button><a class="apxks" id="rwfks" hidden target="_blank" rel="noopener">Progetto su Kickstarter ↗</a><button type="button" class="apxghost" id="rwfmy" hidden aria-pressed="false">＋ La mia lista</button><button type="button" class="apxghost" id="rwfshare">↗ Condividi la pagina</button></div>
+   <p class="apxstat" id="rwfstat"></p>
+  </header>
+  <div id="rwfair" aria-live="polite"></div>
+  <section class="apxksc" id="rwfksc" hidden aria-labelledby="rwfksh"><span class="apxkstag">Campagna attiva</span><h3 class="apxh3" id="rwfksh"></h3><p id="rwfksd"></p><a class="apxks" id="rwfksl" target="_blank" rel="noopener">Sostieni su Kickstarter ↗</a></section>
+  <h3 class="apxh3">Tutti i film <small id="rwfn"></small></h3><div class="apxgrid" id="rwfgrid"></div>
 </div></section>
 <section class="band od odx2" id="ondemand"><div class="wrap">
   <div class="odhead2">
@@ -792,10 +805,10 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <footer><p class="fcolab">Per aziende: <a href="#pubblicita">pubblicità su JH TV</a> · Per autori e creator: <a href="#proponi">porta il tuo programma su JH TV</a></p><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#legale">Note legali e diritti</a> · <a href="./privacy.html">Privacy</a></p>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
-<script src="gfx.js?v=aca6d20c55" defer></script>
-<script src="cr.js?v=aca6d20c55" defer></script>
-<script src="js/jhtv-colonne.js?v=aca6d20c55"></script>
-<script src="js/jhtv-main.js?v=aca6d20c55"></script>
+<script src="gfx.js?v=b5a4f27dec" defer></script>
+<script src="cr.js?v=b5a4f27dec" defer></script>
+<script src="js/jhtv-colonne.js?v=b5a4f27dec"></script>
+<script src="js/jhtv-main.js?v=b5a4f27dec"></script>
 
 
 
@@ -806,10 +819,10 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-extras.js?v=aca6d20c55"></script>
-<script src="js/jhtv-firebase-config.js?v=aca6d20c55"></script>
-<script type="module" src="js/jhtv-account.js?v=aca6d20c55"></script>
-<script type="module" src="js/jhtv-contatti.js?v=aca6d20c55"></script>
-<script type="module" src="js/jhtv-push.js?v=aca6d20c55"></script>
+<script src="js/jhtv-extras.js?v=b5a4f27dec"></script>
+<script src="js/jhtv-firebase-config.js?v=b5a4f27dec"></script>
+<script type="module" src="js/jhtv-account.js?v=b5a4f27dec"></script>
+<script type="module" src="js/jhtv-contatti.js?v=b5a4f27dec"></script>
+<script type="module" src="js/jhtv-push.js?v=b5a4f27dec"></script>
 </body>
 </html>

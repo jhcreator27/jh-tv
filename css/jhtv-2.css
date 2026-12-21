@@ -2505,3 +2505,9 @@ body[data-page="top"] .herov2 .chnx{color:var(--jhl-muted)}
 .phlgo{background:#fff;color:#000}.phlrs{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)!important}
 .phlx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center}.phlx svg{width:18px;height:18px}
 @media(max-width:700px){.phlfull{display:none}.phlive{flex-wrap:wrap}.phlth{width:96px}.phltx b{font-size:16px;white-space:normal}.phlbt{width:100%}.phlbt button{flex:1}}
+/* ===== RAWFFAME: pagina JH ORIGINALS con la stessa struttura di APEX FRAME, identità bianca e arancione ===== */
+.rwf{--ax:#ff8a00}
+.rwf .apxsm.on,.rwf .apxplay{color:#0a0a0a}
+.rwf .apxbg{filter:contrast(1.1) brightness(.45) saturate(.8)!important}
+.rwf .apxc .th img{filter:saturate(.85) contrast(1.05)}
+.ogsoon{margin:0;opacity:.7}

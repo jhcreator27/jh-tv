@@ -7,7 +7,7 @@ const ORIGINALS=[
  {key:"il vespro",name:"Il Vespro",desc:"Attualità, territorio, cultura e storie delle persone di Palermo.",promo:"orig_il_vespro"}];
 let ORIG={};
 const normT=t=>String(t).toLowerCase().replace(/[’`]/g,"'").replace(/^🎄\s*/,"");
-function origData(){ORIG={};const extra=[];for(const it of (LIB||[])){if(it.tipo!=="originals"||/^apex frame\b/i.test(it.title))continue;const t=normT(it.title);const f=ORIGINALS.find(o=>t.startsWith(o.key.replace(/\?/g,"")));
+function origData(){ORIG={};const extra=[];for(const it of (LIB||[])){if(it.tipo!=="originals"||/^(apex frame|rawffame)\b/i.test(it.title))continue;const t=normT(it.title);const f=ORIGINALS.find(o=>t.startsWith(o.key.replace(/\?/g,"")));
   const m=String(it.title).match(/(?:ep\.?|episodio|puntata)\s*(\d+)/i);const e=Object.assign({ep:m?+m[1]:0},it);
   if(f)(ORIG[f.key]=ORIG[f.key]||[]).push(e);else extra.push(e)}
  Object.values(ORIG).forEach(a=>a.sort((x,y)=>x.ep-y.ep));return extra}
@@ -16,7 +16,7 @@ const ogNew=it=>{const t=ogPub(it);return t&&Date.now()-t<14*864e5&&Date.now()>=
 const ogShort=(it,o)=>{let t=String(it.title);if(o){const k=o.name.replace(/\?/g,"");t=t.replace(new RegExp("^"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\??\\s*[–—:·|-]*\\s*","i"),"")}return t||it.title};
 const ogImg=(v,q)=>"https://i.ytimg.com/vi/"+esc(v)+"/"+(q||"mqdefault")+".jpg";
 function ogEp(it,o,lab){const nw=ogNew(it);return`<button type="button" class="ogc" data-od="${esc(it.vid)}"><span class="th"><img loading="lazy" alt="" src="${ogImg(it.vid)}" onerror="this.remove()">${nw?`<span class="nw">NUOVO</span>`:""}<span class="du">${esc(odFmt(it.dur))}</span></span><b>${esc(ogShort(it,o))}</b><small>${esc(lab||(o?o.name:(it.sub||"JH STUDIOS")))}</small></button>`}
-function ogAll(){const extra=origData();const out=[];ORIGINALS.forEach(o=>(ORIG[o.key]||[]).forEach(e=>out.push({it:e,o})));extra.forEach(e=>out.push({it:e,o:null}));let AX=[];try{AX=apxItems()}catch(e){}return{items:out,AX,extra}}
+function ogAll(){const extra=origData();const out=[];ORIGINALS.forEach(o=>(ORIG[o.key]||[]).forEach(e=>out.push({it:e,o})));extra.forEach(e=>out.push({it:e,o:null}));let AX=[];try{AX=apxItems().concat(stItems(STUDI[1]))}catch(e){}return{items:out,AX,extra}}
 function ogAir(){const box=document.getElementById("ogair");if(!box)return;const now=Date.now();const R=[];const seen=new Set();
  try{CHORD.forEach(ch=>{const d0=new Date();d0.setHours(12,0,0,0);const base=new Date(d0);base.setHours(0,0,0,0);let L=[];try{L=ch===CH?PAL:buildToday(null,ch)}catch(e){}L.forEach(p=>{if(isSpot(p)||!p[3])return;const it=odFind(p[3]);if(!it||it.tipo!=="originals")return;const at=base.getTime()+p[5]*60000;if(at<now-300000)return;const k=ch+p[3]+p[5];if(seen.has(k))return;seen.add(k);R.push({ch,p,at,it})})})}catch(e){}
  R.sort((a,b)=>a.at-b.at);if(!R.length){box.hidden=true;box.innerHTML="";return}
@@ -28,7 +28,7 @@ function renderOrig(){const {items,AX,extra}=ogAll();const g=document.getElement
  // hero: l'ultimo episodio uscito
  const hh=document.getElementById("oghero");const cand=items.concat(AX.map(x=>({it:x,o:null,apx:1})));
  cand.sort((a,b)=>(ogPub(b.it)-ogPub(a.it))||((b.it.id||0)-(a.it.id||0)));const F=cand[0];
- if(F){const it=F.it,o=F.o;const sk=o?o.name:F.apx?"APEX FRAME":"JH ORIGINALS";const my=myList().includes(it.vid);const eps=o?(ORIG[o.key]||[]):[];
+ if(F){const it=F.it,o=F.o;const sk=o?o.name:F.apx?(/^rawffame/i.test(it.title)?"RAWFFAME":"APEX FRAME"):"JH ORIGINALS";const my=myList().includes(it.vid);const eps=o?(ORIG[o.key]||[]):[];
   hh.innerHTML=`<img class="hbg" alt="" src="${ogImg(it.vid,"maxresdefault")}" onerror="this.src='${ogImg(it.vid,"hqdefault")}'"><div class="hsh"></div><div class="hin"><span class="hk">${ogNew(it)?"NUOVO · ":""}IN EVIDENZA</span><small class="hs">${esc(sk)}</small><h3>${esc(it.title)}</h3><p>${esc(it.plot||(o?o.desc:"Una produzione originale JH STUDIOS."))}</p><div class="hm"><span>${esc(odFmt(it.dur))}</span>${it.yr?`<span>${esc(it.yr)}</span>`:""}${eps.length>1?`<span>${eps.length} episodi</span>`:""}</div><div class="hb"><button type="button" class="ogb big" data-od="${esc(it.vid)}"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg>Guarda ora</button><button type="button" class="ogb ghost" data-ogmy="${esc(it.vid)}" aria-pressed="${my}">${my?"✓ Nella tua lista":"＋ La mia lista"}</button>${o&&eps.length>1?`<button type="button" class="ogb ghost" data-orig="${esc(o.key)}">Tutti gli episodi</button>`:""}</div></div>`;hh.hidden=false}
  else{const o=ORIGINALS[0];hh.innerHTML=`<img class="hbg" alt="" src="${o.promo}.jpg" onerror="this.remove()"><div class="hsh"></div><div class="hin"><span class="hk">PROSSIMAMENTE</span><h3>Nuove produzioni originali in arrivo</h3><p>${ORIGINALS.length} format ideati e realizzati a Palermo da JH STUDIOS. Guarda i promo.</p><div class="hb"><button type="button" class="ogb big" data-orig="${esc(o.key)}"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg>Guarda il promo</button></div></div>`;hh.hidden=false}
  // ultimi episodi
@@ -36,7 +36,9 @@ function renderOrig(){const {items,AX,extra}=ogAll();const g=document.getElement
  if(last.length>1){lw.hidden=false;lw.innerHTML=`<div class="ogsh"><h3>Ultimi episodi</h3><span>appena arrivati</span></div><div class="ogstrip">${last.map(x=>ogEp(x.it,x.o)).join("")}</div>`}else{lw.hidden=true;lw.innerHTML=""}
  // scaffali per serie
  let H="";
- if(AX.length)H+=`<section class="ogshelf" data-k="corti"><div class="ogsh"><div><h3>APEX FRAME</h3><p>Il cinema breve di APEX FRAME: cortometraggi in onda ogni sera su JH TV.</p></div><a class="ogall" href="#apexframe">Pagina dedicata ›</a></div><div class="ogstrip">${AX.slice().reverse().slice(0,10).map(x=>ogEp(x,null,"APEX FRAME · cortometraggio")).join("")}</div></section>`;
+ const AP=AX.filter(x=>/^apex frame/i.test(x.title)),RW=AX.filter(x=>/^rawffame/i.test(x.title));
+ if(AP.length)H+=`<section class="ogshelf" data-k="corti"><div class="ogsh"><div><h3>APEX FRAME</h3><p>Il cinema breve di APEX FRAME: cortometraggi in onda ogni sera su JH TV.</p></div><a class="ogall" href="#apexframe">Pagina dedicata ›</a></div><div class="ogstrip">${AP.slice().reverse().slice(0,10).map(x=>ogEp(x,null,"APEX FRAME · cortometraggio")).join("")}</div></section>`;
+ H+=`<section class="ogshelf" data-k="film"><div class="ogsh"><div><h3>RAWFFAME</h3><p>Independent Film Production: il cinema indipendente di RAWFFAME su JH TV.</p></div><a class="ogall" href="#rawffame">Pagina dedicata ›</a></div>${RW.length?`<div class="ogstrip">${RW.slice().reverse().slice(0,10).map(x=>ogEp(x,null,"RAWFFAME · film")).join("")}</div>`:'<p class="ogsoon">I primi film arrivano presto.</p>'}</section>`;
  H+=ORIGINALS.map(o=>{const eps=ORIG[o.key]||[];if(eps.length){return`<section class="ogshelf" data-k="serie"><div class="ogsh"><div><h3>${esc(o.name)}</h3><p>${esc(o.desc)}</p></div><button type="button" class="ogall" data-orig="${esc(o.key)}">${eps.length===1?"1 episodio":eps.length+" episodi"} · Tutti ›</button></div><div class="ogstrip">${eps.slice(0,10).map(e=>ogEp(e,o,e.ep?"Episodio "+e.ep:o.name)).join("")}</div></section>`}
   return`<section class="ogshelf soon" data-k="soon"><button type="button" class="ogpromo" data-orig="${esc(o.key)}"><span class="th"><img loading="lazy" alt="" src="${o.promo}.jpg" onerror="this.remove()"><span class="bd">PROSSIMAMENTE</span><span class="pl">▶</span></span><span class="tx"><b>${esc(o.name)}</b><small>${esc(o.desc)}</small><em>Guarda il promo ›</em></span></button></section>`}).join("");
  if(extra.length)H+=`<section class="ogshelf" data-k="serie"><div class="ogsh"><div><h3>Altre produzioni</h3><p>Speciali, inchieste e reportage di JH STUDIOS.</p></div></div><div class="ogstrip">${extra.map(e=>ogEp(e,null,e.sub||"JH STUDIOS")).join("")}</div></section>`;
@@ -106,7 +108,7 @@ themeApply(themeGet());
 /* ===== Ricerca in alto, come YouTube: film, programmi, creator, canali e sezioni ===== */
 (()=>{const f=document.getElementById("hsearch"),q=document.getElementById("hsq"),box=document.getElementById("hsres"),hdr=document.querySelector("header#top");let sel=-1,items=[];
  const N=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
- const PG=[["Diretta","#top","📺"],["Guida TV","#jhtv","🗓️"],["On Demand","#ondemand","▶"],["Originals","#originals","★"],["APEX FRAME","#apexframe","🎬"],["Community","#community","💬"],["Chi siamo","#chisiamo","ℹ️"],["Lavora con noi","#lavora","💼"],["Pubblicità","#pubblicita","📣"]];
+ const PG=[["Diretta","#top","📺"],["Guida TV","#jhtv","🗓️"],["On Demand","#ondemand","▶"],["Originals","#originals","★"],["APEX FRAME","#apexframe","🎬"],["RAWFFAME","#rawffame","🎞️"],["Community","#community","💬"],["Chi siamo","#chisiamo","ℹ️"],["Lavora con noi","#lavora","💼"],["Pubblicità","#pubblicita","📣"]];
  function close(){box.hidden=true;q.setAttribute("aria-expanded","false");sel=-1}
  function go(i){const it=items[i];if(!it)return;close();q.blur();hdr.classList.remove("hs-on");
   if(it.k==="vid"){try{if(document.getElementById("odm").classList.contains("on"))odClose(1)}catch(e){}setTimeout(()=>{try{wpGo?wpGo(it.v):odOpen(it.v)}catch(e){odOpen(it.v)}},60)}

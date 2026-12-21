@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 9200 + (os.getpid() % 500)
 CSV = open(os.path.join(ROOT, "tests", "fixtures", "libreria.csv"), encoding="utf-8").read()
-PAGES = ["top", "ondemand", "originals", "jhtv", "community", "proponi", "profilo", "chisiamo", "lavora", "apexframe"]
+PAGES = ["top", "ondemand", "originals", "jhtv", "community", "proponi", "profilo", "chisiamo", "lavora", "apexframe", "rawffame"]
 BLOCK = ("docs.google", "googlesyndication", "ytimg", "ntfy", "youtube.com", "jasoncameron")
 
 failures = []
@@ -212,6 +212,20 @@ def check_remote(browser, base):
     ctx.close()
 
 
+def check_rawffame(browser, base):
+    """RAWFFAME: pagina JH ORIGINALS come APEX FRAME, con logo, scaffale negli Originals e link nel menu."""
+    ctx = make_ctx(browser, 390, 844)
+    pg, errs = open_page(ctx, base, "rawffame")
+    pg.wait_for_timeout(1500)
+    check("RAWFFAME: pagina con logo ufficiale", pg.locator("#rawffame img.apxlg[src*='rawffame-logo']").is_visible())
+    check("RAWFFAME: senza film dice che arrivano presto", "arrivano presto" in pg.locator("#rwfgrid").inner_text())
+    check("RAWFFAME: APEX FRAME resta separato", pg.locator("#apexframe").is_hidden())
+    pg.goto(base + "/index.html#originals", wait_until="commit"); pg.wait_for_timeout(1500)
+    check("Originals: scaffale RAWFFAME con link alla pagina", pg.locator('#originals a.ogall[href="#rawffame"]').count() == 1)
+    check("RAWFFAME: nessun errore JavaScript", not errs, "; ".join(errs[:2]))
+    ctx.close()
+
+
 def check_creator_link(browser, base):
     """jhtv.eu/@nome: la pagina 404 porta alla pagina pubblica del creator."""
     ctx = make_ctx(browser, 390, 844)
@@ -296,6 +310,7 @@ def main():
             check_creator_link(b, base)
             check_palinsesto(b, base)
             check_remote(b, base)
+            check_rawffame(b, base)
             for w in (1280, 390):
                 ctx = make_ctx(b, w, 900 if w > 500 else 844)
                 for name in PAGES:
