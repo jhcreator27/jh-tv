@@ -1,6 +1,7 @@
 /* JH STUDIO · pannello dei Creator: canale, video, programmazione, statistiche, commenti. */
 const F = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
 const { enabled, onAccount, h, CATS, STATUS, videoState, fmtDate, whoBar, gate, signInButton, tabs, say, ytId, ytThumb } = F;
+const L = await import("./jhtv-livechat.js" + new URL(import.meta.url).search);
 const BLANK_IMG = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 const main = document.getElementById("main");
 const BADGE = { draft: "mut", review: "warn", approved: "ok", scheduled: "cr", rejected: "bad", removed: "bad", suspended: "bad" };
@@ -16,6 +17,7 @@ function start(s) {
   if (s.suspended) return gate(main, "Account sospeso", "Il tuo account è sospeso dall'amministrazione di JH TV: JH STUDIO non è disponibile.", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
   if (s.role !== "creator" && s.role !== "admin") return gate(main, "Riservato ai Creator", "JH STUDIO è per i creator approvati: la richiesta è gratuita e la valuta la redazione di JH TV.", h("a", { class: "bt main", href: "./?creator=1#profilo", text: "Richiedi l'accesso Creator" }));
   ({ fs, db } = s.m); uid = s.user.uid;
+  fs.getDoc(fs.doc(db, "lives", uid)).then((x) => { if (x.exists() && L.liveOn(x.data())) startBeat(); }).catch(() => {}); // pagina ricaricata durante la diretta
   main.replaceChildren(h("div", { class: "apptitle" }, h("h1", {}, "JH ", h("span", { text: "STUDIO" })), h("a", { class: "bt", href: "./canale.html?c=" + encodeURIComponent(uid), text: "Vedi il tuo canale ↗" })));
   let pickTab;
   unsubV = fs.onSnapshot(fs.query(fs.collection(db, "videos"), fs.where("owner", "==", uid)), (snap) => {
@@ -23,7 +25,71 @@ function start(s) {
     const cur = document.querySelector('.tabs [aria-selected="true"]')?.dataset.tab;
     if (cur === "video" && !document.getElementById("vedit")) pickTab("video");
   }, (e) => console.warn(e));
-  pickTab = tabs(main, [["video", "Video"], ["canale", "Canale"], ["statistiche", "Statistiche"], ["commenti", "Commenti"]], (id, area) => ({ video: tabVideo, canale: tabCanale, statistiche: tabStats, commenti: tabComments })[id](area));
+  pickTab = tabs(main, [["video", "Video"], ["diretta", "Diretta"], ["canale", "Canale"], ["statistiche", "Statistiche"], ["commenti", "Commenti"]], (id, area) => { if (id !== "diretta" && liveUi) { liveUi(); liveUi = null; } ({ video: tabVideo, diretta: tabLive, canale: tabCanale, statistiche: tabStats, commenti: tabComments })[id](area); });
+}
+
+/* ---------- Diretta: il creator trasmette su YouTube Live, JH TV aggiunge il canale temporaneo e la chat ---------- */
+let beatT = null, liveUi = null;
+const liveRef = () => fs.doc(db, "lives", uid);
+const stopBeat = () => { clearInterval(beatT); beatT = null; window.onbeforeunload = null; };
+const startBeat = () => { stopBeat(); beatT = setInterval(() => fs.updateDoc(liveRef(), { beat: fs.serverTimestamp() }).catch(() => {}), L.LIVE_BEAT);
+  window.onbeforeunload = (e) => { e.preventDefault(); return ""; }; };
+async function tabLive(area) {
+  area.replaceChildren(h("p", { class: "msg", text: "Caricamento…" }));
+  let d = null; try { const s = await fs.getDoc(liveRef()); d = s.exists() ? s.data() : null; } catch (e) {}
+  if (d && !L.liveOn(d)) { try { await fs.deleteDoc(liveRef()); } catch (e) {} d = null; } // una diretta lasciata a metà si chiude qui
+  return d ? liveRunning(area, d) : liveForm(area);
+}
+function liveForm(area) {
+  const title = h("input", { maxlength: "120", required: true, placeholder: "Es. Dietro le quinte del nuovo video" });
+  const link = h("input", { required: true, inputmode: "url", placeholder: "https://youtube.com/live/…", "aria-describedby": "lvhelp" });
+  const msg = h("p", { class: "msg", role: "status" });
+  const go = h("button", { class: "bt main", type: "submit", text: "● Avvia la diretta" });
+  const form = h("form", { class: "panel" },
+    h("h2", { text: "Vai in diretta su JH TV" }),
+    h("ol", { class: "lvsteps", id: "lvhelp" },
+      h("li", { text: "Avvia la diretta sul tuo canale YouTube (da YouTube Studio, OBS o dal telefono) e lasciala «Pubblica» o «Non in elenco», con l'incorporamento attivo." }),
+      h("li", { text: "Incolla qui sotto il link della diretta e scrivi un titolo." }),
+      h("li", { text: "Tocca «Avvia la diretta»: su JH TV, in Diretta TV, compare subito il tuo canale con il bollino LIVE e la chat." })),
+    h("label", { class: "fld" }, "Titolo della diretta", title),
+    h("label", { class: "fld" }, "Link della diretta YouTube", link),
+    h("div", { class: "btns" }, go), msg);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); const vid = ytId(link.value), t = title.value.trim();
+    if (!t) { title.focus(); return say(msg, "Scrivi il titolo della diretta.", "err"); }
+    if (!vid) { link.focus(); return say(msg, "Incolla il link di una diretta YouTube (youtube.com/live/… o youtube.com/watch?v=…).", "err"); }
+    go.disabled = true; say(msg, "Avvio…");
+    let ch = {}; try { const c = await fs.getDoc(fs.doc(db, "channels", uid)); ch = c.exists() ? c.data() : {}; } catch (x) {}
+    const data = { name: (ch.name || S.user.displayName || "Creator JH TV").slice(0, 80), title: t, vid, logoUrl: ch.logoUrl || "", started: fs.serverTimestamp(), beat: fs.serverTimestamp() };
+    try { await fs.setDoc(liveRef(), data); const s = await fs.getDoc(liveRef()); liveRunning(area, s.data()); }
+    catch (x) { go.disabled = false; say(msg, "Non riesco ad avviare la diretta (" + (x.code || x.message) + ").", "err"); }
+  });
+  area.replaceChildren(form);
+}
+function liveRunning(area, d) {
+  startBeat();
+  const since = h("small", { text: "In onda da " + L.liveSince(d) });
+  const tick = setInterval(() => { since.textContent = "In onda da " + L.liveSince(d); }, 30000);
+  const titleIn = h("input", { maxlength: "120", value: d.title, "aria-label": "Titolo della diretta" });
+  const msg = h("p", { class: "msg", role: "status" });
+  const box = h("aside", { class: "lvchat panel" });
+  const end = h("button", { class: "bt danger", type: "button", text: "■ Termina la diretta" });
+  area.replaceChildren(h("div", { class: "lvpage" },
+    h("section", { class: "lvmain" },
+      h("div", { class: "lvplayer" }, h("iframe", { src: F.ytEmbed(d.vid) + "&mute=1&autoplay=1", title: "Anteprima della diretta", allow: "autoplay; encrypted-media; picture-in-picture", allowfullscreen: true })),
+      h("div", { class: "lvinfo" }, h("span", { class: "lvbadge", text: "● LIVE SU JH TV" }), since,
+        h("p", { class: "lvkeep", text: "Tieni aperta questa pagina durante la diretta: se la chiudi, il canale sparisce da JH TV entro 3 minuti." }),
+        h("label", { class: "fld" }, "Titolo", h("div", { class: "acch", style: "gap:8px" }, titleIn, h("button", { class: "bt", type: "button", text: "Aggiorna", onclick: async () => { const t = titleIn.value.trim(); if (!t) return; try { await fs.updateDoc(liveRef(), { title: t, beat: fs.serverTimestamp() }); d.title = t; say(msg, "Titolo aggiornato.", "ok"); } catch (x) { say(msg, "Non aggiornato (" + (x.code || x.message) + ").", "err"); } } }))),
+        h("div", { class: "btns" }, h("a", { class: "bt", href: L.liveHref(uid), target: "_blank", rel: "noopener", text: "Vedi come la vede il pubblico ↗" }), end), msg)),
+    box));
+  const chat = L.mountChat(box, { fs, db, u: uid, started: d.started, getUser: () => S.user, canMod: () => true, signIn: () => signInButton() });
+  liveUi = () => { chat.stop(); clearInterval(tick); }; // cambiando scheda il segnale continua: la diretta resta in onda
+  end.addEventListener("click", async () => {
+    if (!confirm("Terminare la diretta? Il canale sparisce subito da JH TV. Ricordati di chiudere anche la diretta su YouTube.")) return;
+    end.disabled = true;
+    try { await fs.deleteDoc(liveRef()); stopBeat(); chat.stop(); clearInterval(tick); liveUi = null; liveForm(area); say(area.querySelector(".msg"), "Diretta terminata: il canale è stato tolto da JH TV.", "ok"); }
+    catch (x) { end.disabled = false; say(msg, "Non riesco a terminare (" + (x.code || x.message) + ").", "err"); }
+  });
 }
 
 /* ---------- Utilità ---------- */

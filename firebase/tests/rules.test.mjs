@@ -144,6 +144,29 @@ test("promemoria: si crea senza account, non si legge, si toglie con il suo ID",
   await assertSucceeds(deleteDoc(doc(db(), "promemoria", "p1")));
 });
 
+// --- Dirette dei creator
+test("diretta: solo il creator la avvia, tutti la vedono, la chat vive solo durante la diretta", async () => {
+  const lv = (o = {}) => ({ name: "Canale Prova", title: "In diretta da Palermo", vid: "dQw4w9WgXcQ", logoUrl: "", started: serverTimestamp(), beat: serverTimestamp(), ...o });
+  const msg = (uid, o = {}) => ({ uid, name: "Spettatore", photo: "", text: "Ciao!", at: serverTimestamp(), ...o });
+  await assertFails(setDoc(doc(db(U), "lives", U), lv()));
+  await assertFails(setDoc(doc(db(CR), "lives", U), lv()));
+  await assertFails(setDoc(doc(db(CR), "lives", CR), lv({ vid: "non-valido" })));
+  await assertFails(addDoc(collection(db(U), "lives", CR, "chat"), msg(U)));
+  await assertSucceeds(setDoc(doc(db(CR), "lives", CR), lv()));
+  await assertSucceeds(getDoc(doc(db(), "lives", CR)));
+  await assertSucceeds(updateDoc(doc(db(CR), "lives", CR), { beat: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db(U), "lives", CR), { beat: serverTimestamp() }));
+  await assertFails(addDoc(collection(db(), "lives", CR, "chat"), msg("x")));
+  await assertFails(addDoc(collection(db(U), "lives", CR, "chat"), msg(CR)));
+  await assertFails(addDoc(collection(db(U), "lives", CR, "chat"), msg(U, { text: "x".repeat(301) })));
+  await assertSucceeds(setDoc(doc(db(U), "lives", CR, "chat", "m1"), msg(U)));
+  await assertSucceeds(getDocs(collection(db(), "lives", CR, "chat")));
+  await assertSucceeds(deleteDoc(doc(db(CR), "lives", CR, "chat", "m1")));
+  await assertFails(deleteDoc(doc(db(U), "lives", CR)));
+  await assertSucceeds(deleteDoc(doc(db(CR), "lives", CR)));
+  await assertFails(addDoc(collection(db(U), "lives", CR, "chat"), msg(U)));
+});
+
 // --- Video
 test("video: il creator crea solo in bozza o moderazione, mai pubblicato", async () => {
   await assertSucceeds(setDoc(doc(db(CR), "videos", "n1AAAAAAAAA"), vid(CR, "n1AAAAAAAAA")));

@@ -122,6 +122,31 @@ try {
     await U.page.getByText("Canale non trovato").waitFor({ timeout: 20000 });
   });
 
+  await step("diretta: il creator la avvia da JH STUDIO, compare in Diretta TV con LIVE e chat, sparisce quando termina", async () => {
+    await C.page.getByRole("tab", { name: "Diretta" }).click();
+    await C.page.getByLabel("Titolo della diretta").fill("Prova in diretta");
+    await C.page.getByLabel("Link della diretta YouTube").fill("https://www.youtube.com/live/dQw4w9WgXcQ");
+    await C.page.getByRole("button", { name: "● Avvia la diretta" }).click();
+    await C.page.getByRole("button", { name: "■ Termina la diretta" }).waitFor({ timeout: 20000 });
+    const live = await seed(db => getDoc(doc(db, "lives", crUid)));
+    assert.equal(live.data().title, "Prova in diretta"); assert.equal(live.data().vid, "dQw4w9WgXcQ");
+    await U.page.goto(BASE + "/index.html#top", NAV);
+    const ch = U.page.locator("#crLives a.crl");
+    await ch.waitFor({ timeout: 20000 });
+    assert.match(await ch.innerText(), /Prova in diretta/); assert.match(await ch.innerText(), /LIVE/);
+    await ch.click();
+    await U.page.getByRole("heading", { name: "Prova in diretta" }).waitFor({ timeout: 20000 });
+    await U.page.getByLabel("Messaggio").fill("Ciao dalla prova!");
+    await U.page.getByRole("button", { name: "Invia" }).click();
+    await C.page.getByText("Ciao dalla prova!").waitFor({ timeout: 20000 });
+    await C.page.getByRole("button", { name: "■ Termina la diretta" }).click();
+    await C.page.getByRole("button", { name: "● Avvia la diretta" }).waitFor({ timeout: 20000 });
+    await U.page.getByText("La diretta è terminata").waitFor({ timeout: 20000 });
+    assert.equal((await seed(db => getDoc(doc(db, "lives", crUid)))).exists(), false);
+    await U.page.goto(BASE + "/index.html#top", NAV); await U.page.waitForTimeout(3000);
+    assert.equal(await U.page.locator("#crLives a.crl").count(), 0);
+  });
+
   await step("creator: aggiunge un video con il link YouTube e lo invia in revisione", async () => {
     await C.page.getByRole("tab", { name: "Video" }).click();
     await C.page.getByRole("button", { name: "＋ Aggiungi un video" }).click();
