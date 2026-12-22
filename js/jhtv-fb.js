@@ -7,8 +7,10 @@ export const enabled = !!(cfg && cfg.apiKey && cfg.projectId && cfg.authDomain);
 export async function fb() {
   if (!enabled) return null;
   if (!core) core = (async () => {
-    const [a, au, fs] = await Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]);
+    const ACK = !cfg.emulator && window.JHTV_APPCHECK_KEY; // anti-robot invisibile (reCAPTCHA v3), solo se configurato
+    const [a, au, fs, ac] = await Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js"), ACK ? import(B + "firebase-app-check.js") : null]);
     const app = a.initializeApp(cfg);
+    if (ac) { try { ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(ACK), isTokenAutoRefreshEnabled: true }); } catch (e) { console.warn("App Check non attivo", e); } }
     const auth = au.getAuth(app), db = fs.getFirestore(app);
     if (cfg.emulator) { // solo per i test automatici (firebase/tests/e2e.mjs)
       au.connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
