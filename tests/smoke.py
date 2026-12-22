@@ -184,6 +184,11 @@ def check_palinsesto(browser, base):
     check("Guida TV: JH Azione mostra il programma vero appena arriva il catalogo", az.count() > 0 and az.inner_text().strip() != "JH Azione")
     check("Guida TV: le schede In onda adesso dicono cosa c'è dopo", pg.locator("#gnow .gnx").count() >= 3)
     check("Guida TV: c'è la spiegazione «Come funziona»", pg.locator("#jhtv details.howto summary").is_visible())
+    # Menu «Canali» della Diretta: i cinque canali con programma in onda, fino a quando e cosa c'è dopo
+    pg.goto(base + "/index.html#top", wait_until="commit"); pg.wait_for_timeout(1500)
+    pg.locator("#dkzap").click(); pg.wait_for_timeout(500)
+    rows = pg.locator("#pdpanel .pdchi[data-zapto]")
+    check("Diretta: il menu Canali mostra i 5 canali con «Fino alle» e «Poi»", rows.count() == 5 and pg.locator("#pdpanel .pdchi small", has_text="Poi").count() >= 3 and pg.locator("#pdpanel .pdhint").is_visible())
     # Ricerca in alto: un titolo in onda su JH Azione nei prossimi 7 giorni → «Quando va in onda» con orario e canale
     t = pg.evaluate("""() => { const P = window.__pal, L = P.buildToday(null, "azione"), E = P.epgEnds(L), m = new Date().getHours() * 60 + new Date().getMinutes();
       const q = L.find((p, k) => E[k] > m && !P.isSpot(p) && p[1] && p[1].length > 6); return q ? q[1] : "" }""")
