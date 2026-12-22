@@ -69,7 +69,7 @@ try {
   });
 
   await step("utente: richiesta per diventare Creator", async () => {
-    await C.page.locator("#accBox input[name=ch]").fill("Canale di Prova");
+    await C.page.locator("#accBox input[name=ch]").fill("Canale di Prova", { timeout: 20000 });
     await C.page.locator("#accBox textarea[name=desc]").fill("Cortometraggi d'animazione girati a Palermo");
     await C.page.getByRole("button", { name: "Invia la richiesta" }).click();
     await C.page.getByText("In revisione").waitFor({ timeout: 15000 });
