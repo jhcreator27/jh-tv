@@ -189,6 +189,24 @@ def check_palinsesto(browser, base):
     pg.locator("#dkzap").click(); pg.wait_for_timeout(500)
     rows = pg.locator("#pdpanel .pdchi[data-zapto]")
     check("Diretta: il menu Canali mostra i 5 canali con «Fino alle» e «Poi»", rows.count() == 5 and pg.locator("#pdpanel .pdchi small", has_text="Poi").count() >= 3 and pg.locator("#pdpanel .pdhint").is_visible())
+    # JH Originals: apertura con scelta dei titoli, passaggi in TV, «Avvisami» che resta e diventa avviso quando il format esce
+    pg.goto(base + "/index.html#originals", wait_until="commit"); pg.wait_for_timeout(2000)
+    h1 = pg.locator("#oghero h3").inner_text()
+    pg.locator("#oghero [data-oghero][aria-pressed=false]").first.click()
+    check("Originals: dalle miniature si cambia il titolo in apertura", pg.locator("#oghero h3").inner_text() != h1 and pg.locator("#oghero [data-oghero][aria-pressed=true]").count() == 1)
+    check("Originals: «Quando li vedi in TV» con i prossimi passaggi", pg.locator("#ogair .oga").count() >= 1)
+    pg.locator("#ogtabs [data-ogf=soon]").click()
+    check("Originals: il filtro Prossimamente mostra solo i format in arrivo", pg.locator("#ogrid .ogshelf:visible").count() == 1 and pg.locator(".ogsc").count() == 5)
+    pg.locator("[data-ogw='il vespro']").click(); pg.reload(wait_until="commit"); pg.wait_for_timeout(2000)
+    check("Originals: «Avvisami» resta attivo dopo il ricaricamento", pg.locator("[data-ogw='il vespro']").get_attribute("aria-pressed") == "true" and pg.locator("#ogout .ogoutc").count() == 0)
+    row = next(l for l in real.splitlines() if "Mi nutro di te" in l and "48 ore" in l).replace("Apex Frame – Mi nutro di te", "Il Vespro – Puntata 1").replace("-ZWHhuNf4tw", "VesproTest1")
+    c2 = make_ctx(browser, 390, 844, real.rstrip("\n") + "\n" + row + "\n")
+    c2.add_init_script("localStorage.setItem('jh_ogw', JSON.stringify(['il vespro']))")
+    p2, e2 = open_page(c2, base, "originals"); p2.wait_for_timeout(2500)
+    check("Originals: quando il format esce, chi ha chiesto l'avviso lo vede e lo apre", "Il Vespro" in p2.locator("#ogout").inner_text() and p2.locator(".ogsc").count() == 4 and not e2, "; ".join(e2[:2]))
+    p2.locator("#ogout [data-orig]").click(); p2.wait_for_timeout(600)
+    check("Originals: aperto il primo episodio, l'avviso si chiude", p2.locator("#ogout .ogoutc").count() == 0 and p2.evaluate("localStorage.getItem('jh_ogw')") == "[]")
+    c2.close()
     # Ricerca in alto: un titolo in onda su JH Azione nei prossimi 7 giorni → «Quando va in onda» con orario e canale
     t = pg.evaluate("""() => { const P = window.__pal, L = P.buildToday(null, "azione"), E = P.epgEnds(L), m = new Date().getHours() * 60 + new Date().getMinutes();
       const q = L.find((p, k) => E[k] > m && !P.isSpot(p) && p[1] && p[1].length > 6); return q ? q[1] : "" }""")
@@ -234,7 +252,7 @@ def check_rawffame(browser, base):
     check("RAWFFAME: senza film dice che arrivano presto", "arrivano presto" in pg.locator("#rwfgrid").inner_text())
     check("RAWFFAME: APEX FRAME resta separato", pg.locator("#apexframe").is_hidden())
     pg.goto(base + "/index.html#originals", wait_until="commit"); pg.wait_for_timeout(1500)
-    check("Originals: scaffale RAWFFAME con link alla pagina", pg.locator('#originals a.ogall[href="#rawffame"]').count() == 1)
+    check("Originals: RAWFFAME tra le case di produzione, con link alla pagina", pg.locator('#originals a.ogcasa[href="#rawffame"]').is_visible())
     check("RAWFFAME: nessun errore JavaScript", not errs, "; ".join(errs[:2]))
     ctx.close()
 
