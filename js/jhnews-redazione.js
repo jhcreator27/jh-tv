@@ -25,7 +25,9 @@ async function start(s) {
 }
 
 /* ---------- elenco ---------- */
-let editing = false, filtro = "tutti", cerca = "";
+let editing = false, filtro = "tutti", cerca = "", flash = null;
+/* messaggio che resta anche quando l'elenco si ridisegna da solo (aggiornamenti in tempo reale) */
+const note = (t, kind) => { flash = [t, kind, Date.now()]; const m = main.querySelector(".msg"); if (m) say(m, t, kind); };
 function list() {
   editing = false;
   const q = cerca.toLowerCase();
@@ -51,19 +53,20 @@ function list() {
         h("button", { class: "bt sm", type: "button", text: a.stato === "pubblicato" ? "Ritira" : "Pubblica", onclick: () => setStato(a, a.stato === "pubblicato" ? "bozza" : "pubblicato") }),
         h("button", { class: "bt sm danger", type: "button", text: "Elimina", onclick: () => del(a) })))))
       : h("p", { class: "empty", text: ART.length ? "Nessun articolo con questi filtri." : "Nessun articolo ancora: scrivi il primo con «Nuovo articolo»." }));
+  if (flash && Date.now() - flash[2] < 10000) say(main.querySelector(".msg"), flash[0], flash[1]);
 }
 const clean = (a) => { const { id, ...d } = a; return d; };
 async function setStato(a, stato) {
   if (stato === "bozza" && !confirm("Ritirare l'articolo? Sparisce dal giornale e torna tra le bozze.")) return;
   const d = { ...clean(a), stato, updated: fs.serverTimestamp() };
   if (stato === "pubblicato" && !a.pubAt) d.pubAt = fs.serverTimestamp();
-  try { await fs.setDoc(fs.doc(db, "articoli", a.id), d); say(main.querySelector(".msg"), stato === "pubblicato" ? "Pubblicato: è già sul giornale." : "Articolo ritirato.", "ok"); }
-  catch (e) { say(main.querySelector(".msg"), "Non riuscito (" + (e.code || e.message) + ").", "err"); }
+  try { await fs.setDoc(fs.doc(db, "articoli", a.id), d); note(stato === "pubblicato" ? "Pubblicato: è già sul giornale." : "Articolo ritirato.", "ok"); }
+  catch (e) { note("Non riuscito (" + (e.code || e.message) + ").", "err"); }
 }
 async function del(a) {
   if (!confirm("Eliminare per sempre «" + a.titolo + "»? Non si può annullare.")) return;
-  try { await fs.deleteDoc(fs.doc(db, "articoli", a.id)); say(main.querySelector(".msg"), "Articolo eliminato.", "ok"); }
-  catch (e) { say(main.querySelector(".msg"), "Non eliminato (" + (e.code || e.message) + ").", "err"); }
+  try { await fs.deleteDoc(fs.doc(db, "articoli", a.id)); note("Articolo eliminato.", "ok"); }
+  catch (e) { note("Non eliminato (" + (e.code || e.message) + ").", "err"); }
 }
 
 /* ---------- scrittura ---------- */
@@ -118,7 +121,7 @@ function edit(a) {
     const doc = { ...d, stato, updated: fs.serverTimestamp(), created: a ? a.created : fs.serverTimestamp(), by: a ? a.by : me };
     if (stato === "pubblicato") doc.pubAt = a && a.pubAt ? a.pubAt : fs.serverTimestamp(); else if (a && a.pubAt) doc.pubAt = a.pubAt;
     form.querySelectorAll("button").forEach((b) => { b.disabled = true; });
-    try { await fs.setDoc(ref, doc); dirty = false; list(); say(main.querySelector(".msg"), stato === "pubblicato" ? "Pubblicato: «" + d.titolo + "» è sul giornale." : "Bozza salvata.", "ok"); }
+    try { await fs.setDoc(ref, doc); dirty = false; list(); note(stato === "pubblicato" ? "Pubblicato: «" + d.titolo + "» è sul giornale." : "Bozza salvata.", "ok"); }
     catch (x) { form.querySelectorAll("button").forEach((b) => { b.disabled = false; }); say(msg, "Non salvato (" + (x.code || x.message) + "). Controlla i campi e riprova.", "err"); }
   });
   main.replaceChildren(form);
