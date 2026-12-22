@@ -27,11 +27,32 @@ beforeEach(async () => {
     await setDoc(doc(d, "roles", ADMIN), { role: "admin", suspended: false });
     await setDoc(doc(d, "roles", CR), { role: "creator", suspended: false });
     await setDoc(doc(d, "roles", SUS), { role: "creator", suspended: true });
+    await setDoc(doc(d, "roles", "redattore1"), { role: "user", suspended: false, news: true });
     await setDoc(doc(d, "videos", PUB), { ...vid(CR, PUB), status: "approved", created: past, updated: past });
     await setDoc(doc(d, "videos", PROG), { ...vid(CR, PROG), status: "approved", publishAt: future, created: past, updated: past });
     await setDoc(doc(d, "videos", MOD), { ...vid(CR, MOD), status: "review", created: past, updated: past });
     await setDoc(doc(d, "creatorRequests", U2), { name: "Due", email: "user2@example.com", channelName: "Canale Due", description: "Descrizione lunga abbastanza", links: "", status: "pending", created: past, updated: past });
   });
+});
+
+// --- JH NEWS
+test("JH NEWS: solo la redazione scrive, il pubblico legge solo i pubblicati", async () => {
+  const RED = "redattore1";
+  const art = (by, o = {}) => ({ titolo: "Palermo, nuova linea del tram", occhiello: "Mobilità", sommario: "Il Comune presenta il progetto.", testo: "Primo paragrafo.\n\nSecondo.", cat: "palermo", autore: "Redazione JH NEWS", img: "", imgCap: "", vid: "", fonti: "", stato: "bozza", evidenza: false, ultimora: false, sponsor: "", created: serverTimestamp(), updated: serverTimestamp(), by, ...o });
+  await assertFails(setDoc(doc(db(U), "articoli", "a1"), art(U)));
+  await assertFails(setDoc(doc(db(CR), "articoli", "a1"), art(CR)));
+  await assertSucceeds(setDoc(doc(db(RED), "articoli", "a1"), art(RED)));
+  await assertFails(getDoc(doc(db(), "articoli", "a1")));
+  await assertFails(setDoc(doc(db(RED), "articoli", "a2"), art(RED, { cat: "gossip" })));
+  await assertFails(setDoc(doc(db(RED), "articoli", "a3"), art(RED, { stato: "pubblicato" })));
+  await assertSucceeds(updateDoc(doc(db(RED), "articoli", "a1"), { stato: "pubblicato", pubAt: serverTimestamp(), updated: serverTimestamp() }));
+  await assertSucceeds(getDoc(doc(db(), "articoli", "a1")));
+  await assertSucceeds(getDocs(query(collection(db(), "articoli"), where("stato", "==", "pubblicato"))));
+  await assertFails(getDocs(collection(db(), "articoli")));
+  await assertFails(updateDoc(doc(db(ADMIN), "articoli", "a1"), { by: ADMIN, updated: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(db(ADMIN), "roles", "x9"), { role: "user", suspended: false, note: "", updated: serverTimestamp(), news: true }));
+  await assertFails(setDoc(doc(db(ADMIN), "roles", "x8"), { role: "user", suspended: false, note: "", updated: serverTimestamp(), news: "si" }));
+  await assertSucceeds(deleteDoc(doc(db(ADMIN), "articoli", "a1")));
 });
 
 // --- Ruoli

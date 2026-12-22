@@ -2528,3 +2528,7 @@ body[data-page="top"] .herov2 .chnx{color:var(--jhl-muted)}
 .sqmore:hover,.sqmore:focus-visible{background:rgba(255,255,255,.12)}
 .sgtip{margin:10px 0 0;font-size:13px;line-height:1.45;color:rgba(255,255,255,.65)}
 html.light .sgtip{color:rgba(0,0,0,.6)}html.light .sqmore{background:rgba(0,0,0,.05)}
+/* ?embed=1: mostra solo il televisore a schermo pieno (Diretta dentro JH NEWS) */
+html.embed body{visibility:hidden;overflow:hidden;background:#000}
+html.embed .screen{visibility:visible;position:fixed!important;inset:0!important;margin:0!important;border-radius:0!important;z-index:2147483000;overflow:auto;background:#000;max-width:none!important;width:auto!important}
+html.embed .brkbar{display:none!important}

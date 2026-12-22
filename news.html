@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JH NEWS · Il quotidiano di JH TV</title>
+<meta name="description" content="JH NEWS, il quotidiano online di JH TV: notizie da Palermo, Sicilia, Italia e mondo, ultim'ora, video notizie e la diretta del canale JH NEWS.">
+<meta name="theme-color" content="#111111">
+<meta property="og:title" content="JH NEWS · Il quotidiano di JH TV">
+<meta property="og:description" content="Notizie da Palermo, Sicilia, Italia e mondo. Ultim'ora, video e diretta TV.">
+<meta property="og:image" content="https://jhtv.eu/icon.png">
+<link rel="icon" href="logo-bug.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/jhnews.css?v=5954a4c028">
+</head>
+<body>
+<a class="nx-skip" href="#nx-main">Vai al contenuto</a>
+<div class="nx-bar" id="nxTicker" hidden role="region" aria-label="Ultim'ora"><b><i aria-hidden="true"></i>ULTIM'ORA</b><div class="nx-tk"><div class="nx-tkin" id="nxTk"></div></div></div>
+<header class="nx-head">
+  <div class="nx-top">
+    <span class="nx-date" id="nxDate"></span>
+    <a class="nx-tvlink" href="./">JH TV <span aria-hidden="true">›</span></a>
+  </div>
+  <div class="nx-mast">
+    <a class="nx-logo" href="#" aria-label="JH NEWS, prima pagina"><span>JH</span>NEWS</a>
+    <p class="nx-tag">Il quotidiano di JH TV · Palermo</p>
+    <div class="nx-act">
+      <a class="nx-live" href="#diretta"><i aria-hidden="true"></i>Diretta TV</a>
+      <button class="nx-ic" type="button" id="nxSearchBtn" aria-label="Cerca nelle notizie" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <form class="nx-search" id="nxSearch" role="search" hidden><input id="nxQ" type="search" placeholder="Cerca notizie, luoghi, persone…" aria-label="Cerca nelle notizie" autocomplete="off"><button type="submit">Cerca</button></form>
+  <nav class="nx-nav" aria-label="Sezioni"><ul id="nxNav"></ul></nav>
+</header>
+<main id="nx-main" class="nx-main" tabindex="-1"><p class="nx-load">Caricamento delle notizie…</p></main>
+<footer class="nx-foot">
+  <div class="nx-fin">
+    <div><a class="nx-logo sm" href="#"><span>JH</span>NEWS</a><p>Il quotidiano online di JH TV, una produzione JH STUDIOS. Notizie, video e la diretta del canale JH NEWS.</p></div>
+    <div><h2>Sezioni</h2><ul id="nxFootCats"></ul></div>
+    <div><h2>JH NEWS</h2><ul><li><a href="#diretta">Diretta TV</a></li><li><a href="#video">Video notizie</a></li><li><a href="#archivio">Archivio</a></li><li><a href="./#pubblicita">Pubblicità</a></li><li><a href="./redazione.html">Area redazione</a></li></ul></div>
+    <div><h2>JH TV</h2><ul><li><a href="./">JH TV</a></li><li><a href="./?ch=news#top">Canale JH NEWS</a></li><li><a href="./#jhtv">Guida TV</a></li><li><a href="./privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <p class="nx-copy">© <span id="nxYear"></span> JH NEWS · JH STUDIOS, Palermo</p>
+</footer>
+<script src="js/jhtv-errori.js?v=5954a4c028"></script>
+<script src="js/jhtv-firebase-config.js?v=5954a4c028"></script>
+<script type="module" src="js/jhnews.js?v=5954a4c028"></script>
+</body>
+</html>

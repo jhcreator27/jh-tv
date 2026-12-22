@@ -234,6 +234,39 @@ def check_rawffame(browser, base):
     ctx.close()
 
 
+def check_news(browser, base):
+    """JH NEWS: portale con testata e sezioni proprie; con articoli finti (Firebase simulato) prima pagina, ultim'ora, articolo, ricerca."""
+    import json as _j, time as _t
+    now = int(_t.time() * 1000)
+    arts = [{"id": "n1", "titolo": "Palermo, approvato il piano del tram", "occhiello": "", "sommario": "Il sommario.", "testo": "Primo.\n\n## Dettagli\n\nSecondo.", "cat": "palermo", "autore": "Redazione", "img": "", "imgCap": "", "vid": "", "fonti": "ANSA | https://www.ansa.it", "stato": "pubblicato", "evidenza": True, "ultimora": True, "sponsor": "", "pubAt": now - 60000, "updated": now - 60000},
+            {"id": "n2", "titolo": "Il Palermo vince al Barbera", "occhiello": "", "sommario": "", "testo": "Testo.", "cat": "sport", "autore": "Redazione", "img": "", "imgCap": "", "vid": "dQw4w9WgXcQ", "fonti": "", "stato": "pubblicato", "evidenza": False, "ultimora": False, "sponsor": "", "pubAt": now - 3600000, "updated": now - 3600000}]
+    real = open(os.path.join(ROOT, "js", "jhtv-fb.js"), encoding="utf-8").read()
+    stub = real.replace("export const enabled =", "const enabled0 =").replace("export async function fb(", "async function fb0(") + """
+export const enabled = true;
+const TS = m => ({ toMillis: () => m });
+const DATA = %s.map(a => ({ ...a, pubAt: TS(a.pubAt), updated: TS(a.updated) }));
+export async function fb() { return { db: {}, fs: { collection: () => ({}), where: () => ({}), limit: () => ({}), query: () => ({}), onSnapshot: (q, cb) => { setTimeout(() => cb({ docs: DATA.map(a => ({ id: a.id, data: () => a })) }), 50); return () => {}; } } }; }
+""" % _j.dumps(arts)
+    ctx = make_ctx(browser, 390, 844)
+    ctx.route("**/js/jhtv-fb.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=stub) if "news" in (r.request.frame.url if r.request.frame else "") else r.continue_())
+    pg = ctx.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(base + "/news.html", wait_until="commit"); pg.wait_for_timeout(2500)
+    check("JH NEWS: testata e sezioni proprie (12 categorie)", pg.locator(".nx-logo").first.is_visible() and pg.locator("#nxNav a[href^='#sezione/']").count() == 12)
+    check("JH NEWS: prima pagina con l'articolo in evidenza", "tram" in pg.locator(".nx-lead").inner_text())
+    check("JH NEWS: ultim'ora nella striscia rossa", pg.locator("#nxTicker").is_visible() and "tram" in pg.locator("#nxTk").inner_text())
+    check("JH NEWS: diretta del canale integrata", pg.locator(".nx-dirbox iframe[src*='embed=1']").count() >= 1)
+    check("JH NEWS: spazio pubblicitario", pg.locator(".nx-ad").count() >= 1)
+    pg.locator(".nx-lead h3 a").click(); pg.wait_for_timeout(500)
+    check("JH NEWS: pagina articolo con titolo, autore, fonti e condivisione", pg.locator(".nx-art h1").inner_text().startswith("Palermo") and pg.locator(".nx-src a[href='https://www.ansa.it']").count() == 1 and pg.locator(".nx-share a[href*='wa.me']").count() >= 1)
+    pg.goto(base + "/news.html#cerca/barbera", wait_until="commit"); pg.wait_for_timeout(1200)
+    check("JH NEWS: ricerca negli articoli", "Barbera" in pg.locator(".nx-main").inner_text() and "1 articolo" in pg.locator(".nx-ph").inner_text())
+    pg.goto(base + "/news.html#video", wait_until="commit"); pg.wait_for_timeout(600)
+    check("JH NEWS: video notizie", "Barbera" in pg.locator(".nx-main").inner_text())
+    check("JH NEWS: nessun errore JavaScript", not errs, "; ".join(errs[:2]))
+    ctx.close()
+
+
 def check_creator_link(browser, base):
     """jhtv.eu/@nome: la pagina 404 porta alla pagina pubblica del creator."""
     ctx = make_ctx(browser, 390, 844)
@@ -298,7 +331,7 @@ def check_conversion(browser, base):
             pg.close()
             pg, errs = open_page(ctx, base, "home")
             check("home: inviti per sponsor e creator", pg.locator(".phcolab a[href='#pubblicita']").count() == 1 and pg.locator(".phcolab a[href='#proponi']").count() == 1)
-            check("piè di pagina: collegamenti per sponsor e creator", pg.locator("footer .fcolab a").count() == 2)
+            check("piè di pagina: collegamenti per sponsor e creator", pg.locator("footer .fcolab a[href='#pubblicita'], footer .fcolab a[href='#proponi']").count() == 2 and pg.locator("footer a[href='./news.html']").count() == 1)
             pg.close()
         ctx.close()
 
@@ -319,6 +352,7 @@ def main():
             check_palinsesto(b, base)
             check_remote(b, base)
             check_rawffame(b, base)
+            check_news(b, base)
             for w in (1280, 390):
                 ctx = make_ctx(b, w, 900 if w > 500 else 844)
                 for name in PAGES:

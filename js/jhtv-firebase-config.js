@@ -15,3 +15,7 @@ window.JHTV_PUSH_KEY = "";
 /* Chiave del SITO reCAPTCHA Enterprise per Firebase App Check (pubblica: blocca i robot senza captcha).
    Vuota = App Check spento. Vedi docs/app-check.md prima di attivare l'applicazione in Firebase. */
 window.JHTV_APPCHECK_KEY = "";
+/* JH NEWS · banner pubblicitari venduti (vuoto = invito «Il tuo banner qui» verso la pagina Pubblicità).
+   Spazi: top (sotto la prima pagina), mid (tra le sezioni), side (colonna destra). Esempio:
+   window.JHNEWS_ADS = { top: { img: "https://…/banner-970x250.jpg", url: "https://sito-cliente.it", alt: "Nome cliente" } }; */
+window.JHNEWS_ADS = window.JHNEWS_ADS || {};

@@ -15,6 +15,8 @@ service cloud.firestore {
     function suspended(u) { return hasRoleDoc(u) && roleOf(u).get('suspended', false) == true; }
     function active() { return signedIn() && !suspended(me()); }
     function isCreator() { return active() && hasRoleDoc(me()) && roleOf(me()).role in ['creator', 'admin']; }
+    // Redazione JH NEWS: l'admin, o chi ha il permesso «news» assegnato dal pannello Admin
+    function isEditor() { return isAdmin() || (active() && hasRoleDoc(me()) && roleOf(me()).get('news', false) == true); }
     function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     function optUrl(v) { return v == '' || (v is string && v.size() <= 2000 && v.matches('https://.*')); }
     function onlyKeys(d, keys) { return d.keys().hasOnly(keys); }
@@ -49,8 +51,9 @@ service cloud.firestore {
       allow read: if signedIn() && (me() == u || isAdmin());
       allow write: if isAdmin()
         && (request.method == 'delete' || (
-          onlyKeys(request.resource.data, ['role', 'suspended', 'note', 'updated'])
+          onlyKeys(request.resource.data, ['role', 'suspended', 'note', 'updated', 'news'])
           && request.resource.data.role in ['user', 'creator', 'admin']
+          && request.resource.data.get('news', false) is bool
           && request.resource.data.suspended is bool
           && str(request.resource.data.get('note', ''), 0, 500)))
         && !(u == me() && request.method == 'delete');
@@ -67,6 +70,29 @@ service cloud.firestore {
 
     // Contatti dai moduli del sito (Pubblicità, Proponi il tuo programma, Lavora con noi):
     // chiunque può inviarne uno, anche senza account; li legge e gestisce solo l'amministrazione.
+    // JH NEWS: articoli del quotidiano. Il pubblico legge solo i pubblicati; la redazione scrive, pubblica e cancella.
+    match /articoli/{id} {
+      allow get, list: if resource.data.stato == 'pubblicato' || isEditor();
+      allow create: if isEditor() && artOk()
+          && request.resource.data.created == request.time && request.resource.data.by == me();
+      allow update: if isEditor() && artOk()
+          && request.resource.data.created == resource.data.created && request.resource.data.by == resource.data.by;
+      allow delete: if isEditor();
+      function artOk() {
+        let d = request.resource.data;
+        return onlyKeys(d, ['titolo', 'occhiello', 'sommario', 'testo', 'cat', 'autore', 'img', 'imgCap', 'vid', 'fonti', 'stato', 'evidenza', 'ultimora', 'sponsor', 'created', 'updated', 'pubAt', 'by'])
+          && str(d.titolo, 5, 160) && str(d.get('occhiello', ''), 0, 60) && str(d.sommario, 0, 400) && str(d.testo, 0, 20000)
+          && d.cat in ['palermo', 'sicilia', 'italia', 'europa', 'mondo', 'politica', 'economia', 'cronaca', 'sport', 'cultura', 'tecnologia', 'spettacolo']
+          && str(d.autore, 2, 80) && optUrl(d.get('img', '')) && str(d.get('imgCap', ''), 0, 200)
+          && (d.get('vid', '') == '' || (d.vid is string && d.vid.matches('^[A-Za-z0-9_-]{11}$')))
+          && str(d.get('fonti', ''), 0, 3000)
+          && d.stato in ['bozza', 'pubblicato'] && d.evidenza is bool && d.ultimora is bool
+          && str(d.get('sponsor', ''), 0, 80)
+          && d.updated == request.time
+          && (d.stato == 'bozza' || d.pubAt is timestamp);
+      }
+    }
+
     // Errori JavaScript dai dispositivi veri: niente dati personali (solo messaggio ripulito, file, riga, pagina,
     // browser e sistema in forma generica). Li scrive il sito, li legge e li cancella solo l'amministrazione.
     match /errori/{id} {

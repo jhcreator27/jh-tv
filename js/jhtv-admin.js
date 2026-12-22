@@ -213,20 +213,31 @@ async function tabAcc(area) {
       const r = roles[a.id] || { role: "user", suspended: false }, self = a.id === me;
       const badge = r.role === "admin" ? h("span", { class: "badge ad", text: "Admin" }) : r.role === "creator" ? h("span", { class: "badge cr", text: "Creator" }) : h("span", { class: "badge", text: "Personale" });
       return h("li", { class: "row" },
-        h("div", { class: "tx" }, h("b", { text: a.name }), h("small", {}, a.email + " · dal " + fmtDate(a.created) + " ", badge, r.suspended ? h("span", { class: "badge bad", text: "Sospeso" }) : null)),
+        h("div", { class: "tx" }, h("b", { text: a.name }), h("small", {}, a.email + " · dal " + fmtDate(a.created) + " ", badge, r.news ? h("span", { class: "badge", text: "Redazione JH NEWS" }) : null, r.suspended ? h("span", { class: "badge bad", text: "Sospeso" }) : null)),
         h("div", { class: "ac" },
           r.role === "user" ? h("button", { class: "bt sm", type: "button", text: "Rendi Creator", onclick: () => setRole(a, "creator", r) }) : null,
           r.role === "creator" ? h("button", { class: "bt sm", type: "button", text: "Togli Creator", onclick: () => setRole(a, "user", r) }) : null,
           r.role !== "admin" ? h("button", { class: "bt sm", type: "button", text: "Rendi Admin", onclick: () => setRole(a, "admin", r) }) : (!self ? h("button", { class: "bt sm", type: "button", text: "Togli Admin", onclick: () => setRole(a, "user", r) }) : null),
+          r.role !== "admin" ? h("button", { class: "bt sm", type: "button", text: r.news ? "Togli JH NEWS" : "Redattore JH NEWS", onclick: () => setNews(a, r) }) : null,
           self ? null : h("button", { class: "bt sm" + (r.suspended ? "" : " danger"), type: "button", text: r.suspended ? "Riattiva" : "Sospendi", onclick: () => suspend(a, r) })));
     }));
   };
+  async function setNews(a, r) {
+    const on = !r.news;
+    if (!confirm(on ? `Dare a ${a.email} l'accesso alla redazione di JH NEWS? Potrà scrivere e pubblicare articoli.` : `Togliere a ${a.email} l'accesso alla redazione di JH NEWS?`)) return;
+    busy(area, true);
+    try {
+      await fs.setDoc(fs.doc(db, "roles", a.id), { role: r.role || "user", suspended: !!r.suspended, note: "", updated: fs.serverTimestamp(), news: on });
+      roles[a.id] = { ...r, role: r.role || "user", news: on }; say(msg, on ? "Ora è redattore di JH NEWS." : "Accesso alla redazione tolto.", "ok");
+    } catch (e) { say(msg, err(e), "err"); }
+    busy(area, false); draw();
+  }
   async function setRole(a, role, r) {
     if (!confirm(`Cambiare il ruolo di ${a.email} in «${role === "user" ? "Personale" : role}»?`)) return;
     busy(area, true);
     try {
-      await fs.setDoc(fs.doc(db, "roles", a.id), { role, suspended: !!r.suspended, note: "", updated: fs.serverTimestamp() });
-      roles[a.id] = { role, suspended: !!r.suspended }; say(msg, "Ruolo aggiornato.", "ok");
+      await fs.setDoc(fs.doc(db, "roles", a.id), { role, suspended: !!r.suspended, note: "", updated: fs.serverTimestamp(), news: !!r.news });
+      roles[a.id] = { role, suspended: !!r.suspended, news: !!r.news }; say(msg, "Ruolo aggiornato.", "ok");
     } catch (e) { say(msg, err(e), "err"); }
     busy(area, false); draw();
   }
@@ -236,11 +247,11 @@ async function tabAcc(area) {
     if (note === null || (!on && !confirm(`Riattivare ${a.email}?`))) return;
     busy(area, true);
     try {
-      await fs.setDoc(fs.doc(db, "roles", a.id), { role: r.role || "user", suspended: on, note: (note || "").slice(0, 500), updated: fs.serverTimestamp() });
+      await fs.setDoc(fs.doc(db, "roles", a.id), { role: r.role || "user", suspended: on, note: (note || "").slice(0, 500), updated: fs.serverTimestamp(), news: !!r.news });
       // I video di un creator sospeso spariscono dal pubblico; tornano alla riattivazione.
       const vs = await fs.getDocs(fs.query(fs.collection(db, "videos"), fs.where("owner", "==", a.id), fs.where("status", "==", on ? "approved" : "suspended")));
       await Promise.all(vs.docs.map(d => fs.updateDoc(d.ref, { status: on ? "suspended" : "approved", modNote: on ? "Account sospeso" : "", updated: fs.serverTimestamp() })));
-      roles[a.id] = { role: r.role || "user", suspended: on };
+      roles[a.id] = { role: r.role || "user", suspended: on, news: !!r.news };
       say(msg, (on ? "Account sospeso" : "Account riattivato") + (vs.size ? ` · ${vs.size} video aggiornati` : "") + ".", "ok");
     } catch (e) { say(msg, err(e), "err"); }
     busy(area, false); draw();
