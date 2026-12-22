@@ -44,8 +44,7 @@ function oaRender(force){try{if(!PAL||!PAL.length)return;const box=document.getE
     <div class="oaic">${od&&!live?`<button type="button" data-oa="start">${oaSvg("restart")}<span>Dall'inizio</span></button>`:""}
      ${v?`<button type="button" data-oa="fav" aria-pressed="${fav}">${oaSvg(fav?"check":"plus")}<span>La mia lista</span></button>`:""}
      <button type="button" data-oa="det" aria-expanded="${OA.det}" aria-controls="oaD">${oaSvg("info")}<span>Dettagli</span></button>
-     <button type="button" data-oa="share">${oaSvg("share")}<span>Condividi</span></button>
-     <button type="button" data-oa="guide">${oaSvg("guide")}<span>Guida TV</span></button></div></div>
+     <button type="button" data-oa="share">${oaSvg("share")}<span>Condividi</span></button></div></div>
    <div class="oadet" id="oaD"${OA.det?"":" hidden"}>${oaDetails(p,it,od)}</div></div>`;
   document.getElementById("oaBg").style.backgroundImage=v?`url(https://i.ytimg.com/vi/${v}/hqdefault.jpg)`:"";oaTint(v);
   const up=document.getElementById("oaUp"),n=st.ups[0];
@@ -59,7 +58,7 @@ function oaTick(){try{const st=oaState(),s=st.s,p=st.cur;const P=document.getEle
  const pct=st.soon?0:Math.round(s.pct);P.style.width=pct+"%";P.parentNode.setAttribute("aria-valuenow",pct);
  const a=oaMin(p[5]);const endTxt=st.soon?hhmm(oaMin(a+Math.round((p[6]||0)/60)))||"":s.nextAt;
  document.getElementById("oaA").textContent=hhmm(a)+" – "+(st.soon&&p[6]?hhmm(oaMin(a+Math.round(p[6]/60))):s.nextAt);
- document.getElementById("oaR").textContent=st.soon?"inizia "+oaCd(oaAt(p,true)-Date.now()):(s.rem>=1?"ancora "+Math.round(s.rem)+" min":"sta finendo");
+ document.getElementById("oaR").textContent=st.soon?"inizia "+oaCd(oaAt(p,true)-Date.now()):(s.rem>=1?"ancora "+oaDur(s.rem*60):"sta finendo");
  const cd=document.getElementById("oaCd");if(cd){const ms=+cd.dataset.at-Date.now();cd.textContent=ms>0?"Inizia "+oaCd(ms):"Sta iniziando";cd.classList.toggle("hot",ms<600000)}}catch(e){}}
 /* Ora sugli altri canali: tutti e quattro, quello che stai guardando per primo */
 function oaChNow(c){try{const L=buildToday(null,c);if(!L.length)return null;const E=epgEnds(L);const n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
@@ -79,7 +78,6 @@ document.getElementById("onair").addEventListener("click",e=>{const b=e.target.c
  if(k==="fav"){const on=myToggle(p[3]);b.setAttribute("aria-pressed",on);b.querySelector("use").setAttribute("href",on?"#i-check":"#i-plus");return}
  if(k==="det"){OA.det=!OA.det;b.setAttribute("aria-expanded",OA.det);document.getElementById("oaD").hidden=!OA.det;return}
  if(k==="share"){oaShare(p);return}
- if(k==="guide"){location.hash="#jhtv";return}
  if(k==="rem"){const on=remToggle({vid:b.dataset.v,at:+b.dataset.at,t:b.dataset.t,ch:CH});b.setAttribute("aria-pressed",on);b.querySelector("use").setAttribute("href",on?"#i-bellon":"#i-bell");b.setAttribute("aria-label",on?"Promemoria attivo, tocca per toglierlo":"Imposta un promemoria per "+b.dataset.t)}});
 document.getElementById("oaO").addEventListener("click",e=>{const z=e.target.closest("[data-zapto]");if(z){zap(z.dataset.zapto);return}const l=e.target.closest('[data-oa="live"]');if(l){if(!playing&&typeof start==="function")start();document.getElementById("tvbox").scrollIntoView({block:"center",behavior:"smooth"})}});
 async function oaShare(p){const v=p[3],od=v&&odFind(v);const u=od?wpUrl(v):"https://jhtv.eu/"+(CH!=="jhtv"?"?ch="+CH:"");const t=oaClean(p[1]);const txt=`Ora in onda su ${CHS[CH].name}: ${t}`;
@@ -88,31 +86,6 @@ async function oaShare(p){const v=p[3],od=v&&odFind(v);const u=od?wpUrl(v):"http
 setInterval(()=>oaRender(),15000);setInterval(oaTick,1000);setInterval(oaOthers,20000);setTimeout(oaRender,600);setTimeout(oaRender,3000);setTimeout(oaOthers,1500);setTimeout(oaOthers,4000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){oaRender();oaOthers()}});
 function renderOnAir(){oaRender();oaOthers()}
-const ROWS=[["originals","JH Originals","Le produzioni di JH STUDIOS"],["film","Film","In prima serata dalle 20"],["documentari e report","Documentari e report","Inchieste, storia e attualità"],["ragazzi e giovani","Ragazzi e giovani","Scuola, scienza e animazione"],["film fantasy","Film fantasy",""],["nerd","Nerd","Fumetti, giochi e cultura pop"],["fede","Fede","La domenica di JH TV"],["autori","Autori indipendenti",""]];
-let rowsSig="";
-function railHTML(id,title,sub,cards,cat){if(!cards.length)return"";return`<div class="rail" data-rail="${id}"><div class="rh"><div><h3>${title}</h3>${sub?`<small>${esc(sub)}</small>`:""}</div>${cat!=null?`<button class="rmore" data-cat="${esc(cat)}">Vedi tutti ›</button>`:""}</div><div class="rwrap"><button class="rar l" data-sc="-1" aria-label="Indietro" tabindex="-1">‹</button><div class="rtrack">${cards.join("")}</div><button class="rar r" data-sc="1" aria-label="Avanti" tabindex="-1">›</button></div></div>`}
-function renderRows(){const box=document.getElementById("rows");if(!box||!LIB||!LIB.length)return;const p=odProg();const xmas=isXmasDay(new Date());
- const s=slot();const today=PAL&&PAL.length?PAL:[];
- const sig=JSON.stringify([LIB.length,(ODX||[]).length,LIBSIG.length,Object.keys(p).length,today.length,s.i,xmas,myList().join()]);if(sig===rowsSig)return;rowsSig=sig;
- let h="";
- const cont=odItems().filter(it=>p[it.vid]).sort((a,b)=>p[b.vid].at-p[a.vid].at).slice(0,12);
- h+=railHTML("cont","Continua a guardare","Riprendi da dove eri rimasto",cont.map(it=>odCard(it,p)),null);
- const oggi=today.map((q,j)=>({q,j})).filter(o=>o.q[3]&&o.j>=s.i&&(!o.q[7]||o.j===s.i)).slice(0,14).map(o=>{const q=o.q;const live=o.j===s.i&&!s.gap;
-  const it={vid:q[3],title:q[1],sub:q[2],dur:q[6]||0};const c=odCard(it,p,live?"● IN ONDA":"Alle "+hhmm(Math.floor(((q[5]%1440)+1440)%1440)));return live?c.replace('class="odc"','class="odc live" data-golive="1"'):c});
- const ml=myList().map(v=>odFind(v)).filter(Boolean);
- h+=railHTML("mia","La mia lista","I programmi che hai salvato",ml.map(it=>odCard(it,p)),null);
- h+=railHTML("oggi","Oggi su "+CHS[CH].name,"Il palinsesto di oggi, da guardare subito",oggi,null);
- const ft=forYou(p);if(ft)h+=railHTML("perte","Scelti per te",ft.why,ft.L.map(it=>odCard(it,p)),null);
- const nov=LIB.slice().reverse().filter(it=>xmas||odCatOf(it)!=="natale").slice(0,14);
- h+=railHTML("nov","Novità","Gli ultimi arrivati su JH TV",nov.map(it=>odCard(it,p)),"");
- if(xmas){const n=LIB.filter(it=>odCatOf(it)==="natale");h+=railHTML("natale","🎄 Speciale Natale","Fino al 6 gennaio",n.map(it=>odCard(it,p,"Natale")),"natale")}
- /* Home più corta: solo rail con almeno 3 titoli, massimo 4 categorie; il resto resta in On Demand */
- let catShown=0;ROWS.forEach(([c,t,sub])=>{if(catShown>=4)return;const L=LIB.filter(it=>odCatOf(it)===c).slice().reverse().slice(0,20);if(L.length<3)return;catShown++;h+=railHTML(c,t,sub,L.map(it=>odCard(it,p)),c)});
- const br=LIB.filter(it=>it.on!==false&&it.dur>0&&it.dur<=2700&&odCatOf(it)!=="natale"&&it.tipo!=="adulti").slice().reverse().slice(0,16);
- if(br.length>=3)h+=railHTML("brevi","Brevi","Meno di 45 minuti, per una pausa",br.map(it=>odCard(it,p)),null);
- box.innerHTML=h;box.querySelectorAll(".rtrack").forEach(railArrows);hxJump()}
-
-
 /* ===== Barra di controllo stile Smart TV (13/12/2026): info, canali, guida, telecomando, audio, timer, preferiti, impostazioni, schermo intero ===== */
 const pdeck=document.getElementById("pdeck"),pdp=document.getElementById("pdpanel");let pdOpen="",sleepAt=0,sleepEnd=false,sleepWarn=false,pdT=null;
 const ico=(id,c)=>`<svg class="${c||""}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -126,7 +99,7 @@ function pdInfo(){const s=slot();if(!s||s.gap||!s.p)return`<p class="pdmute">In 
  const od=s.p[3]&&typeof odFind==="function"&&odFind(s.p[3]);
  return`<div class="pdinfo"><div class="pdnow"><small>${s.p[7]?"● IN DIRETTA":"ORA IN ONDA"} · ${esc(fasciaName())}</small><h3>${esc(String(s.p[1]).replace(/^🎄\s*/,""))}</h3><p>${esc(s.p[2]||"")}</p>
  <div class="pdtags">${[it.gen,hhmm(st)+" – "+esc(s.nextAt||""),durM?durM+" min":"",it.tipo==="adulti"?"VM 14":""].filter(Boolean).map(x=>`<span${x==="VM 14"?' class="vm"':""}>${x}</span>`).join("")}</div>
- <div class="pdbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(s.pct||0)}" aria-label="Avanzamento del programma"><i style="width:${s.pct||0}%"></i></div><p class="pdleft">${left?"Finisce tra "+left+" min":"Sta per finire"}</p>
+ <div class="pdbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(s.pct||0)}" aria-label="Avanzamento del programma"><i style="width:${s.pct||0}%"></i></div><p class="pdleft">${left?"Finisce tra "+oaDur(left*60):"Sta per finire"}</p>
  ${od?`<a class="pdlink" href="#guarda/${esc(s.p[3])}">Pagina del programma e On Demand ›</a>`:""}</div>
  <div class="pdnext"><small>A SEGUIRE</small><ol>${nx||"<li><span>Il palinsesto continua domani</span></li>"}</ol></div></div>`}
 /* Menu «Canali»: per ogni canale cosa va in onda ora (con miniatura e avanzamento), fino a quando e cosa c'è dopo */

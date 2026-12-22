@@ -104,7 +104,7 @@ tv.addEventListener("click",e=>{
  if(e.target.closest("[data-cc]")){setA11y("cc",!A11Y.cc);return}
  if(e.target.closest("[data-gall]")){closeGuide();const go=()=>document.getElementById("jhtv").scrollIntoView({behavior:"smooth",block:"start"});if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);setTimeout(go,350)}else{document.body.classList.remove("watching");go()}return}
  if(e.target.closest(".tvg")){guideTimer();return}
- if(e.target.closest("[data-snd]"))setMute(false);else if(e.target.closest("[data-skip]")){skipFn&&skipFn()}else if(e.target.closest("[data-go]")){setMute(false);start()}else if(e.target.closest("[data-slim]"))goSlim();else if(e.target.closest("[data-unslim]"))unSlim();else if(e.target.closest("[data-x]"))poster();else if(e.target.closest("[data-up]"))box.scrollIntoView({behavior:"smooth",block:"center"})});
+ if(e.target.closest("[data-snd]"))setMute(false);else if(e.target.closest("[data-skip]")){skipFn&&skipFn()}else if(e.target.closest("[data-go]")){setMute(false);start()}else if(e.target.closest("[data-slim]"))goSlim();else if(e.target.closest("[data-unslim]"))unSlim();else if(e.target.closest("[data-x]")){tvUser=false;poster()}else if(e.target.closest("[data-up]"))box.scrollIntoView({behavior:"smooth",block:"center"})});
 /* ===== Schermo intero v2: nativo o "a tutto schermo" su iPhone, barra che si ritira, info in banda ===== */
 const nativeFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 const isFS=()=>nativeFS()||document.documentElement.classList.contains("pfs");
@@ -138,7 +138,11 @@ const fsch=()=>{fsState();if(!nativeFS())try{screen.orientation.unlock()}catch(e
 document.addEventListener("fullscreenchange",fsch);document.addEventListener("webkitfullscreenchange",fsch);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.documentElement.classList.contains("pfs")){e.preventDefault();exitFS()}});
 tv.addEventListener("dblclick",e=>{if(e.target.closest(".tstrip"))fsb.click()});
-const scr=document.querySelector(".screen");let slimPaused=false;function setMini(on){on=!!on&&!!tv.querySelector("iframe,video");tv.classList.toggle("mini",on);scr.classList.toggle("hasmini",on);if(!on&&tv.classList.contains("slim"))unSlim()}
+const scr=document.querySelector(".screen");let slimPaused=false;/* tvUser: la persona ha toccato il televisore o scelto un canale. Senza, il mini televisore non la segue sulle altre pagine */
+let tvUser=false;document.addEventListener("click",e=>{if(e.target.closest(".screen,#chl,#onair")&&!e.target.closest("[data-x]"))tvUser=true},true);
+function tvAuto(){if(curPage==="top"&&!playing&&!matchMedia("(prefers-reduced-motion:reduce)").matches){autoTry=true;start()}}
+function tvLeave(){if(playing&&!tvUser)poster()}
+function setMini(on){on=!!on&&tvUser&&!!tv.querySelector("iframe,video");tv.classList.toggle("mini",on);scr.classList.toggle("hasmini",on);if(!on&&tv.classList.contains("slim"))unSlim()}
 function goSlim(){if(!tv.classList.contains("mini"))return;try{if(player&&player.pauseVideo){player.pauseVideo();slimPaused=true}const v=tv.querySelector("video");if(v){v.pause();slimPaused=true}}catch(e){}
  tv.classList.add("slim");let b=tv.querySelector(".slimbar");if(!b){tv.insertAdjacentHTML("beforeend",'<div class="slimbar"><button class="slp" data-unslim="1" aria-label="Riprendi la visione">▶</button><div><small>In pausa · JH TV</small><b></b></div><button class="slup" data-up="1" aria-label="Torna al player">↑</button></div>');b=tv.querySelector(".slimbar")}
  const t=tv.querySelector(".ptxt b");b.querySelector("b").textContent=t?t.textContent:"JH TV"}
@@ -146,7 +150,7 @@ function unSlim(){tv.classList.remove("slim");if(slimPaused){slimPaused=false;tr
 const land=()=>matchMedia("(max-width:960px) and (orientation:landscape) and (max-height:520px)").matches;
 const io=new IntersectionObserver(([en])=>setMini(playing&&!en.isIntersecting&&!document.fullscreenElement&&!land()),{threshold:.25});io.observe(box);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&playing){wake(true);if(slot().key!==curKey&&mode!=="intro")transition()}});
-muteB.addEventListener("click",()=>{if(!playing){setMute(false);start();return}setMute(!muted)});
+muteB.addEventListener("click",()=>{tvUser=true;if(!playing){setMute(false);start();return}setMute(!muted)});
 function icsFor(p,at,lch){const d=new Date(at),e=new Date(at+Math.max(1800,p[6]||3600)*1000);const f=x=>x.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");const clean=t=>String(t||"").replace(/^🎄\s*/,"").replace(/[,;\\]/g," ").replace(/\n/g," ");
  const url=new URL(CHS[lch].url,location.href).href;
  return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JH TV//Palinsesto//IT","BEGIN:VEVENT","UID:"+at+"-"+(p[3]||"jh")+"@jhtv","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(e),"SUMMARY:"+clean(p[1])+" su "+CHS[lch].name,"DESCRIPTION:"+clean(p[2])+" - Guarda su "+url,"URL:"+url,"BEGIN:VALARM","TRIGGER:-PT5M","ACTION:DISPLAY","DESCRIPTION:Sta per iniziare su "+CHS[lch].name,"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n")}
@@ -255,5 +259,5 @@ const clk=document.getElementById("clk");
 const tick=()=>{clk.textContent="In diretta · "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})};
 tick();setInterval(tick,15000);
 PAL=buildToday();renderPal();if(!REGIAM)poster();loadRegia();setInterval(loadRegia,120000);
-if(!matchMedia("(prefers-reduced-motion:reduce)").matches){autoTry=true;start()}
+tvAuto();
 setInterval(updNow,15000);

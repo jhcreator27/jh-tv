@@ -9,7 +9,7 @@ const PAL0=[["07:00","Il Vespro · Buongiorno Palermo","Notizie dal territorio",
 let PAL=[];
 let fromSheet=false;
 const toMin=t=>{const m=String(t).match(/(\d{1,2})[:.](\d{2})/);return m?(+m[1])*60+(+m[2]):null};
-const hhmm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const hhmm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(Math.floor(m%60)).padStart(2,"0");
 function parseCSV(t){const out=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!=="\r")f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
 function listId(u){const m=String(u||"").match(/[?&]list=([\w-]{10,})/);return m?m[1]:""}
 function vidId(u){u=String(u||"").trim();if(/^[\w-]{11}$/.test(u))return u;if(/\/playlist\?/.test(u))return "";const m=u.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:""}

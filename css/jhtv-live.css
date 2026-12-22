@@ -76,8 +76,7 @@ body[data-page="top"] .herov2 .jhl-heading {
 }
 .herov2 .jhl-guide svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .herov2 .jhl-guide:hover { border-color: var(--jhl-accent); color: var(--jhl-accent); }
-.herov2 .jhl-guide-mobile { display: none; }
-body[data-page="top"] .herov2 :is(.jhl-guide,.chmain,.chfav,.chinf,.chcats button,.lastch,#pdeck button):focus-visible {
+body[data-page="top"] .herov2 :is(.jhl-guide,.chmain,.chinf,.chseg button,.lastch,.chall,#pdeck button):focus-visible {
   outline: 2px solid #fff;
   outline-offset: -2px;
 }
@@ -116,29 +115,12 @@ body[data-page="top"] .herov2 .chl {
   font: 800 clamp(17px, 2vw, 23px)/1.2 Sora, Inter, system-ui, sans-serif;
   letter-spacing: -.025em;
 }
-body[data-page="top"] .herov2 .chcats {
-  padding: 4px 2px 12px;
-  gap: 6px;
-  background: var(--jhl-panel);
-}
-body[data-page="top"] .herov2 .chcats button {
-  min-height: 44px;
-  background: var(--jhl-deep);
-  border-color: var(--jhl-edge);
-  padding-inline: 13px;
-  font-size: 13px;
-}
-body[data-page="top"] .herov2 .chcats button[aria-selected="true"] {
-  color: #14100e;
-  background: var(--jhl-accent);
-  border-color: var(--jhl-accent);
-}
 body[data-page="top"] .herov2 .chrows { gap: 7px; }
 body[data-page="top"] .herov2 .chr {
   min-width: 0;
   column-gap: 3px;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  padding: 7px 3px;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  padding: 8px 2px 8px 8px;
   background: #17171e;
   border: 1px solid #24242d;
   border-radius: 12px;
@@ -150,7 +132,7 @@ body[data-page="top"] .herov2 .chr.cur {
   box-shadow: inset 3px 0 var(--jhl-accent);
 }
 body[data-page="top"] .herov2 .chmain { min-height: 46px; }
-body[data-page="top"] .herov2 :is(.chfav,.chinf) { width: 44px; height: 44px; }
+body[data-page="top"] .herov2 .chinf { width: 44px; height: 44px; }
 body[data-page="top"] .herov2 .chnm { color: var(--jhl-muted); font-weight: 750; }
 body[data-page="top"] .herov2 .chtx b { font-size: clamp(13px, 1.15vw, 15px); }
 body[data-page="top"] .herov2 .chrm { color: var(--jhl-muted); }
@@ -182,17 +164,12 @@ body[data-page="top"] .herov2 #onair .oanxth time { background: #161218; color: 
   body[data-page="top"] .herov2 .wrap.hero {
     grid-template-columns: minmax(0, 1.72fr) minmax(330px, 1fr) !important;
   }
-  body[data-page="top"] .herov2 .chmain {
-    grid-template-columns: 42px clamp(58px, 6vw, 100px) minmax(0, 1fr);
-    gap: clamp(5px, .7vw, 11px);
-  }
 }
 @media (max-width: 760px) {
   body[data-page="top"] .herov2 { --jhl-radius: 16px; }
   body[data-page="top"] .herov2 .jhl-heading { margin-inline: 0; padding: 13px 15px 11px; }
   .herov2 .jhl-kicker { margin-bottom: 5px; font-size: 9px; }
   .herov2 .jhl-guide-desktop { display: none; }
-  .herov2 .jhl-guide-mobile { display: inline-flex; }
   body[data-page="top"] .pgsw {
     box-sizing: border-box;
     height: 61px;
@@ -208,9 +185,6 @@ body[data-page="top"] .herov2 #onair .oanxth time { background: #161218; color: 
   }
   body[data-page="top"] .herov2 .screen { top: 61px; }
   body[data-page="top"] .herov2 .chl { margin: 12px 8px 0; padding: 8px; }
-  body[data-page="top"] .herov2 .chmain { grid-template-columns: 36px clamp(47px, 16vw, 91px) minmax(0, 1fr); gap: 6px; }
-  body[data-page="top"] .herov2 .chlg img { width: 30px; height: 30px; }
-  body[data-page="top"] .herov2 .chlg b { right: 0; }
   body[data-page="top"] .herov2 #onair.oa2 { margin: 12px 8px; }
   body[data-page="top"] .herov2 #onair .oanx { grid-template-columns: 68px minmax(0, 1fr) 44px; gap: 8px; }
 }
@@ -218,8 +192,56 @@ body[data-page="top"] .herov2 #onair .oanxth time { background: #161218; color: 
   body[data-page="top"] .herov2 .screen { position: relative; top: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-page="top"] .herov2 :is(.chr,.chpb i,.chcats button,.jhl-guide) { transition: none; }
+  body[data-page="top"] .herov2 :is(.chr,.chpb i,.chseg button,.jhl-guide) { transition: none; }
 }
 @media (forced-colors: active) {
-  body[data-page="top"] .herov2 :is(.chr.cur,.chcats button[aria-selected="true"]) { border: 2px solid Highlight; }
+  body[data-page="top"] .herov2 :is(.chr.cur,.chseg button[aria-pressed="true"]) { border: 2px solid Highlight; }
+}
+
+/* ===== Riprogetto Diretta TV (23/12/2026): canali con miniatura grande, Ora/Dopo/Stasera, scheda del programma sotto il televisore ===== */
+body[data-page="top"] .herov2 .chmain { grid-template-columns: 124px minmax(0, 1fr); gap: 12px; }
+body[data-page="top"] .herov2 .chth { border-radius: 9px; }
+.chth em { position: absolute; left: 5px; top: 5px; min-width: 22px; height: 22px; border-radius: 6px; background: rgba(0, 0, 0, .78); color: #fff; font: 800 13px/22px Inter, sans-serif; text-align: center; }
+body[data-page="top"] .herov2 .chnm span { color: var(--jhl-accent); }
+.chseg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 0 0 12px; border-radius: 14px; background: var(--jhl-deep, #0c0c10); border: 1px solid var(--jhl-edge, #302d34); }
+.chseg button { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: #cfcbc7; font: 700 14px Inter, sans-serif; cursor: pointer; }
+.chseg button:hover { color: #fff; }
+.chseg button[aria-pressed="true"] { background: #f7f3ed; color: #14100e; }
+body[data-page="top"] .herov2 .lastch { margin: 0; padding: 0 14px; border-color: var(--jhl-edge); background: transparent; font-size: 13px; }
+.chall { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 6px; border-radius: 12px; color: #f7f3ed; font: 700 14px Inter, sans-serif; text-decoration: none; }
+.chall:hover { background: #22222a; }
+.chinf[aria-pressed="true"] { color: var(--jhl-accent, #ff813b); }
+.chinf svg { transition: transform .2s; }
+.chinf[aria-expanded="true"] svg { transform: rotate(90deg); }
+body[data-page="top"] .herov2 .chx { margin: 10px 6px 2px 0; }
+body[data-page="top"] .herov2 .chxb > * { min-height: 44px; }
+body[data-page="top"] .herov2 .chxgo svg { fill: none; stroke: currentColor; stroke-width: 2; }
+/* il titolo grande della pagina è già nella pillola accesa in alto; l'immagine è già nel televisore */
+body[data-page="top"] #onair.oa2 .brandline { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body[data-page="top"] #onair.oa2 .oaimg { display: none; }
+/* «Attiva audio» è già nella barra dei comandi: non due volte. Resta a schermo intero, in orizzontale e nel riquadro di JH NEWS */
+@media not all and (orientation: landscape) and (max-height: 520px) {
+  html:not(.embed) body[data-page="top"] .tv:not(.mini):not(.isfs):not(:fullscreen) .snd { display: none !important; }
+}
+/* le schede ereditavano il margine del piè di pagina del sito */
+.homev2 article footer { padding: 0; border: 0; }
+.homev2 :is(.week, .prox) { margin-top: 28px; }
+/* mentre guardi, «Guarda in diretta» non serve */
+body.watching[data-page="top"] #onair .oacta { display: none; }
+body[data-page="top"] .herov2 #onair .oaic { grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); }
+html.light body[data-page="top"] header#top .logo img { content: url(../logo-bug.png); }
+html.light body[data-page="top"] header#top .hsearch { background: #17171e; border-color: #3a3a44; color: #fff; }
+html.light body[data-page="top"] header#top .hsgo { background: #22222a; border-left-color: #3a3a44; color: #fff; }
+@media (min-width: 1051px) {
+  body[data-page="top"] .herov2 .wrap.hero { grid-template-rows: auto 1fr !important; }
+  body[data-page="top"] .herov2 .chl { grid-row: 1 / span 2 !important; }
+  body[data-page="top"] .herov2 #onair.oa2 { grid-column: 1 !important; grid-row: 2 !important; align-self: start; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  body[data-page="top"] .herov2 #onair.oa2 .oabody { display: block; grid-column: 1 !important; }
+  body[data-page="top"] .herov2 #onair.oa2 .oaup { grid-column: 2 !important; margin: 0; align-self: start; }
+  body[data-page="top"] .herov2 #onair .oanx { grid-template-columns: 84px minmax(0, 1fr) 44px; }
+}
+@media (max-width: 760px) {
+  .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body[data-page="top"] .herov2 .jhl-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  body[data-page="top"] .herov2 .chmain { grid-template-columns: 112px minmax(0, 1fr); gap: 11px; }
 }

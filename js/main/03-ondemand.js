@@ -29,7 +29,7 @@ function odxBuild(force){if(!LIB)return ODX;const hr=new Date();const sig=[LIBSI
 const odItems=()=>odxBuild()||LIB||[];
 const odFind=vid=>vid?odItems().find(x=>x.vid===vid)||null:null;
 function odxRefresh(){const before=ODX?ODX.length+"|"+ODX.map(x=>x.vid).join().length:"";odxBuild(true);const after=ODX?ODX.length+"|"+ODX.map(x=>x.vid).join().length:"";
- if(before!==after){try{renderOD();rowsSig="";renderRows();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}}
+ if(before!==after){try{renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}}
 setInterval(()=>{if(LIB)odxRefresh()},300000);
 function odCard(it,p,lab){const pr=p[it.vid];const pct=pr&&pr.d?Math.min(100,pr.t/pr.d*100):0;
  return`<button class="odc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><span class="cat">${esc(lab||odLabel(odCatOf(it)))}</span><span class="du">${esc(odFmt(it.dur))}</span>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</div><b>${esc(it.title.replace(/^🎄\s*/,""))}</b><small>${esc(it.sub||"JH TV")}</small></button>`}

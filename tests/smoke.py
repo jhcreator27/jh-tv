@@ -3,7 +3,7 @@
 navigazione Diretta / On Demand / Originals, cambio canale, backup dati.
 Dati esterni (Google, YouTube) sono simulati: il test non richiede rete.
 Uso: python3 tests/smoke.py   (dalla cartella del sito)"""
-import os, sys, subprocess, time, json, tempfile
+import os, re, sys, subprocess, time, json, tempfile
 from datetime import datetime
 from playwright.sync_api import sync_playwright
 
@@ -189,6 +189,27 @@ def check_palinsesto(browser, base):
     pg.locator("#dkzap").click(); pg.wait_for_timeout(500)
     rows = pg.locator("#pdpanel .pdchi[data-zapto]")
     check("Diretta: il menu Canali mostra i 5 canali con «Fino alle» e «Poi»", rows.count() == 5 and pg.locator("#pdpanel .pdchi small", has_text="Poi").count() >= 3 and pg.locator("#pdpanel .pdhint").is_visible())
+    # Diretta: Ora / Dopo / Stasera, promemoria, preferito in cima, mini televisore solo se lo hai toccato
+    for w in ("dopo", "sera"):
+        pg.locator(f"#chSeg [data-chw={w}]").click(); pg.wait_for_timeout(300)
+        check(f"Diretta: «{w}» mostra un programma per ognuno dei 5 canali", pg.locator("#chRows .chr").count() == 5 and pg.locator("#chRows .chrm", has_text=":").count() >= 3)
+    if pg.locator("#chRows [data-chrem]").count():
+        pg.locator("#chRows [data-chrem]").first.click(); pg.wait_for_timeout(200)
+        check("Diretta: la campanella salva il promemoria", pg.locator("#chRows [data-chrem]").first.get_attribute("aria-pressed") == "true" and len(pg.evaluate("JSON.parse(localStorage.jh_rems)")) == 1)
+        pg.locator("#chRows [data-chrem]").first.click()
+    pg.locator("#chSeg [data-chw=ora]").click(); pg.locator("[data-chinf=avventura]").click(); pg.locator("#chRows [data-chfav=avventura]").click(); pg.wait_for_timeout(300)
+    check("Diretta: il canale preferito sale in cima", pg.locator("#chRows .chr").first.get_attribute("data-ch") == "avventura")
+    pg.evaluate("localStorage.removeItem('jh_favch')")
+    check("Diretta: gli orari non hanno decimali", not re.search(r"\d:\d+\.\d", pg.locator("#week").inner_text()))
+    tv = lambda: pg.evaluate("[document.getElementById('tv').classList.contains('mini'), !!document.querySelector('#tv [data-go]')]")
+    pg.goto("about:blank"); pg.goto(base + "/index.html#home", wait_until="commit"); pg.wait_for_timeout(1500)
+    check("Mini televisore: aprendo la Home la diretta non parte da sola", tv() == [False, True], str(tv()))
+    pg.evaluate("location.hash='#top'"); pg.wait_for_timeout(1200)
+    check("Diretta: il televisore si accende quando apri la pagina", not tv()[1], str(tv()))
+    pg.evaluate("location.hash='#ondemand'"); pg.wait_for_timeout(700)
+    check("Mini televisore: non compare se non hai toccato la diretta", tv() == [False, True], str(tv()))
+    pg.evaluate("location.hash='#top'"); pg.wait_for_timeout(1200); pg.locator("#dkaudio").click(); pg.evaluate("location.hash='#ondemand'"); pg.wait_for_timeout(700)
+    check("Mini televisore: ti segue se stavi guardando", not tv()[1], str(tv()))
     # Home: «Cosa guardiamo?» dà 3 idee vere per umore e tempo, «Altre idee» le cambia, la scelta resta quando la Home si aggiorna
     pg.goto(base + "/index.html#home", wait_until="commit"); pg.wait_for_timeout(2500)
     pg.locator("#ph-scelta [data-k=fam]").click(); pg.locator("#ph-scelta [data-k=l]").click(); pg.wait_for_timeout(300)
