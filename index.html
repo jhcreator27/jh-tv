@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=5d711bd0b3">
-<link rel="stylesheet" href="css/jhtv-account.css?v=5d711bd0b3">
+<link rel="stylesheet" href="css/jhtv.css?v=443f52b9e0">
+<link rel="stylesheet" href="css/jhtv-account.css?v=443f52b9e0">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -105,12 +105,12 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<script src="js/jhtv-errori.js?v=5d711bd0b3"></script>
-<link rel="stylesheet" href="css/jhtv-2.css?v=5d711bd0b3">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=5d711bd0b3">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=5d711bd0b3">
-<link rel="stylesheet" href="css/jhtv-live.css?v=5d711bd0b3">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=5d711bd0b3">
+<script src="js/jhtv-errori.js?v=443f52b9e0"></script>
+<link rel="stylesheet" href="css/jhtv-2.css?v=443f52b9e0">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=443f52b9e0">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=443f52b9e0">
+<link rel="stylesheet" href="css/jhtv-live.css?v=443f52b9e0">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=443f52b9e0">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -243,7 +243,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
   <section class="phhero" aria-roledescription="carousel" aria-label="In evidenza su JH TV">
     <div class="phtrack" id="phHero" aria-live="off"><div class="phc phsk" aria-hidden="true"></div><div class="phc phsk" aria-hidden="true"></div></div>
     <button type="button" class="pharh prev" data-scr="hero" data-dir="-1" aria-label="Precedente"><svg aria-hidden="true"><use href="#i-chev"/></svg></button><button type="button" class="pharh next" data-scr="hero" data-dir="1" aria-label="Successivo"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-    <div class="phdots" id="phDots" aria-hidden="true"></div>
+    <div class="phdotw"><div class="phdots" id="phDots" aria-hidden="true"></div><button type="button" id="phPause" aria-pressed="false" aria-label="Ferma lo scorrimento automatico">❚❚</button></div>
   </section>
   <div class="phrows" id="phRows"></div>
   <section class="phcolab" aria-labelledby="phcolabh"><div class="phcolabh"><img class="buddy bsm" src="img/buddy/saluto.webp" width="248" height="300" alt="" loading="lazy" decoding="async"><h3 id="phcolabh">Collabora con JH TV</h3></div><div class="colab">
@@ -810,10 +810,10 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <footer><p class="fcolab"><a href="./news.html"><b>JH NEWS</b>, il quotidiano online di JH TV ›</a></p><p class="fcolab">Per aziende: <a href="#pubblicita">pubblicità su JH TV</a> · Per autori e creator: <a href="#proponi">porta il tuo programma su JH TV</a></p><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#legale">Note legali e diritti</a> · <a href="./privacy.html">Privacy</a></p>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
-<script src="gfx.js?v=5d711bd0b3" defer></script>
-<script src="cr.js?v=5d711bd0b3" defer></script>
-<script src="js/jhtv-colonne.js?v=5d711bd0b3"></script>
-<script src="js/jhtv-main.js?v=5d711bd0b3"></script>
+<script src="gfx.js?v=443f52b9e0" defer></script>
+<script src="cr.js?v=443f52b9e0" defer></script>
+<script src="js/jhtv-colonne.js?v=443f52b9e0"></script>
+<script src="js/jhtv-main.js?v=443f52b9e0"></script>
 
 
 
@@ -824,11 +824,11 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-extras.js?v=5d711bd0b3"></script>
-<script src="js/jhtv-firebase-config.js?v=5d711bd0b3"></script>
-<script type="module" src="js/jhtv-account.js?v=5d711bd0b3"></script>
-<script type="module" src="js/jhtv-contatti.js?v=5d711bd0b3"></script>
-<script type="module" src="js/jhtv-push.js?v=5d711bd0b3"></script>
-<script type="module" src="js/jhtv-live-list.js?v=5d711bd0b3"></script>
+<script src="js/jhtv-extras.js?v=443f52b9e0"></script>
+<script src="js/jhtv-firebase-config.js?v=443f52b9e0"></script>
+<script type="module" src="js/jhtv-account.js?v=443f52b9e0"></script>
+<script type="module" src="js/jhtv-contatti.js?v=443f52b9e0"></script>
+<script type="module" src="js/jhtv-push.js?v=443f52b9e0"></script>
+<script type="module" src="js/jhtv-live-list.js?v=443f52b9e0"></script>
 </body>
 </html>
