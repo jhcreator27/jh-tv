@@ -167,6 +167,19 @@ test("diretta: solo il creator la avvia, tutti la vedono, la chat vive solo dura
   await assertFails(addDoc(collection(db(U), "lives", CR, "chat"), msg(U)));
 });
 
+// --- Registro errori
+test("errori: il sito li scrive senza account, solo l'admin li legge e li cancella", async () => {
+  const er = (o = {}) => ({ msg: "TypeError: x is undefined", src: "js/jhtv-main.js", line: 12, col: 4, page: "home", ua: "Chrome 131 · Android", ver: "abc123", at: serverTimestamp(), ...o });
+  await assertSucceeds(setDoc(doc(db(), "errori", "e1"), er()));
+  await assertFails(getDoc(doc(db(U), "errori", "e1")));
+  await assertFails(setDoc(doc(db(), "errori", "e2"), er({ email: "a@b.it" })));
+  await assertFails(setDoc(doc(db(), "errori", "e3"), er({ msg: "x".repeat(301) })));
+  await assertFails(setDoc(doc(db(), "errori", "e4"), er({ line: "12" })));
+  await assertFails(updateDoc(doc(db(ADMIN), "errori", "e1"), { msg: "cambiato" }));
+  await assertSucceeds(getDocs(collection(db(ADMIN), "errori")));
+  await assertSucceeds(deleteDoc(doc(db(ADMIN), "errori", "e1")));
+});
+
 // --- Video
 test("video: il creator crea solo in bozza o moderazione, mai pubblicato", async () => {
   await assertSucceeds(setDoc(doc(db(CR), "videos", "n1AAAAAAAAA"), vid(CR, "n1AAAAAAAAA")));

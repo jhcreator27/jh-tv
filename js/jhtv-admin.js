@@ -13,7 +13,7 @@ function start(s) {
   if (s.role !== "admin" || s.suspended) return gate(main, "Accesso negato", "Questo account non è un amministratore di JH TV.", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
   ({ fs, db } = s.m); me = s.user.uid;
   main.replaceChildren(h("div", { class: "apptitle" }, h("h1", {}, "Pannello ", h("span", { text: "Admin" }))));
-  tabs(main, [["contatti", "Contatti"], ["richieste", "Richieste Creator"], ["moderazione", "Moderazione"], ["canali", "Canali"], ["account", "Account"]], (id, area) => ({ contatti: tabLeads, richieste: tabReq, moderazione: tabMod, canali: tabCh, account: tabAcc })[id](area));
+  tabs(main, [["contatti", "Contatti"], ["richieste", "Richieste Creator"], ["moderazione", "Moderazione"], ["canali", "Canali"], ["account", "Account"], ["errori", "Errori"]], (id, area) => ({ contatti: tabLeads, richieste: tabReq, moderazione: tabMod, canali: tabCh, account: tabAcc, errori: tabErr })[id](area));
 }
 /* «Proponi per la TV»: il video entra in Libreria con l'app Google della Regia (conferma in una finestra di Google). */
 const LIB_CATS = ["Film cristiani","Cortometraggi","Sport","Live e dirette","Azione","Azione e avventura","Avventura","Animazione","Commedia","Crime","Documentari","Drammatico","Famiglia","Fantasy","Storia","Horror","Kids","Korean Drama","Musica","Mistero","Reality","Romantico","Sci-Fi & Fantasy","Fantascienza","Soap Opera","Thriller","Film TV","Guerra","Guerra e politica","Western"];
@@ -31,6 +31,32 @@ const busy = (area, on) => area.querySelectorAll("button,select").forEach(b => b
 
 /* ---------- Contatti dai moduli del sito: sponsor, proposte di programmi, candidature ---------- */
 const KIND = { sponsor: "Pubblicità", programma: "Proposta di programma", candidatura: "Candidatura" };
+/* Errori JavaScript dai dispositivi veri, raggruppati: messaggio + file + riga */
+async function tabErr(area) {
+  const list = h("ul", { class: "list" });
+  const load = async () => {
+    list.replaceChildren(h("li", { class: "msg", text: "Caricamento…" }));
+    try {
+      const snap = await fs.getDocs(fs.query(fs.collection(db, "errori"), fs.orderBy("at", "desc"), fs.limit(500)));
+      const G = new Map();
+      snap.docs.forEach(d => { const e = d.data(), k = e.msg + "|" + e.src + "|" + e.line;
+        const g = G.get(k) || { e, n: 0, last: e.at, pages: new Set(), uas: new Set(), vers: new Set(), refs: [] };
+        g.n++; g.pages.add(e.page || "?"); g.uas.add(e.ua || "?"); if (e.ver) g.vers.add(e.ver); g.refs.push(d.ref); G.set(k, g); });
+      const groups = [...G.values()].sort((a, b) => b.n - a.n);
+      if (!groups.length) return list.replaceChildren(h("li", { class: "empty", text: "Nessun errore registrato. Ottimo segno." }));
+      list.replaceChildren(...groups.map(g => h("li", { class: "row" },
+        h("div", { class: "tx" }, h("span", { class: "badge" + (g.n >= 10 ? " bad" : g.n >= 3 ? " warn" : ""), text: g.n + (g.n === 1 ? " volta" : " volte") }), " ", h("b", { style: "overflow-wrap:anywhere", text: g.e.msg }),
+          h("small", { text: (g.e.src || "file sconosciuto") + (g.e.line ? ":" + g.e.line + ":" + g.e.col : "") + " · ultimo " + fmtDate(g.last) }),
+          h("small", { text: "Pagine: " + [...g.pages].join(", ") + " · " + [...g.uas].slice(0, 4).join(", ") + (g.vers.size ? " · versioni: " + [...g.vers].slice(0, 3).join(", ") : "") })),
+        h("div", { class: "ac" }, h("button", { class: "bt sm", type: "button", text: "Risolto: elimina", onclick: async (ev) => { ev.currentTarget.disabled = true; try { await Promise.all(g.refs.map(r => fs.deleteDoc(r))); } catch (x) {} load(); } })))));
+    } catch (e) { list.replaceChildren(h("li", { class: "msg err", text: err(e) })); }
+  };
+  area.replaceChildren(h("section", { class: "panel" }, h("h2", { text: "Errori dai dispositivi" }),
+    h("p", { class: "msg", text: "Gli errori JavaScript che capitano a chi usa JH TV su telefoni, computer e Smart TV. Senza dati personali. Quando un errore è sistemato, eliminalo: se ricompare vuol dire che non è risolto." }),
+    h("div", { class: "btns" }, h("button", { class: "bt sm", type: "button", text: "Aggiorna", onclick: load })), list));
+  load();
+}
+
 async function tabLeads(area) {
   const filter = h("select", {}, ...[["nuovo", "Nuovi"], ["in corso", "In corso"], ["chiuso", "Chiusi"]].map(([v, t]) => h("option", { value: v, text: t })));
   const kind = h("select", {}, h("option", { value: "", text: "Tutti i tipi" }), ...Object.entries(KIND).map(([v, t]) => h("option", { value: v, text: t })));
