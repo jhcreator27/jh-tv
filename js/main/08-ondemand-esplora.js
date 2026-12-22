@@ -42,6 +42,8 @@ document.getElementById("ondemand").addEventListener("click",e=>{const b=e.targe
   else if(a==="odcat"||a==="cat"){odMode="cat";odCat=k;odSetView("cat")}else if(a==="odgen"||a==="gen"){odMode="gen";odCat=k;odSetView("cat")}else if(a==="odprod"){odMode="prod";odCat=k;odSetView("cat")}
   else if(a==="odv")odSetView(k);else if(a==="odspot"){odSpotI=+k;odSpot()}
   else if(a==="sqguide"){palCh=k===CH?"":k;location.hash="#jhtv";return}
+  else if(a==="sqepg"){const dd=+b.dataset.dd,j=+b.dataset.j;location.hash="#jhtv";setTimeout(()=>epgDetail(k,dd,j),150);return}
+  else if(a==="sqall"){location.hash="#jhtv";setTimeout(()=>{const i=document.getElementById("esq");i.value=k;esRun();i.scrollIntoView({block:"center"})},150);return}
   else if(a==="odmy"){myToggle(v);odSpot();if(odV==="exp")odExp()}
   if(["odcat","cat","odgen","gen","odprod"].includes(a))document.querySelector(".odseg").scrollIntoView({block:"start",behavior:"smooth"});return}
  const d=e.target.closest("#odmyv [data-od]");if(d)odOpen(d.dataset.od)});
@@ -62,10 +64,10 @@ const srRecent=()=>{try{return JSON.parse(localStorage.getItem("jh_srch")||"[]")
 function srSave(q){q=String(q||"").trim();if(q.length<2)return;const L=srRecent().filter(x=>srNorm(x)!==srNorm(q));L.unshift(q);try{localStorage.setItem("jh_srch",JSON.stringify(L.slice(0,8)))}catch(e){}}
 function srQuick(){const box=document.getElementById("odQuick");if(!box)return;const q=srNorm(document.getElementById("odq").value.trim());if(q.length<2){box.hidden=true;box.innerHTML="";return}
  const has=t=>srNorm(t).includes(q);const sec=[];const n=new Date(),m=n.getHours()*60+n.getMinutes();
- /* in onda e in programma oggi sui 4 canali */
- const tv=[];CHORD.forEach(c=>{let L=[];try{L=buildToday(null,c)}catch(e){}const E=epgEnds(L);L.forEach((p,i)=>{if(isSpot(p)||!p[1]||E[i]<=m||!has(p[1]+" "+p[2]))return;tv.push({c,p,on:p[5]<=m})})});
- tv.sort((a,b)=>(b.on-a.on)||(a.p[5]-b.p[5]));
- if(tv.length)sec.push(`<div class="sqs"><h4>In TV oggi</h4>${tv.slice(0,6).map(x=>`<button type="button" class="sqi" ${x.on?`data-pa="live" data-ch="${x.c}"`:`data-pa="sqguide" data-k="${x.c}"`}><span class="sqb c-${x.c}">${CHNUM[x.c]}</span><span><b>${esc(oaClean(x.p[1]))}</b><small>${x.on?"In onda ora":"Alle "+x.p[0]} · ${esc(CHS[x.c].name)}</small></span><em>${x.on?"Guarda":"Guida"}</em></button>`).join("")}</div>`);
+ /* quando va in onda: stessa ricerca della Guida TV, su tutti i canali e i prossimi 7 giorni */
+ const now=Date.now(),T=esNorm(q).split(/\s+/);let tv=[];try{tv=esIndex().filter(r=>r.atE>now&&T.every(t=>r.k.includes(t))).sort((a,b)=>a.at-b.at)}catch(e){}
+ if(tv.length)sec.push(`<div class="sqs"><h4>Quando va in onda <small>prossimi 7 giorni</small></h4>${tv.slice(0,6).map(r=>{const on=now>=r.at,d=new Date(r.at),day=r.dd===0?"Oggi":r.dd===1?"Domani":GGL[d.getDay()]+" "+d.getDate(),rem=!on&&remHas(r.p[3],r.at);
+   return`<button type="button" class="sqi" ${on?`data-pa="live" data-ch="${r.ch}"`:`data-pa="sqepg" data-k="${r.ch}" data-dd="${r.dd}" data-j="${r.j}"`}><span class="sqb c-${r.ch}">${CHNUM[r.ch]}</span><span><b>${esc(oaClean(r.p[1]))}</b><small>${on?"In onda ora":day+" alle "+hhmm(((r.p[5]%1440)+1440)%1440)} · ${esc(CHS[r.ch].name)}${rem?" · 🔔":""}</small></span><em>${on?"Guarda":"Orari"}</em></button>`}).join("")}${tv.length>6?`<button type="button" class="sqmore" data-pa="sqall" data-k="${esc(document.getElementById("odq").value.trim())}">Tutti i ${tv.length} passaggi nella Guida TV ›</button>`:""}</div>`);
  const ch=CHORD.filter(c=>has(CHS[c].name+" "+(CHCAT[c]||"")));if(ch.length)sec.push(`<div class="sqs"><h4>Canali</h4>${ch.map(c=>`<button type="button" class="sqi" data-pa="live" data-ch="${c}"><span class="sqb c-${c}">${CHNUM[c]}</span><span><b>${esc(CHS[c].name)}</b><small>${esc(CHS[c].sub)}</small></span><em>Guarda</em></button>`).join("")}</div>`);
  const cr={};phOD().forEach(it=>{const c=wpCreator(it);if(c&&has(c))cr[c]=(cr[c]||0)+1});const C=Object.keys(cr).sort((a,b)=>cr[b]-cr[a]).slice(0,4);
  if(C.length)sec.push(`<div class="sqs"><h4>Creator e case di produzione</h4>${C.map(c=>`<button type="button" class="sqi" data-pa="odprod" data-k="${esc(c)}"><span class="sqb av" style="background:${avCol(c)}">${esc(((c.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase())}</span><span><b>${esc(c)}</b><small>${cr[c]} titoli</small></span><em>Apri</em></button>`).join("")}</div>`);
@@ -75,7 +77,7 @@ function srQuick(){const box=document.getElementById("odQuick");if(!box)return;c
 /* suggerimenti quando il campo è vuoto: ricerche recenti e generi più presenti */
 function srSug(show){const box=document.getElementById("odSug");if(!box)return;const q=document.getElementById("odq").value.trim();if(!show||q){box.hidden=true;return}
  const R=srRecent();const n={};phOD().forEach(it=>(it.cats||[]).forEach(c=>{n[c]=(n[c]||0)+1}));const G=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,8);
- box.innerHTML=(R.length?`<div class="sgh"><b>Ricerche recenti</b><button type="button" data-sg="clear">Cancella</button></div><div class="sqchips">${R.map(r=>`<button type="button" data-sgq="${esc(r)}">${esc(r)}</button>`).join("")}</div>`:"")+(G.length?`<div class="sgh"><b>Prova a cercare</b></div><div class="sqchips">${G.map(g=>`<button type="button" data-sgq="${esc(g)}">${esc(g)}</button>`).join("")}</div>`:"");box.hidden=!box.innerHTML}
+ box.innerHTML=(R.length?`<div class="sgh"><b>Ricerche recenti</b><button type="button" data-sg="clear">Cancella</button></div><div class="sqchips">${R.map(r=>`<button type="button" data-sgq="${esc(r)}">${esc(r)}</button>`).join("")}</div>`:"")+(G.length?`<div class="sgh"><b>Prova a cercare</b></div><div class="sqchips">${G.map(g=>`<button type="button" data-sgq="${esc(g)}">${esc(g)}</button>`).join("")}</div>`:"")+`<p class="sgtip">Scrivi il titolo di un film, un programma o il nome del tuo creator preferito: vedi subito dove guardarlo e quando va in onda nei prossimi 7 giorni.</p>`;box.hidden=false}
 (function(){const q=document.getElementById("odq"),sug=document.getElementById("odSug");let st=null;
  q.addEventListener("input",()=>{document.getElementById("ondemand").classList.toggle("odsearching",!!q.value.trim());srQuick();srSug(document.activeElement===q);clearTimeout(st);st=setTimeout(()=>srSave(q.value),1500)});
  q.addEventListener("focus",()=>srSug(true));q.addEventListener("blur",()=>setTimeout(()=>{if(!sug.contains(document.activeElement))sug.hidden=true},180));
