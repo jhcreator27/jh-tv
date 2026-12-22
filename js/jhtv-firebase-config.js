@@ -12,6 +12,6 @@ window.JHTV_FIREBASE = {
 /* Chiave PUBBLICA delle notifiche dei promemoria (creata con tools/chiavi-notifiche.html).
    Vuota = promemoria solo con il sito aperto. La chiave privata sta solo nei Secrets di GitHub. */
 window.JHTV_PUSH_KEY = "";
-/* Chiave del SITO reCAPTCHA v3 per Firebase App Check (pubblica: blocca i robot senza captcha).
+/* Chiave del SITO reCAPTCHA Enterprise per Firebase App Check (pubblica: blocca i robot senza captcha).
    Vuota = App Check spento. Vedi docs/app-check.md prima di attivare l'applicazione in Firebase. */
 window.JHTV_APPCHECK_KEY = "";

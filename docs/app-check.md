@@ -1,11 +1,11 @@
 # Anti-spam dei moduli: Firebase App Check (gratuito, senza captcha)
 
-App Check fa sì che il database accetti solo richieste che arrivano dal sito vero (jhtv.eu), non da robot che chiamano Firebase direttamente. Usa reCAPTCHA v3, invisibile: nessun quiz per le persone.
+App Check fa sì che il database accetti solo richieste che arrivano dal sito vero (jhtv.eu), non da robot che chiamano Firebase direttamente. Usa reCAPTCHA Enterprise (punteggio, invisibile): nessun quiz per le persone.
 
 ## Attivazione (una volta)
-1. **Chiave reCAPTCHA v3**: console Firebase → progetto jhtv-ba214 → **App Check** → App web → **reCAPTCHA v3** → «crea una chiave» (porta a google.com/recaptcha/admin: tipo **v3 basato su punteggio**, domini `jhtv.eu`). Ti dà:
-   - **chiave del sito** (pubblica) → va in `js/jhtv-firebase-config.js` (`window.JHTV_APPCHECK_KEY`);
-   - **chiave segreta** → incollala solo nella console Firebase, nella schermata di App Check. Mai nel sito.
+1. **Chiave reCAPTCHA Enterprise**: console Firebase → progetto jhtv-ba214 → **App Check** → App web → **reCAPTCHA Enterprise**. Crea la chiave in Google Cloud → Sicurezza → reCAPTCHA (tipo **Sito web**, dominio `jhtv.eu`, verifica con punteggio, senza casella «Non sono un robot») e incolla lo stesso ID chiave in App Check.
+   - L'**ID della chiave** (pubblico) va in `js/jhtv-firebase-config.js` (`window.JHTV_APPCHECK_KEY`). Non c'è una chiave segreta da gestire.
+   - Gratis fino a 10.000 verifiche al mese; il token si rinnova da solo, quindi ne serve circa una per visita.
 2. Pubblica il sito con la chiave del sito e lascia passare **2–3 giorni**: in App Check → API → Cloud Firestore guarda le «Richieste verificate». Devono essere quasi tutte verificate.
 3. Solo allora tocca **Applica** (Enforce) su Cloud Firestore. Da quel momento le richieste senza App Check vengono rifiutate.
 
