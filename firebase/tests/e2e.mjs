@@ -347,7 +347,7 @@ try {
     await A.page.goto(BASE + "/redazione.html", NAV);
     await A.page.getByRole("button", { name: "＋ Nuovo articolo" }).click({ timeout: 20000 });
     await A.page.getByLabel("Titolo", { exact: true }).fill("Palermo, inaugurata la nuova biblioteca comunale");
-    await A.page.getByLabel("Sezione", { exact: true }).selectOption("palermo");
+    await A.page.locator("select[name=cat]").selectOption("palermo");
     await A.page.getByLabel("Sommario").fill("Apre al pubblico con 40 mila volumi e una sala per ragazzi.");
     await A.page.getByLabel("Testo dell'articolo").fill("Primo paragrafo.\n\n## Gli orari\n\nAperta tutti i giorni.");
     await A.page.getByLabel("Ultim'ora").check();
