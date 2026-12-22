@@ -136,7 +136,9 @@ try {
     assert.match(await ch.innerText(), /Prova in diretta/); assert.match(await ch.innerText(), /LIVE/);
     await ch.click();
     await U.page.getByRole("heading", { name: "Prova in diretta" }).waitFor({ timeout: 20000 });
-    await U.page.getByLabel("Messaggio").fill("Ciao dalla prova!");
+    await U.page.getByText("Accedi per scrivere in chat").waitFor();
+    await login(U.page, new URL(U.page.url()).pathname + new URL(U.page.url()).search, "fan1");
+    await U.page.getByLabel("Messaggio").fill("Ciao dalla prova!", { timeout: 20000 });
     await U.page.getByRole("button", { name: "Invia" }).click();
     await C.page.getByText("Ciao dalla prova!").waitFor({ timeout: 20000 });
     await C.page.getByRole("button", { name: "■ Termina la diretta" }).click();
