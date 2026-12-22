@@ -249,6 +249,13 @@ export async function fb() { return { db: {}, fs: { collection: () => ({}), wher
 """ % _j.dumps(arts)
     ctx = make_ctx(browser, 390, 844)
     ctx.route("**/js/jhtv-fb.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=stub) if "news" in (r.request.frame.url if r.request.frame else "") else r.continue_())
+    import csv as _csv, io as _io
+    out = _io.StringIO(); w = _csv.writer(out)
+    w.writerow(["Attiva", "Data", "Rubrica", "Titolo", "Sommario", "Testo", "Firma", "Scade", "Fonte", "Link", "Verifica", "Da", "Quando", "Ticker", "Archivio", "Immagine"])
+    w.writerow(["SÌ", "22 dicembre 2026", "Tusa", "Tusa, notizia verificata", "Sommario", "Testo con, virgola e \"virgolette\".\n\nSecondo paragrafo.", "Redazione JH NEWS", "", "Comune", "https://www.comune.tusa.me.it/", "Verificata", "JH News", "22/12/2026 10:00", "SÌ", "", "https://jhtv.eu/img/news/20261222-modena-palermo.webp"])
+    w.writerow(["NO", "22 dicembre 2026", "Tusa", "Non pubblicata", "", "", "", "", "", "", "Verificata"])
+    w.writerow(["SÌ", "22 dicembre 2026", "Marvel", "Da verificare test", "", "", "", "", "", "", "Da verificare"])
+    ctx.route("**/gviz/tq?*sheet=Notizie*", lambda r:r.fulfill(status=200,content_type="text/csv",headers={"Access-Control-Allow-Origin":"*"},body=out.getvalue()))
     pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(base + "/news.html", wait_until="commit"); pg.wait_for_timeout(2500)
@@ -263,6 +270,10 @@ export async function fb() { return { db: {}, fs: { collection: () => ({}), wher
     check("JH NEWS: ricerca negli articoli", "Barbera" in pg.locator(".nx-main").inner_text() and "1 articolo" in pg.locator(".nx-ph").inner_text())
     pg.goto(base + "/news.html#video", wait_until="commit"); pg.wait_for_timeout(600)
     check("JH NEWS: video notizie", "Barbera" in pg.locator(".nx-main").inner_text())
+    pg.goto(base + "/news.html#articolo/regia-2", wait_until="commit"); pg.wait_for_timeout(900)
+    check("JH NEWS: articolo della Regia con immagine e fonte", "Tusa" in pg.locator(".nx-art h1").inner_text() and pg.locator(".nx-fig img[src*='20261222-modena-palermo.webp']").count() == 1 and pg.locator(".nx-src a[href='https://www.comune.tusa.me.it/']").count() == 1)
+    pg.goto(base + "/news.html#sezione/sicilia", wait_until="commit"); pg.wait_for_timeout(600)
+    check("JH NEWS: solo le notizie attive e verificate", "Tusa, notizia verificata" in pg.locator(".nx-main").inner_text() and "Non pubblicata" not in pg.locator(".nx-main").inner_text())
     check("JH NEWS: nessun errore JavaScript", not errs, "; ".join(errs[:2]))
     ctx.close()
 

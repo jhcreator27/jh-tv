@@ -130,3 +130,9 @@ img{max-width:100%;display:block}
 @media(max-width:1000px){.nx-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-front,.nx-two,.nx-secgrid,.nx-artwrap{grid-template-columns:1fr}.nx-rail{position:static}.nx-fin{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.nx-grid4,.nx-grid3{grid-template-columns:1fr}.nx-grid4 .nx-card.mid,.nx-grid3 .nx-card.big{grid-column:auto}.nx-side .nx-img{flex-basis:96px}.nx-body{font-size:18px}.nx-arch li{grid-template-columns:30px 1fr}.nx-ac{display:none}.nx-fin{grid-template-columns:1fr}}
 .nx-search[hidden]{display:none}
+
+/* Le grafiche verticali della Regia devono restare leggibili: mai tagliare titoli o date. */
+.nx-img.nx-grafica{background:#101010}
+.nx-img.nx-grafica img{object-fit:contain}
+.nx-card:hover .nx-img.nx-grafica img{transform:none}
+.nx-fig.nx-grafica-art img{max-width:600px;display:block;margin:auto;height:auto}

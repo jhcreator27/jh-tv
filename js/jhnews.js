@@ -1,14 +1,16 @@
 /* JH NEWS · il quotidiano online di JH TV (news.html).
    Pagine nell'indirizzo: #  prima pagina · #sezione/palermo · #articolo/ID · #cerca/parole · #archivio · #video · #diretta
-   Gli articoli arrivano da Firestore «articoli» (solo i pubblicati) e si aggiornano in tempo reale. */
+   Gli articoli pubblicati dalla redazione e quelli verificati della Regia sono riuniti senza duplicati. */
 const V = new URL(import.meta.url).search;
 const F = await import("./jhtv-fb.js" + V);
 const N = await import("./jhnews-comune.js" + V);
+const R = await import("./jhnews-regia.js" + V);
 const { h } = F;
 const { CATS, CATN, ms, dataLunga, fa, meseAnno, minLettura, corpo, fonti, thumb } = N;
 const $ = (id) => document.getElementById(id);
 const main = $("nx-main");
 let ART = [], loaded = false, failed = false;
+let manuali = [], automatici = [], manualOk = false, regiaOk = false, manualDone = false, regiaDone = false;
 
 /* ---------- intestazione e piè di pagina ---------- */
 const oggi = new Date();
@@ -25,7 +27,7 @@ sForm.addEventListener("submit", (e) => { e.preventDefault(); const q = sQ.value
 const link = (a) => "#articolo/" + a.id;
 const pub = (a) => ms(a.pubAt) || ms(a.updated);
 const kicker = (a) => h("span", { class: "nx-kick" }, a.sponsor ? h("em", { class: "nx-spons", text: "Sponsorizzato · " + a.sponsor }) : h("a", { href: "#sezione/" + a.cat, text: a.occhiello || CATN[a.cat] }));
-const img = (a, cls) => { const u = thumb(a); return u ? h("a", { class: "nx-img " + (cls || ""), href: link(a), tabindex: "-1", "aria-hidden": "true" }, h("img", { src: u, alt: "", loading: "lazy" }), a.vid ? h("span", { class: "nx-play", text: "▶" }) : null) : null; };
+const img = (a, cls) => { const u = thumb(a); return u ? h("a", { class: "nx-img " + (cls || "") + ((a.regia || a.regiaCover) ? " nx-grafica" : ""), href: link(a), tabindex: "-1", "aria-hidden": "true" }, h("img", { src: u, alt: "", loading: "lazy" }), a.vid ? h("span", { class: "nx-play", text: "▶" }) : null) : null; };
 function card(a, size) {
   return h("article", { class: "nx-card " + (size || "") },
     size === "list" ? null : img(a),
@@ -96,8 +98,8 @@ function articolo(id) {
       h("p", { class: "nx-by" }, h("b", { text: a.autore }), h("span", { text: " · " + dataLunga(pub(a)) + (ms(a.updated) - pub(a) > 600000 ? " · aggiornato " + dataLunga(ms(a.updated)) : "") + " · " + minLettura(a.testo) + " min di lettura" })),
       share,
       a.vid ? h("div", { class: "nx-video" }, h("iframe", { src: F.ytEmbed(a.vid), title: a.titolo, allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin" }))
-        : a.img ? h("figure", { class: "nx-fig" }, h("img", { src: a.img, alt: a.imgCap || "" }), a.imgCap ? h("figcaption", { text: a.imgCap }) : null) : null,
-      a.vid && a.img ? h("figure", { class: "nx-fig" }, h("img", { src: a.img, alt: a.imgCap || "" }), a.imgCap ? h("figcaption", { text: a.imgCap }) : null) : null,
+        : a.img ? h("figure", { class: "nx-fig" + ((a.regia || a.regiaCover) ? " nx-grafica-art" : "") }, h("img", { src: a.img, alt: a.imgCap || "" }), a.imgCap ? h("figcaption", { text: a.imgCap }) : null) : null,
+      a.vid && a.img ? h("figure", { class: "nx-fig" + ((a.regia || a.regiaCover) ? " nx-grafica-art" : "") }, h("img", { src: a.img, alt: a.imgCap || "" }), a.imgCap ? h("figcaption", { text: a.imgCap }) : null) : null,
       h("div", { class: "nx-body" }, ...corpo(h, a.testo)),
       F2.length ? h("section", { class: "nx-src" }, h("h2", { text: "Fonti" }), h("ul", {}, ...F2.map((f) => h("li", {}, f.u ? h("a", { href: f.u, target: "_blank", rel: "noopener", text: f.t }) : f.t)))) : null,
       a.sponsor ? h("p", { class: "nx-spnote", text: "Contenuto sponsorizzato da " + a.sponsor + ", realizzato in collaborazione con la redazione di JH NEWS." }) : null,
@@ -156,15 +158,29 @@ function ticker() {
 }
 
 /* ---------- dati ---------- */
-if (!F.enabled) { failed = true; route(true); }
+let regiaSignature = "";
+function combine() {
+  ART = R.mergeNews(manuali, automatici).sort((a,b) => pub(b)-pub(a));
+  loaded = manualOk || regiaOk;
+  failed = !loaded && manualDone && regiaDone;
+  ticker(); route(true);
+}
+async function syncRegia() {
+  try {
+    const next = await R.fetchRegia();
+    const sig = JSON.stringify(next.map(a => [a.id,a.titolo,a.testo,a.sommario,a.img,a.cat,a.fonti,pub(a)]));
+    if (!regiaOk || sig !== regiaSignature) { automatici = next; regiaSignature = sig; regiaOk = true; regiaDone = true; combine(); }
+  } catch(e) { regiaDone = true; if (!regiaOk) combine(); }
+}
+syncRegia(); setInterval(syncRegia,60000);
+if (!F.enabled) { manualDone = true; combine(); }
 else {
   try {
     const { fs, db } = await F.fb();
-    // shortcut: legge gli ultimi 500 pubblicati e filtra/ordina qui (niente indice composto); oltre, servirà paginare con un indice stato+pubAt
-    fs.onSnapshot(fs.query(fs.collection(db, "articoli"), fs.where("stato", "==", "pubblicato"), fs.limit(500)), (snap) => {
-      ART = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => pub(b) - pub(a));
-      loaded = true; failed = false; ticker(); route(true);
-    }, () => { failed = true; route(true); });
-  } catch (e) { failed = true; route(true); }
+    fs.onSnapshot(fs.query(fs.collection(db, "articoli"), fs.where("stato", "==", "pubblicato"), fs.limit(500)), snap => {
+      manuali = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      manualOk = true; manualDone = true; combine();
+    }, () => { manualDone = true; if (!manualOk) combine(); });
+  } catch(e) { manualDone = true; combine(); }
 }
 setInterval(() => { if (loaded) ticker(); }, 60000);
