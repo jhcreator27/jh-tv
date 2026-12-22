@@ -182,28 +182,6 @@ try {
     await U.page.getByText("Questo canale non ha ancora pubblicato video.").waitFor({ timeout: 20000 });
   });
 
-  await step("JH NEWS: la redazione scrive e pubblica un articolo, il lettore lo trova in prima pagina e lo apre", async () => {
-    await A.page.goto(BASE + "/redazione.html", NAV);
-    await A.page.getByRole("button", { name: "＋ Nuovo articolo" }).click({ timeout: 20000 });
-    await A.page.getByLabel("Titolo", { exact: true }).fill("Palermo, inaugurata la nuova biblioteca comunale");
-    await A.page.getByLabel("Sezione").selectOption("palermo");
-    await A.page.getByLabel("Sommario").fill("Apre al pubblico con 40 mila volumi e una sala per ragazzi.");
-    await A.page.getByLabel("Testo dell'articolo").fill("Primo paragrafo.\n\n## Gli orari\n\nAperta tutti i giorni.");
-    await A.page.getByLabel("Ultim'ora").check();
-    await A.page.getByRole("button", { name: "Salva bozza" }).click();
-    await A.page.getByText("Bozza salvata.").waitFor({ timeout: 20000 });
-    await U.page.goto(BASE + "/news.html", NAV); await U.page.waitForTimeout(2500);
-    assert.equal(await U.page.getByText("Palermo, inaugurata la nuova biblioteca comunale").count(), 0, "una bozza non si vede sul giornale");
-    await A.page.getByRole("button", { name: "Pubblica" }).first().click();
-    await A.page.getByText("Pubblicato: è già sul giornale.").waitFor({ timeout: 20000 });
-    await U.page.locator(".nx-lead h3 a", { hasText: "nuova biblioteca" }).waitFor({ timeout: 20000 });
-    await U.page.locator("#nxTicker").getByText("nuova biblioteca", { exact: false }).waitFor();
-    await U.page.locator(".nx-lead h3 a").click();
-    await U.page.getByRole("heading", { level: 1, name: "Palermo, inaugurata la nuova biblioteca comunale" }).waitFor({ timeout: 20000 });
-    await U.page.getByRole("heading", { name: "Gli orari" }).waitFor();
-    assert.ok(await U.page.locator(".nx-share a[href*='wa.me']").first().isVisible());
-  });
-
   await step("admin: approva il video in moderazione", async () => {
     await A.page.getByRole("tab", { name: "Moderazione" }).click();
     await A.page.getByText("Il mio primo corto").waitFor({ timeout: 15000 });
@@ -363,6 +341,28 @@ try {
     assert.equal((await seed(db => getDoc(doc(db, "contatti", all.docs[0].id)))).data().status, "in corso");
     await shot(A.page, "6-admin-contatti");
     await V.ctx.close();
+  });
+
+  await step("JH NEWS: la redazione scrive e pubblica un articolo, il lettore lo trova in prima pagina e lo apre", async () => {
+    await A.page.goto(BASE + "/redazione.html", NAV);
+    await A.page.getByRole("button", { name: "＋ Nuovo articolo" }).click({ timeout: 20000 });
+    await A.page.getByLabel("Titolo", { exact: true }).fill("Palermo, inaugurata la nuova biblioteca comunale");
+    await A.page.getByLabel("Sezione", { exact: true }).selectOption("palermo");
+    await A.page.getByLabel("Sommario").fill("Apre al pubblico con 40 mila volumi e una sala per ragazzi.");
+    await A.page.getByLabel("Testo dell'articolo").fill("Primo paragrafo.\n\n## Gli orari\n\nAperta tutti i giorni.");
+    await A.page.getByLabel("Ultim'ora").check();
+    await A.page.getByRole("button", { name: "Salva bozza" }).click();
+    await A.page.getByText("Bozza salvata.").waitFor({ timeout: 20000 });
+    await U.page.goto(BASE + "/news.html", NAV); await U.page.waitForTimeout(2500);
+    assert.equal(await U.page.getByText("Palermo, inaugurata la nuova biblioteca comunale").count(), 0, "una bozza non si vede sul giornale");
+    await A.page.getByRole("button", { name: "Pubblica" }).first().click();
+    await A.page.getByText("Pubblicato: è già sul giornale.").waitFor({ timeout: 20000 });
+    await U.page.locator(".nx-lead h3 a", { hasText: "nuova biblioteca" }).waitFor({ timeout: 20000 });
+    await U.page.locator("#nxTicker").getByText("nuova biblioteca", { exact: false }).waitFor();
+    await U.page.locator(".nx-lead h3 a").click();
+    await U.page.getByRole("heading", { level: 1, name: "Palermo, inaugurata la nuova biblioteca comunale" }).waitFor({ timeout: 20000 });
+    await U.page.getByRole("heading", { name: "Gli orari" }).waitFor();
+    assert.ok(await U.page.locator(".nx-share a[href*='wa.me']").first().isVisible());
   });
 
   await step("pagina privacy raggiungibile dal sito", async () => {
