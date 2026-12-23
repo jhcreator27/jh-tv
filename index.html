@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=66d87c2694">
-<link rel="stylesheet" href="css/jhtv-account.css?v=66d87c2694">
+<link rel="stylesheet" href="css/jhtv.css?v=8e9aa092d0">
+<link rel="stylesheet" href="css/jhtv-account.css?v=8e9aa092d0">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -105,12 +105,12 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<script src="js/jhtv-errori.js?v=66d87c2694"></script>
-<link rel="stylesheet" href="css/jhtv-2.css?v=66d87c2694">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=66d87c2694">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=66d87c2694">
-<link rel="stylesheet" href="css/jhtv-live.css?v=66d87c2694">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=66d87c2694">
+<script src="js/jhtv-errori.js?v=8e9aa092d0"></script>
+<link rel="stylesheet" href="css/jhtv-2.css?v=8e9aa092d0">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=8e9aa092d0">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=8e9aa092d0">
+<link rel="stylesheet" href="css/jhtv-live.css?v=8e9aa092d0">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=8e9aa092d0">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -489,32 +489,36 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <section class="band commv2" id="community"><div class="wrap">
   <div class="cmh">
-    <div><span class="ekick">Community</span><h2>La Community di JH TV</h2><p>Saluta in diretta, proponi idee per il canale, commenta i programmi. Ogni messaggio viene letto dalla redazione prima di essere pubblicato.</p></div>
-    <div class="cstats"><div><b id="cst1">0</b><small>messaggi pubblicati</small></div><div><b id="cst2">0</b><small>saluti questa settimana</small></div><div class="cmod"><span>🛡</span><small>Moderata dalla redazione</small></div></div>
+    <div><span class="ekick">Community</span><h2>Fatti sentire su JH TV</h2><p>Un saluto, una dedica, un'idea: scrivilo qui e può passare sotto la diretta.</p>
+     <ol class="csteps"><li><b>1</b>Scrivi</li><li><b>2</b>La redazione legge</li><li><b>3</b>Sei su JH TV</li></ol></div>
+    <img class="buddy cmbud" src="img/buddy/saluto.webp" width="248" height="300" alt="" loading="lazy" decoding="async">
   </div>
   <div class="cq" id="cq" hidden><span class="ekick">Domanda della settimana</span><h3 id="cqt"></h3><button class="ea main" id="cqbtn" type="button">Rispondi</button></div>
   <div class="comm">
     <div class="ccol">
     <form class="cform" id="cform" novalidate>
-      <h3>Scrivi alla redazione</h3>
+      <h3>Cosa vuoi mandare?</h3>
       <div class="ctypes" role="radiogroup" aria-label="Che cosa vuoi mandare?">
-        <label><input type="radio" name="ctipo" value="Saluto in diretta" checked><span>👋 Saluto in diretta</span></label>
-        <label><input type="radio" name="ctipo" value="Proposta per JH TV"><span>💡 Proposta</span></label>
-        <label><input type="radio" name="ctipo" value="Commento a un programma"><span>💬 Commento</span></label>
-        <label><input type="radio" name="ctipo" value="Dedica"><span>💝 Dedica</span></label>
-        <label id="cqopt" hidden><input type="radio" name="ctipo" value="Risposta alla domanda"><span>❓ Rispondi alla domanda</span></label>
+        <label><input type="radio" name="ctipo" value="Saluto in diretta" checked><span><i aria-hidden="true">👋</i>Saluto</span></label>
+        <label><input type="radio" name="ctipo" value="Dedica"><span><i aria-hidden="true">💝</i>Dedica</span></label>
+        <label><input type="radio" name="ctipo" value="Commento a un programma"><span><i aria-hidden="true">💬</i>Commento</span></label>
+        <label><input type="radio" name="ctipo" value="Proposta per JH TV"><span><i aria-hidden="true">💡</i>Proposta</span></label>
+        <label id="cqopt" hidden><input type="radio" name="ctipo" value="Risposta alla domanda"><span><i aria-hidden="true">❓</i>Risposta alla domanda</span></label>
       </div>
-      <p class="chelp" id="chelp">I saluti approvati passano anche nella striscia sotto la diretta.</p>
+      <p class="chelp" id="chelp"></p>
       <div class="cded" id="cded" hidden><label>Per chi è la dedica<input id="cdper" maxlength="30" placeholder="Es. la mia nonna Rosa"></label><label>Durante quale programma<select id="cdprog"></select></label></div>
-      <label>Il tuo nome o nickname<input id="cnome" maxlength="30" autocomplete="nickname" required placeholder="Es. Giulia da Palermo"></label>
+      <label class="cded" id="ccom" hidden>Quale programma?<select id="ccprog"></select></label>
+      <div class="cstart" id="cstart" role="group" aria-label="Per iniziare"></div>
       <label>Il tuo messaggio<textarea id="cmsg" maxlength="500" required placeholder="Scrivi qui…"></textarea><span class="cnt" id="ccnt">0/500</span></label>
+      <label>Il tuo nome o nickname<input id="cnome" maxlength="30" autocomplete="nickname" required placeholder="Es. Giulia da Palermo"></label>
+      <div class="cprev" id="cprev" hidden><small>Così passa sotto la diretta</small><p id="cprevt"></p></div>
       <label class="ck"><input type="checkbox" id="cok" required><span>Ho letto il regolamento e accetto che il mio messaggio, se approvato, venga pubblicato su JH TV con il nome che ho scelto.</span></label>
       <input id="chp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <button type="submit" id="csend">Invia alla redazione</button>
       <div class="cnote" id="cnote" role="status"></div>
     </form>
+    <div class="cdone" id="cdone" hidden tabindex="-1"><img class="buddy" src="img/buddy/pollice.webp" width="252" height="300" alt="" loading="lazy" decoding="async"><h3>Messaggio inviato!</h3><p>La redazione lo legge e, se va bene, lo pubblica. Qui sotto trovi a che punto è.</p><div><a class="ea main" href="#top">Guarda la diretta</a><button type="button" class="ea" id="cagain">Scrivine un altro</button></div></div>
     <div class="cmine" id="cmine" hidden><h3>I miei messaggi</h3><ul id="cminel"></ul><small>Li vedi solo tu, su questo dispositivo.</small></div>
-    <div class="cfans" id="cfans" hidden><h3>🏆 I più attivi del mese</h3><ol id="cfansl"></ol></div>
     <details class="rules"><summary>Regolamento della Community</summary><ul>
       <li>Ogni messaggio viene letto dalla redazione: compare sul sito solo dopo l'approvazione.</li>
       <li>Niente insulti, offese, discriminazioni, spam o pubblicità.</li>
@@ -524,9 +528,12 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
     </ul></details>
     </div>
     <div class="wallcol">
-      <div class="cchips" id="cchips" role="tablist" aria-label="Filtra i messaggi"><button type="button" role="tab" data-cf="" aria-selected="true">Tutti</button><button type="button" role="tab" data-cf="Saluto in diretta">👋 Saluti</button><button type="button" role="tab" data-cf="Proposta per JH TV">💡 Proposte</button><button type="button" role="tab" data-cf="Commento a un programma">💬 Commenti</button><button type="button" role="tab" data-cf="Dedica">💝 Dediche</button><button type="button" role="tab" data-cf="Risposta alla domanda" id="cqchip" hidden>❓ Risposte</button><button type="button" role="tab" data-cf="rep">⭐ Con risposta di JH TV</button></div>
+      <section class="cair" id="cair" hidden aria-labelledby="cairh"><h3 id="cairh">Lo stai guardando? Dì la tua</h3><div class="cairt"></div></section>
+      <div class="cwh"><h3>I messaggi del pubblico</h3></div>
+      <div class="cchips" id="cchips" role="group" aria-label="Filtra i messaggi" hidden><button type="button" data-cf="" aria-pressed="true">Tutti</button><button type="button" data-cf="Saluto in diretta" aria-pressed="false">👋 Saluti</button><button type="button" data-cf="Dedica" aria-pressed="false">💝 Dediche</button><button type="button" data-cf="Commento a un programma" aria-pressed="false">💬 Commenti</button><button type="button" data-cf="Proposta per JH TV" aria-pressed="false">💡 Proposte</button><button type="button" data-cf="Risposta alla domanda" aria-pressed="false">❓ Risposte</button><button type="button" data-cf="rep" aria-pressed="false">⭐ Con risposta di JH TV</button></div>
       <div id="cwall" class="wall"><div class="empty glass">Caricamento dei messaggi…</div></div>
       <button class="more" id="cmore" type="button" hidden>Mostra altri messaggi</button>
+      <div class="cfans" id="cfans" hidden><h3>🏆 I più attivi del mese</h3><ol id="cfansl"></ol></div>
     </div>
   </div>
 </div></section>
@@ -801,10 +808,10 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <footer><p class="fcolab"><a href="./news.html"><b>JH NEWS</b>, il quotidiano online di JH TV ›</a></p><p class="fcolab">Per aziende: <a href="#pubblicita">pubblicità su JH TV</a> · Per autori e creator: <a href="#proponi">porta il tuo programma su JH TV</a></p><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#legale">Note legali e diritti</a> · <a href="./privacy.html">Privacy</a></p>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
-<script src="gfx.js?v=66d87c2694" defer></script>
-<script src="cr.js?v=66d87c2694" defer></script>
-<script src="js/jhtv-colonne.js?v=66d87c2694"></script>
-<script src="js/jhtv-main.js?v=66d87c2694"></script>
+<script src="gfx.js?v=8e9aa092d0" defer></script>
+<script src="cr.js?v=8e9aa092d0" defer></script>
+<script src="js/jhtv-colonne.js?v=8e9aa092d0"></script>
+<script src="js/jhtv-main.js?v=8e9aa092d0"></script>
 
 
 
@@ -815,11 +822,11 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-extras.js?v=66d87c2694"></script>
-<script src="js/jhtv-firebase-config.js?v=66d87c2694"></script>
-<script type="module" src="js/jhtv-account.js?v=66d87c2694"></script>
-<script type="module" src="js/jhtv-contatti.js?v=66d87c2694"></script>
-<script type="module" src="js/jhtv-push.js?v=66d87c2694"></script>
-<script type="module" src="js/jhtv-live-list.js?v=66d87c2694"></script>
+<script src="js/jhtv-extras.js?v=8e9aa092d0"></script>
+<script src="js/jhtv-firebase-config.js?v=8e9aa092d0"></script>
+<script type="module" src="js/jhtv-account.js?v=8e9aa092d0"></script>
+<script type="module" src="js/jhtv-contatti.js?v=8e9aa092d0"></script>
+<script type="module" src="js/jhtv-push.js?v=8e9aa092d0"></script>
+<script type="module" src="js/jhtv-live-list.js?v=8e9aa092d0"></script>
 </body>
 </html>

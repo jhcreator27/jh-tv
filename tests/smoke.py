@@ -5,6 +5,7 @@ Dati esterni (Google, YouTube) sono simulati: il test non richiede rete.
 Uso: python3 tests/smoke.py   (dalla cartella del sito)"""
 import os, re, sys, subprocess, time, json, tempfile
 from datetime import datetime
+from urllib.parse import parse_qs
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -264,6 +265,30 @@ def check_palinsesto(browser, base):
     ctx.close()
 
 
+def check_community(browser, base):
+    """Community: domanda sempre piena, commento collegato al programma in onda, codici giusti nel modulo, conferma."""
+    real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
+    ctx = make_ctx(browser, 390, 844, real)
+    pagina = '"Data","Nome","Tipo","Messaggio","Risposta di JH TV","In evidenza (SÌ)"\n"16/12/2026 8:43","Marco","Saluto in diretta","Ciao a tutti","",""\n"17/12/2026 8:43","Lia","Commento a un programma","[Risposta a «Che film?»] Il postino","",""\n'
+    ctx.route("**/*sheet=Community*", lambda r: r.fulfill(status=200, body=pagina, headers={"content-type": "text/csv"}))
+    posts = []
+    ctx.route("**/formResponse", lambda r: (posts.append(parse_qs(r.request.post_data)), r.fulfill(status=200, body="")))
+    pg, errs = open_page(ctx, base, "community"); pg.wait_for_timeout(1500)
+    check("Community: la domanda della settimana non è mai vuota", len(pg.locator("#cqt").inner_text()) > 10)
+    check("Community: le risposte si riconoscono e il codice non si vede", "Che film?" in pg.locator("#cwall .post.ris .dedto").inner_text() and "[Risposta" not in pg.locator("#cwall").inner_text())
+    pg.locator("#cnome").fill("Giulia"); pg.locator("#csend").click()
+    check("Community: l'errore porta al campo da correggere", pg.evaluate("document.activeElement.id") == "cmsg" and pg.locator("#cmsg").get_attribute("aria-invalid") == "true")
+    pg.locator("#cqbtn").click(); pg.locator("#cmsg").fill("La vita è bella"); pg.locator("#cok").check(); pg.locator("#csend").click(); pg.wait_for_timeout(600)
+    check("Community: la risposta parte con la domanda e compare la conferma", len(posts) == 1 and any(v[0].startswith("[Risposta a «") and v[0].endswith("La vita è bella") for v in posts[0].values()) and pg.locator("#cdone").is_visible() and pg.locator("#cmine").is_visible())
+    if pg.locator("[data-cair]").count():
+        pg.evaluate("localStorage.removeItem('jh_comm_last')")
+        vid = pg.locator("[data-cair]").first.get_attribute("data-cair")
+        pg.locator("[data-cair]").first.click(); pg.locator("#cmsg").fill("Bellissimo film"); pg.locator("#cok").check(); pg.locator("#csend").click(); pg.wait_for_timeout(600)
+        check("Community: il commento è collegato al programma in onda", len(posts) == 2 and any(v[0] == f"[Video {vid}] Bellissimo film" for v in posts[1].values()))
+    check("Community: nessuno scorrimento laterale e nessun errore", pg.evaluate("document.documentElement.scrollWidth") <= 390 and not errs, "; ".join(errs[:2]))
+    ctx.close()
+
+
 def check_remote(browser, base):
     """Telecomando: 1–5 cambiano canale da qualsiasi pagina, 0 torna all'ultimo, tasto Cerca apre la ricerca."""
     ctx = make_ctx(browser, 1280, 720)
@@ -419,6 +444,7 @@ def main():
             check_conversion(b, base)
             check_creator_link(b, base)
             check_palinsesto(b, base)
+            check_community(b, base)
             check_remote(b, base)
             check_rawffame(b, base)
             check_news(b, base)
