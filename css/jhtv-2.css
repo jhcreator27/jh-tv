@@ -1678,15 +1678,6 @@ html.light .dx{background:rgba(0,0,0,0.08);color:#0f0f0f}
 html.light .dnav a i{background:rgba(0,0,0,0.06)}
 html.light .dnav a:hover,html.light .dnav a:focus-visible{background:rgba(0,0,0,0.06)}
 html.light .dfoot button:hover,html.light .dfoot a:hover{background:rgba(0,0,0,0.06)}
-html.light .odtl{color:rgba(15,15,15,.75)}
-html.light .odtr{background:rgba(0,0,0,0.14)}
-html.light .odbf{background:rgba(0,0,0,0.22)}
-html.light .odb{background:rgba(0,0,0,0.07);color:#0f0f0f}
-html.light .odb:hover{background:rgba(0,0,0,0.14)}
-html.light .odst{color:rgba(15,15,15,.8)}
-html.light .odst.err a{color:#0f0f0f}
-html.light .odst.nx{color:#0f0f0f}
-html.light .odst button{background:rgba(0,0,0,0.15);color:#0f0f0f}
 html.light .cded select{background:#ffffff}
 html.light .dedto b{color:#0f0f0f}
 html.light .cmine .pill.mute{background:rgba(0,0,0,0.08)}

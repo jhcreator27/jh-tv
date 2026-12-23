@@ -17,3 +17,4 @@ node tests/colonne.test.js
 python3 tests/regia-catalogo.py
 node tests/push.test.mjs
 node tests/errori.test.js
+node tests/pagine-titoli.test.mjs

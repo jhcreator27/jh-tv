@@ -229,9 +229,6 @@ body[data-page="top"] #onair.oa2 .oaimg { display: none; }
 /* mentre guardi, «Guarda in diretta» non serve */
 body.watching[data-page="top"] #onair .oacta { display: none; }
 body[data-page="top"] .herov2 #onair .oaic { grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); }
-html.light body[data-page="top"] header#top .logo img { content: url(../logo-bug.png); }
-html.light body[data-page="top"] header#top .hsearch { background: #17171e; border-color: #3a3a44; color: #fff; }
-html.light body[data-page="top"] header#top .hsgo { background: #22222a; border-left-color: #3a3a44; color: #fff; }
 @media (min-width: 1051px) {
   body[data-page="top"] .herov2 .wrap.hero { grid-template-rows: auto 1fr !important; }
   body[data-page="top"] .herov2 .chl { grid-row: 1 / span 2 !important; }
@@ -245,3 +242,34 @@ html.light body[data-page="top"] header#top .hsgo { background: #22222a; border-
   body[data-page="top"] .herov2 .jhl-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
   body[data-page="top"] .herov2 .chmain { grid-template-columns: 112px minmax(0, 1fr); gap: 11px; }
 }
+
+/* ===== Pagine scure: testata, logo, ricerca e barra delle sezioni scuri anche con il tema chiaro ===== */
+html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"]) header#top { background: rgba(10, 10, 13, .92) !important; border-bottom-color: rgba(255, 255, 255, .08) !important; color: #f4f1ed; color-scheme: dark; }
+html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"]) header#top .logo img { content: url(../logo-bug.png); }
+html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"]) header#top .hsearch { background: #17171e; border-color: #3a3a44; color: #fff; }
+html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"]) header#top .hsgo { background: #22222a; border-left-color: #3a3a44; color: #fff; }
+html.light body:is([data-page="apexframe"], [data-page="rawffame"]) header#top .menu a { color: rgba(255, 255, 255, .78); }
+body:is([data-page="ondemand"], [data-page="originals"]) .pgsw { background: #0c0c10; border-color: #24242d; max-width: none; top: var(--hdrh, 63px); }
+body:is([data-page="ondemand"], [data-page="originals"]) .pgsw a:not([aria-current]) { border-color: #302d34; color: #f7f3ed; background: #111116; }
+body[data-page="ondemand"] .pgsw a[data-pgsw="ondemand"], body[data-page="originals"] .pgsw a[data-pgsw="originals"] { background: #ff813b; color: #14100e; border-color: transparent; }
+/* aprendo un link diretto a una sezione il browser saltava oltre la barra delle sezioni */
+section.band { scroll-margin-top: 240px; }
+@media (max-width: 760px) {
+  body:is([data-page="ondemand"], [data-page="originals"]):not(.hsearching) header#top { display: none; }
+  body:is([data-page="ondemand"], [data-page="originals"]) .pgsw { top: 0; }
+}
+/* arancione leggibile sui testi piccoli in tema chiaro */
+html.light :is(.prc small, .pfst:not(.pfmo) b) { color: #b54700; }
+#phome .phall, #ondemand .phall { min-height: 44px; }
+/* fine del video: cosa parte dopo, sempre leggibile */
+.odst.nx { flex: 1 0 100%; order: 9; margin: 8px 0 0; white-space: normal; font-size: 15px; line-height: 1.5; }
+.odrow2:has(.odst.nx) { flex-wrap: wrap; }
+.odst.nx button { min-height: 44px; padding: 0 18px; font-size: 14px; }
+.odst.nx #odnx1 { background: #ff6600; color: #0b0b0b; }
+/* proposta di installazione */
+.instask { position: fixed; z-index: 60; left: 10px; right: 10px; bottom: calc(92px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 48px 1fr; gap: 6px 12px; padding: 14px; border-radius: 18px; background: #17171e; color: #f7f3ed; border: 1px solid #3a3a44; box-shadow: 0 18px 44px rgba(0, 0, 0, .5); }
+.instask img { border-radius: 11px; }
+.instask p { margin: 0; line-height: 1.35; } .instask b { display: block; font-size: 16px; } .instask span { font-size: 14px; color: #b7b3b0; }
+.instask div { grid-column: 1 / -1; display: flex; gap: 8px; }
+.instask button { flex: 1; min-height: 46px; border-radius: 999px; border: 1px solid #55555f; background: none; color: #fff; font: 700 15px Inter, sans-serif; cursor: pointer; }
+.instask button[data-in="1"] { background: #ff6600; border-color: #ff6600; color: #0b0b0b; }

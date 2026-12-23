@@ -138,6 +138,14 @@ addEventListener("appinstalled",()=>{instB.hidden=true;deferredInst=null;try{toa
 if(isIOS&&!isStandalone())instB.hidden=false;
 instB.addEventListener("click",async()=>{if(deferredInst){deferredInst.prompt();const c=await deferredInst.userChoice.catch(()=>null);deferredInst=null;if(c&&c.outcome==="accepted")instB.hidden=true;return}
  document.getElementById("instios").hidden=!isIOS;document.getElementById("instother").hidden=isIOS;instP.classList.add("on")});
+/* Proposta di installazione sul telefono: solo a chi torna (secondo giorno) o ha già guardato qualcosa; «Non ora» vale 30 giorni */
+function instAsk(){try{if(isStandalone()||instP.classList.contains("on")||document.querySelector(".instask")||!matchMedia("(max-width:760px)").matches||!(deferredInst||isIOS))return;
+ if(!["home","ondemand","profilo"].includes(curPage)||document.getElementById("odm").classList.contains("on"))return;
+ if(Date.now()-(+localStorage.getItem("jh_inst_no")||0)<30*864e5)return;const g=new Date().toDateString(),D=JSON.parse(localStorage.getItem("jh_days")||"[]");if(!D.includes(g)){D.push(g);localStorage.setItem("jh_days",JSON.stringify(D.slice(-5)))}
+ if(D.length<2&&!Object.keys(odProg()).length)return;
+ const b=document.createElement("div");b.className="instask";b.setAttribute("role","region");b.setAttribute("aria-label","Installa JH TV");b.innerHTML='<img src="icon.png" alt="" width="48" height="48"><p><b>Tieni JH TV a portata di mano</b><span>Un\'icona sulla schermata Home: apri e guardi, a tutto schermo.</span></p><div><button type="button" data-in="1">Installa</button><button type="button" data-in="0">Non ora</button></div>';
+ document.body.appendChild(b);b.addEventListener("click",e=>{const x=e.target.closest("[data-in]");if(!x)return;localStorage.setItem("jh_inst_no",Date.now());b.remove();if(x.dataset.in==="1")instB.click()})}catch(e){}}
+setTimeout(instAsk,12000);addEventListener("hashchange",()=>{const b=document.querySelector(".instask");if(b)b.remove();setTimeout(instAsk,6000)});
 document.getElementById("instclose").addEventListener("click",()=>instP.classList.remove("on"));
 instP.addEventListener("click",e=>{if(e.target===instP)instP.classList.remove("on")});
 const offbar=document.createElement("div");offbar.className="offbar";offbar.setAttribute("role","status");offbar.textContent="Sei offline: la diretta riparte quando torna la connessione";document.body.appendChild(offbar);

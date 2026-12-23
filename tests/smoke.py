@@ -289,6 +289,42 @@ def check_community(browser, base):
     ctx.close()
 
 
+FAKE_YT = """window.YT={Player:class{constructor(i,o){this.o=o;this.s=1;window.__yt=this;setTimeout(()=>o.events.onReady&&o.events.onReady({target:this}),50)}
+ getPlayerState(){return this.s}getCurrentTime(){return 100}getDuration(){return 100}isMuted(){return false}getVolume(){return 100}getPlaybackRate(){return 1}getVideoLoadedFraction(){return 1}
+ playVideo(){}pauseVideo(){}seekTo(){}mute(){}unMute(){}setVolume(){}destroy(){}loadModule(){}setOption(){}}};window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady()"""
+
+
+def check_retention(browser, base):
+    """Restare e tornare: video successivo a fine film, «Ci sei ancora?», link con anteprima, installazione, vecchi link."""
+    real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
+    vid = next(m for m in re.findall(r"v=([\w-]{11})", real))
+    ctx = make_ctx(browser, 390, 844, real)
+    ctx.route("**/iframe_api", lambda r: r.fulfill(status=200, body=FAKE_YT, headers={"content-type": "text/javascript"}))
+    ctx.add_init_script("try{localStorage.setItem('jh_days',JSON.stringify(['ieri']))}catch(e){};setTimeout(()=>{const e=new Event('beforeinstallprompt');dispatchEvent(e)},800)")
+    pg, errs = open_page(ctx, base, "guarda/" + vid); pg.wait_for_timeout(1500)
+    end = lambda: (pg.evaluate("window.__yt.o.events.onStateChange({data:0})"), pg.wait_for_timeout(200))
+    end()
+    check("Fine video: propone il prossimo con conto alla rovescia", "Prossimo: «" in pg.locator("#odst").inner_text() and pg.locator("#odnx2").is_visible())
+    check("Pagina del film: comandi leggibili con il tema chiaro", pg.evaluate("getComputedStyle(document.getElementById('odfs')).color") == "rgb(255, 255, 255)")
+    pg.locator("#odnx2").click()
+    check("Fine video: «Annulla» ferma la partenza", pg.locator("#odst").inner_text() == "")
+    end(); pg.wait_for_timeout(11500)
+    check("Fine video: senza toccare nulla parte il successivo", pg.evaluate("location.hash") != "#guarda/" + vid and pg.evaluate("location.hash").startswith("#guarda/"))
+    end(); pg.locator("#odnx1").click(); pg.wait_for_timeout(700)
+    check("Fine video: «Guarda ora» apre il video successivo", pg.evaluate("location.hash") not in ("", "#guarda/" + vid) and pg.evaluate("location.hash").startswith("#guarda/"))
+    check("Condivisione: il link è la pagina con copertina e titolo", re.match(r"https://jhtv\.eu/guarda/[\w-]{11}$", pg.evaluate("(document.getElementById('wshare').click(), new URL(document.getElementById('wsf').href).searchParams.get('u'))") or "") is not None)
+    pg.evaluate("location.hash='#home'"); pg.wait_for_timeout(7500)
+    ask = pg.locator(".instask")
+    check("Installazione: proposta a chi torna", ask.count() == 1)
+    if ask.count():
+        ask.locator("[data-in='0']").click(); pg.evaluate("location.hash='#ondemand'"); pg.wait_for_timeout(6800)
+        check("Installazione: «Non ora» viene rispettato", ask.count() == 0)
+    check("On Demand: la barra delle sezioni si vede tutta su telefono", pg.evaluate("document.querySelector('.pgsw').getBoundingClientRect().top") >= 0 and not pg.locator("header#top").is_visible())
+    pg.goto(base + "/404.html"); check("404: porta a diretta e catalogo", pg.locator("a[href='/#top']").count() == 1 and pg.locator("a[href='/guarda/']").count() == 1)
+    check("Restare e tornare: nessun errore", not errs, "; ".join(errs[:2]))
+    ctx.close()
+
+
 def check_remote(browser, base):
     """Telecomando: 1–5 cambiano canale da qualsiasi pagina, 0 torna all'ultimo, tasto Cerca apre la ricerca."""
     ctx = make_ctx(browser, 1280, 720)
@@ -445,6 +481,7 @@ def main():
             check_creator_link(b, base)
             check_palinsesto(b, base)
             check_community(b, base)
+            check_retention(b, base)
             check_remote(b, base)
             check_rawffame(b, base)
             check_news(b, base)
