@@ -136,3 +136,41 @@ img{max-width:100%;display:block}
 .nx-img.nx-grafica img{object-fit:contain}
 .nx-card:hover .nx-img.nx-grafica img{transform:none}
 .nx-fig.nx-grafica-art img{max-width:600px;display:block;margin:auto;height:auto}
+
+/* ===== Riprogetto JH NEWS (23/12/2026) ===== */
+[hidden]{display:none!important}
+.nx-tkin.fermo{animation:none}
+.nx-more,.nx-kick,.nx-src a{color:#7a5a08}.nx-adl{color:#6b6b6b}
+.nx-head :is(.nx-top){padding-top:6px;padding-bottom:6px}
+/* locandine della Regia: intere, senza bande nere, accanto al testo */
+.nx-poster .nx-img.nx-grafica{aspect-ratio:3/4;background:none;border-radius:6px}
+.nx-card.nx-poster:not(.big){flex-direction:row;gap:16px;align-items:flex-start}
+.nx-card.nx-poster:not(.big) .nx-img{flex:0 0 34%;max-width:170px}
+.nx-ctx{min-width:0}.nx-kick{display:block;margin-bottom:6px}.nx-sum{margin-top:8px}.nx-meta{margin-top:10px}
+.nx-card.big.nx-poster{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:28px;align-items:center}
+.nx-side .nx-card.nx-poster .nx-img{flex:0 0 84px}.nx-side .nx-card h3{font-size:18px}
+.nx-front{align-items:start}
+.nx-solo{max-width:860px;margin:32px auto}
+.nx-dirbox{border-radius:8px}
+.nx-adhouse{min-height:72px;border-color:#cfc9ba;border-radius:8px}.nx-ad-side .nx-adhouse{min-height:180px}
+/* invito alla diretta */
+.nx-tvcta{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:14px 16px;border-radius:10px;background:#111;color:#fff;text-decoration:none;font-size:14px}.nx-tvcta .nx-dot{margin:0}.nx-tvcta b{display:block;font:800 17px var(--nx-serif)}.nx-tvcta em{font-style:normal;font-weight:700;background:var(--nx-red);padding:9px 16px;border-radius:999px}.nx-tvcta:hover em{background:#a50c25}
+/* articolo */
+.nx-artwrap{grid-template-columns:minmax(0,720px) minmax(280px,340px);justify-content:space-between}
+.nx-art>.nx-kick{margin-top:4px}
+.nx-share a,.nx-share button{min-height:44px;border-color:#cfc9ba}.nx-share .nx-listen{background:var(--nx-ink);color:#fff;border-color:var(--nx-ink)}.nx-share .nx-listen[aria-pressed=true]{background:var(--nx-red);border-color:var(--nx-red)}
+.nx-share span{font:700 17px var(--nx-serif);text-transform:none;letter-spacing:0;color:var(--nx-ink);flex-basis:100%}
+.nx-fig.nx-grafica-art img{border-radius:8px}
+.nx-body ul{margin:0 0 1.1em;padding-left:1.2em}.nx-body li{margin:.3em 0}
+.nx-tab{overflow-x:auto;margin:0 0 1.2em}.nx-tab table{border-collapse:collapse;width:100%;font:16px/1.4 var(--nx-sans)}.nx-tab :is(th,td){padding:10px 12px;border-bottom:1px solid var(--nx-line);text-align:left}.nx-tab th{border-bottom:2px solid var(--nx-ink)}
+.nx-foot li a{min-height:40px}.nx-foot p,.nx-copy{color:#b5b5b5}
+@media(min-width:761px){.nx-fig.nx-grafica-art{float:right;width:44%;margin:4px 0 20px 28px}.nx-src{clear:both}}
+@media(max-width:1000px){.nx-artwrap{grid-template-columns:minmax(0,1fr)}.nx-front{gap:18px}}
+@media(max-width:600px){
+ .nx-top{font-size:12.5px}.nx-tag{display:none}.nx-mast{padding:10px 16px}.nx-logo{font-size:36px}
+ /* apertura: locandina e titolo affiancati, il sommario sotto */
+ .nx-card.big.nx-poster{grid-template-columns:42% minmax(0,1fr);gap:4px 16px;align-items:start}.nx-card.big.nx-poster .nx-ctx{display:contents}.nx-card.big.nx-poster .nx-img{grid-row:1/4}.nx-card.big.nx-poster :is(.nx-sum,.nx-meta){grid-column:1/-1}.nx-card.big.nx-poster .nx-sum{margin-top:12px}
+ .nx-card.big.nx-poster h3{font-size:23px;line-height:1.18}.nx-card.big.nx-poster .nx-kick{align-self:end}
+ .nx-fig.nx-grafica-art img{max-width:300px;width:82%}
+ .nx-fin{grid-template-columns:1fr 1fr}.nx-fin>div:first-child{grid-column:1/-1}.nx-fin>div:nth-child(2){grid-row:span 2}
+}

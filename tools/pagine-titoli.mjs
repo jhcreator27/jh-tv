@@ -2,7 +2,7 @@
 // Legge la Libreria con le stesse regole del sito (Attivo, Diritti, «solo autorizzati»). Gira ogni giorno su GitHub (.github/workflows/pagine-titoli.yml).
 // Uso: node tools/pagine-titoli.mjs [libreria.csv] [cartella di uscita]
 import { createRequire } from "node:module";
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync, existsSync } from "node:fs";
 const { jhByName, JH_COLS } = createRequire(import.meta.url)("../js/jhtv-colonne.js");
 const SHEET = "1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc", SITE = "https://jhtv.eu";
 const [file, out = "."] = process.argv.slice(2);
@@ -101,6 +101,8 @@ for (const [n, x] of L.entries()) {
 ${x.cast ? `<p class="m">Con ${esc(x.cast)}</p>\n` : ""}<div class="az"><a class="b" href="/#guarda/${x.id}">▶ Guarda gratis</a><a class="b b2" href="/#top">Guarda la diretta TV</a></div>
 ${simili.length ? `<h2>Guarda anche</h2><ul class="g">${simili.map(scheda).join("")}</ul>\n` : ""}<p><a href="/guarda/">Tutti i film e i programmi ›</a></p>` }));
 }
+// le notizie di JH NEWS (tools/pagine-notizie.mjs, che gira prima)
+const notizie = existsSync(`${out}/notizie`) ? readdirSync(`${out}/notizie`).filter(f => f.endsWith(".html")).sort().map(f => "/notizie/" + f.replace(/\.html$/, "")) : [];
 const cat = [...new Set(L.map(x => x.cat))].sort((a, b) => a.localeCompare(b, "it"));
 writeFileSync(`${dir}/index.html`, pagina({ title: "Film, serie e documentari gratis · JH TV", desc: `${L.length} film, serie, documentari e cortometraggi da guardare gratis in streaming su JH TV, senza registrazione.`, url: `${SITE}/guarda/`, img: `${SITE}/screen-wide.jpg`, tipo: "website",
   ld: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Film, serie e documentari gratis su JH TV", url: `${SITE}/guarda/`, inLanguage: "it" },
@@ -108,7 +110,7 @@ writeFileSync(`${dir}/index.html`, pagina({ title: "Film, serie e documentari gr
 for (const f of readdirSync(dir)) if (f !== "index.html" && !visti.has(f.replace(/\.html$/, ""))) unlinkSync(`${dir}/${f}`);
 writeFileSync(`${out}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["/", "/news.html", "/guarda/", ...L.filter(x => x.google).map(x => `/guarda/${x.id}`)].map(u => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}
+${["/", "/news.html", "/guarda/", ...notizie, ...L.filter(x => x.google).map(x => `/guarda/${x.id}`)].map(u => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}
 </urlset>
 `);
 console.log(`${L.length} pagine dei titoli (${L.filter(x => x.google).length} anche per Google), ${cat.length} categorie`);

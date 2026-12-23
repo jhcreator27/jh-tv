@@ -9,4 +9,6 @@
 - **Pubblicità**: spazi `top`, `mid`, `side`. Banner venduti in `js/jhtv-firebase-config.js` (`window.JHNEWS_ADS`); senza banner compare l'invito verso la pagina Pubblicità di JH TV. Contenuti sponsorizzati: campo «Sponsorizzato da» nell'articolo (etichetta ben visibile).
 - **Redazione**: `redazione.html` (`js/jhnews-redazione.js`): nuovo articolo, modifica, anteprima, bozza, pubblica, ritira, elimina. Accesso: admin e chi ha «Redattore JH NEWS» (Admin → Account).
 - **Dati**: Firestore `articoli` (regole: il pubblico legge solo `stato == "pubblicato"`; scrive solo la redazione). Il portale legge gli ultimi 500 pubblicati.
-- **Condivisione**: WhatsApp, Facebook, X, Telegram, copia link / condivisione del telefono. Le anteprime sui social mostrano titolo e immagine generali di JH NEWS (il sito è statico, quindi non ha un'anteprima per ogni articolo).
+- **Condivisione**: ogni notizia ha una pagina pubblica `jhtv.eu/notizie/<id>` con titolo, foto e testo (`tools/pagine-notizie.mjs`, azione GitHub «Pagine dei titoli», ogni ora dalle 7 a mezzanotte). Finché la pagina non è pronta, `404.html` porta all'articolo nel portale. Per le notizie della Regia l'id nasce dal titolo: cambiare il titolo cambia il link.
+- **Testo della Regia**: riga vuota = nuovo paragrafo; righe con `- ` = elenco; righe con `|` = tabella; `## ` = sottotitolo; `> ` = citazione.
+- **Menu**: mostra solo le sezioni con almeno una notizia; tutte restano nel piè di pagina.

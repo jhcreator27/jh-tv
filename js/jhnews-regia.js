@@ -16,6 +16,8 @@ const mesi=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","ag
 const trim=s=>String(s||"").trim();
 const norm=s=>trim(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 export const titleKey=norm;
+/* L'indirizzo nasce dal titolo: spostare le righe del foglio non cambia più i link. */
+const slug=t=>norm(t).replace(/ /g,"-").slice(0,90).replace(/-$/,"");
 function rome(y,m,d,h=0,n=0) {
   const base=Date.UTC(y,m-1,d,h,n), parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(base));
   const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
@@ -52,7 +54,7 @@ export function fromCSV(csv, now=Date.now()) {
     const titolo=trim(r[3]), scade=when(r[7],23,59), at=when(r[12])||when(r[1]);
     if(!/^s[iì]$/i.test(trim(r[0])) || !/^verificata$/i.test(trim(r[10])) || !titolo || !at || (scade && now>scade))return [];
     const img=cover(r[15]), rub=trim(r[2]);
-    return [{ id:"regia-"+(i+2), titolo, sommario:trim(r[4]), testo:trim(r[5]), cat:category(rub,titolo), occhiello:rub, autore:trim(r[6])||"Redazione JH NEWS", img, imgCap:img?"Grafica illustrativa JH NEWS":"", vid:"", fonti:trim(r[8])+(trim(r[9])?" | "+trim(r[9]):""), stato:"pubblicato", evidenza:false, ultimora:false, sponsor:"", pubAt:timestamp(at), updated:timestamp(at), regia:true }];
+    return [{ id:slug(titolo)||"regia-"+(i+2), vecchioId:"regia-"+(i+2), titolo, sommario:trim(r[4]), testo:trim(r[5]), cat:category(rub,titolo), occhiello:rub, autore:trim(r[6])||"Redazione JH NEWS", img, imgCap:img?"Grafica illustrativa JH NEWS":"", vid:"", fonti:trim(r[8])+(trim(r[9])?" | "+trim(r[9]):""), stato:"pubblicato", evidenza:false, ultimora:false, sponsor:"", pubAt:timestamp(at), updated:timestamp(at), regia:true }];
   });
 }
 export async function fetchRegia() {

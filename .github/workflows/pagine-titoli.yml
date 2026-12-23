@@ -1,12 +1,12 @@
-# Una pagina per ogni titolo della Libreria (Google e anteprime dei link condivisi) e la sitemap. Ogni mattina, solo se qualcosa è cambiato.
+# Una pagina per ogni notizia di JH NEWS e per ogni titolo della Libreria (Google e anteprime dei link condivisi) e la sitemap. Ogni ora, dalle 7 a mezzanotte: pubblica solo se qualcosa è cambiato.
 name: Pagine dei titoli
 on:
   schedule:
-    - cron: "40 4 * * *"
+    - cron: "17 5-22 * * *"
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/pagine-titoli.mjs", ".github/workflows/pagine-titoli.yml"]
+    paths: ["tools/pagine-*.mjs", ".github/workflows/pagine-titoli.yml"]
 permissions:
   contents: write
   pages: write
@@ -21,14 +21,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node tools/pagine-notizie.mjs
       - run: node tools/pagine-titoli.mjs
       - name: Pubblica se è cambiato qualcosa
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add guarda sitemap.xml
+          git add guarda notizie sitemap.xml
           if git diff --cached --quiet; then echo "Nessuna novità"; exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Pagine dei titoli aggiornate dalla Libreria"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Pagine dei titoli e delle notizie aggiornate"
           git pull -q --rebase && git push -q
           # il commit di un'azione non fa partire da solo la pubblicazione del sito
           gh api -X POST "repos/${{ github.repository }}/pages/builds"
