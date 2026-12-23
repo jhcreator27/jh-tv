@@ -46,7 +46,7 @@ function watchdog(key,plist){
    if(plist){try{player.nextVideo()}catch(e){}setTimeout(()=>{if(mode==="prog"&&curKey===key&&!isPlaying())stuck(plist)},5000)}else stuck("")},5000)},5000)}
 function fallbackList(key){if(mode!=="prog"||curKey!==key)return;try{player.loadPlaylist({list:JH_LIST,listType:"playlist",index:plSlot()%JH_COUNT})}catch(e){}}
 let stuckN=0,stuckKey="",stuckT=null;
-function stuck(plist){if(mode!=="prog")return;const s=slot();if(isXmasSpecial(new Date(),CH)){xmasSlate(s);return}const url=plist?"https://www.youtube.com/playlist?list="+encodeURIComponent(plist):(s.p[3]?"https://www.youtube.com/watch?v="+encodeURIComponent(s.p[3]):"https://www.youtube.com/playlist?list="+JH_LIST);
+function stuck(plist){if(mode!=="prog")return;const s=slot();if(isEditorialSpecial(new Date(),CH)){xmasSlate(s);return}const url=plist?"https://www.youtube.com/playlist?list="+encodeURIComponent(plist):(s.p[3]?"https://www.youtube.com/watch?v="+encodeURIComponent(s.p[3]):"https://www.youtube.com/playlist?list="+JH_LIST);
  if(stuckKey!==s.key){stuckKey=s.key;stuckN=0}stuckN++;killPlayer();mode="filler";curKey=s.key;tv.classList.remove("yt","hasbrk");
  tv.innerHTML=intHTML({err:1,url,title:s.p[1],auto:stuckN<=3})+`${mini}${sndBtn()}`;drawBrk();updNow();intTick();
  clearTimeout(stuckT);if(stuckN<=3)stuckT=setTimeout(()=>{if(mode==="filler"&&slot().key===stuckKey)svcShow("ripresa",()=>{mode="prog";prog()})},60000)}
@@ -60,9 +60,9 @@ setInterval(()=>{if(mode==="prog")liveCheck()},5000);
 function goLive(){if(!player)return;const s=slot();try{if(s.p[3]&&s.p[7]){const d=player.getDuration();if(d)player.seekTo(d,true)}else if(s.p[3]&&s.key===curKey)player.seekTo(s.off,true);player.playVideo()}catch(e){}setTimeout(liveCheck,800)}
 tv.addEventListener("pointermove",()=>{if(mode==="prog")showUI()});
 tv.addEventListener("input",e=>{if(e.target.matches("[data-vol]")){const v=+e.target.value;e.target.style.setProperty("--v",v+"%");if(v>0){VOL=v;try{localStorage.setItem("jh_vol",String(v))}catch(err){}}}if(e.target.matches("[data-vol]")&&player){const v=+e.target.value;try{player.setVolume(v);if(v>0&&muted)setMute(false);if(v===0)setMute(true)}catch(err){}}});
-function xmasSlate(s){killPlayer();mode="filler";curKey=s.key;tv.classList.remove("yt","hasbrk");
- tv.innerHTML=`<div class="idn" role="status"><div class="idtop"><img src="${BUG}" alt="JH TV"><span class="idlab">25 E 26 DICEMBRE</span></div><div class="idsweep" aria-hidden="true"></div><div class="idmain"><div class="idtxt"><h2>Buon Natale da JH TV</h2><p>Intervallo natalizio</p></div></div></div>${mini}`;
- now.textContent="🎄 Natale su JH TV";updNow()}
-function filler(){if(mode!=="prog")return;if(isXmasSpecial(new Date(),CH)){xmasSlate(slot());return}killPlayer();mode="filler";tv.classList.remove("yt");const s=slot();curKey=s.key;
+function xmasSlate(s){const faith=isFaithSpecial(new Date(),CH);killPlayer();mode="filler";curKey=s.key;tv.classList.remove("yt","hasbrk");
+ tv.innerHTML=`<div class="idn" role="status"><div class="idtop"><img src="${BUG}" alt="JH TV"><span class="idlab">${faith?"24 E 27 DICEMBRE":"25 E 26 DICEMBRE"}</span></div><div class="idsweep" aria-hidden="true"></div><div class="idmain"><div class="idtxt"><h2>${faith?"Speciale Film cristiani":"Buon Natale da JH TV"}</h2><p>${faith?"Intervallo":"Intervallo natalizio"}</p></div></div></div>${mini}`;
+ now.textContent=faith?"Speciale Film cristiani":"🎄 Natale su JH TV";updNow()}
+function filler(){if(mode!=="prog")return;if(isEditorialSpecial(new Date(),CH)){xmasSlate(slot());return}killPlayer();mode="filler";tv.classList.remove("yt");const s=slot();curKey=s.key;
  const longGap=(()=>{try{return tpNext().left>600}catch(e){return false}})();tv.innerHTML=(longGap?intHTML():traPocoHTML())+`${mini}${sndBtn()}`;drawBrk();updNow();if(longGap)intTick();else tpTick();
  now.textContent="A seguire alle "+tpNext().at+" · "+tpNext().p[1]}

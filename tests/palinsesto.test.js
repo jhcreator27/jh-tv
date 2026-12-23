@@ -157,10 +157,33 @@ t("Natale: solo nei buchi, film per ragazzi interi e senza repliche", () => {
   assert.equal(d26.at(-1)[5]+d26.at(-1)[6]/60, 1440);
 });
 t("Natale: date, anno e canale limitano lo speciale", () => {
-  for(const plan of [xmasBuild(24), xmasBuild(27), xmasBuild(25, "azione"), xmasBuild(25, "jhtv", 2027)]){
+  for(const plan of [xmasBuild(23), xmasBuild(28), xmasBuild(24, "azione"), xmasBuild(27, "news"), xmasBuild(25, "azione"), xmasBuild(25, "jhtv", 2027), xmasBuild(24, "jhtv", 2027)]){
     assert.ok(plan.every(row => row[3] === "normal"));
   }
 });
 
+t("Film cristiani: 24 e 27, esclusivi e completi; filtri diritti e canale rispettati", () => {
+  const faith = (vid, opts={}) => film(vid,{tipo:"normale",f:"fede",cats:["Film cristiani"],...opts});
+  christmasCtx.LIB = [faith("fedeA"),faith("fedeB"),faith("fedeC",{dir:"Da verificare"}),
+    faith("fedeA"),faith("off",{on:false}),faith("bloccato",{dir:"Non autorizzato"}),
+    faith("documentario",{cats:["Film cristiani","Documentari"]}),
+    faith("adulto",{tipo:"adulti"}),film("natale"),film("altro",{tipo:"normale"})];
+  for(const date of [24,27]){
+    let end=0;
+    for(const row of xmasBuild(date)){
+      assert.equal(row[5]*60,end);end+=row[6];
+      assert.ok(["fedeA","fedeB","fedeC"].includes(row[3]));
+      assert.match(row[2],/Speciale Film cristiani/);
+    }
+    assert.equal(end,86400);
+  }
+  assert.ok(xmasBuild(25).every(row=>row[3]==="natale"));
+  vm.runInContext("ONLYAUTH=true",christmasCtx);
+  assert.ok(xmasBuild(24).every(row=>row[3]!=="fedeC"));
+  vm.runInContext("ONLYAUTH=false",christmasCtx);
+  christmasCtx.LIB=[];
+  assert.equal(xmasBuild(24)[0][4],"slate:fede");
+  assert.equal(xmasBuild(27)[0][6],86400);
+});
 console.log(fail ? "\n" + fail + " test falliti" : "\nTutti i test del palinsesto superati");
 process.exit(fail ? 1 : 0);

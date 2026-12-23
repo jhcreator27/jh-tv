@@ -48,6 +48,9 @@ const isXmasDay=d=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
 // Speciale editoriale una tantum, solo sul canale generalista JH TV.
 const isXmasSpecial=(d,ch)=>ch==="jhtv"&&d.getFullYear()===2026&&d.getMonth()===11&&(d.getDate()===25||d.getDate()===26);
 const XMAS_SLATE="slate:natale";
+const isFaithSpecial=(d,ch)=>ch==="jhtv"&&d.getFullYear()===2026&&d.getMonth()===11&&(d.getDate()===24||d.getDate()===27);
+const isEditorialSpecial=(d,ch)=>isXmasSpecial(d,ch)||isFaithSpecial(d,ch);
+const FAITH_SLATE="slate:fede";
 const isEasterDay=d=>{const e=easter(d.getFullYear());const x=(new Date(d.getFullYear(),d.getMonth(),d.getDate())-e)/864e5;return x>=-7&&x<=2};
 /* Colonne della Libreria lette per NOME intestazione (riga 1), con la regola comune di js/jhtv-colonne.js. */
 const LIB_KEYS=["title","sub","link","dur","fascia","tipo","attivo","note","gen","dir","ev","cr","pub","plot","cast","yr"];
@@ -60,7 +63,7 @@ function parseLib(rows){const I=LIBI||libIdx(rows);const c=(r,k)=>r[I[k]];
    Non entrano mai nel palinsesto da qui (it.src==="creator"): in TV ci vanno solo se la redazione li aggiunge alla Libreria. */
 let EXTRA_LIB=[];
 async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const RR=parseCSV(t);LIBI=libIdx(RR);BLOCKVID=new Set(RR.slice(1).filter(r=>/^no$/i.test(String(r[LIBI.attivo]||"").trim())||!dirOk(r[LIBI.dir])).map(r=>vidId(r[LIBI.link])).filter(Boolean));const L0=parseLib(RR),have=new Set(L0.map(x=>x.vid)),L=L0.concat(EXTRA_LIB.filter(x=>!have.has(x.vid)&&!BLOCKVID.has(x.vid)));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};odxBuild(true);if(AUTO||CH!=="jhtv"||isXmasSpecial(new Date(),CH))refreshPal();try{renderPal()}catch(e){}try{renderOrig();renderApex();renderOD();if(!document.getElementById("odfsv").hidden)renderFS();if(curPage==="profilo")renderProfile()}catch(e){}}catch(e){}}
+ const RR=parseCSV(t);LIBI=libIdx(RR);BLOCKVID=new Set(RR.slice(1).filter(r=>/^no$/i.test(String(r[LIBI.attivo]||"").trim())||!dirOk(r[LIBI.dir])).map(r=>vidId(r[LIBI.link])).filter(Boolean));const L0=parseLib(RR),have=new Set(L0.map(x=>x.vid)),L=L0.concat(EXTRA_LIB.filter(x=>!have.has(x.vid)&&!BLOCKVID.has(x.vid)));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};odxBuild(true);if(AUTO||CH!=="jhtv"||isEditorialSpecial(new Date(),CH))refreshPal();try{renderPal()}catch(e){}try{renderOrig();renderApex();renderOD();if(!document.getElementById("odfsv").hidden)renderFS();if(curPage==="profilo")renderProfile()}catch(e){}}catch(e){}}
 const c5=m=>Math.ceil(m/5)*5,c15=m=>Math.ceil((m-1)/15)*15;
 const THEMES={1:["Lunedì Dramma",/drammatic|storia/i],2:["Martedì Thriller",/thriller|azione/i],3:["Mercoledì Commedia",/commedia/i],4:["Giovedì Romantico",/romantic|commedia/i],5:["Venerdì Azione",/azione|fantascienza|thriller/i]};
 // Fasce: 07-12 ragazzi e giovani · 12-15 film fantasy · 15-20 documentari e report · 20-23:30 film · 23:30-07 repliche
@@ -416,8 +419,36 @@ function xmasSpecialItems(d){
  }
  return plans[plans.length-1];
 }
+/* 24 e 27 dicembre: soltanto film cristiani della Libreria, senza playlist generiche.
+   Le due giornate sono indipendenti; privilegiati i titoli non ancora trasmessi nello speciale. */
+function faithSpecialItems(d){
+ const counts=new Map();let last="",out=[];
+ for(const day of [24,27].filter(day=>day<=d.getDate())){
+  const dn=dnum(new Date(2026,11,day)),pool=new Map();
+  for(const it of LIB||[]){
+   if(!it.on||!it.vid||it.src==="creator"||!dirOk(it.dir)||
+      !(it.cats||[]).includes("Film cristiani")||it.tipo==="adulti"||
+      !Number.isInteger(it.dur)||it.dur<2700||it.dur>86400||pubDn(it)>=dn||
+      (it.cats||[]).some(c=>/^(documentari|serie|reality)/i.test(c)))continue;
+   if(!pool.has(it.vid))pool.set(it.vid,it);
+  }
+  out=[];let sec=0;
+  while(sec<86400){
+   const remaining=86400-sec,uses=it=>counts.get(it.vid)||0;
+   const fitting=[...pool.values()].filter(it=>it.dur<=remaining);
+   fitting.sort((a,b)=>uses(a)-uses(b)||Number(a.vid===last)-Number(b.vid===last)||b.dur-a.dur);
+   const it=fitting[0];
+   if(!it){out.push({t:sec/60,title:"Speciale Film cristiani",sub:"Intervallo",vid:"",list:FAITH_SLATE,dur:remaining});break;}
+   out.push({t:sec/60,title:(uses(it)?"Replica · ":"")+it.title,
+    sub:"Speciale Film cristiani"+(it.sub?" · "+it.sub:""),vid:it.vid,list:"",dur:it.dur});
+   counts.set(it.vid,uses(it)+1);last=it.vid;sec+=it.dur;
+  }
+ }
+ return out;
+}
 function buildToday(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);
  if(isXmasSpecial(d,ch))return xmasSpecialItems(d).map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
+ if(isFaithSpecial(d,ch))return faithSpecialItems(d).map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
  const yi=itemsFor(y,ch);const carry=yi.filter((x,k)=>x.t>=1440||x.t*60+x.dur>(ch==='jhtv'?86400:86400-900)||k===yi.length-1).map(x=>Object.assign({},x,{t:x.t-1440}));
  const today=itemsFor(d,ch).filter(x=>x.t<1440);let all=carry.concat(today).sort((p,q)=>p.t-q.t);
  all=mergeLive(all,d,ch);
