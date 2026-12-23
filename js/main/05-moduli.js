@@ -1,23 +1,44 @@
 // ================= LAVORA CON NOI =================
-// I tre moduli (Lavora con noi, Proponi, Pubblicità) arrivano nel pannello Admin, scheda «Contatti» (js/jhtv-contatti.js).
+// I moduli (Contatti, Lavora con noi, Proponi, Pubblicità) arrivano nel pannello Admin, scheda «Contatti» (js/jhtv-contatti.js).
 async function sendLead(kind,data){if(typeof window.jhSendLead!=="function")throw new Error("invio non pronto");await window.jhSendLead(kind,data)}
 const LEAD_ERR="Invio non riuscito: controlla la connessione e riprova tra qualche minuto.";
+/* errore di un modulo: messaggio, campo evidenziato e cursore già lì */
+function modErr(f,n,t,id){f.querySelectorAll("[aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"));n.textContent=t;n.className="jnote on err";const x=id&&document.getElementById(id);if(x){x.setAttribute("aria-invalid","true");x.focus()}}
+function modDone(f,d){f.querySelectorAll("[aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"));f.querySelector(".jnote").className="jnote";f.hidden=true;d.hidden=false;d.focus({preventScroll:true});d.scrollIntoView({behavior:"smooth",block:"center"})}
+// ================= CONTATTI =================
+const CTM={rimozione:["Togliere o correggere un video","Di che cosa si tratta? Scrivi se sei il titolare o se lo rappresenti, e se il video va tolto o corretto.","Se sei il titolare, lo togliamo entro 48 ore e ti rispondiamo via email."],problema:["Segnalare un problema","Che cosa succede, e con quale telefono, computer o televisore?","Grazie: lo controlliamo e, se serve, ti scriviamo via email."],altro:["Stampa e altre richieste","Scrivici pure.","Ti rispondiamo via email."]};
+function ctSet(k){if(!CTM[k])k="altro";const $=i=>document.getElementById(i);$("ctm").value=k;$("ctll").hidden=k==="altro";$("ctmsg").placeholder=CTM[k][1];$("ctform").hidden=false;$("ctdone").hidden=true;document.querySelectorAll("[data-ctm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ctm===k))}
+(function(){const $=i=>document.getElementById(i),f=$("ctform"),btn=$("ctsend");const note=(t,id)=>modErr(f,$("ctnote"),t,id);ctSet("rimozione");
+ $("ctm").addEventListener("change",()=>ctSet($("ctm").value));$("ctagain").addEventListener("click",()=>ctSet("altro"));
+ document.querySelector(".cts").addEventListener("click",e=>{const b=e.target.closest("[data-ctm]");if(!b)return;ctSet(b.dataset.ctm);f.scrollIntoView({behavior:"smooth",block:"start"})});
+ f.addEventListener("submit",async e=>{e.preventDefault();if($("cthp").value)return;const k=$("ctm").value,v={tipo:"Contatti · "+CTM[k][0],nome:$("ctnome").value.trim(),mail:$("ctmail").value.trim(),link:k==="altro"?"":$("ctlink").value.trim(),msg:$("ctmsg").value.trim()};
+  if(k==="rimozione"&&v.link.length<3)return note("Scrivi il titolo o incolla il link del video: ci serve per trovarlo.","ctlink");
+  if(v.nome.length<2)return note("Scrivi il tuo nome o quello dell'azienda.","ctnome");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail))return note("Controlla l'indirizzo email: ci serve per risponderti.","ctmail");
+  if(v.msg.length<10)return note("Aggiungi qualche parola in più nel messaggio.","ctmsg");
+  if(!$("ctok").checked)return note("Per inviare devi accettare l'informativa sulla privacy.","ctok");
+  btn.disabled=true;btn.textContent="Invio in corso…";
+  try{await sendLead("contatto",v);f.reset();ctSet(k);$("ctdonet").textContent=CTM[k][2];modDone(f,$("ctdone"))}catch(err){note(LEAD_ERR)}
+  btn.disabled=false;btn.textContent="Invia"});
+})();
 (function(){const f=document.getElementById("jform"),btn=document.getElementById("jsend"),$=id=>document.getElementById(id);
- const note=(t,ok)=>{const n=$("jnote");n.textContent=t;n.className="jnote on "+(ok?"ok":"err")};
+ const note=(t,id)=>modErr(f,$("jnote"),t,id);
+ document.querySelector(".jrs").addEventListener("click",e=>{const b=e.target.closest("[data-jr]");if(!b)return;$("jarea").value=b.dataset.jr;jrPaint();f.scrollIntoView({behavior:"smooth",block:"start"})});
+ const jrPaint=()=>document.querySelectorAll("[data-jr]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.jr===$("jarea").value));$("jarea").addEventListener("change",jrPaint);
  $("jtipo").addEventListener("change",()=>{const v=$("jtipo").value;btn.textContent=v==="Candidatura"?"Invia la candidatura":"Invia la proposta";if(v==="Partnership e sponsor")$("jarea").value="Partner e sponsor"});
  f.addEventListener("submit",async e=>{e.preventDefault();if($("jhp").value)return;
   const v={tipo:$("jtipo").value,nome:$("jnome").value.trim(),mail:$("jmail").value.trim(),tel:$("jtel").value.trim(),citta:$("jcitta").value.trim(),area:$("jarea").value,link:$("jlink").value.trim(),msg:$("jmsg").value.trim()};
-  if(v.nome.length<3)return note("Scrivi nome e cognome.");
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail))return note("Controlla l'indirizzo email.");
-  if(v.link&&!/^https?:\/\/\S+\.\S+/.test(v.link))return note("Il link al portfolio deve iniziare con https://");
-  if(v.msg.length<20)return note("Raccontaci qualcosa in più di te (almeno un paio di righe).");
-  if(!$("jage").checked)return note("Per candidarti devi avere almeno 18 anni.");
-  if(!$("jok").checked)return note("Per inviare devi accettare l'informativa sulla privacy.");
+  if(v.nome.length<3)return note("Scrivi nome e cognome.","jnome");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail))return note("Controlla l'indirizzo email.","jmail");
+  if(v.link&&!/^https?:\/\/\S+\.\S+/.test(v.link))return note("Il link al portfolio deve iniziare con https://","jlink");
+  if(v.msg.length<20)return note("Raccontaci qualcosa in più di te (almeno un paio di righe).","jmsg");
+  if(!$("jage").checked)return note("Per candidarti devi avere almeno 18 anni.","jage");
+  if(!$("jok").checked)return note("Per inviare devi accettare l'informativa sulla privacy.","jok");
   let last=0;try{last=+localStorage.getItem("jh_job_last")||0}catch(err){}
   if(Date.now()-last<300000)return note("Hai appena inviato una richiesta: aspetta qualche minuto prima della prossima.");
   btn.disabled=true;const old=btn.textContent;btn.textContent="Invio in corso…";
   try{await sendLead(v.tipo==="Partnership e sponsor"?"sponsor":"candidatura",v);
-   try{localStorage.setItem("jh_job_last",Date.now())}catch(err){}f.reset();note("Grazie! La tua richiesta è arrivata a JH STUDIOS. Se il tuo profilo è in linea ti ricontatteremo via email.",true)}
+   try{localStorage.setItem("jh_job_last",Date.now())}catch(err){}f.reset();modDone(f,$("jdone"))}
   catch(err){note(LEAD_ERR)}
   btn.disabled=false;btn.textContent=old});
 })();

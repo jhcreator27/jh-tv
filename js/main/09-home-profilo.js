@@ -189,7 +189,7 @@ function renderProfile(){const b=document.getElementById("profBody");if(!b)retur
   body=`<section class="pfsec"><h3>Scopri</h3><div class="pfgrid">${tile("#jhtv","guide","Guida TV","Il palinsesto ora per ora")+tile("#originals","star","JH Originals","Le produzioni di JH STUDIOS")+tile("#apexframe","film","APEX FRAME","Il cortometraggio e il progetto")+tile("#rawffame","film","RAWFFAME","Cinema indipendente")}</div></section>
   <section class="pfsec"><h3>Partecipa</h3><div class="pfgrid">${tile("#community","chat","Community","Saluti, proposte, commenti")+tile("#proponi","film","Proponi il tuo programma","Spazio agli autori indipendenti")}</div></section>
   <section class="pfsec"><h3>App e condivisione</h3><div class="pfgrid">${(canInst?act("inst","download","Installa l'app","JH TV sulla schermata Home"):"")+act("share","share","Condividi JH TV","Invia il link a chi vuoi")}<a class="pft" href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener"><span class="pfi wa"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><span><b>Canale WhatsApp</b><small>Palinsesto e prima serata ogni giorno</small></span></a><a class="pft" href="https://t.me/jh_television" target="_blank" rel="noopener"><span class="pfi tg"><svg aria-hidden="true"><use href="#i-send"/></svg></span><span><b>Canale Telegram</b><small>Novità e dirette</small></span></a></div></section>
-  <section class="pfsec"><h3>JH TV</h3><div class="pfgrid">${tile("#chisiamo","info","Chi siamo","Identità, redazione e missione")+tile("#lavora","brief","Lavora con noi","Candidature e collaborazioni")+tile("#pubblicita","mega","Pubblicità","Sponsor e attività commerciali")+tile("#legale","shield","Note legali e diritti","Contenuti, privacy, rimozioni")}</div></section>`}
+  <section class="pfsec"><h3>JH TV</h3><div class="pfgrid">${tile("#chisiamo","info","Chi siamo","Identità, redazione e missione")+tile("#contatti","chat","Contatti","Rimozioni, problemi e richieste")+tile("#lavora","brief","Lavora con noi","Candidature e collaborazioni")+tile("#pubblicita","mega","Pubblicità","Sponsor e attività commerciali")+tile("#legale","shield","Note legali e diritti","Contenuti, privacy, rimozioni")}</div></section>`}
  const undo=PFUNDO?`<div class="pfundo" role="status"><span>${esc(PFUNDO.msg)}</span><button type="button" class="pflink" data-pf="undo">Annulla</button></div>`:"";
  const foc=document.activeElement&&b.contains(document.activeElement)?document.activeElement.closest("[data-pt]"):null;
  b.innerHTML=head+`<div class="pfpanel" id="pfp" role="tabpanel" aria-labelledby="pft-${PFTAB}">${body}</div>`+undo;
@@ -262,11 +262,11 @@ drawer.addEventListener("click",e=>{if(e.target.closest("[data-dclose]")){closeD
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!drawer.hidden)closeDrawer()});
 window.addEventListener("hashchange",route);route();
 
-/* Chi siamo: numeri e "in onda ora" sui due canali */
+/* Chi siamo: numeri e cosa va in onda ora sui cinque canali */
 function chiUpdate(){try{if(!LIB||!LIB.length)return;const L=LIB.filter(it=>it.vid);document.getElementById("cn1").textContent=CHORD.length;document.getElementById("cn2").textContent=L.length;
  const ch=new Set();L.forEach(it=>{const m=String(it.sub||"").match(/da (.+)$/);if(m)ch.add(m[1].split(/ e | · /)[0].trim().toLowerCase())});document.getElementById("cn3").textContent=ch.size||"—";
- const nowOf=c=>{const A=buildToday(null,c);const n=new Date(),m=n.getHours()*60+n.getMinutes();let i=0;A.forEach((p,j)=>{if(p[5]<=m)i=j});return A[i]?A[i][1]:""};
- document.getElementById("cnow1").textContent="In onda ora: "+nowOf("jhtv");document.getElementById("cnow2").textContent="In onda ora: "+nowOf("azione");const c4=document.getElementById("cnow4");if(c4)c4.textContent="In onda ora: "+nowOf("avventura");const c5=document.getElementById("cnow5");if(c5)c5.textContent="In onda ora: "+nowOf("animazione")}catch(e){}}
+ document.querySelectorAll("[data-cnow]").forEach(a=>{const o=gOn(a.dataset.cnow);if(!o)return;const im=a.querySelector("img"),v=o.q[3];if(v&&!im.src.includes(v)){im.src="https://i.ytimg.com/vi/"+v+"/mqdefault.jpg";im.hidden=false}
+  a.querySelector("i").textContent=(o.soon?"Tra poco: ":"In onda ora: ")+gTitle(o.q)})}catch(e){}}
 setTimeout(chiUpdate,2500);setInterval(chiUpdate,60000);
 /* Canale attivo: marchio, selettore e "ora sull'altro canale" */
 (function(){try{if(localStorage.getItem("jh_bugw")!=="0")document.documentElement.classList.add("bug-white")}catch(e){document.documentElement.classList.add("bug-white")}})();

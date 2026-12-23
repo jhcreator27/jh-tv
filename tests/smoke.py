@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 9200 + (os.getpid() % 500)
 CSV = open(os.path.join(ROOT, "tests", "fixtures", "libreria.csv"), encoding="utf-8").read()
-PAGES = ["top", "ondemand", "originals", "jhtv", "community", "proponi", "profilo", "chisiamo", "lavora", "apexframe", "rawffame"]
+PAGES = ["top", "ondemand", "originals", "jhtv", "community", "proponi", "profilo", "chisiamo", "contatti", "lavora", "legale", "apexframe", "rawffame"]
 BLOCK = ("docs.google", "googlesyndication", "ytimg", "ntfy", "youtube.com", "jasoncameron")
 
 failures = []
@@ -485,6 +485,36 @@ def check_conversion(browser, base):
         check(f"[{w}] pubblicità: errore di invio spiegato, modulo ancora compilato",
               "riprova" in pg.inner_text("#anote").lower() and pg.input_value("#aaz") == "Bar")
         check(f"[{w}] pubblicità senza errori", not errs, errs[:2])
+        pg.close()
+        FINTO = "() => { window.__leads = []; window.jhSendLead = async (k, d) => { window.__leads.push([k, d]) } }"
+        pg, errs = open_page(ctx, base, "rimozione")
+        check(f"[{w}] contatti: #rimozione apre la pagina Contatti sul motivo giusto", pg.locator("#ctform").is_visible() and pg.input_value("#ctm") == "rimozione")
+        pg.wait_for_function("typeof window.jhSendLead === 'function'"); pg.evaluate(FINTO)
+        pg.click("#ctsend")
+        check(f"[{w}] contatti: manca il video, campo segnalato e a fuoco", pg.evaluate("document.activeElement.id") == "ctlink" and pg.get_attribute("#ctlink", "aria-invalid") == "true")
+        pg.fill("#ctlink", "https://jhtv.eu/guarda/abc.html"); pg.fill("#ctnome", "Prova"); pg.fill("#ctmail", "prova@example.com"); pg.fill("#ctmsg", "Messaggio di prova")
+        pg.click("#ctsend")
+        check(f"[{w}] contatti: senza consenso alla privacy non parte", pg.evaluate("window.__leads.length") == 0 and pg.evaluate("document.activeElement.id") == "ctok")
+        pg.check("#ctok"); pg.click("#ctsend"); pg.wait_for_selector("#ctdone:not([hidden])", timeout=5000)
+        l = pg.evaluate("window.__leads")
+        check(f"[{w}] contatti: richiesta di rimozione inviata", len(l) == 1 and l[0][0] == "contatto" and l[0][1]["tipo"].startswith("Contatti · Togliere") and l[0][1]["link"].endswith("abc.html"), l)
+        check(f"[{w}] contatti: conferma con le 48 ore", "48 ore" in pg.inner_text("#ctdone"))
+        pg.click("[data-ctm=altro]"); pg.wait_for_timeout(300)
+        check(f"[{w}] contatti: «altre richieste» riapre il modulo senza il campo video", pg.locator("#ctform").is_visible() and pg.locator("#ctlink").is_hidden())
+        check(f"[{w}] contatti senza errori", not errs, errs[:2])
+        pg.close()
+        pg, errs = open_page(ctx, base, "lavora")
+        pg.wait_for_function("typeof window.jhSendLead === 'function'"); pg.evaluate(FINTO)
+        pg.click('[data-jr="Montaggio video"]'); pg.wait_for_timeout(500)
+        check(f"[{w}] lavora: il ruolo toccato sceglie l'area", pg.input_value("#jarea") == "Montaggio video")
+        pg.fill("#jnome", "Prova"); pg.fill("#jmail", "prova"); pg.click("#jsend")
+        check(f"[{w}] lavora: email sbagliata segnalata e a fuoco", pg.evaluate("document.activeElement.id") == "jmail")
+        pg.fill("#jmail", "prova@example.com"); pg.fill("#jmsg", "Testo di prova abbastanza lungo."); pg.check("#jage"); pg.check("#jok"); pg.click("#jsend")
+        pg.wait_for_selector("#jdone:not([hidden])", timeout=5000)
+        l = pg.evaluate("window.__leads"); check(f"[{w}] lavora: candidatura inviata", len(l) == 1 and l[0][0] == "candidatura" and l[0][1]["area"] == "Montaggio video", l)
+        pg.close()
+        pg, errs = open_page(ctx, base, "chisiamo")
+        check(f"[{w}] chi siamo: tutti e cinque i canali", pg.locator("#chisiamo [data-cnow]").count() == 5)
         pg.close()
         if w > 500:
             pg, errs = open_page(ctx, base, "proponi")

@@ -31,8 +31,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=adcc77dca8">
-<link rel="stylesheet" href="css/jhtv-account.css?v=adcc77dca8">
+<link rel="stylesheet" href="css/jhtv.css?v=c2eed08e7a">
+<link rel="stylesheet" href="css/jhtv-account.css?v=c2eed08e7a">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -106,12 +106,12 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<script src="js/jhtv-errori.js?v=adcc77dca8"></script>
-<link rel="stylesheet" href="css/jhtv-2.css?v=adcc77dca8">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=adcc77dca8">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=adcc77dca8">
-<link rel="stylesheet" href="css/jhtv-live.css?v=adcc77dca8">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=adcc77dca8">
+<script src="js/jhtv-errori.js?v=c2eed08e7a"></script>
+<link rel="stylesheet" href="css/jhtv-2.css?v=c2eed08e7a">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=c2eed08e7a">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=c2eed08e7a">
+<link rel="stylesheet" href="css/jhtv-live.css?v=c2eed08e7a">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=c2eed08e7a">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -125,6 +125,7 @@ body:not([data-page=rawffame]) #rawffame{display:none!important}
 body:not([data-page=community]) #community{display:none!important}
 body:not([data-page=proponi]) #proponi{display:none!important}
 body:not([data-page=chisiamo]) #chisiamo{display:none!important}
+body:not([data-page=contatti]) #contatti{display:none!important}
 body:not([data-page=lavora]) #lavora{display:none!important}
 body:not([data-page=pubblicita]) #pubblicita{display:none!important}
 body:not([data-page=legale]) #legale{display:none!important}
@@ -138,7 +139,7 @@ body[data-page=ondemand] #ondemand,body[data-page=jhtv] #jhtv{min-height:100vh}
 <body>
 <script>/* Pagina corrente decisa subito, prima del primo disegno: niente salti mentre carica.
    Stessa regola di route() in js/main/07-pagine-dirette.js (le pagine nascoste sono quelle di PAGES; il test tests/smoke.py lo verifica). */
-(function(){var h=decodeURIComponent((location.hash||"#home").slice(1)),P=["home","profilo","top","jhtv","ondemand","originals","apexframe","rawffame","community","proponi","chisiamo","lavora","pubblicita","legale"],A={film:"ondemand",replay:"ondemand",tv:"top",live:"top",diretta:"top","":"home",inizio:"home"};
+(function(){var h=decodeURIComponent((location.hash||"#home").slice(1)),P=["home","profilo","top","jhtv","ondemand","originals","apexframe","rawffame","community","proponi","chisiamo","contatti","lavora","pubblicita","legale"],A={rimozione:"contatti",film:"ondemand",replay:"ondemand",tv:"top",live:"top",diretta:"top","":"home",inizio:"home"};
 document.body.dataset.page=/^guarda\//.test(h)?"ondemand":P.indexOf(h)>=0?h:(A[h]!=null?A[h]:"home");
 /* ?embed=1: solo il televisore (usato dalla Diretta di JH NEWS dentro news.html) */
 if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add("embed");document.body.dataset.page="top";
@@ -217,6 +218,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
       <a href="#proponi" data-pg="proponi"><i>🎬</i><span><b>Proponi il tuo programma</b><small>Spazio agli autori indipendenti</small></span></a>
       <h4>JH TV</h4>
       <a href="#chisiamo" data-pg="chisiamo"><i>🧡</i><span><b>Chi siamo</b><small>Identità, redazione e missione</small></span></a>
+      <a href="#contatti" data-pg="contatti"><i>✉️</i><span><b>Contatti</b><small>Rimozioni, problemi, richieste</small></span></a>
       <a href="#lavora" data-pg="lavora"><i>🤝</i><span><b>Lavora con noi</b><small>Candidature e collaborazioni</small></span></a>
       <a href="#pubblicita" data-pg="pubblicita"><i>📣</i><span><b>Pubblicità</b><small>Sponsor e attività commerciali</small></span></a>
       <a href="#legale" data-pg="legale"><i>⚖️</i><span><b>Note legali e diritti</b><small>Contenuti, privacy, rimozioni</small></span></a>
@@ -682,16 +684,16 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <section class="band jobs" id="lavora"><div class="wrap">
   <h2>Lavora con noi</h2>
-  <p class="lead">JH STUDIOS cerca persone creative per far crescere JH TV e i format di JH NETWORK. Puoi candidarti, proporre una collaborazione o portarci un'idea di format.</p>
-  <div class="jroles">
-    <div class="jrole glass"><span class="ic">🎥</span><b>Videomaker e riprese</b><small>Riprese per format, reportage e interviste.</small></div>
-    <div class="jrole glass"><span class="ic">✂️</span><b>Montaggio video</b><small>Montaggio di puntate, promo e contenuti per i social.</small></div>
-    <div class="jrole glass"><span class="ic">🎨</span><b>Grafica e motion design</b><small>Grafiche TV, sigle e animazioni in stile JH.</small></div>
-    <div class="jrole glass"><span class="ic">📰</span><b>Redazione · Il Vespro</b><small>Notizie, storie e approfondimenti su Palermo.</small></div>
-    <div class="jrole glass"><span class="ic">🎙️</span><b>Conduzione</b><small>Volti e voci per i programmi di JH TV.</small></div>
-    <div class="jrole glass"><span class="ic">🦸</span><b>Animazione · Captain Sicilia</b><small>Disegno e animazione per il JH Superheroverse.</small></div>
-    <div class="jrole glass"><span class="ic">📱</span><b>Social media</b><small>Contenuti brevi, community e crescita dei canali.</small></div>
-    <div class="jrole glass"><span class="ic">🤝</span><b>Partner e sponsor</b><small>Aziende e realtà che vogliono collaborare con JH TV.</small></div>
+  <p class="lead">Cerchiamo persone creative per far crescere JH TV e i format di JH NETWORK. Scegli il tuo ruolo e raccontaci chi sei: bastano 2 minuti.</p>
+  <h3>Che cosa sai fare?</h3>
+  <div class="jrs">
+    <button type="button" class="jrb" data-jr="Videomaker e riprese" aria-pressed="false"><b>Videomaker e riprese</b><small>Riprese per format, reportage e interviste.</small></button>
+    <button type="button" class="jrb" data-jr="Montaggio video" aria-pressed="false"><b>Montaggio video</b><small>Montaggio di puntate, promo e contenuti per i social.</small></button>
+    <button type="button" class="jrb" data-jr="Grafica e motion design" aria-pressed="false"><b>Grafica e motion design</b><small>Grafiche TV, sigle e animazioni in stile JH.</small></button>
+    <button type="button" class="jrb" data-jr="Redazione · Il Vespro" aria-pressed="false"><b>Redazione · Il Vespro</b><small>Notizie, storie e approfondimenti su Palermo.</small></button>
+    <button type="button" class="jrb" data-jr="Conduzione" aria-pressed="false"><b>Conduzione</b><small>Volti e voci per i programmi di JH TV.</small></button>
+    <button type="button" class="jrb" data-jr="Animazione · Captain Sicilia" aria-pressed="false"><b>Animazione · Captain Sicilia</b><small>Disegno e animazione per il JH Superheroverse.</small></button>
+    <button type="button" class="jrb" data-jr="Social media" aria-pressed="false"><b>Social media</b><small>Contenuti brevi, community e crescita dei canali.</small></button>
   </div>
   <div class="jwrap">
     <form class="jform glass" id="jform" novalidate>
@@ -701,84 +703,101 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
       <label>Area<select id="jarea"><option>Videomaker e riprese</option><option>Montaggio video</option><option>Grafica e motion design</option><option>Redazione · Il Vespro</option><option>Conduzione</option><option>Animazione · Captain Sicilia</option><option>Social media</option><option>Sviluppo web e tecnica</option><option>Partner e sponsor</option><option>Altro</option></select></label>
       <label>Portfolio, CV o link ai tuoi lavori (facoltativo)<input id="jlink" type="url" maxlength="200" placeholder="https://"></label>
       <label>Presentati in poche righe<textarea id="jmsg" maxlength="1200" required placeholder="Chi sei, cosa sai fare, cosa vorresti fare con JH TV…"></textarea></label>
+     <details class="jinf"><summary>Informativa sulla privacy</summary><p>I dati che inserisci (nome, email, telefono, città, link e messaggio) vengono usati da JH STUDIOS solo per valutare la tua candidatura o proposta e per ricontattarti. Non vengono pubblicati né ceduti ad altri. Sono conservati in un archivio privato per il tempo necessario alla selezione, e comunque non oltre 12 mesi. Puoi chiedere in qualsiasi momento di vederli, correggerli o cancellarli scrivendo a JH STUDIOS.</p></details>
       <label class="ck"><input type="checkbox" id="jage"><span>Ho almeno 18 anni.</span></label>
-      <label class="ck"><input type="checkbox" id="jok"><span>Ho letto l'informativa qui accanto e acconsento al trattamento dei miei dati per essere ricontattato da JH STUDIOS.</span></label>
+      <label class="ck"><input type="checkbox" id="jok"><span>Ho letto l'informativa sulla privacy e acconsento al trattamento dei miei dati per essere ricontattato da JH STUDIOS.</span></label>
       <input id="jhp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <button type="submit" id="jsend">Invia la candidatura</button>
       <div class="jnote" id="jnote" role="status"></div>
     </form>
-    <aside class="jside glass">
-      <h3>Come funziona</h3>
-      <ol><li>Compili il modulo: bastano 2 minuti.</li><li>La tua richiesta arriva solo a JH STUDIOS e non viene pubblicata.</li><li>Se il tuo profilo è in linea con quello che cerchiamo, ti ricontattiamo via email.</li></ol>
-      <details><summary>Informativa sulla privacy</summary><p>I dati che inserisci (nome, email, telefono, città, link e messaggio) vengono usati da JH STUDIOS solo per valutare la tua candidatura o proposta e per ricontattarti. Non vengono pubblicati né ceduti ad altri. Sono conservati in un archivio privato per il tempo necessario alla selezione, e comunque non oltre 12 mesi. Puoi chiedere in qualsiasi momento di vederli, correggerli o cancellarli scrivendo a JH STUDIOS.</p></details>
-    </aside>
+    <div class="cdone" id="jdone" hidden tabindex="-1"><img class="buddy" src="img/buddy/pollice.webp" width="252" height="300" alt="" loading="lazy" decoding="async"><h3>Richiesta inviata</h3><p>È arrivata a JH STUDIOS. Se il tuo profilo è in linea con quello che cerchiamo, ti scriviamo via email.</p><div><a class="ea main" href="#top">Guarda la diretta</a></div></div>
+    <aside class="jside"><h3>Come funziona</h3><ol><li>Compili il modulo.</li><li>Lo legge solo JH STUDIOS: non viene pubblicato.</li><li>Se il profilo è in linea, ti ricontattiamo via email.</li></ol><p>Sei un'azienda? <a href="#pubblicita">Diventa sponsor</a>. Hai un programma pronto? <a href="#proponi">Proponilo qui</a>.</p></aside>
   </div>
 </div></section>
 
-<section class="band chi chiv2" id="chisiamo"><div class="wrap">
-  <div class="chero">
-    <div><span class="ekick">Chi siamo</span><h2>La televisione di JH STUDIOS</h2>
-    <p class="lead">JH TV nasce a Palermo per raccontare persone, storie e idee, e per portare gratis in ogni casa format originali, documentari, film e programmi da rivedere: su telefono, computer e Smart TV.</p>
-    <div class="cbtns"><a class="cta" href="#top">▶ Guarda la diretta</a><a class="ghost" href="#lavora">Entra nella redazione</a></div></div>
-    <div class="cnums" aria-label="JH TV in numeri">
-      <div><b id="cn1">5</b><small>canali TV</small></div><div><b id="cn2">—</b><small>programmi in palinsesto</small></div>
-      <div><b>24/7</b><small>in onda, sempre gratis</small></div><div><b id="cn3">—</b><small>canali e autori trasmessi</small></div>
+<section class="band chi chiv3" id="chisiamo"><div class="wrap">
+  <div class="c1">
+    <h2>Una televisione gratuita, nata a Palermo</h2>
+    <p class="lead">JH TV è la televisione di JH STUDIOS. Dà spazio a chi crea, a chi racconta il territorio e a chi ha qualcosa da dire, con film, documentari e format originali su telefono, computer e Smart TV.</p>
+    <div class="cbtns"><a class="cta" href="#top">Guarda la diretta</a><a class="ghost" href="#contatti">Scrivici</a></div>
+  </div>
+  <dl class="c1n" aria-label="JH TV in numeri">
+    <div><dt>canali in onda</dt><dd id="cn1">5</dd></div><div><dt>titoli in catalogo</dt><dd id="cn2">—</dd></div><div><dt>canali e autori trasmessi</dt><dd id="cn3">—</dd></div><div><dt>di abbonamento</dt><dd>0 €</dd></div>
+  </dl>
+
+  <h3>I nostri canali</h3>
+  <div class="c2s">
+    <a class="c2 c-jhtv" href="./#top" data-cnow="jhtv"><span class="c2t"><img alt="" hidden><em>1</em></span><span><b>JH TV</b><small>Il canale per tutti: ragazzi al mattino, documentari al pomeriggio, la prima serata a tema e la domenica dedicata alla fede.</small><i></i></span></a>
+    <a class="c2 c-azione" href="./?ch=azione#top" data-cnow="azione"><span class="c2t"><img alt="" hidden><em>2</em></span><span><b>JH Azione</b><small>Azione, thriller, guerra, western e arti marziali.</small><i></i></span></a>
+    <a class="c2 c-news" href="./?ch=news#top" data-cnow="news"><span class="c2t"><img alt="" hidden><em>3</em></span><span><b>JH NEWS</b><small>Notizie, documentari e approfondimenti.</small><i></i></span></a>
+    <a class="c2 c-avventura" href="./?ch=avventura#top" data-cnow="avventura"><span class="c2t"><img alt="" hidden><em>4</em></span><span><b>JH Avventura</b><small>Esploratori, mondi lontani e grandi imprese.</small><i></i></span></a>
+    <a class="c2 c-animazione" href="./?ch=animazione#top" data-cnow="animazione"><span class="c2t"><img alt="" hidden><em>5</em></span><span><b>JH Animazione</b><small>Cartoni e storie animate per tutte le età.</small><i></i></span></a>
+  </div>
+
+  <div class="c3">
+    <div>
+      <h3>Chi c'è dietro</h3>
+      <div class="c3p"><span class="av" aria-hidden="true">JH</span><div><b>Julian Haramis</b><small>Fondatore e direttore di JH TV, ideatore e conduttore dei format JH STUDIOS</small></div></div>
+      <a class="c3j" href="#lavora"><b>Lavora con noi</b><small>Cerchiamo videomaker, montatori, grafici, redattori e conduttori.</small></a>
+    </div>
+    <div>
+      <h3>Come siamo arrivati qui</h3>
+      <ol class="c3t">
+        <li><time datetime="2026-12-05">5 dicembre 2026</time><b>Nasce JH TV</b></li>
+        <li><time datetime="2026-12-06">6 dicembre</time><b>Arriva JH Azione</b></li>
+        <li><time datetime="2026-12-07">7 dicembre</time><b>Arriva il canale JH NEWS</b></li>
+        <li><time datetime="2026-12-12">12 dicembre</time><b>Arriva JH Avventura</b></li>
+        <li><time datetime="2026-12-19">19 dicembre</time><b>Arriva JH Animazione</b></li>
+        <li><time datetime="2026-12-22">22 dicembre</time><b>JH NEWS diventa anche un quotidiano online</b></li>
+      </ol>
     </div>
   </div>
 
-  <div class="cman"><span class="q">“</span><p>Costruire una televisione libera, gratuita e vicina alle persone: un canale che dia spazio a chi crea, a chi racconta il territorio e a chi ha qualcosa da dire, con la qualità di una rete professionale e il cuore di una comunità.</p><small>— La missione di JH TV</small></div>
-
-  <h3 class="chh">I nostri canali</h3>
-  <div class="cchs">
-    <a class="cch" href="./#top"><span class="cchl">JH TV</span><b>JH TV</b><p>Il canale generalista: ragazzi al mattino, film fantasy a pranzo, documentari al pomeriggio, la prima serata a tema e la domenica dedicata alla fede.</p><small id="cnow1">In onda ora…</small><span class="go">Guarda ›</span></a>
-    <a class="cch az" href="./?ch=azione#top"><span class="cchl">⚡ AZIONE</span><b>JH Azione</b><p>Il canale tematico: film d'azione, thriller, guerra, western e arti marziali, uno dopo l'altro, 24 ore su 24.</p><small id="cnow2">In onda ora…</small><span class="go">Guarda ›</span></a>
-    <a class="cch av" href="./?ch=avventura#top"><span class="cchl">🧭 AVVENTURA</span><b>JH Avventura</b><p>Il canale tematico dei film d'avventura: esploratori, mondi lontani, tesori e grandi imprese, uno dopo l'altro, 24 ore su 24.</p><small id="cnow4">In onda ora…</small><span class="go">Guarda ›</span></a>
-    <a class="cch an" href="./?ch=animazione#top"><span class="cchl">🎨 ANIMAZIONE</span><b>JH Animazione</b><p>Il canale tematico dei film d'animazione: cartoni, cortometraggi e storie per tutte le età, uno dopo l'altro, 24 ore su 24.</p><small id="cnow5">In onda ora…</small><span class="go">Guarda ›</span></a>
+  <h3>L'universo JH NETWORK</h3>
+  <dl class="c4">
+    <div><dt>JH STUDIOS</dt><dd>Creatività, design e produzione: firma programmi, sigle e grafiche.</dd></div>
+    <div><dt><a href="https://www.youtube.com/@jh_play-p2g" target="_blank" rel="noopener">JH PLAY</a></dt><dd>Il canale YouTube di reportage, interviste e documentari.</dd></div>
+    <div><dt>Il Vespro</dt><dd>Attualità, territorio, cultura e storie delle persone di Palermo.</dd></div>
+    <div><dt>JH Superheroverse</dt><dd>L'universo dei supereroi, dove nasce Captain Sicilia.</dd></div>
+    <div><dt>Il Meglio del Web</dt><dd>Curiosità, trend e intrattenimento dalla rete.</dd></div>
+  </dl>
+</div></section>
+<section class="band cont" id="contatti"><div class="wrap">
+  <h2>Contatti</h2>
+  <p class="lead">Scegli di cosa hai bisogno: ti portiamo nel posto giusto.</p>
+  <div class="cts">
+    <button type="button" class="ct" data-ctm="rimozione" aria-pressed="false"><svg aria-hidden="true"><use href="#i-shield"/></svg><span><b>Togliere o correggere un video</b><small>Se è tuo o rappresenti chi ne ha i diritti</small></span></button>
+    <button type="button" class="ct" data-ctm="problema" aria-pressed="false"><svg aria-hidden="true"><use href="#i-info"/></svg><span><b>Segnalare un problema</b><small>Un video che non parte, una pagina che non va</small></span></button>
+    <button type="button" class="ct" data-ctm="altro" aria-pressed="false"><svg aria-hidden="true"><use href="#i-chat"/></svg><span><b>Stampa e altre richieste</b><small>Interviste, collaborazioni, domande</small></span></button>
+    <a class="ct" href="#pubblicita"><svg aria-hidden="true"><use href="#i-mega"/></svg><span><b>Fare pubblicità</b><small>Spot e sponsor su JH TV e JH NEWS</small></span></a>
+    <a class="ct" href="#proponi"><svg aria-hidden="true"><use href="#i-film"/></svg><span><b>Proporre un programma</b><small>Per autori e creator</small></span></a>
+    <a class="ct" href="#lavora"><svg aria-hidden="true"><use href="#i-brief"/></svg><span><b>Lavorare con noi</b><small>Candidature e collaborazioni</small></span></a>
   </div>
-
-  <h3 class="chh">L'universo JH NETWORK</h3>
-  <div class="cnet">
-    <div class="cn"><b>JH STUDIOS</b><p>Creatività, design e produzione audiovisiva: il cuore che firma programmi, sigle e grafiche.</p></div>
-    <div class="cn"><b>JH TV</b><p>La televisione web di JH STUDIOS, con cinque canali (JH TV, JH Azione, JH NEWS, JH Avventura e JH Animazione) e l'On Demand.</p></div>
-    <a class="cn" href="https://www.youtube.com/@jh_play-p2g" target="_blank" rel="noopener"><b>JH PLAY ↗</b><p>Il canale YouTube per i contenuti lunghi: reportage, interviste, documentari e produzioni originali.</p></a>
-    <div class="cn"><b>Il Vespro</b><p>Il giornale digitale su attualità, territorio, cultura e storie delle persone di Palermo.</p></div>
-    <div class="cn"><b>JH Superheroverse</b><p>L'universo dei supereroi di JH STUDIOS, dove nasce Captain Sicilia.</p></div>
-    <div class="cn"><b>Il Meglio del Web</b><p>Curiosità, trend e intrattenimento dalla rete.</p></div>
-  </div>
-
-  <h3 class="chh">I nostri valori</h3>
-  <div class="vals">
-    <div class="val glass"><span class="ic">📍</span><b>Territorio</b><small>Palermo e la Sicilia sono il nostro punto di partenza.</small></div>
-    <div class="val glass"><span class="ic">🎨</span><b>Creatività</b><small>Format originali, grafiche e idee nate in casa JH STUDIOS.</small></div>
-    <div class="val glass"><span class="ic">🤝</span><b>Comunità</b><small>Gli spettatori partecipano: saluti, dediche, proposte e programmi.</small></div>
-    <div class="val glass"><span class="ic">⚖️</span><b>Rispetto</b><small>Diritti e crediti di ogni autore, sempre in evidenza.</small></div>
-    <div class="val glass"><span class="ic">♿</span><b>Per tutti</b><small>Gratis, senza abbonamento e accessibile anche a chi ha difficoltà.</small></div>
-  </div>
-
-  <h3 class="chh">Le tappe</h3>
-  <ol class="ctl2">
-    <li><time>Dicembre 2026</time><b>Nasce JH TV</b><small>La diretta con il palinsesto curato dalla Regia, le sigle e le grafiche JH STUDIOS.</small></li>
-    <li><time>Dicembre 2026</time><b>Guida TV, On Demand e Community</b><small>Il palinsesto ora per ora, i programmi da rivedere e lo spazio per gli spettatori.</small></li>
-    <li><time>Dicembre 2026</time><b>App e Smart TV</b><small>JH TV si installa sul telefono e si guarda sul televisore di casa.</small></li>
-    <li><time>19 dicembre 2026</time><b>Arriva JH Animazione</b><small>Il quinto canale, dedicato ai film d'animazione.</small></li>
-    <li><time>12 dicembre 2026</time><b>Arriva JH Avventura</b><small>Il quarto canale, dedicato ai film d'avventura.</small></li>
-    <li><time>6 dicembre 2026</time><b>Arriva JH Azione</b><small>Il secondo canale, dedicato ai film d'azione.</small></li>
-  </ol>
-
-  <h3 class="chh">La redazione</h3>
-  <div class="team">
-    <div class="mem glass"><span class="av">JH</span><div><b>Julian Haramis</b><small>Fondatore e direttore di JH TV · ideatore e conduttore dei format JH STUDIOS</small></div></div>
-    <a class="mem join" href="#lavora"><span class="av">+</span><div><b>Entra nella redazione</b><small>Cerchiamo videomaker, montatori, grafici, redattori e conduttori.</small></div></a>
-  </div>
-
-  <div class="cwork">
-    <a href="#proponi"><b>🎬 Sei un autore?</b><small>Proponi il tuo programma</small></a>
-    <a href="#pubblicita"><b>📣 Hai un'attività?</b><small>Diventa sponsor di JH TV</small></a>
-    <a href="#community"><b>💬 Vuoi partecipare?</b><small>Scrivi nella Community</small></a>
-    <a href="https://t.me/jh_television" target="_blank" rel="noopener"><b>✈️ Telegram</b><small>Il palinsesto ogni giorno</small></a>
-    <a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener"><b>🟢 WhatsApp</b><small>Il canale di JH TV</small></a>
+  <div class="ctw">
+    <form class="jform" id="ctform" novalidate>
+      <h3 id="cth">Scrivici</h3>
+      <label>Motivo<select id="ctm"><option value="rimozione">Togliere o correggere un video</option><option value="problema">Segnalare un problema</option><option value="altro">Stampa e altre richieste</option></select></label>
+      <label id="ctll">Link o titolo del video su JH TV<input id="ctlink" maxlength="300" autocomplete="off" placeholder="Incolla il link o scrivi il titolo"></label>
+      <div class="two"><label>Nome o azienda<input id="ctnome" maxlength="80" autocomplete="name" required></label><label>Email<input id="ctmail" type="email" maxlength="120" autocomplete="email" required></label></div>
+      <label>Messaggio<textarea id="ctmsg" maxlength="2000" required></textarea></label>
+      <label class="ck"><input type="checkbox" id="ctok"><span>Ho letto l'<a href="./privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e accetto di essere ricontattato via email.</span></label>
+      <input id="cthp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <button type="submit" id="ctsend">Invia</button>
+      <div class="jnote" id="ctnote" role="status"></div>
+    </form>
+    <div class="cdone" id="ctdone" hidden tabindex="-1"><img class="buddy" src="img/buddy/pollice.webp" width="252" height="300" alt="" loading="lazy" decoding="async"><h3>Messaggio inviato</h3><p id="ctdonet"></p><div><a class="ea main" href="#home">Torna a JH TV</a><button type="button" class="ea" id="ctagain">Scrivi ancora</button></div></div>
+    <div class="ctf">
+      <h3>Risposte veloci</h3>
+      <details><summary>JH TV è davvero gratis?</summary><p>Sì. Non c'è abbonamento e non serve registrarsi. L'accesso con Google è facoltativo: serve a ritrovare la tua lista su tutti i dispositivi.</p></details>
+      <details><summary>Come la guardo sul televisore?</summary><p>Apri il browser della Smart TV e scrivi <b>jhtv.eu</b>. Con il telecomando scegli i canali con i numeri da 1 a 5.</p></details>
+      <details><summary>Un video non parte: cosa faccio?</summary><p>Ricarica la pagina e controlla la connessione. Se resta fermo, scrivici il titolo: alcuni autori limitano i loro video al sito di YouTube.</p></details>
+      <details><summary>Quanto ci mettete a togliere un video?</summary><p>Se sei il titolare e ci mandi titolo o link, lo togliamo entro 48 ore.</p></details>
+      <details><summary>Come mando un saluto in diretta?</summary><p>Dalla <a href="#community">Community</a>: i messaggi approvati passano nella striscia sotto la diretta.</p></details>
+      <p class="ctsoc">Seguici: <a href="https://t.me/jh_television" target="_blank" rel="noopener">Telegram</a><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.youtube.com/@jh_play-p2g" target="_blank" rel="noopener">YouTube</a></p>
+    </div>
   </div>
 </div></section>
+
 <section class="band" id="segui" style="padding-top:0"><div class="wrap follow glass">
   <div><h2>Segui JH TV su WhatsApp e Telegram</h2><p>Ogni giorno il palinsesto e il link della prima serata, direttamente sul telefono.</p></div>
   <div class="fbtns">
@@ -798,21 +817,22 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 <section class="band legal" id="legale"><div class="wrap">
   <h2>Note legali e diritti</h2>
   <p class="lead">Come JH TV usa i contenuti di altri autori, e cosa fare se sei titolare di un video.</p>
+  <div class="lgcta"><div><b>Un tuo video è su JH TV e vuoi toglierlo o correggerlo?</b><small>Scrivici titolo o link: lo togliamo entro 48 ore.</small></div><a href="#rimozione">Chiedi la rimozione</a></div>
   <div class="lgrid">
-    <div class="lg glass"><b>Di chi sono i contenuti</b><p>Le produzioni JH STUDIOS (JH Originals, sigle, grafiche, logo) appartengono a JH STUDIOS. Gli altri video appartengono ai rispettivi canali e titolari: JH TV ne indica sempre il nome e il link all'originale.</p></div>
-    <div class="lg glass"><b>Come vengono trasmessi</b><p>I video esterni sono riprodotti solo tramite il player ufficiale di YouTube, nel rispetto dei <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termini di servizio di YouTube</a> e delle <a href="https://developers.google.com/youtube/terms/api-services-terms-of-service" target="_blank" rel="noopener">regole per gli sviluppatori</a>. Non li scarichiamo, non li modifichiamo e non mettiamo nulla sopra il player: visualizzazioni e guadagni restano all'autore.</p></div>
-    <div class="lg glass"><b>Autorizzazioni</b><p>JH TV chiede ai titolari un consenso scritto per la trasmissione in palinsesto. I contenuti senza autorizzazione possono essere tolti in qualsiasi momento, e lo sono subito se il titolare lo chiede.</p></div>
-    <div class="lg glass"><b>Sei titolare di un video?</b><p>Se un tuo contenuto è su JH TV e vuoi che venga rimosso o vuoi cambiare come viene presentato, scrivici indicando il titolo e il link: lo togliamo entro 48 ore. <a href="https://t.me/jh_television" target="_blank" rel="noopener">Contattaci su Telegram</a>.</p></div>
-    <div class="lg glass"><b>Privacy e cookie</b><p>I singoli video usano la modalità a privacy avanzata di YouTube (youtube-nocookie.com); la playlist della notte usa il player YouTube standard. Guardando un video, YouTube e Google possono comunque trattare alcuni dati secondo la <a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener">loro informativa</a>. Senza account le tue preferenze (volume, accessibilità, progressi On Demand) restano solo sul tuo dispositivo; con l'account Google lista e cronologia si sincronizzano e puoi eliminarle quando vuoi. <a href="./privacy.html">Informativa privacy</a>.</p></div>
-    <div class="lg glass"><b>Nessuna affiliazione</b><p>JH TV non è affiliata, sponsorizzata o approvata da YouTube, da Google o dai canali di cui mostra i video. I marchi citati appartengono ai rispettivi proprietari.</p></div>
+    <div class="lg"><h3>Di chi sono i contenuti</h3><p>Le produzioni JH STUDIOS (JH Originals, sigle, grafiche, logo) appartengono a JH STUDIOS. Gli altri video appartengono ai rispettivi canali e titolari: JH TV ne indica sempre il nome e il link all'originale.</p></div>
+    <div class="lg"><h3>Come vengono trasmessi</h3><p>I video esterni sono riprodotti solo tramite il player ufficiale di YouTube, nel rispetto dei <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termini di servizio di YouTube</a> e delle <a href="https://developers.google.com/youtube/terms/api-services-terms-of-service" target="_blank" rel="noopener">regole per gli sviluppatori</a>. Non li scarichiamo, non li modifichiamo e non mettiamo nulla sopra il player: visualizzazioni e guadagni restano all'autore.</p></div>
+    <div class="lg"><h3>Autorizzazioni</h3><p>JH TV chiede ai titolari un consenso scritto per la trasmissione in palinsesto. I contenuti senza autorizzazione possono essere tolti in qualsiasi momento, e lo sono subito se il titolare lo chiede.</p></div>
+    <div class="lg"><h3>Sei titolare di un video?</h3><p>Se un tuo contenuto è su JH TV e vuoi che venga rimosso o vuoi cambiare come viene presentato, scrivici indicando il titolo e il link: lo togliamo entro 48 ore. <a href="#rimozione">Chiedi la rimozione</a>.</p></div>
+    <div class="lg"><h3>Privacy e cookie</h3><p>I singoli video usano la modalità a privacy avanzata di YouTube (youtube-nocookie.com); la playlist della notte usa il player YouTube standard. Guardando un video, YouTube e Google possono comunque trattare alcuni dati secondo la <a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener">loro informativa</a>. Senza account le tue preferenze (volume, accessibilità, progressi On Demand) restano solo sul tuo dispositivo; con l'account Google lista e cronologia si sincronizzano e puoi eliminarle quando vuoi. <a href="./privacy.html">Informativa privacy</a>.</p></div>
+    <div class="lg"><h3>Nessuna affiliazione</h3><p>JH TV non è affiliata, sponsorizzata o approvata da YouTube, da Google o dai canali di cui mostra i video. I marchi citati appartengono ai rispettivi proprietari.</p></div>
   </div>
 </div></section>
-<footer><p class="fcolab"><a href="./news.html"><b>JH NEWS</b>, il quotidiano online di JH TV ›</a> · <a href="./guarda/">Tutti i film e i programmi</a></p><p class="fcolab">Per aziende: <a href="#pubblicita">pubblicità su JH TV</a> · Per autori e creator: <a href="#proponi">porta il tuo programma su JH TV</a></p><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#legale">Note legali e diritti</a> · <a href="./privacy.html">Privacy</a></p>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
+<footer class="ft"><nav class="fcolab" aria-label="Tutte le pagine"><div><h2>Guarda</h2><ul><li><a href="#top">Diretta TV</a></li><li><a href="#jhtv">Guida TV</a></li><li><a href="#ondemand">On Demand</a></li><li><a href="#originals">JH Originals</a></li><li><a href="./guarda/">Tutti i film e i programmi</a></li><li><a href="./news.html">JH NEWS, il quotidiano</a></li></ul></div><div><h2>Partecipa</h2><ul><li><a href="#community">Community</a></li><li><a href="#proponi">Proponi il tuo programma</a></li><li><a href="#lavora">Lavora con noi</a></li><li><a href="#pubblicita">Pubblicità su JH TV</a></li></ul></div><div><h2>JH TV</h2><ul><li><a href="#chisiamo">Chi siamo</a></li><li><a href="#contatti">Contatti</a></li><li><a href="https://t.me/jh_television" target=_blank rel=noopener>Telegram</a></li><li><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target=_blank rel=noopener>WhatsApp</a></li></ul></div><div><h2>Diritti</h2><ul><li><a href="#legale">Note legali</a></li><li><a href="./privacy.html">Privacy</a></li><li><a href="#rimozione">Chiedi la rimozione di un video</a></li></ul></div></nav><p class="rights">I video appartengono ai rispettivi canali e titolari. JH TV li mostra con il player ufficiale di YouTube, indicando il canale di origine: le visualizzazioni restano ai loro autori.</p><p class="fsign">Un progetto <b>JH STUDIOS</b> · JH NETWORK · Palermo</p></footer>
 
-<script src="gfx.js?v=adcc77dca8" defer></script>
-<script src="cr.js?v=adcc77dca8" defer></script>
-<script src="js/jhtv-colonne.js?v=adcc77dca8"></script>
-<script src="js/jhtv-main.js?v=adcc77dca8"></script>
+<script src="gfx.js?v=c2eed08e7a" defer></script>
+<script src="cr.js?v=c2eed08e7a" defer></script>
+<script src="js/jhtv-colonne.js?v=c2eed08e7a"></script>
+<script src="js/jhtv-main.js?v=c2eed08e7a"></script>
 
 
 
@@ -823,11 +843,11 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-extras.js?v=adcc77dca8"></script>
-<script src="js/jhtv-firebase-config.js?v=adcc77dca8"></script>
-<script type="module" src="js/jhtv-account.js?v=adcc77dca8"></script>
-<script type="module" src="js/jhtv-contatti.js?v=adcc77dca8"></script>
-<script type="module" src="js/jhtv-push.js?v=adcc77dca8"></script>
-<script type="module" src="js/jhtv-live-list.js?v=adcc77dca8"></script>
+<script src="js/jhtv-extras.js?v=c2eed08e7a"></script>
+<script src="js/jhtv-firebase-config.js?v=c2eed08e7a"></script>
+<script type="module" src="js/jhtv-account.js?v=c2eed08e7a"></script>
+<script type="module" src="js/jhtv-contatti.js?v=c2eed08e7a"></script>
+<script type="module" src="js/jhtv-push.js?v=c2eed08e7a"></script>
+<script type="module" src="js/jhtv-live-list.js?v=c2eed08e7a"></script>
 </body>
 </html>

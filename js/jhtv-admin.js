@@ -30,7 +30,9 @@ const err = (e) => "Operazione non riuscita (" + (e.code || e.message) + ").";
 const busy = (area, on) => area.querySelectorAll("button,select").forEach(b => b.disabled = on);
 
 /* ---------- Contatti dai moduli del sito: sponsor, proposte di programmi, candidature ---------- */
-const KIND = { sponsor: "Pubblicità", programma: "Proposta di programma", candidatura: "Candidatura" };
+const KIND = { sponsor: "Pubblicità", programma: "Proposta di programma", candidatura: "Candidatura", contatto: "Messaggi e rimozioni" };
+/* i messaggi della pagina Contatti si riconoscono da «Contatti · …» nel campo tipo (js/jhtv-contatti.js) */
+const daContatti = r => /^Contatti · /.test(r.tipo || ""), kindOf = r => daContatti(r) ? "contatto" : r.kind, kindTxt = r => daContatti(r) ? r.tipo.slice(11) : KIND[r.kind] || r.kind;
 /* Errori JavaScript dai dispositivi veri, raggruppati: messaggio + file + riga */
 async function tabErr(area) {
   const list = h("ul", { class: "list" });
@@ -65,14 +67,14 @@ async function tabLeads(area) {
     list.replaceChildren(h("li", { class: "msg", text: "Caricamento…" }));
     try {
       const snap = await fs.getDocs(fs.query(fs.collection(db, "contatti"), fs.where("status", "==", filter.value), fs.limit(300)));
-      const docs = snap.docs.filter(d => !kind.value || d.data().kind === kind.value).sort((a, b) => (b.data().created?.toMillis?.() || 0) - (a.data().created?.toMillis?.() || 0));
+      const docs = snap.docs.filter(d => !kind.value || kindOf(d.data()) === kind.value).sort((a, b) => (b.data().created?.toMillis?.() || 0) - (a.data().created?.toMillis?.() || 0));
       if (!docs.length) return list.replaceChildren(h("li", { class: "empty", text: "Nessun contatto in questo stato." }));
       list.replaceChildren(...docs.map(d => { const r = d.data();
-        const subj = "JH TV · " + (KIND[r.kind] || "Contatto");
+        const subj = "JH TV · " + kindTxt(r);
         const st = h("select", { "aria-label": "Stato" }, ...["nuovo", "in corso", "chiuso"].map(v => h("option", { value: v, text: v[0].toUpperCase() + v.slice(1), selected: v === r.status })));
         st.addEventListener("change", () => setStatus(d.id, st.value));
         return h("li", { class: "row" },
-          h("div", { class: "tx" }, h("span", { class: "badge" + (r.kind === "sponsor" ? " cr" : ""), text: KIND[r.kind] || r.kind }), " ", h("b", { text: r.nome }),
+          h("div", { class: "tx" }, h("span", { class: "badge" + (/^Contatti · Togliere/.test(r.tipo) ? " bad" : r.kind === "sponsor" ? " cr" : ""), text: kindTxt(r) }), " ", h("b", { text: r.nome }),
             h("small", { text: [r.mail, r.tel, r.area, fmtDate(r.created)].filter(Boolean).join(" · ") }),
             h("p", { style: "margin:8px 0 0;white-space:pre-wrap", text: r.msg }),
             r.link ? h("small", { text: "Link: " + r.link }) : null, r.note ? h("small", { text: "Nota: " + r.note }) : null),
@@ -95,7 +97,7 @@ async function tabLeads(area) {
   }
   filter.addEventListener("change", load); kind.addEventListener("change", load);
   area.replaceChildren(h("section", { class: "panel" }, h("h2", { text: "Contatti dai moduli del sito" }),
-    h("p", { class: "msg", text: "Richieste di pubblicità, proposte di programmi e candidature arrivate da jhtv.eu. Rispondi via email e aggiorna lo stato." }),
+    h("p", { class: "msg", text: "Messaggi, richieste di rimozione, pubblicità, proposte di programmi e candidature arrivati da jhtv.eu. Rispondi via email e aggiorna lo stato." }),
     h("div", { style: "display:flex;gap:12px;flex-wrap:wrap" }, h("label", { class: "fld", style: "max-width:220px" }, "Stato", filter), h("label", { class: "fld", style: "max-width:240px" }, "Tipo", kind)), msg, list));
   load();
 }

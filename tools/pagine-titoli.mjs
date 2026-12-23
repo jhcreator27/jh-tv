@@ -78,7 +78,7 @@ const pagina = ({ title, desc, url, img, tipo, ld, corpo, google = true }) => `<
 <main>
 ${corpo}
 </main>
-<footer><p>I video sono riprodotti con il player ufficiale di YouTube. Diritti e visualizzazioni restano ai canali e agli autori originali. <a href="/#legale">Note legali e diritti</a> · <a href="/privacy.html">Privacy</a></p><p>Un progetto <b>JH STUDIOS</b> · JH NETWORK</p></footer>
+<footer><p>I video sono riprodotti con il player ufficiale di YouTube. Diritti e visualizzazioni restano ai canali e agli autori originali. <a href="/#legale">Note legali e diritti</a> · <a href="/#contatti">Contatti</a> · <a href="/privacy.html">Privacy</a></p><p>Un progetto <b>JH STUDIOS</b> · JH NETWORK</p></footer>
 </body>
 </html>
 `;
