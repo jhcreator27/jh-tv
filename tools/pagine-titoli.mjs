@@ -82,11 +82,11 @@ ${corpo}
 </body>
 </html>
 `;
-const scheda = x => `<li><a href="/guarda/${x.id}"><img src="https://i.ytimg.com/vi/${x.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">${esc(x.titolo)}<small>${esc([x.cat, durata(x.sec)].filter(Boolean).join(" · "))}</small></a></li>`;
+const scheda = x => `<li><a href="/guarda/${x.id}.html"><img src="https://i.ytimg.com/vi/${x.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">${esc(x.titolo)}<small>${esc([x.cat, durata(x.sec)].filter(Boolean).join(" · "))}</small></a></li>`;
 const dir = `${out}/guarda`;
 mkdirSync(dir, { recursive: true });
 for (const [n, x] of L.entries()) {
-  const url = `${SITE}/guarda/${x.id}`, img = `https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`;
+  const url = `${SITE}/guarda/${x.id}.html`, img = `https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`;
   const meta = [x.cat, x.anno, durata(x.sec), /adulti/i.test(x.tipo) ? "VM 14" : ""].filter(Boolean).join(" · ");
   const desc = (x.trama || `${x.titolo}${x.sub ? " – " + x.sub : ""}. Guardalo gratis in streaming su JH TV, senza registrazione.`).slice(0, 300);
   const simili = L.slice(n + 1).concat(L.slice(0, n)).filter(y => y.cat === x.cat).slice(0, 8);
@@ -102,7 +102,7 @@ ${x.cast ? `<p class="m">Con ${esc(x.cast)}</p>\n` : ""}<div class="az"><a class
 ${simili.length ? `<h2>Guarda anche</h2><ul class="g">${simili.map(scheda).join("")}</ul>\n` : ""}<p><a href="/guarda/">Tutti i film e i programmi ›</a></p>` }));
 }
 // le notizie di JH NEWS (tools/pagine-notizie.mjs, che gira prima)
-const notizie = existsSync(`${out}/notizie`) ? readdirSync(`${out}/notizie`).filter(f => f.endsWith(".html")).sort().map(f => "/notizie/" + f.replace(/\.html$/, "")) : [];
+const notizie = existsSync(`${out}/notizie`) ? readdirSync(`${out}/notizie`).filter(f => f.endsWith(".html")).sort().map(f => "/notizie/" + f) : [];
 const cat = [...new Set(L.map(x => x.cat))].sort((a, b) => a.localeCompare(b, "it"));
 writeFileSync(`${dir}/index.html`, pagina({ title: "Film, serie e documentari gratis · JH TV", desc: `${L.length} film, serie, documentari e cortometraggi da guardare gratis in streaming su JH TV, senza registrazione.`, url: `${SITE}/guarda/`, img: `${SITE}/screen-wide.jpg`, tipo: "website",
   ld: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Film, serie e documentari gratis su JH TV", url: `${SITE}/guarda/`, inLanguage: "it" },
@@ -110,7 +110,7 @@ writeFileSync(`${dir}/index.html`, pagina({ title: "Film, serie e documentari gr
 for (const f of readdirSync(dir)) if (f !== "index.html" && !visti.has(f.replace(/\.html$/, ""))) unlinkSync(`${dir}/${f}`);
 writeFileSync(`${out}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["/", "/news.html", "/guarda/", ...notizie, ...L.filter(x => x.google).map(x => `/guarda/${x.id}`)].map(u => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}
+${["/", "/news.html", "/guarda/", ...notizie, ...L.filter(x => x.google).map(x => `/guarda/${x.id}.html`)].map(u => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}
 </urlset>
 `);
 console.log(`${L.length} pagine dei titoli (${L.filter(x => x.google).length} anche per Google), ${cat.length} categorie`);

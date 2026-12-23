@@ -178,7 +178,7 @@ function wpRender(){const it=WP.it;if(!it)return;const cr=wpCreator(it),n=odItem
  const rs=document.getElementById("wres"),pr=odProg()[it.vid];if(pr&&pr.t>10&&pr.d&&pr.t<pr.d-10){rs.hidden=false;rs.innerHTML=oaSvg("restart")+"Dall'inizio"}else rs.hidden=true;
  document.getElementById("wshr").hidden=true;wpFavPaint();wpAir();wpRenderRel();wpComments();wpStats();
  document.title=document.getElementById("wt").textContent+" · JH TV On Demand"}
-const wpUrl=v=>"https://jhtv.eu/guarda/"+v; /* pagina con copertina e titolo (tools/pagine-titoli.mjs); se non c'è ancora, 404.html porta al video */
+const wpUrl=v=>"https://jhtv.eu/guarda/"+v+".html"; /* pagina con copertina e titolo (tools/pagine-titoli.mjs); se non c'è ancora, 404.html porta al video */
 function wpEnter(vid,pushed){const m=document.getElementById("odm");if(!m.classList.contains("on")||!odCur||odCur.vid!==vid)return false;
  WP.vid=vid;WP.it=odCur;WP.viewed=false;WP.relBy="";m.classList.add("watch");m.scrollTop=0;
  document.getElementById("wpg").hidden=false;document.getElementById("wrelbox").hidden=false;

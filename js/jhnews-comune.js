@@ -22,7 +22,7 @@ export function corpo(h, testo) {
   });
 }
 /* Indirizzo pubblico della notizia: pagina con titolo e foto per Google e per i link condivisi (tools/pagine-notizie.mjs) */
-export const urlNotizia = (a) => "https://jhtv.eu/notizie/" + a.id;
+export const urlNotizia = (a) => "https://jhtv.eu/notizie/" + a.id + ".html"; // con .html: l'hosting non apre gli indirizzi senza estensione
 /* Fonti: una per riga, «Nome | https://indirizzo» oppure solo il nome */
 export const fonti = (s) => String(s || "").split("\n").map((r) => r.trim()).filter(Boolean).map((r) => { const [t, u] = r.split("|").map((x) => x.trim()); return { t: t || u, u: /^https:\/\//.test(u || "") ? u : /^https:\/\//.test(t) ? t : "" }; });
 export const thumb = (a) => a.img || (a.vid ? "https://i.ytimg.com/vi/" + a.vid + "/hqdefault.jpg" : "");
