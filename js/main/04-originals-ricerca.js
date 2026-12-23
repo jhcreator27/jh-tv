@@ -1,6 +1,6 @@
 // ================= JH ORIGINALS =================
 const ORIGINALS=[
- {key:"dentro la creatività",name:"Dentro la creatività",desc:"Le persone e le storie dietro le idee. Ideato e condotto da Julian Haramis.",promo:"orig_dentro_la_creativita"},
+ {key:"dentro la creatività",name:"Dentro la creatività",desc:"Le persone e le storie dietro le idee.",promo:"orig_dentro_la_creativita"},
  {key:"captain sicilia",name:"Captain Sicilia",desc:"La serie animata del JH Superheroverse: a Palermo nasce un eroe.",promo:"orig_captain_sicilia"},
  {key:"officina mente",name:"Officina Mente",desc:"Il format sul lavoro e sulle idee che diventano mestiere. Creiamo lavoro.",promo:"orig_officina_mente"},
  {key:"cos'è l'amore",name:"Cos'è l'amore?",desc:"Le risposte delle persone alla domanda più semplice e più difficile.",promo:"orig_cose_lamore"},

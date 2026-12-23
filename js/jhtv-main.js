@@ -16,7 +16,7 @@ let JH_COUNT=72;const plSlot=()=>Math.floor(Date.now()/(30*60000));const plIndex
 const REGIA="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc"; // foglio Google "JH TV Regia"
 const CSV="https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Palinsesto&headers=1";
 const GG=["dom","lun","mar","mer","gio","ven","sab"];
-const PAL0=[["07:00","Il Vespro · Buongiorno Palermo","Notizie dal territorio",""],["09:00","Il Meglio del Web","Curiosità e trend del giorno",""],["11:00","Officina Mente","Creiamo lavoro",""],["13:00","Il Vespro · Mezzogiorno","Attualità e storie di persone",""],["14:00","Cos'è l'amore?","Risposte e motivazione",""],["16:00","Captain Sicilia","JH Superheroverse",""],["18:00","Dentro la creatività","Con Julian Haramis",""],["20:00","Il Vespro · Sera","L'edizione della sera",""],["20:30","JH Studios Music","Videoclip con la voce di Adriano",""],["21:30","JH Play Doc","Reportage e documentari",""],["23:30","Il Meglio del Web · Notte","Il meglio della giornata",""]];
+const PAL0=[["07:00","Il Vespro · Buongiorno Palermo","Notizie dal territorio",""],["09:00","Il Meglio del Web","Curiosità e trend del giorno",""],["11:00","Officina Mente","Creiamo lavoro",""],["13:00","Il Vespro · Mezzogiorno","Attualità e storie di persone",""],["14:00","Cos'è l'amore?","Risposte e motivazione",""],["16:00","Captain Sicilia","JH Superheroverse",""],["18:00","Dentro la creatività","Storie dietro le idee",""],["20:00","Il Vespro · Sera","L'edizione della sera",""],["20:30","JH Studios Music","Videoclip con la voce di Adriano",""],["21:30","JH Play Doc","Reportage e documentari",""],["23:30","Il Meglio del Web · Notte","Il meglio della giornata",""]];
 let PAL=[];
 let fromSheet=false;
 const toMin=t=>{const m=String(t).match(/(\d{1,2})[:.](\d{2})/);return m?(+m[1])*60+(+m[2]):null};
@@ -1060,7 +1060,7 @@ setInterval(()=>{const S=STUDI.find(x=>x.id===curPage);if(S)renderStudio(S)},600
 // ---- js/main/04-originals-ricerca.js ----
 // ================= JH ORIGINALS =================
 const ORIGINALS=[
- {key:"dentro la creatività",name:"Dentro la creatività",desc:"Le persone e le storie dietro le idee. Ideato e condotto da Julian Haramis.",promo:"orig_dentro_la_creativita"},
+ {key:"dentro la creatività",name:"Dentro la creatività",desc:"Le persone e le storie dietro le idee.",promo:"orig_dentro_la_creativita"},
  {key:"captain sicilia",name:"Captain Sicilia",desc:"La serie animata del JH Superheroverse: a Palermo nasce un eroe.",promo:"orig_captain_sicilia"},
  {key:"officina mente",name:"Officina Mente",desc:"Il format sul lavoro e sulle idee che diventano mestiere. Creiamo lavoro.",promo:"orig_officina_mente"},
  {key:"cos'è l'amore",name:"Cos'è l'amore?",desc:"Le risposte delle persone alla domanda più semplice e più difficile.",promo:"orig_cose_lamore"},
