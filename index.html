@@ -31,8 +31,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=0c80d99dbc">
-<link rel="stylesheet" href="css/jhtv-account.css?v=0c80d99dbc">
+<link rel="stylesheet" href="css/jhtv.css?v=da615d1897">
+<link rel="stylesheet" href="css/jhtv-account.css?v=da615d1897">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -106,12 +106,12 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<script src="js/jhtv-errori.js?v=0c80d99dbc"></script>
-<link rel="stylesheet" href="css/jhtv-2.css?v=0c80d99dbc">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=0c80d99dbc">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=0c80d99dbc">
-<link rel="stylesheet" href="css/jhtv-live.css?v=0c80d99dbc">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=0c80d99dbc">
+<script src="js/jhtv-errori.js?v=da615d1897"></script>
+<link rel="stylesheet" href="css/jhtv-2.css?v=da615d1897">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=da615d1897">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=da615d1897">
+<link rel="stylesheet" href="css/jhtv-live.css?v=da615d1897">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=da615d1897">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -379,29 +379,37 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
 </div></section>
 <script>/* Campagne Kickstarter per studio. Attiva solo con url https://www.kickstarter.com/… e title/desc compilati. */
 window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""},rawffame:{url:"",title:"",desc:""}};</script>
-<section class="band apx" id="apexframe" aria-labelledby="apxh"><div class="wrap">
-  <a class="apxback" href="#originals">‹ JH Originals</a>
-  <header class="apxhero"><div class="apxbg" aria-hidden="true"></div>
-   <div class="apxid"><div><span class="apxkick">JH ORIGINALS · CINEMA BREVE</span><h2 id="apxh"><img class="apxlg" src="apexframe-logo-white.png" width="1056" height="288" alt="APEX FRAME · Film Production"></h2></div></div>
-   <p class="apxlead">I cortometraggi di APEX FRAME su JH TV: ogni sera in onda come «Il corto della sera», e qui quando vuoi.</p>
-   <div class="apxcta"><button type="button" class="apxplay" id="apxplay" hidden>▶ Guarda l'ultimo corto</button><a class="apxks" id="apxks" hidden target="_blank" rel="noopener">Progetto su Kickstarter ↗</a><button type="button" class="apxghost" id="apxmy" hidden aria-pressed="false">＋ La mia lista</button><button type="button" class="apxghost" id="apxshare">↗ Condividi la pagina</button></div>
-   <p class="apxstat" id="apxstat"></p>
+<section class="band apx apf" id="apexframe" aria-labelledby="apxh"><div class="wrap">
+  <nav class="apxnav" aria-label="Case di produzione"><a class="apxback" href="#originals">‹ JH Originals</a><a href="#rawffame">Vai a RAWFFAME ›</a></nav>
+  <header class="apxhero">
+   <div class="apxid"><h2 id="apxh"><img class="apxlg" src="apexframe-logo-white.png" width="1056" height="288" alt="APEX FRAME · Film Production"></h2><p class="apxlead">Cinema breve: in onda la sera su JH TV, e qui quando vuoi.</p>
+    <div class="apxact"><button type="button" class="apxghost" id="apxfol" aria-pressed="false">Segui</button><button type="button" class="apxghost" id="apxshare">Condividi</button></div></div>
+   <div class="apxfeat" id="apxfeat" hidden>
+    <button type="button" class="apxshot" id="apxshot"></button>
+    <div class="apxft"><span class="apxkick" id="apxkick"></span><h3 id="apxti"></h3><p id="apxde"></p><p class="apxstat" id="apxstat"></p>
+     <div class="apxcta"><button type="button" class="apxplay" id="apxplay" hidden>Guarda</button><a class="apxks" id="apxks" hidden target="_blank" rel="noopener">Progetto su Kickstarter ↗</a><button type="button" class="apxghost" id="apxmy" hidden aria-pressed="false">＋ La mia lista</button></div>
+     <div id="apxair" aria-live="polite"></div></div>
+   </div>
   </header>
-  <div id="apxair" aria-live="polite"></div>
   <section class="apxksc" id="apxksc" hidden aria-labelledby="apxksh"><span class="apxkstag">Campagna attiva</span><h3 class="apxh3" id="apxksh"></h3><p id="apxksd"></p><a class="apxks" id="apxksl" target="_blank" rel="noopener">Sostieni su Kickstarter ↗</a></section>
-  <h3 class="apxh3">Tutti i corti <small id="apxn"></small></h3><div class="apxgrid" id="apxgrid"></div>
+  <div id="apxgrid"></div>
+  <div class="apxpro"><div><h3>Hai girato un corto o un film indipendente?</h3><p>Proponilo a JH TV: può andare in onda e restare nell'On Demand, con il tuo nome.</p></div><a href="#proponi">Proponi il tuo film</a></div>
 </div></section>
 <section class="band apx rwf" id="rawffame" aria-labelledby="rwfh"><div class="wrap">
-  <a class="apxback" href="#originals">‹ JH Originals</a>
-  <header class="apxhero"><div class="apxbg" aria-hidden="true"></div>
-   <div class="apxid"><div><span class="apxkick">JH ORIGINALS · CINEMA INDIPENDENTE</span><h2 id="rwfh"><img class="apxlg" src="rawffame-logo-white.webp" width="1100" height="205" alt="RAWFFAME · Independent Film Production"></h2></div></div>
-   <p class="apxlead">Il cinema indipendente di RAWFFAME su JH TV: film da guardare in onda e qui quando vuoi.</p>
-   <div class="apxcta"><button type="button" class="apxplay" id="rwfplay" hidden>▶ Guarda l'ultimo film</button><a class="apxks" id="rwfks" hidden target="_blank" rel="noopener">Progetto su Kickstarter ↗</a><button type="button" class="apxghost" id="rwfmy" hidden aria-pressed="false">＋ La mia lista</button><button type="button" class="apxghost" id="rwfshare">↗ Condividi la pagina</button></div>
-   <p class="apxstat" id="rwfstat"></p>
+  <nav class="apxnav" aria-label="Case di produzione"><a class="apxback" href="#originals">‹ JH Originals</a><a href="#apexframe">Vai a APEX FRAME ›</a></nav>
+  <header class="apxhero">
+   <div class="apxid"><h2 id="rwfh"><img class="apxlg" src="rawffame-logo-white.webp" width="1100" height="205" alt="RAWFFAME · Independent Film Production"></h2><p class="apxlead">Cinema indipendente, in onda su JH TV e qui quando vuoi.</p>
+    <div class="apxact"><button type="button" class="apxghost" id="rwffol" aria-pressed="false">Segui</button><button type="button" class="apxghost" id="rwfshare">Condividi</button></div></div>
+   <div class="apxfeat" id="rwffeat" hidden>
+    <button type="button" class="apxshot" id="rwfshot"></button>
+    <div class="apxft"><span class="apxkick" id="rwfkick"></span><h3 id="rwfti"></h3><p id="rwfde"></p><p class="apxstat" id="rwfstat"></p>
+     <div class="apxcta"><button type="button" class="apxplay" id="rwfplay" hidden>Guarda</button><a class="apxks" id="rwfks" hidden target="_blank" rel="noopener">Progetto su Kickstarter ↗</a><button type="button" class="apxghost" id="rwfmy" hidden aria-pressed="false">＋ La mia lista</button></div>
+     <div id="rwfair" aria-live="polite"></div></div>
+   </div>
   </header>
-  <div id="rwfair" aria-live="polite"></div>
   <section class="apxksc" id="rwfksc" hidden aria-labelledby="rwfksh"><span class="apxkstag">Campagna attiva</span><h3 class="apxh3" id="rwfksh"></h3><p id="rwfksd"></p><a class="apxks" id="rwfksl" target="_blank" rel="noopener">Sostieni su Kickstarter ↗</a></section>
-  <h3 class="apxh3">Tutti i film <small id="rwfn"></small></h3><div class="apxgrid" id="rwfgrid"></div>
+  <div id="rwfgrid"></div>
+  <div class="apxpro"><div><h3>Hai girato un corto o un film indipendente?</h3><p>Proponilo a JH TV: può andare in onda e restare nell'On Demand, con il tuo nome.</p></div><a href="#proponi">Proponi il tuo film</a></div>
 </div></section>
 <section class="band od odx2" id="ondemand"><div class="wrap">
   <div class="odhead2">
@@ -830,10 +838,10 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <footer class="ft"><nav class="fcolab" aria-label="Tutte le pagine"><div><h2>Guarda</h2><ul><li><a href="#top">Diretta TV</a></li><li><a href="#jhtv">Guida TV</a></li><li><a href="#ondemand">On Demand</a></li><li><a href="#originals">JH Originals</a></li><li><a href="./guarda/">Tutti i film e i programmi</a></li><li><a href="./news.html">JH NEWS, il quotidiano</a></li></ul></div><div><h2>Partecipa</h2><ul><li><a href="#community">Community</a></li><li><a href="#proponi">Proponi il tuo programma</a></li><li><a href="#lavora">Lavora con noi</a></li><li><a href="#pubblicita">Pubblicità su JH TV</a></li></ul></div><div><h2>JH TV</h2><ul><li><a href="#chisiamo">Chi siamo</a></li><li><a href="#contatti">Contatti</a></li><li><a href="https://t.me/jh_television" target=_blank rel=noopener>Telegram</a></li><li><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target=_blank rel=noopener>WhatsApp</a></li></ul></div><div><h2>Diritti</h2><ul><li><a href="#legale">Note legali</a></li><li><a href="./privacy.html">Privacy</a></li><li><a href="#rimozione">Chiedi la rimozione di un video</a></li></ul></div></nav><p class="rights">I video appartengono ai rispettivi canali e titolari. JH TV li mostra con il player ufficiale di YouTube, indicando il canale di origine: le visualizzazioni restano ai loro autori.</p><p class="fsign">Un progetto <b>JH STUDIOS</b> · JH NETWORK · Palermo</p></footer>
 
-<script src="gfx.js?v=0c80d99dbc" defer></script>
-<script src="cr.js?v=0c80d99dbc" defer></script>
-<script src="js/jhtv-colonne.js?v=0c80d99dbc"></script>
-<script src="js/jhtv-main.js?v=0c80d99dbc"></script>
+<script src="gfx.js?v=da615d1897" defer></script>
+<script src="cr.js?v=da615d1897" defer></script>
+<script src="js/jhtv-colonne.js?v=da615d1897"></script>
+<script src="js/jhtv-main.js?v=da615d1897"></script>
 
 
 
@@ -844,11 +852,11 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-extras.js?v=0c80d99dbc"></script>
-<script src="js/jhtv-firebase-config.js?v=0c80d99dbc"></script>
-<script type="module" src="js/jhtv-account.js?v=0c80d99dbc"></script>
-<script type="module" src="js/jhtv-contatti.js?v=0c80d99dbc"></script>
-<script type="module" src="js/jhtv-push.js?v=0c80d99dbc"></script>
-<script type="module" src="js/jhtv-live-list.js?v=0c80d99dbc"></script>
+<script src="js/jhtv-extras.js?v=da615d1897"></script>
+<script src="js/jhtv-firebase-config.js?v=da615d1897"></script>
+<script type="module" src="js/jhtv-account.js?v=da615d1897"></script>
+<script type="module" src="js/jhtv-contatti.js?v=da615d1897"></script>
+<script type="module" src="js/jhtv-push.js?v=da615d1897"></script>
+<script type="module" src="js/jhtv-live-list.js?v=da615d1897"></script>
 </body>
 </html>

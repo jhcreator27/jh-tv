@@ -202,7 +202,8 @@ def check_palinsesto(browser, base):
     check("Guida TV: «Tutti» unisce i 5 canali", chs == 5 and (len(ore) > 10 or (tardi and len(ore) >= 1)), f"{chs} canali, {len(ore)} programmi")
     pg.locator("#days [data-day='1']").click(); pg.wait_for_timeout(400)
     ore = pg.evaluate("[...document.querySelectorAll('#sl li[data-ch] time')].map(x=>x.textContent)").copy()
-    check("Guida TV: domani in ordine d'orario, senza «In onda adesso»", len(ore) > 40 and ore[5:40] == sorted(ore[5:40]) and not pg.locator("#gnow").is_visible())
+    k = next((j for j, x in enumerate(ore) if x < "12:00"), 0); oggi = ore[k:]  # prima ci sono i programmi iniziati la sera precedente
+    check("Guida TV: domani in ordine d'orario, senza «In onda adesso»", len(ore) > 40 and oggi[:35] == sorted(oggi[:35]) and not pg.locator("#gnow").is_visible())
     bell = pg.locator("#sl [data-prem]").first; bell.click(); pg.wait_for_timeout(200)
     check("Guida TV: la campanella salva e resta selezionata", pg.locator("#sl [data-prem][aria-pressed=true]").count() == 1 and pg.locator("#gmine").is_visible())
     pg.locator("#sl [data-prem][aria-pressed=true]").click()
@@ -385,6 +386,10 @@ def check_rawffame(browser, base):
     pg.wait_for_timeout(1500)
     check("RAWFFAME: pagina con logo ufficiale", pg.locator("#rawffame img.apxlg[src*='rawffame-logo']").is_visible())
     check("RAWFFAME: senza film dice che arrivano presto", "arrivano presto" in pg.locator("#rwfgrid").inner_text())
+    pg.click("#rwffol"); check("RAWFFAME: «Segui» si ricorda", "studio:rawffame" in pg.evaluate("localStorage.getItem('jh_follow')") and "Segui già" in pg.inner_text("#rwffol"))
+    for i in ("apexframe", "rawffame"):
+        h = open(os.path.join(ROOT, i + ".html"), encoding="utf-8").read()
+        check(f"{i}.html: anteprima per i link condivisi", f"https://jhtv.eu/{i}-anteprima.jpg" in h and os.path.exists(os.path.join(ROOT, i + "-anteprima.jpg")) and f'location.replace("./#{i}")' in h)
     check("RAWFFAME: APEX FRAME resta separato", pg.locator("#apexframe").is_hidden())
     pg.goto(base + "/index.html#originals", wait_until="commit"); pg.wait_for_timeout(1500)
     check("Originals: RAWFFAME tra le case di produzione, con link alla pagina", pg.locator('#originals a.ogcasa[href="#rawffame"]').is_visible())

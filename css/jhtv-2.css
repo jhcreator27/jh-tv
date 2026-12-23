@@ -1206,13 +1206,6 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 /* ===== APEX FRAME: identità grafica ufficiale (logo bianco, bianco e nero, Bebas Neue) ===== */
 .apx{--ax:#ffffff;--ab:#000000;--aw:#ffffff;background:var(--ab)!important;color:var(--aw)}
 .apx .wrap{position:relative}
-.apxback{display:inline-flex;align-items:center;gap:6px;color:var(--aw);opacity:.7;text-decoration:none;font:600 14px Inter,sans-serif;margin-bottom:14px}.apxback:hover{opacity:1;color:var(--ax)}
-.apxhero{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:clamp(24px,6vw,72px) clamp(20px,5vw,64px);min-height:clamp(320px,52vw,520px);display:flex;flex-direction:column;justify-content:flex-end;gap:18px;border:1px solid rgba(242,240,234,.12)}
-.apxbg{position:absolute;inset:0;z-index:-2;background:#111 center/cover;filter:grayscale(1) contrast(1.15) brightness(.55);transform:scale(1.04)}
-.apxhero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,6,8,.95) 0%,rgba(6,6,8,.6) 55%,rgba(6,6,8,.2)),linear-gradient(0deg,rgba(6,6,8,.9),transparent 60%)}
-.apxhero::after{content:"";position:absolute;inset:14px;border:2px solid transparent;border-image:linear-gradient(var(--ax),var(--ax)) 1;clip-path:polygon(0 0,40px 0,40px 2px,2px 2px,2px 40px,0 40px,0 calc(100% - 40px),2px calc(100% - 40px),2px calc(100% - 2px),40px calc(100% - 2px),40px 100%,0 100%,0 0,100% 0,100% 40px,calc(100% - 2px) 40px,calc(100% - 2px) 2px,calc(100% - 40px) 2px,calc(100% - 40px) 0,100% 0,100% 100%,calc(100% - 40px) 100%,calc(100% - 40px) calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) calc(100% - 40px),100% calc(100% - 40px),100% 100%);pointer-events:none;opacity:.9}
-.apxid{display:flex;align-items:flex-end;gap:clamp(12px,2.4vw,24px)}
-.apxmk{display:block;width:clamp(56px,9vw,96px);color:var(--aw);flex:none}.apxmk svg{width:100%;height:auto;display:block}
 .apxkick{display:block;font:800 12px Inter,sans-serif;letter-spacing:.22em;color:var(--ax);opacity:.75;margin-bottom:14px}
 .apx h2{margin:0;font:400 clamp(64px,13vw,150px)/.86 "Bebas Neue",Sora,sans-serif;letter-spacing:.02em;color:var(--aw)}
 .apxlead{margin:0;max-width:46ch;font:500 clamp(15px,1.6vw,18px)/1.5 Inter,sans-serif;color:rgba(242,240,234,.82)}
@@ -1222,11 +1215,6 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .apxplay:hover{filter:brightness(1.08)}.apxks{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:4px;font:800 15px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;background:#05ce78;border:2px solid #05ce78;color:#0a0a0a}.apxks[hidden]{display:none}.apxks:hover{filter:brightness(1.08)}.apxks:focus-visible{outline:3px solid #fff;outline-offset:2px}@media(max-width:600px){.apxks{width:100%;justify-content:center}}.apxksc{margin:18px 0 26px;padding:20px;border:1px solid rgba(242,240,234,.25);border-radius:4px}.apxksc[hidden]{display:none}.apxkstag{display:inline-block;margin-bottom:8px;font:800 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#05ce78}.apxksc p{margin:0 0 14px;color:rgba(242,240,234,.8)}.apxghost:hover,.apxsm:hover{border-color:var(--ax);color:var(--ax)}
 .apxsm{min-height:42px;padding:0 16px;font-size:13px}.apxsm.on{background:var(--ax);color:#0a0a0a;border-color:var(--ax)}.apxsm[aria-pressed="true"]{border-color:var(--ax);color:var(--ax)}
 .apxh3{margin:38px 0 14px;font:400 clamp(30px,4vw,44px)/1 "Bebas Neue",Sora,sans-serif;letter-spacing:.04em;color:var(--aw);display:flex;align-items:baseline;gap:10px}.apxh3 small{font:800 14px Inter,sans-serif;color:var(--ax)}
-.apxairl{display:grid;gap:8px}
-.apxa{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:14px 16px;border-radius:6px;background:rgba(242,240,234,.05);border-left:3px solid rgba(242,240,234,.2)}
-.apxa.live{border-left-color:var(--ax);background:rgba(255,255,255,.08)}
-.apxa .w{display:flex;flex-direction:column;font:400 28px/1 "Bebas Neue",Sora,sans-serif;letter-spacing:.04em;min-width:96px}.apxa .w b{font:800 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ax);margin-bottom:4px}
-.apxa .n{font:700 16px Inter,sans-serif;display:flex;flex-direction:column;gap:2px;min-width:0}.apxa .n small{font-weight:500;font-size:12.5px;opacity:.6}
 .apxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
 .apxc{display:flex;flex-direction:column;gap:8px;text-align:left;background:none;border:0;padding:0;color:var(--aw);cursor:pointer}
 .apxc .th{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#111}
@@ -1238,15 +1226,12 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .apxc b{font:400 26px/1 "Bebas Neue",Sora,sans-serif;letter-spacing:.03em}.apxc small{font:500 13px/1.4 Inter,sans-serif;opacity:.65}
 .apxc:focus-visible{outline:2px solid var(--ax);outline-offset:4px}
 .apxnone{opacity:.7}
-.apxstat{margin:-4px 0 0;font:700 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ax);opacity:.75}
 .apxcta .apxghost[aria-pressed="true"]{border-color:var(--ax);color:var(--ax)}
 .apxoc .th{position:relative}.apxoc .th img{filter:grayscale(1) brightness(.5)}
 .apxlogo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;color:#fff}.apxoc .th .apxlogo img{position:static!important;inset:auto!important;width:78%!important;max-width:340px;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;transform:none!important;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))!important}
 .apx h2 .apxlg{display:block;width:clamp(260px,56vw,640px);height:auto;filter:drop-shadow(0 4px 24px rgba(0,0,0,.55))}
-.apxbg{filter:grayscale(1) contrast(1.2) brightness(.5)!important}
 .apxc .th img{filter:grayscale(1) contrast(1.1)}.apxlogo svg{width:56px}.apxlogo b{font:400 34px/.86 "Bebas Neue",Sora,sans-serif;letter-spacing:.03em;text-align:left}
 .apxoc{text-decoration:none;color:inherit}.apxoc .bd{background:#fff!important;color:#000!important}.apxoc .th{background:#060608}
-@media(max-width:600px){.apxa{grid-template-columns:1fr auto}.apxa .n{grid-column:1/-1;order:3}.apxhero::after{inset:8px}}
 @media(prefers-reduced-motion:reduce){.apxc .th img{transition:none}}
 /* ===== Categorie: filtri per genere nella Guida TV ===== */
 #pdflt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -2460,7 +2445,6 @@ body[data-page="top"] .herov2 .chnx{color:var(--jhl-muted)}
 /* ===== RAWFFAME: pagina JH ORIGINALS con la stessa struttura di APEX FRAME, identità bianca e arancione ===== */
 .rwf{--ax:#ff8a00}
 .rwf .apxsm.on,.rwf .apxplay{color:#0a0a0a}
-.rwf .apxbg{filter:contrast(1.1) brightness(.45) saturate(.8)!important}
 .rwf .apxc .th img{filter:saturate(.85) contrast(1.05)}
 /* Diretta TV: canali temporanei dei creator in diretta */
 .crlives{margin:0 0 12px}

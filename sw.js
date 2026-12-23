@@ -1,5 +1,5 @@
 // JH TV – service worker
-const V = "jhtv-0c80d99dbc";
+const V = "jhtv-da615d1897";
 const SHELL = ["./", "./index.html", "./logo.png", "./icon.png", "./icon512.png", "./icon-maskable-512.png", "./manifest.webmanifest", "./css/jhtv.css", "./css/jhtv-live.css", "./js/jhtv-colonne.js", "./js/jhtv-main.js", "./js/jhtv-extras.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {

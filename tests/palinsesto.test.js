@@ -105,7 +105,7 @@ const christmasCtx = vm.createContext({ Date, LIB: [], PAL0: [], CH: "jhtv",
   withSpots: all => all, withPromos: all => all,
 });
 vm.runInContext("let ONLYAUTH=false;"+grab("function dirOk(", "const dkey=")+grab("const isXmasSpecial=", "const isEasterDay=")
-  + grab("function xmasSpecialItems(", "/* Palinsesto continuo:")
+  + grab("function specialTail(", "/* Palinsesto continuo:")
   + ";this.build = buildToday;", christmasCtx);
 const xmasBuild = (dd, ch = "jhtv", year = 2026) => christmasCtx.build(day(year, 12, dd), ch);
 const film = (vid, opts = {}) => ({vid, title: vid, dur: 4 * 3600, tipo: "natale", on: true, dir: "Proprio", ...opts});
@@ -155,6 +155,12 @@ t("Natale: solo nei buchi, film per ragazzi interi e senza repliche", () => {
   assert.match(d25[1][2], /Film per ragazzi/);
   assert.equal(d25.at(-1)[5]+d25.at(-1)[6]/60, 1440);
   assert.equal(d26.at(-1)[5]+d26.at(-1)[6]/60, 1440);
+});
+t("Natale: un video breve non riempie la serata ripetendosi, i film arrivano vicino a mezzanotte", () => {
+  christmasCtx.LIB = Array.from({length: 30}, (_, i) => film("film" + i, {dur: 3900 + (i * 997) % 3300})).concat(film("canzone", {dur: 188}));
+  for (const g of [25, 26]) { const R = Array.from(xmasBuild(g));
+    assert.ok(R.filter(r => r[3] === "canzone").length <= 1, "canzone ripetuta il " + g);
+    const last = R[R.length - 1]; assert.ok(last[3] || last[6] < 900, "cartello troppo lungo il " + g + ": " + last[6]); }
 });
 t("Natale: date, anno e canale limitano lo speciale", () => {
   for(const plan of [xmasBuild(23), xmasBuild(28), xmasBuild(24, "azione"), xmasBuild(27, "news"), xmasBuild(25, "azione"), xmasBuild(25, "jhtv", 2027), xmasBuild(24, "jhtv", 2027)]){
