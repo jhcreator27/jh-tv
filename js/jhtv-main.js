@@ -2122,7 +2122,20 @@ document.getElementById("phArt").addEventListener("click",e=>{if(e.target.id==="
 setInterval(()=>{if(curPage==="home"&&!document.hidden){phHero();phRows()}},30000);
 /* ===== Profilo e La mia lista (riprogetto 19/12/2026): schede, lista ordinabile e filtrabile, «In TV oggi», promemoria e cronologia gestibili ===== */
 let PFTAB=(()=>{try{return localStorage.getItem("jh_pftab")||"lista"}catch(e){return"lista"}})(),PFSORT="rec",PFCAT="",PFDUR="",PFUNDO=null;
-const PFTABS=[["lista","La mia lista"],["cont","Continua"],["rem","Promemoria"],["imp","Impostazioni"],["altro","Esplora JH TV"]];
+const PFTABS=[["lista","La mia lista"],["cont","Continua"],["rem","Promemoria"],["seg","Seguiti"],["imp","Impostazioni"],["altro","Tutto JH TV"]];
+/* Lista ricevuta da un amico: jhtv.eu/?lista=ID,ID#profilo */
+let PFSHARE=(()=>{try{return[...new Set((new URLSearchParams(location.search).get("lista")||"").split(",").filter(x=>/^[\w-]{11}$/.test(x)))].slice(0,30)}catch(e){return[]}})();if(PFSHARE.length)PFTAB="lista";
+function pfShareEnd(){PFSHARE=[];try{const u=new URL(location.href);u.searchParams.delete("lista");history.replaceState(null,"",u.href)}catch(e){}}
+const pfFollow=()=>{try{return JSON.parse(localStorage.getItem("jh_follow")||"{}")||{}}catch(e){return{}}};
+/* titoli della lista con i filtri scelti (usati anche da «Scegli tu per me») */
+const pfFil=L=>L.filter(it=>(!PFCAT||(it.cats||[])[0]===PFCAT)&&(!PFDUR||(PFDUR==="s"?it.dur<3600:PFDUR==="m"?it.dur>=3600&&it.dur<=7200:it.dur>7200)));
+const pfDay=at=>{const a=new Date(at),n=new Date();a.setHours(0,0,0,0);n.setHours(0,0,0,0);const k=Math.round((a-n)/864e5);return k===0?"Oggi":k===1?"Domani":GGL[a.getDay()]+" "+a.getDate()};
+/* promemoria nel calendario del telefono o del computer (file .ics) */
+function pfIcs(r){const z=t=>new Date(t).toISOString().replace(/[-:]|\.\d{3}/g,""),e=x=>String(x).replace(/([,;\\])/g,"\\$1"),it=odFind(r.vid),ch=CHS[r.ch]?CHS[r.ch].name:"JH TV";
+ const t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JH TV//Promemoria//IT","BEGIN:VEVENT","UID:"+r.vid+"-"+r.at+"@jhtv.eu","DTSTAMP:"+z(Date.now()),"DTSTART:"+z(r.at),"DTEND:"+z(r.at+((it&&it.dur)||3600)*1000),"SUMMARY:"+e(phT(r.t||"Programma")+" su "+ch),"URL:https://jhtv.eu/?ch="+(r.ch||"jhtv")+"#top","DESCRIPTION:"+e("Guardalo gratis su https://jhtv.eu"),"BEGIN:VALARM","TRIGGER:-PT5M","ACTION:DISPLAY","DESCRIPTION:JH TV","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/calendar"}));a.download="jhtv-promemoria.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function pfShareList(){const L=pfFil(myList().map(v=>odFind(v)).filter(Boolean)).slice(0,30);if(!L.length)return;const url="https://jhtv.eu/?lista="+L.map(x=>x.vid).join(",")+"#profilo",text="La mia lista su JH TV, da guardare gratis:\n"+L.slice(0,5).map(x=>"• "+phT(x.title)).join("\n")+(L.length>5?"\ne altri "+(L.length-5):"");
+ if(navigator.share){try{await navigator.share({title:"La mia lista su JH TV",text,url})}catch(e){}}else try{await navigator.clipboard.writeText(text+"\n"+url);toast("Lista copiata: incollala in un messaggio")}catch(e){toast("Non riesco a copiare la lista su questo browser")}}
 /* Continua a guardare = iniziato e non finito (stessa regola della sincronizzazione account). */
 const pfOpen=x=>x&&x.d&&x.t>30&&x.t/x.d<.95,pfDone=x=>x&&x.d&&x.t/x.d>=.95;
 /* Quando un titolo della lista passa in TV oggi o domani, su uno dei 5 canali. */
@@ -2142,40 +2155,40 @@ function renderProfile(){const b=document.getElementById("profBody");if(!b)retur
  const seen=Object.keys(p).filter(v=>pfDone(p[v])).map(v=>({it:odFind(v),p:p[v]})).filter(x=>x.it).sort((a,c)=>c.p.at-a.p.at).slice(0,12);
  const rem=remList().filter(r=>r.at>Date.now()).sort((a,c)=>a.at-c.at);const M=pfMonth(p);
  if(!PFTABS.some(t=>t[0]===PFTAB))PFTAB="lista";
- const n={lista:my.length,cont:cont.length,rem:rem.length};
+ const fo=pfFollow(),fk=Object.keys(fo),fc=favCh().filter(c=>CHS[c]);const n={lista:my.length,cont:cont.length,rem:rem.length,seg:fk.length+fc.length};
  const hrs=M.sec>=3600?Math.floor(M.sec/3600)+" h "+Math.round(M.sec%3600/60)+" min":Math.round(M.sec/60)+" min";
- const stat=(k,v,l)=>`<button type="button" class="pfst" data-pt="${k}"><b>${v}</b><span>${l}</span></button>`;
- const head=`<div class="pfstats2">${stat("lista",n.lista,"nella tua lista")+stat("cont",n.cont,"da riprendere")+stat("rem",n.rem,"promemoria")}<div class="pfst pfmo"><b>${M.sec?hrs:"—"}</b><span>${M.sec?"visti negli ultimi 30 giorni"+(M.top?" · più "+esc(M.top):""):"Inizia a guardare: qui trovi il tuo mese"}</span></div></div>
- <div class="pftabs" role="tablist" aria-label="Sezioni del profilo">${PFTABS.map(([k,l])=>`<button type="button" role="tab" id="pft-${k}" aria-controls="pfp" aria-selected="${PFTAB===k}" tabindex="${PFTAB===k?0:-1}" data-pt="${k}">${l}${n[k]?`<em>${n[k]}</em>`:""}</button>`).join("")}</div>`;
+ const head=`<div class="pftabs" role="tablist" aria-label="Sezioni del profilo">${PFTABS.map(([k,l])=>`<button type="button" role="tab" id="pft-${k}" aria-controls="pfp" aria-selected="${PFTAB===k}" tabindex="${PFTAB===k?0:-1}" data-pt="${k}">${l}${n[k]?`<em>${n[k]}</em>`:""}</button>`).join("")}</div>`;
  const empty=(t,s,btns,bud)=>`<div class="pfempty2">${bud?`<img class="buddy pfbud" src="img/buddy/${bud}.webp" width="200" height="240" alt="">`:""}<b>${t}</b><p>${s}</p><div>${btns.map(([h,l])=>`<a class="pfb" href="${h}">${l}</a>`).join("")}</div></div>`;
  let body="";
  if(PFTAB==="lista"){
   const tv=my.length?pfOnTv():{};const cats=[...new Set(my.map(it=>(it.cats||[])[0]).filter(Boolean))];if(PFCAT&&!cats.includes(PFCAT))PFCAT="";
-  const durOk=it=>!PFDUR||(PFDUR==="s"?it.dur<3600:PFDUR==="m"?it.dur>=3600&&it.dur<=7200:it.dur>7200);
-  let L=my.filter(it=>(!PFCAT||(it.cats||[])[0]===PFCAT)&&durOk(it));
+  let L=pfFil(my);
   if(PFSORT==="az")L=L.slice().sort((a,c)=>phT(a.title).localeCompare(phT(c.title),"it"));
   else if(PFSORT==="dur")L=L.slice().sort((a,c)=>(a.dur||0)-(c.dur||0));
   else if(PFSORT==="tv")L=L.slice().sort((a,c)=>(tv[a.vid]?tv[a.vid].st:1e9)-(tv[c.vid]?tv[c.vid].st:1e9));
-  const chip=(k,v,l,on)=>`<button type="button" class="pfcb${on?" on":""}" aria-pressed="${on}" data-${k}="${esc(v)}">${esc(l)}</button>`;
-  const nTv=my.filter(it=>tv[it.vid]).length;
-  body=!my.length?empty("La tua lista è vuota","Tocca «La mia lista» su un film o un programma: lo ritrovi qui, con l'avviso quando passa in TV.",[["#ondemand","Esplora l'On Demand"],["#jhtv","Apri la Guida TV"]],"relax")
-  :`<div class="pftool"><label class="pfsort">Ordina<select data-ps="1"><option value="rec"${PFSORT==="rec"?" selected":""}>Aggiunti di recente</option><option value="tv"${PFSORT==="tv"?" selected":""}>In TV per primi</option><option value="az"${PFSORT==="az"?" selected":""}>Titolo A–Z</option><option value="dur"${PFSORT==="dur"?" selected":""}>Più brevi</option></select></label>
-   <button type="button" class="pfb pfrand" data-pf="rand"><svg aria-hidden="true"><use href="#i-shuffle"/></svg>Guarda a caso</button></div>
-   <div class="pfchips" role="group" aria-label="Quanto tempo hai?">${chip("pd","","Qualsiasi durata",!PFDUR)+chip("pd","s","Meno di 1 ora",PFDUR==="s")+chip("pd","m","1–2 ore",PFDUR==="m")+chip("pd","l","Più di 2 ore",PFDUR==="l")}</div>
-   ${cats.length>1?`<div class="pfchips" role="group" aria-label="Genere">${chip("pc","","Tutti i generi",!PFCAT)+cats.map(c=>chip("pc",c,c,PFCAT===c)).join("")}</div>`:""}
-   ${nTv?`<p class="pfnote"><svg aria-hidden="true"><use href="#i-tv"/></svg>${nTv===1?"1 titolo della tua lista passa":nTv+" titoli della tua lista passano"} in TV oggi o domani: tocca l'orario per guardarlo o per il promemoria.</p>`:""}
-   ${gone.length?`<p class="pfnote warn">${gone.length===1?"1 titolo salvato non è più disponibile":gone.length+" titoli salvati non sono più disponibili"}. <button type="button" class="pflink" data-pf="gone">Toglili dalla lista</button></p>`:""}
-   ${L.length?`<div class="pfgl">${L.map(it=>{const x=tv[it.vid];const at=x&&!x.live?pfAt(x):0;const on=at&&remHas(it.vid,at);
-    return`<div class="pfit">${phCard({vid:it.vid,title:it.title,it})}<button type="button" class="pfx" data-pf="del" data-v="${esc(it.vid)}" aria-label="Togli «${esc(phT(it.title))}» dalla lista"><svg aria-hidden="true"><use href="#i-close"/></svg></button>${x?`<button type="button" class="pftv${x.live?" live":""}${on?" on":""}" ${x.live?`data-pa="live" data-ch="${x.ch}"`:`data-pf="rem" data-v="${esc(it.vid)}" data-at="${at}" data-ch="${x.ch}"`}>${x.live?"● ":on?'<svg aria-hidden="true"><use href="#i-bellon"/></svg>':""}${esc(pfTvLab(x))}<span class="sr">${x.live?", guarda in diretta":on?", promemoria attivo":", tocca per il promemoria"}</span></button>`:""}</div>`}).join("")}</div>`
-   :`<p class="profempty">Nessun titolo con questi filtri. <button type="button" class="pflink" data-pf="nofil">Togli i filtri</button></p>`}`;
+  const opt=(v,l,on)=>`<option value="${esc(v)}"${on?" selected":""}>${esc(l)}</option>`;
+  const onTv=my.filter(it=>tv[it.vid]).sort((a,c)=>tv[a.vid].st-tv[c.vid].st).slice(0,4);const sh=PFSHARE.map(v=>odFind(v)).filter(Boolean),shN=sh.filter(it=>!LS.includes(it.vid));
+  if(sh.length)body+=`<section class="pfgift"><h3>Ti hanno mandato una lista</h3><p>${sh.length===1?"1 titolo":sh.length+" titoli"} da guardare gratis.${shN.length?"":" Li hai già tutti nella tua."}</p><div class="phs">${sh.map(it=>phCard({vid:it.vid,title:it.title,it})).join("")}</div><div class="pfbt">${shN.length?`<button type="button" class="pfb pri" data-pf="shadd">Aggiungi alla mia lista</button>`:""}<button type="button" class="pfb" data-pf="shno">Chiudi</button></div></section>`;
+  const rec=phRow("pfy",my.length?"Potrebbe piacerti":"Per iniziare",(my.length?phForYou(phOD()):phOD().filter(it=>it.dur>=1500&&it.pub&&it.tipo!=="adulti"&&!serKey(it)).sort((a,c)=>pubDn(c)-pubDn(a))).slice(0,12).map(it=>`<div class="pfit">${phCard({vid:it.vid,title:it.title,it})}<button type="button" class="pfadd" data-pf="add" data-v="${esc(it.vid)}" aria-label="Aggiungi «${esc(phT(it.title))}» alla lista"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>`));
+  body+=!my.length?empty("La tua lista è vuota","Tocca + su un titolo qui sotto: lo ritrovi qui, con l'avviso quando passa in TV.",[["#ondemand","Esplora l'On Demand"]],"relax")
+  :`${onTv.length?`<section class="pfon"><h3>Dalla tua lista, presto in TV</h3><ul>${onTv.map(it=>{const x=tv[it.vid],at=x.live?0:pfAt(x),on=at&&remHas(it.vid,at);return`<li>${phImg(it.vid)}<span><b>${esc(phT(it.title))}</b><small>${esc(pfTvLab(x))}</small></span><button type="button" class="pfb pftv${x.live?" pri":on?" on":""}" ${x.live?`data-pa="live" data-ch="${x.ch}"`:`data-pf="rem" data-v="${esc(it.vid)}" data-at="${at}" data-ch="${x.ch}" aria-pressed="${!!on}"`}>${x.live?"Guarda":on?"✓ Ti avviso":"Ricordamelo"}</button></li>`}).join("")}</ul></section>`:""}
+   ${my.length>1?`<div class="pftool"><label>Ordina<select data-ps="1">${opt("rec","Ultimi aggiunti",PFSORT==="rec")+opt("tv","Prima in TV",PFSORT==="tv")+opt("az","A–Z",PFSORT==="az")+opt("dur","Più brevi",PFSORT==="dur")}</select></label><label>Durata<select data-ps="d">${opt("","Tutte",!PFDUR)+opt("s","Meno di 1 ora",PFDUR==="s")+opt("m","1–2 ore",PFDUR==="m")+opt("l","Più di 2 ore",PFDUR==="l")}</select></label>${cats.length>1?`<label>Genere<select data-ps="c">${opt("","Tutti",!PFCAT)+cats.map(c=>opt(c,c,PFCAT===c)).join("")}</select></label>`:""}<div class="pfbt"><button type="button" class="pfb pri" data-pf="rand"><svg aria-hidden="true"><use href="#i-shuffle"/></svg>Scegli tu per me</button><button type="button" class="pfb" data-pf="shlist"><svg aria-hidden="true"><use href="#i-share"/></svg>Condividi</button></div></div>`:""}
+   ${L.length?`<div class="pfgl">${L.map(it=>`<div class="pfit">${phCard({vid:it.vid,title:it.title,it},pfOpen(p[it.vid])?{pct:p[it.vid].t/p[it.vid].d*100}:{})}<button type="button" class="pfx" data-pf="del" data-v="${esc(it.vid)}" aria-label="Togli «${esc(phT(it.title))}» dalla lista"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>`).join("")}</div>`
+   :`<p class="profempty">Nessun titolo con questi filtri. <button type="button" class="pflink" data-pf="nofil">Togli i filtri</button></p>`}
+   ${gone.length?`<p class="pfnote">${gone.length===1?"1 titolo salvato non è più disponibile":gone.length+" titoli salvati non sono più disponibili"}. <button type="button" class="pflink" data-pf="gone">Togli</button></p>`:""}`;
+  body+=rec;
  }else if(PFTAB==="cont"){
-  body=(cont.length?`<div class="pfgl">${cont.map(x=>`<div class="pfit">${phCard({vid:x.it.vid,title:x.it.title,it:x.it},{pct:x.p.t/x.p.d*100,lab:"Riprendi · mancano "+(phDur(x.p.d-x.p.t)||"pochi secondi")})}<button type="button" class="pfx" data-pf="hide" data-v="${esc(x.it.vid)}" aria-label="Togli «${esc(phT(x.it.title))}» da Continua a guardare"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>`).join("")}</div>`
+  body=(M.sec?`<p class="pfmese">Negli ultimi 30 giorni hai guardato <b>${hrs}</b> di JH TV${M.done?" e finito <b>"+(M.done===1?"1 video":M.done+" video")+"</b>":""}${M.top?". Il tuo genere: <b>"+esc(M.top)+"</b>":""}.</p>`:"")
+   +(cont.length?`<div class="pfgl">${cont.map(x=>`<div class="pfit">${phCard({vid:x.it.vid,title:x.it.title,it:x.it},{pct:x.p.t/x.p.d*100,lab:"Riprendi · mancano "+(phDur(x.p.d-x.p.t)||"pochi secondi")})}<button type="button" class="pfx" data-pf="hide" data-v="${esc(x.it.vid)}" aria-label="Togli «${esc(phT(x.it.title))}» da Continua a guardare"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>`).join("")}</div>`
    :empty("Niente da riprendere","Quando inizi un video On Demand e lo interrompi, lo ritrovi qui dal punto in cui eri.",[["#ondemand","Vai all'On Demand"]],"curioso"))
    +(seen.length?phRow("pseen","Visti di recente",seen.map(x=>phCard({vid:x.it.vid,title:x.it.title,it:x.it},{lab:"Rivedi"}))):"")
-   +(Object.keys(p).length?`<div class="psr2"><span><b>Cronologia On Demand</b><small>${Object.keys(p).length} video su questo dispositivo</small></span><button type="button" class="pfb" data-pf="clear">Cancella tutto</button></div>`:"");
+   +(Object.keys(p).length?`<div class="psr2"><span><b>Cronologia On Demand</b><small>${Object.keys(p).length} video guardati o iniziati</small></span><button type="button" class="pfb" data-pf="clear">Cancella tutto</button></div>`:"");
  }else if(PFTAB==="rem"){
-  body=rem.length?`<ul class="profrem">${rem.map(r=>{const d=new Date(r.at);return`<li><time>${["Dom","Lun","Mar","Mer","Gio","Ven","Sab"][d.getDay()]} ${d.getDate()}/${d.getMonth()+1} · ${hhmm(d.getHours()*60+d.getMinutes())}</time><span>${esc(phT(r.t||""))}${r.ch&&CHS[r.ch]?" · "+esc(CHS[r.ch].name):""}</span><button type="button" class="pfb sm" data-pf="unrem" data-v="${esc(r.vid||"")}" data-at="${r.at}">Togli</button></li>`}).join("")}</ul><p class="bkn">L'avviso arriva 5 minuti prima, solo se JH TV è aperta nel browser.</p>`
-   :empty("Nessun promemoria","Nella Guida TV tocca un programma in arrivo, o l'orario di un titolo della tua lista: ti avvisiamo 5 minuti prima.",[["#jhtv","Apri la Guida TV"]],"saluto");
+  body=rem.length?`<ul class="profrem">${rem.map(r=>{const d=new Date(r.at),m=Math.round((r.at-Date.now())/60000);return`<li>${phImg(r.vid)}<span><time datetime="${d.toISOString()}">${pfDay(r.at)} alle ${hhmm(d.getHours()*60+d.getMinutes())}${m<120?" · tra "+(m<60?m+" min":"1 h"+(m>60?" "+(m-60)+" min":"")):""}</time><b>${esc(phT(r.t||""))}</b>${r.ch&&CHS[r.ch]?`<small>${esc(CHS[r.ch].name)}</small>`:""}</span><div class="pfbt"><button type="button" class="pfb" data-pf="ics" data-v="${esc(r.vid||"")}" data-at="${r.at}">Nel calendario</button><button type="button" class="pfb" data-pf="unrem" data-v="${esc(r.vid||"")}" data-at="${r.at}">Togli</button></div></li>`}).join("")}</ul><p class="bkn">${rem.every(r=>r.pid)?"Ti mandiamo una notifica 5 minuti prima, anche a sito chiuso.":"L'avviso arriva 5 minuti prima, se JH TV è aperta nel browser. Per non perderlo a sito chiuso, mettilo nel calendario."}</p>`
+   :empty("Nessun promemoria","Nella Guida TV tocca un programma in arrivo: ti avvisiamo 5 minuti prima.",[["#jhtv","Apri la Guida TV"]],"saluto");
+ }else if(PFTAB==="seg"){
+  body=`<section class="pfsec"><h3>Canali preferiti</h3><p class="bkn">Tocca il cuore: i preferiti salgono in cima nella Diretta TV.</p><ul class="pfseg">${CHORD.map(c=>{const o=gOn(c),on=fc.includes(c);return`<li><span class="sqb c-${c}">${CHNUM[c]}</span><span><b>${esc(CHS[c].name)}</b><small>${o?esc((o.soon?"Tra poco: ":"In onda: ")+gTitle(o.q)):""}</small></span><button type="button" class="pfb" data-pa="live" data-ch="${c}">Guarda</button><button type="button" class="pfhe" data-pf="favch" data-v="${c}" aria-pressed="${on}" aria-label="${esc(CHS[c].name)} tra i preferiti"><svg aria-hidden="true"><use href="#i-heart"/></svg></button></li>`}).join("")}</ul></section>
+  <section class="pfsec"><h3>Creator che segui</h3>${fk.length?`<ul class="pfseg">${fk.map(u=>{const V=phOD().filter(it=>it.owner===u).sort((a,c)=>pubDn(c)-pubDn(a));return`<li><span class="sqb av" style="background:${avCol(fo[u])}" aria-hidden="true">${esc((String(fo[u]).match(/[\p{L}\p{N}]/u)||["?"])[0].toUpperCase())}</span><span><b>${esc(fo[u])}</b><small>${V.length?"Ultimo video: "+esc(phT(V[0].title)):"Nessun video in catalogo adesso"}</small></span><a class="pfb" href="./canale.html?c=${encodeURIComponent(u)}">Apri</a><button type="button" class="pfb" data-pf="unfol" data-v="${esc(u)}">Non seguire</button></li>`}).join("")}</ul>`:'<p class="bkn">Apri la pagina di un creator e tocca «Segui»: i suoi nuovi video arrivano nella tua Home.</p>'}</section>`;
  }else if(PFTAB==="imp"){
   const th=(()=>{try{return localStorage.getItem("jh_theme")||"light"}catch(e){return"light"}})();
   body=`<section class="pfsec"><h3>Preferenze</h3><div class="profset">
@@ -2183,7 +2196,7 @@ function renderProfile(){const b=document.getElementById("profBody");if(!b)retur
   <div class="psr2"><span><b>Sottotitoli</b><small>Quando il video li ha</small></span><button type="button" class="tg2${A11Y&&A11Y.cc?" on":""}" data-pf="cc" role="switch" aria-checked="${!!(A11Y&&A11Y.cc)}" aria-label="Sottotitoli"><i></i></button></div>
   <div class="psr2"><span><b>Accessibilità</b><small>Testo più grande, alto contrasto, movimento ridotto</small></span><button type="button" class="pfb" data-pf="a11y">Apri</button></div>
   </div></section>
-  <section class="pfsec"><h3>Backup dei tuoi dati</h3><p class="bkn">Lista, preferiti, like, progressi, promemoria e tema restano su questo dispositivo. Esporta un file per portarli su un altro telefono o browser.</p><div class="bkb"><button type="button" class="pfb" data-bk="exp">Esporta</button><button type="button" class="pfb" data-bk="imp">Importa</button><input type="file" id="bkFile" accept="application/json,.json" hidden aria-label="File di backup da importare"></div><p class="bkn" id="bkmsg" role="status"></p></section>
+  <section class="pfsec"><h3>Backup dei tuoi dati</h3><p class="bkn">Senza accesso Google, lista, preferiti, progressi e promemoria restano su questo dispositivo. Con un file li porti su un altro.</p><div class="bkb"><button type="button" class="pfb" data-bk="exp">Esporta</button><button type="button" class="pfb" data-bk="imp">Importa</button><input type="file" id="bkFile" accept="application/json,.json" hidden aria-label="File di backup da importare"></div><p class="bkn" id="bkmsg" role="status"></p></section>
   ${my.length?`<section class="pfsec"><h3>I tuoi dati</h3><div class="profset"><div class="psr2"><span><b>La mia lista</b><small>${my.length} titoli salvati</small></span><button type="button" class="pfb" data-pf="clearlist">Svuota</button></div></div></section>`:""}`;
  }else{
   const canInst=!document.getElementById("inst").hidden;
@@ -2194,20 +2207,21 @@ function renderProfile(){const b=document.getElementById("profBody");if(!b)retur
   <section class="pfsec"><h3>App e condivisione</h3><div class="pfgrid">${(canInst?act("inst","download","Installa l'app","JH TV sulla schermata Home"):"")+act("share","share","Condividi JH TV","Invia il link a chi vuoi")}<a class="pft" href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target="_blank" rel="noopener"><span class="pfi wa"><svg aria-hidden="true"><use href="#i-chat"/></svg></span><span><b>Canale WhatsApp</b><small>Palinsesto e prima serata ogni giorno</small></span></a><a class="pft" href="https://t.me/jh_television" target="_blank" rel="noopener"><span class="pfi tg"><svg aria-hidden="true"><use href="#i-send"/></svg></span><span><b>Canale Telegram</b><small>Novità e dirette</small></span></a></div></section>
   <section class="pfsec"><h3>JH TV</h3><div class="pfgrid">${tile("#chisiamo","info","Chi siamo","Identità, redazione e missione")+tile("#contatti","chat","Contatti","Rimozioni, problemi e richieste")+tile("#lavora","brief","Lavora con noi","Candidature e collaborazioni")+tile("#pubblicita","mega","Pubblicità","Sponsor e attività commerciali")+tile("#legale","shield","Note legali e diritti","Contenuti, privacy, rimozioni")}</div></section>`}
  const undo=PFUNDO?`<div class="pfundo" role="status"><span>${esc(PFUNDO.msg)}</span><button type="button" class="pflink" data-pf="undo">Annulla</button></div>`:"";
+ const keep=(b.querySelector(".pftabs")||{}).scrollLeft||0;
  const foc=document.activeElement&&b.contains(document.activeElement)?document.activeElement.closest("[data-pt]"):null;
  b.innerHTML=head+`<div class="pfpanel" id="pfp" role="tabpanel" aria-labelledby="pft-${PFTAB}">${body}</div>`+undo;
+ {const T=b.querySelector(".pftabs"),t=T.querySelector("[aria-selected=true]");T.scrollLeft=keep;if(t.offsetLeft-T.offsetLeft<T.scrollLeft||t.offsetLeft-T.offsetLeft+t.offsetWidth>T.scrollLeft+T.clientWidth)T.scrollLeft=t.offsetLeft-T.offsetLeft-40}
  if(foc){const t=b.querySelector(`.pftabs [data-pt="${PFTAB}"]`);if(t)t.focus()}}
 function pfUndo(msg,restore){clearTimeout(pfUndo.t);PFUNDO={msg,restore};pfUndo.t=setTimeout(()=>{PFUNDO=null;if(curPage==="profilo")renderProfile()},7000)}
 function pfTab(k){PFTAB=k;try{localStorage.setItem("jh_pftab",k)}catch(e){}renderProfile()}
-document.getElementById("profilo").addEventListener("change",e=>{if(e.target.matches("[data-ps]")){PFSORT=e.target.value;renderProfile();const s=document.querySelector("#profBody [data-ps]");if(s)s.focus()}});
+document.getElementById("profilo").addEventListener("change",e=>{if(e.target.matches("[data-ps]")){const k=e.target.dataset.ps,v=e.target.value;if(k==="d")PFDUR=v;else if(k==="c")PFCAT=v;else PFSORT=v;renderProfile();const s=document.querySelector(`#profBody [data-ps="${k}"]`);if(s)s.focus()}});
 document.getElementById("profilo").addEventListener("keydown",e=>{const t=e.target.closest(".pftabs [data-pt]");if(!t||!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();e.stopPropagation();
  const K=PFTABS.map(x=>x[0]),i=K.indexOf(t.dataset.pt);const j=e.key==="Home"?0:e.key==="End"?K.length-1:(i+(e.key==="ArrowRight"?1:-1)+K.length)%K.length;pfTab(K[j])});
 document.getElementById("profilo").addEventListener("click",e=>{
  const tb=e.target.closest("[data-pt]");if(tb){pfTab(tb.dataset.pt);return}
- const ch=e.target.closest("[data-pd],[data-pc]");if(ch){if("pd"in ch.dataset)PFDUR=ch.dataset.pd;else PFCAT=ch.dataset.pc;renderProfile();return}
  const pf=e.target.closest("[data-pf]");if(pf){const v=pf.dataset.pf;
   if(v.startsWith("theme:"))themeSet(v.slice(6));else if(v==="cc")setA11y("cc",!A11Y.cc);else if(v==="a11y"){try{a11yP.classList.add("on")}catch(e){}}
-  else if(v==="clear"){if(confirm("Cancellare la cronologia On Demand di questo dispositivo?")){try{localStorage.removeItem("jh_od")}catch(e){}toast("Cronologia cancellata")}}
+  else if(v==="clear"){if(confirm("Cancellare tutta la cronologia? Se hai fatto l'accesso, sparisce anche dagli altri dispositivi.")){try{localStorage.removeItem("jh_od")}catch(e){}if(window.jhHistClear)window.jhHistClear();toast("Cronologia cancellata")}}
   else if(v==="clearlist"){if(confirm("Svuotare «La mia lista»?")){mySave([]);toast("Lista svuotata")}}
   else if(v==="inst"){document.getElementById("inst").click();return}else if(v==="share"){document.getElementById("share").click();return}
   else if(v==="del"){const L0=myList(),it=odFind(pf.dataset.v);mySave(L0.filter(x=>x!==pf.dataset.v));pfUndo("«"+phT(it?it.title:"Titolo")+"» tolto dalla lista",()=>mySave(L0))}
@@ -2216,7 +2230,14 @@ document.getElementById("profilo").addEventListener("click",e=>{
     const it=odFind(pf.dataset.v);pfUndo("«"+phT(it?it.title:"Video")+"» tolto da Continua a guardare",()=>{const Q=odProg();Q[pf.dataset.v]=Object.assign(old,{at:Date.now()});try{localStorage.setItem("jh_od",JSON.stringify(Q))}catch(e){}})}}
   else if(v==="rem"){const it=odFind(pf.dataset.v);remToggle({vid:pf.dataset.v,at:+pf.dataset.at,t:it?phT(it.title):"",ch:pf.dataset.ch})}
   else if(v==="unrem"){remSave(remList().filter(r=>!((r.vid||"")===pf.dataset.v&&r.at===+pf.dataset.at)));toast("Promemoria tolto")}
-  else if(v==="rand"){const L=myList().filter(x=>odFind(x));if(L.length){odOpen(L[Math.floor(Math.random()*L.length)]);return}}
+  else if(v==="rand"){const L=pfFil(myList().map(x=>odFind(x)).filter(Boolean));if(L.length){const it=L[Math.floor(Math.random()*L.length)];toast("Stasera: "+phT(it.title));odOpen(it.vid);return}}
+  else if(v==="add"){myToggle(pf.dataset.v)}
+  else if(v==="shlist"){pfShareList();return}
+  else if(v==="shadd"){const L0=myList(),N=PFSHARE.filter(x=>odFind(x)&&!L0.includes(x));mySave(N.concat(L0));pfShareEnd();toast(N.length===1?"1 titolo aggiunto alla tua lista":N.length+" titoli aggiunti alla tua lista")}
+  else if(v==="shno")pfShareEnd();
+  else if(v==="ics"){const x=remList().find(r=>(r.vid||"")===pf.dataset.v&&r.at===+pf.dataset.at);if(x)pfIcs(x);return}
+  else if(v==="favch"){const c=pf.dataset.v;toast(favChToggle(c)?CHS[c].name+" è tra i preferiti":CHS[c].name+" tolto dai preferiti")}
+  else if(v==="unfol"){const F=pfFollow(),k=pf.dataset.v,nm=F[k];delete F[k];try{localStorage.setItem("jh_follow",JSON.stringify(F))}catch(e){}pfUndo("Non segui più "+nm,()=>{const G=pfFollow();G[k]=nm;try{localStorage.setItem("jh_follow",JSON.stringify(G))}catch(e){}})}
   else if(v==="nofil"){PFCAT="";PFDUR=""}
   else if(v==="undo"){if(PFUNDO){PFUNDO.restore();PFUNDO=null;clearTimeout(pfUndo.t);toast("Ripristinato")}}
   renderProfile();return}
