@@ -31,8 +31,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=aef8cac211">
-<link rel="stylesheet" href="css/jhtv-account.css?v=aef8cac211">
+<link rel="stylesheet" href="css/jhtv.css?v=e26424507d">
+<link rel="stylesheet" href="css/jhtv-account.css?v=e26424507d">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -106,12 +106,12 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<script src="js/jhtv-errori.js?v=aef8cac211"></script>
-<link rel="stylesheet" href="css/jhtv-2.css?v=aef8cac211">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=aef8cac211">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=aef8cac211">
-<link rel="stylesheet" href="css/jhtv-live.css?v=aef8cac211">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=aef8cac211">
+<script src="js/jhtv-errori.js?v=e26424507d"></script>
+<link rel="stylesheet" href="css/jhtv-2.css?v=e26424507d">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=e26424507d">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=e26424507d">
+<link rel="stylesheet" href="css/jhtv-live.css?v=e26424507d">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=e26424507d">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -170,7 +170,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
       <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
       <symbol id="i-bellon" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="m9.5 11.5 2 2 3.5-3.5"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3 4.6 13a4.9 4.9 0 0 1 6.9-6.9l.5.5.5-.5a4.9 4.9 0 0 1 6.9 6.9z" stroke-linejoin="round"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
           <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></symbol>
       <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="m8 2.5 4 3.5 4-3.5"/></symbol>
@@ -426,7 +426,7 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
   <div id="odrepv" hidden><div class="odchips" id="rpdays" role="tablist" aria-label="Giorni"></div><div id="rplist" class="rplist"></div></div>
 </div></section>
 <div class="odm" id="odm" role="dialog" aria-modal="true" aria-labelledby="odt"><div class="odbox">
-  <div class="odhd"><div><b id="odt"></b><small id="ods"></small></div><div class="odhb"><button id="odadd" type="button" aria-pressed="false">＋ La mia lista</button><button id="odx" aria-label="Chiudi">✕ Chiudi</button></div></div>
+  <div class="odhd"><div><b id="odt"></b><small id="ods"></small></div><div class="odhb"><button id="odadd" type="button" aria-pressed="false">＋ La mia lista</button><button id="odx" type="button"><span class="xc">✕ Chiudi</span><span class="xb"><svg aria-hidden="true"><use href="#i-chev"/></svg>Indietro</span></button></div></div>
   <div class="wcol">
   <div class="odv"><div id="odp"></div></div>
   <div class="odctl" id="odctl" aria-label="Controlli del player JH TV">
@@ -449,23 +449,24 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
   <div class="odft"><span>I diritti di video e film appartengono ai rispettivi canali.</span><a id="odyt" href="#" target="_blank" rel="noopener">Apri su YouTube ↗</a></div>
   <section class="wpg" id="wpg" hidden aria-label="Dettagli del video">
     <h1 class="wt" id="wt"></h1>
+    <div class="wmeta"><span id="wdur"></span><span id="wdate"></span><b id="wviews" hidden></b><button type="button" class="wres" id="wres" hidden></button></div>
     <div class="wrow">
       <div class="wch"><span class="wav" id="wav" aria-hidden="true"></span><div class="wchn"><button type="button" class="wcr" id="wcr"></button><small id="wcrs"></small></div></div>
       <div class="wact" role="group" aria-label="Azioni">
-        <button type="button" class="wbt" id="wlike" aria-pressed="false"><span aria-hidden="true">👍</span> <b id="wlk">Mi piace</b></button>
-        <button type="button" class="wbt" id="wshare"><span aria-hidden="true">↗</span> Condividi</button>
-        <button type="button" class="wbt" id="wfav" aria-pressed="false"><span aria-hidden="true" id="wfavi">☆</span> <b id="wfavt">Preferiti</b></button>
+        <button type="button" class="wbt" id="wlike" aria-pressed="false"><svg aria-hidden="true"><use href="#i-heart"/></svg> <b id="wlk">Mi piace</b></button>
+        <button type="button" class="wbt" id="wfav" aria-pressed="false"><svg aria-hidden="true"><use id="wfavi" href="#i-plus"/></svg> <b id="wfavt">La mia lista</b></button>
+        <button type="button" class="wbt" id="wshare"><svg aria-hidden="true"><use href="#i-share"/></svg> <b>Condividi</b></button>
       </div>
-    </div>
-    <div class="wdesc" id="wdesc">
-      <div class="wmeta"><span class="wres" id="wres" hidden></span><b id="wviews">… visualizzazioni</b><span id="wdate"></span><span id="wdur"></span></div>
-      <div class="wcats" id="wcats"></div>
-      <p id="wsub"></p>
-      <p class="wair" id="wair" hidden></p>
-      <small class="wrights">I diritti del video appartengono al rispettivo canale o casa di produzione. JH TV lo propone dal player ufficiale di YouTube.</small>
     </div>
     <div class="wshr" id="wshr" hidden role="dialog" aria-label="Condividi">
       <a id="wsw" target="_blank" rel="noopener">WhatsApp</a><a id="wst" target="_blank" rel="noopener">Telegram</a><a id="wsf" target="_blank" rel="noopener">Facebook</a><a id="wsx" target="_blank" rel="noopener">X</a><button type="button" id="wscp">📋 Copia link</button>
+    </div>
+    <p class="wair" id="wair" hidden></p>
+    <div class="wdesc" id="wdesc">
+      <p id="wsub"></p>
+      <p class="wcast" id="wcast" hidden></p>
+      <div class="wcats" id="wcats"></div>
+      <small class="wrights">I diritti del video appartengono al rispettivo canale o casa di produzione. JH TV lo propone dal player ufficiale di YouTube.</small>
     </div>
     <section class="wcom" aria-labelledby="wch2">
       <h2 id="wch2"><span id="wcn">0</span> commenti</h2>
@@ -482,7 +483,7 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
     </section>
   </section>
   </div>
-  <aside class="wrel" id="wrelbox" hidden aria-label="Contenuti correlati"><div class="wrelh"><h3 id="wrelt">Guarda anche</h3><button type="button" id="wrelx" hidden>Tutti i suggerimenti</button></div><div id="wrel"></div></aside>
+  <aside class="wrel" id="wrelbox" hidden aria-label="Contenuti correlati"><div class="wrelh"><h2 id="wrelt">Guarda anche</h2><button type="button" id="wrelx" hidden>Tutti i suggerimenti</button><label class="wauto"><input type="checkbox" id="wauto" role="switch"><span>Avvio automatico</span></label></div><div id="wrel"></div><button type="button" class="wmore" id="wmore" hidden>Mostra altri</button></aside>
 </div></div>
 <section class="band prof" id="profilo" aria-labelledby="profH"><div class="wrap">
   <div class="profhd"><span class="profav" aria-hidden="true"><svg><use href="#i-user"/></svg></span><div><h2 id="profH">Il tuo JH TV</h2><p class="lead">La tua lista, cosa stai guardando, i promemoria e le impostazioni. Restano su questo dispositivo; con l'accesso Google li ritrovi su tutti i tuoi dispositivi.</p></div></div>
@@ -809,10 +810,10 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <footer><p class="fcolab"><a href="./news.html"><b>JH NEWS</b>, il quotidiano online di JH TV ›</a> · <a href="./guarda/">Tutti i film e i programmi</a></p><p class="fcolab">Per aziende: <a href="#pubblicita">pubblicità su JH TV</a> · Per autori e creator: <a href="#proponi">porta il tuo programma su JH TV</a></p><p class="rights">Tutti i diritti dei video e dei film trasmessi appartengono ai rispettivi canali e titolari. JH TV li mostra tramite il player ufficiale di YouTube, con il nome del canale di origine, e le visualizzazioni restano ai loro autori. Se sei titolare di un contenuto e vuoi che venga rimosso, contattaci e lo togliamo subito. · <a href="#legale">Note legali e diritti</a> · <a href="./privacy.html">Privacy</a></p>Un progetto <b>JH STUDIOS</b> · JH NETWORK · Logo e grafica JH TV © JH STUDIOS</footer>
 
-<script src="gfx.js?v=aef8cac211" defer></script>
-<script src="cr.js?v=aef8cac211" defer></script>
-<script src="js/jhtv-colonne.js?v=aef8cac211"></script>
-<script src="js/jhtv-main.js?v=aef8cac211"></script>
+<script src="gfx.js?v=e26424507d" defer></script>
+<script src="cr.js?v=e26424507d" defer></script>
+<script src="js/jhtv-colonne.js?v=e26424507d"></script>
+<script src="js/jhtv-main.js?v=e26424507d"></script>
 
 
 
@@ -823,11 +824,11 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-extras.js?v=aef8cac211"></script>
-<script src="js/jhtv-firebase-config.js?v=aef8cac211"></script>
-<script type="module" src="js/jhtv-account.js?v=aef8cac211"></script>
-<script type="module" src="js/jhtv-contatti.js?v=aef8cac211"></script>
-<script type="module" src="js/jhtv-push.js?v=aef8cac211"></script>
-<script type="module" src="js/jhtv-live-list.js?v=aef8cac211"></script>
+<script src="js/jhtv-extras.js?v=e26424507d"></script>
+<script src="js/jhtv-firebase-config.js?v=e26424507d"></script>
+<script type="module" src="js/jhtv-account.js?v=e26424507d"></script>
+<script type="module" src="js/jhtv-contatti.js?v=e26424507d"></script>
+<script type="module" src="js/jhtv-push.js?v=e26424507d"></script>
+<script type="module" src="js/jhtv-live-list.js?v=e26424507d"></script>
 </body>
 </html>

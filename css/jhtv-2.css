@@ -1588,30 +1588,6 @@ html.light .eb.oth.on{color:#fff;background:linear-gradient(135deg,#5f5f66,#3a3a
 html.light .eruler i{color:#606060}
 html.light .msgbox{background:#fff;color:#0f0f0f}
 html.light .footer,html.light footer{color:#0f0f0f}
-/* pagina video: bianca come YouTube, player nero */
-html.light .odm.watch{background:#ffffff}
-html.light .odm.watch .odhd{background:rgba(255,255,255,.96);border-bottom-color:rgba(0,0,0,.08)}
-html.light .odm.watch .odhd b{color:#e65c00}html.light .odm.watch .odhd small{color:#606060}
-html.light .odm.watch #odx{background:#f2f2f2;color:#0f0f0f;border-color:transparent}
-html.light .wpg,html.light .wrel{color:#0f0f0f}
-html.light .wt{color:#0f0f0f}
-html.light .wcr{color:#0f0f0f}html.light .wchn small{color:#606060}
-html.light .wbt{background:#f2f2f2;color:#0f0f0f}html.light .wbt:hover{background:#e5e5e5}
-html.light .wbt[aria-pressed=true]{background:#0f0f0f;color:#fff}
-html.light .wdesc{background:#f2f2f2}html.light .wmeta{color:#0f0f0f}html.light .wmeta span{color:#3f3f3f}html.light .wdesc p{color:#0f0f0f}
-html.light .wcats button{background:#fff;border-color:rgba(0,0,0,.15);color:#0f0f0f}html.light .wcats button:hover,html.light .wcats button[aria-pressed=true]{background:#0f0f0f;color:#fff}
-html.light .wair{color:#b84a00!important}html.light .wrights{color:#606060}
-html.light .wshr{background:#fff;border-color:rgba(0,0,0,.12)}html.light .wshr a,html.light .wshr button{background:#f2f2f2;color:#0f0f0f}
-html.light .wcom h2{color:#0f0f0f}
-html.light .wcf input,html.light .wcf textarea,html.light .wrf textarea{color:#0f0f0f;border-bottom-color:rgba(0,0,0,.2)}
-html.light .wcf input::placeholder,html.light .wcf textarea::placeholder,html.light .wrf textarea::placeholder{color:#606060}
-html.light .wcbar small{color:#606060}html.light .wcno{color:#0f0f0f}html.light .wcno:hover{background:#f2f2f2}
-html.light .wcgo:disabled{background:#f2f2f2;color:#909090}
-html.light .wch3 b{color:#0f0f0f}html.light .wch3 small{color:#606060}html.light .wcb p{color:#0f0f0f}html.light .wca button{color:#0f0f0f}html.light .wca button:hover{background:#f2f2f2}
-html.light .wcempty{color:#606060}
-html.light .wrelh h3{color:#0f0f0f}html.light .wrelh button{background:#f2f2f2;color:#0f0f0f}
-html.light .wri:hover,html.light .wri:focus-visible{background:#f2f2f2}html.light .wri .tx b{color:#0f0f0f}html.light .wri .tx small{color:#606060}html.light .wri .tx i{color:#b84a00}
-html.light .wri .th{background:#e5e5e5}
 
 /* --- regole generate: colori scuri del look 2026 riportati sul tema chiaro --- */
 html.light body{background:radial-gradient(1100px 520px at 70% -12%,rgba(255,102,0,.22),transparent 62%),radial-gradient(700px 500px at -8% 18%,rgba(255,102,0,.07),transparent 60%),#ffffff}
@@ -2599,3 +2575,39 @@ html.light .dedto{color:#a3265f}html.light .pinl{color:#7a5b00}
 .commv2 .cfans{margin-top:18px}
 @media(max-width:760px){.cmh{align-items:flex-end;gap:6px}.cmh p{font-size:16px}.commv2 img.cmbud{height:112px;margin-left:-18px}.csteps{gap:8px 14px;font-size:13px}
  .cairt{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:62%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -5vw;padding:0 5vw 4px}.cairt button{scroll-snap-align:center}}
+
+/* ===== Riprogetto pagina del film (23/12/2026): sempre scura, come il resto delle pagine da guardare ===== */
+.odm.watch{color-scheme:dark;background:#07070a}
+.odm.watch .odhd{background:rgba(10,10,13,.94)}.odm.watch .odhd>div:first-child{order:2;text-align:right}.odm.watch .odhd b{font-size:14px}.odm.watch .odhd small:empty{display:none}
+#odx .xb,.odm.watch #odx .xc{display:none}.odm.watch #odx .xb{display:inline-flex;align-items:center;gap:6px}#odx .xb svg{width:18px;height:18px;transform:rotate(180deg);fill:none;stroke:currentColor;stroke-width:2.4}
+html.light .odm.watch #odx{background:#1b1b22;border-color:#3a3a44;color:#fff}
+.wt{font-size:clamp(23px,2.6vw,34px);line-height:1.18;letter-spacing:-.02em;margin:18px 0 8px}
+.wmeta{align-items:center;gap:8px 0;font-size:15px;color:#c9c4bf;margin-bottom:16px}.wmeta span,.wmeta b{color:inherit;font-weight:500}.wmeta :is(#wdate,#wviews):not([hidden]):not(:empty)::before{content:"·";margin:0 7px}
+.wres{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border:1px solid #55555f;background:none;color:#fff;font:700 14px Inter,sans-serif;cursor:pointer}.wres[hidden]{display:none}.wmeta :is(span,b):not(:empty):not([hidden])~.wres{margin-left:14px}
+.odm.watch :is(.wres,.wbt,.wair button) svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.wbt{min-height:46px;gap:9px}.wbt[aria-pressed=true]{background:#f7f3ed;color:#14100e}#wlike[aria-pressed=true] svg{fill:#ff6600;stroke:#ff6600}
+.wcr:disabled{cursor:default;color:#fff}.wcr:not(:disabled)::after{content:" ›";color:#ff8a3d}
+.wdesc{background:none;padding:0;margin-top:20px;font-size:16px;line-height:1.6}.wdesc p{margin:0 0 10px;max-width:68ch}.wdesc .wcast{color:#c9c4bf;font-size:15px}
+.wcats button{min-height:44px;padding:0 16px;font-size:13.5px;border-color:#3a3a44;background:none;color:#f1ede8}.wcats{gap:8px;margin:12px 0}.wrights{color:#a39c95;font-size:12.5px}
+.wair{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:18px 0 0;padding:12px 14px;border-radius:14px;background:#17171e;border:1px solid #2c2c35;color:#f1ede8!important;font-weight:600;font-size:15px}.wair[hidden]{display:none}
+.wair button{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-left:auto;color:#ffb070;text-decoration:none;font-size:14.5px}
+.wrelh{flex-wrap:wrap}.wrelh h2,.wcom h2{font:800 20px Sora,sans-serif;margin:0;color:#fff}.wcom h2{margin-bottom:14px}.wcom{margin-top:32px}
+.wauto{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:#c9c4bf;font:600 13.5px Inter,sans-serif;cursor:pointer}
+.wauto input{appearance:none;position:relative;width:40px;height:24px;margin:0;border-radius:99px;background:#4a4a55;cursor:pointer;transition:background .15s}.wauto input::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}.wauto input:checked{background:#ff6600}.wauto input:checked::after{transform:translateX(16px)}.wauto input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wri .tx i{text-transform:none;letter-spacing:0;font-size:12.5px;color:#b8ada3;font-weight:600}.wri .tx i.nx{align-self:flex-start;color:#0b0b0b;background:#ff8a3d;border-radius:6px;padding:2px 8px;font-weight:800}
+.wmore{display:none;width:100%;min-height:48px;border-radius:999px;border:1px solid #3a3a44;background:none;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer}
+.wcempty{font-size:15px}.wcf input,.wcf textarea,.wrf textarea{font-size:16px}
+.odm.watch :is(button,a,input,textarea):focus-visible{outline:3px solid #ff8a3d;outline-offset:2px}
+@media(max-width:1000px){
+ /* telefono: il video resta in alto mentre scorri; prima cosa guardare dopo, poi i commenti */
+ .odm.watch .odbox:not(:fullscreen) .wcol,.odm.watch .odbox:not(:fullscreen) .wpg:not([hidden]){display:contents}
+ .odm.watch .odbox:not(:fullscreen){grid-template-columns:minmax(0,1fr)}
+ .odm.watch .odhd{position:static}.odm.watch .odbox:not(:fullscreen) .odv{position:sticky;top:0;z-index:6}
+ .odm.watch .odbox>*,.odm.watch .wcol>*,.wpg>*{grid-column:1!important;grid-row:auto!important}
+ .wpg>*{margin-left:16px;margin-right:16px}.odm.watch .wrel{order:2;padding:0 10px;margin-top:30px}.odm.watch .wrelh{padding:0 6px}.odm.watch .wcom{order:3}
+ #wrel:not(.all) .wri:nth-child(n+7){display:none}.wmore:not([hidden]){display:block}
+}
+@media(max-width:700px){[data-odsk]{display:inline-grid}.odb{min-width:44px;height:44px;padding:0 6px}.odrow2{gap:4px}}
+@media(max-width:600px){.wt{font-size:23px}.wmeta .wres{margin-left:auto!important}.wact{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.wbt{flex-direction:column;justify-content:center;gap:5px;min-height:64px;padding:8px 4px;border-radius:16px;font-size:13px}.wair button{margin-left:-2px}}
+@media(orientation:landscape) and (max-height:520px){.odm.watch .odbox:not(:fullscreen) .odv{padding-top:calc(100dvh - 86px)!important}.odm.watch .odhd{position:static;order:-1}.odm.watch :is(.odv,.odctl){order:-2}}
+@media(prefers-reduced-motion:reduce){.wauto input,.wauto input::after{transition:none}}
