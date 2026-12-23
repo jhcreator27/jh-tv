@@ -77,7 +77,7 @@ ${F.length ? h("section", { class: "nx-src" }, h("h2", { text: "Fonti" }), h("ul
 </html>
 `);
 }
-// Toglie le pagine delle notizie ritirate o scadute, ma solo se entrambe le fonti sono state lette
+// Toglie le pagine delle notizie ritirate o scadute. Se Firestore non risponde restano quelle della redazione (id di 20 lettere e numeri)
 const vive = new Set(L.map((a) => a.id + ".html"));
-if (completo) for (const f of readdirSync(dir)) if (!vive.has(f)) unlinkSync(`${dir}/${f}`);
+for (const f of readdirSync(dir)) if (!vive.has(f) && (completo || !/^[A-Za-z0-9]{20}\.html$/.test(f))) unlinkSync(`${dir}/${f}`);
 console.log(`${L.length} pagine delle notizie`);
