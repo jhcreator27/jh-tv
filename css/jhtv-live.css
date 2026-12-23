@@ -273,3 +273,84 @@ html.light :is(.prc small, .pfst:not(.pfmo) b) { color: #b54700; }
 .instask div { grid-column: 1 / -1; display: flex; gap: 8px; }
 .instask button { flex: 1; min-height: 46px; border-radius: 999px; border: 1px solid #55555f; background: none; color: #fff; font: 700 15px Inter, sans-serif; cursor: pointer; }
 .instask button[data-in="1"] { background: #ff6600; border-color: #ff6600; color: #0b0b0b; }
+
+/* ===== Riprogetto Guida TV (23/12/2026) ===== */
+#jhtv.g2 { padding-top: 26px; }
+#jhtv [hidden] { display: none !important; }
+#jhtv .epgh { position: relative; z-index: 45; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(280px, 420px); align-items: center; gap: 12px 18px; margin: 0 0 24px; padding: 0; }
+#jhtv .epgh > div:first-child { padding: 0; }
+#jhtv.g2 .epgh h2 { margin: 0 0 4px; font-size: clamp(30px, 3.6vw, 44px); }
+#jhtv .epgh p { margin: 0; color: #b7b3b0; font-size: 16px; }
+#jhtv .gclk { position: static; }
+#jhtv .esrch { margin: 0; }
+#jhtv :is(.gnowh, .gsh) h3::before { display: none; }
+#jhtv :is(.gnowh, .gsh) h3 { font-size: 21px; }
+.gn.an, .gpc.an { --cc: #7c4dff; }
+.g2 .pdch button[data-pch="animazione"] em { background: #7c4dff; }
+#jhtv .gnow { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 26px; }
+#jhtv .gn { border-radius: 16px; } #jhtv .gnb { aspect-ratio: 5 / 4; }
+#jhtv .gnl { display: none; }
+#jhtv .gnt { padding-right: 46px; } #jhtv .gnt .gnx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#jhtv .gnw { width: 44px; height: 44px; bottom: 24px; padding: 0; }
+#jhtv :is(.gnw, .glx, .gpbell) svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+#jhtv :is(.gnw, .glx.main) svg { fill: currentColor; }
+#jhtv .gmr { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+#jhtv .gm { flex: 0 0 min(320px, 82%); background: #17171e; border-color: #2c2c35; } #jhtv .gm button { width: 44px; height: 44px; }
+#jhtv .gbar { gap: 8px; }
+#jhtv.g2 .days button { flex: 1 0 auto; max-width: 130px; }
+#jhtv .pdch { padding: 0; border: 0; background: none; }
+#jhtv .pdch button[data-pch="all"] { padding: 0 18px; }
+#jhtv .grow { align-items: center; gap: 10px; margin: 0 0 16px; }
+#jhtv .efas { display: flex !important; flex: 1; gap: 8px; margin: 0; overflow-x: auto; scrollbar-width: none; }
+#jhtv .efas button, .gfb { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #302d34; background: #111116; color: #f1ede8; font: 700 14px Inter, sans-serif; cursor: pointer; }
+#jhtv .efas .gnowb { display: inline-flex; }
+.gfb.on, .gfb[aria-expanded="true"] { border-color: #ff813b !important; color: #ffb070; }
+#jhtv .gview { flex: none; max-width: none; } #jhtv .gview button { min-height: 38px; padding: 0 16px; }
+#jhtv .pdflt { display: flex !important; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 0 14px; padding: 2px 0; background: none; border: 0; }
+#jhtv .pdflt[hidden] { display: none !important; }
+#jhtv .pdflt button { flex: none; min-height: 44px; padding: 0 15px; border-radius: 999px; border: 1px solid #302d34; background: #111116; color: #f1ede8; font: 600 14px Inter, sans-serif; cursor: pointer; }
+#jhtv .pdflt button[aria-pressed="true"] { background: #f7f3ed; color: #14100e; }
+#jhtv[data-gv="grid"] :is(.gl, .gsum), #jhtv[data-gv="grid"] .pday { display: none; }
+#jhtv .pday { margin: 0 0 34px; padding: 0; }
+.gsum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 12px; color: #b7b3b0; font-size: 15px; } .gsum b { font: 800 21px Sora, sans-serif; color: #fff; }
+#jhtv .pastbtn { display: block; width: 100%; min-height: 46px; margin: 0 0 6px; border-radius: 14px; border: 1px dashed #3a3a44 !important; background: none !important; font: 600 14px Inter, sans-serif; color: #cfcbc7 !important; }
+/* elenco */
+.gl { list-style: none; margin: 0; padding: 0; }
+.gl > li { --cc: #ff6600; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid #1f1f27; scroll-margin: 200px 0 120px; }
+.gl > li.az { --cc: #ef2b4a; } .gl > li.nw { --cc: #d4af37; } .gl > li.av { --cc: #2aa765; } .gl > li.an { --cc: #8f68ff; }
+.gl:not(.showpast) > li.past { display: none; } .gl > li.past .glb { opacity: .62; }
+.gl > li.egh { display: block; padding: 22px 0 8px; } .gl .egh b { font: 800 14px Inter, sans-serif; color: #ff9a52; }
+.glb { display: grid; grid-template-columns: 58px 128px minmax(0, 1fr); align-items: center; gap: 16px; min-width: 0; padding: 10px 8px 10px 0; border: 0; border-radius: 14px; background: none; color: #f4f1ed; font: inherit; text-align: left; cursor: pointer; }
+.glb:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.glb time { font: 800 17px Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.glt { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #1a1a21; }
+.glt img { width: 100%; height: 100%; object-fit: cover; display: block; } .glt img.elg { width: 40%; height: 100%; margin: 0 auto; object-fit: contain; opacity: .55; }
+.gli { display: grid; gap: 3px; min-width: 0; } .gli b { font: 700 16.5px/1.3 Inter, sans-serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gli small { color: #b7b3b0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gli strong { color: #ffb070; font-weight: 700; }
+.gli em { justify-self: start; font-style: normal; } .glc { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+.glc i, #jhtv .echc i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--cc, #ff6600); color: #0b0b0b; font: 800 12px Inter, sans-serif; }
+.glp { height: 4px; margin-top: 5px; max-width: 340px; border-radius: 4px; background: rgba(255, 255, 255, .18); overflow: hidden; } .glp i { display: block; height: 100%; background: var(--cc); }
+.gl > li.on { background: #17171e; border: 1px solid #2f2f3a; border-radius: 16px; margin: 6px 0; padding: 2px 10px 2px 12px; }
+.glx { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 0; background: none; color: #cfcbc7; cursor: pointer; } .glx:hover { background: #22222a; color: #fff; }
+.glx.on { color: #ff813b; } .glx.main { background: #ff6600; color: #0b0b0b; }
+.gl > li.flash { outline: 2px solid #ff6600; outline-offset: 2px; } .glno { padding: 8px 0; }
+#jhtv :is(button, summary):focus-visible { outline: 3px solid #ff813b; outline-offset: 2px; }
+/* griglia: la linea dell'ora passa dietro ai programmi */
+#jhtv .eb { z-index: 1; } #jhtv .enow { z-index: 0; } #jhtv .enow span { z-index: 3; }
+#jhtv .echc b { display: flex; align-items: center; gap: 8px; } #jhtv .echc i { flex: none; } #jhtv .echc i.az { --cc: #ef2b4a; } #jhtv .echc i.nw { --cc: #d4af37; } #jhtv .echc i.av { --cc: #2aa765; } #jhtv .echc i.an { --cc: #8f68ff; }
+#jhtv .egoto { display: none !important; } #jhtv .egrid { margin-bottom: 34px; }
+#jhtv .gpbell { width: 44px; height: 44px; display: grid; place-items: center; } #jhtv .gpt b { font-size: 16px; }
+#jhtv .howto { margin: 8px 0 0; } #jhtv .sample { margin: 10px 0 0; font-size: 13.5px; color: #a39c95; }
+@media (max-width: 1050px) { #jhtv .gnow { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(250px, 66%); } #jhtv .epgh { grid-template-columns: minmax(0, 1fr) auto; } #jhtv .esrch { grid-column: 1 / -1; } }
+@media (max-width: 760px) {
+  body[data-page="jhtv"]:not(.hsearching) header#top { display: none; }
+  #jhtv.g2 { padding-top: max(20px, env(safe-area-inset-top)); }
+  #jhtv .epgh { margin-bottom: 18px; } #jhtv .esrch kbd { display: none; }
+  #jhtv .gbar { top: 0; }
+  #jhtv .gview, #jhtv #gsub { display: none; } #jhtv .gnb { aspect-ratio: 16 / 10; } #jhtv .efas { min-width: 0; } .gli small:has(strong) { white-space: normal; }
+  .g2 .pdch button[data-pch="all"]:not(.on) { font-size: 13px; padding: 0 14px; }
+  .glb { grid-template-columns: 48px 92px minmax(0, 1fr); gap: 10px; padding-right: 2px; } .glb time { font-size: 15px; } .gli b { font-size: 15px; } .gli small { font-size: 13px; }
+  .gl > li.on { padding: 2px 6px 2px 8px; } .gl > li.on .glb { grid-template-columns: 44px 84px minmax(0, 1fr); }
+  .glx { width: 44px; height: 48px; } .glx.main { height: 44px; }
+  #jhtv .gpr { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; overflow-x: auto; scrollbar-width: none; margin: 0 -5vw; padding: 0 5vw; }
+}

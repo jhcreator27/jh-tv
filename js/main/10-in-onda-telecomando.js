@@ -1,7 +1,7 @@
 /* ===== Ora in onda v2 (13/12/2026): scheda cinematografica, A seguire con conto alla rovescia, Ora sugli altri canali. Tutto letto da palinsesto e Libreria ===== */
 const OA={k:"",ok:"",det:false,col:{}};
 const oaClean=t=>String(t||"").replace(/^(🎄|✝)\s*/,"").replace(/^Replica · /,"");
-const oaSvg=(id)=>`<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+function oaSvg(id){return`<svg aria-hidden="true"><use href="#i-${id}"/></svg>`}
 const oaMin=m=>((m%1440)+1440)%1440;
 function oaItem(v){if(!v)return{};return(LIB||[]).find(x=>x.vid===v)||(typeof odFind==="function"&&odFind(v))||{}}
 function oaYear(p,it){if(it.yr&&/\d{4}/.test(it.yr))return it.yr.match(/\d{4}/)[0];const m=String(p[1]||"").match(/\((1[89]\d\d|20\d\d)\)/);return m?m[1]:""}

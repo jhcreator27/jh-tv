@@ -525,7 +525,7 @@ function slot(){const d=new Date(),n=d.getHours()*60+d.getMinutes()+d.getSeconds
 let selDay=0;const GGL=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"],MM=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function renderDays(){const el=document.getElementById("days");const t=new Date();el.innerHTML=[0,1,2,3,4,5,6].map(k=>{const d=new Date(t);d.setDate(t.getDate()+k);
  return `<button role="tab" aria-selected="${k===selDay}" data-day="${k}"><b>${k===0?"Oggi":k===1?"Domani":GGL[d.getDay()]}</b><span>${d.getDate()} ${MM[d.getMonth()]}</span></button>`}).join("")}
-const EPX=4;let epgDayShown=-1,epgTouched=false;let palCh="",palFlt="",palLast=null;
+const EPX=4;let epgDayShown=-1,epgTouched=false;let palCh="";/* "" = canale scelto nel televisore, "all" = tutti e cinque insieme */
 function epgFas(t){t=((t%1440)+1440)%1440;return t<360?"n0":t<720?"m":t<1080?"p":t<1410?"s":"n1"}
 const EFN={n0:["Dalla notte","00–06"],m:["Mattina","06–12"],p:["Pomeriggio","12–18"],s:["Sera","18–23:30"],n1:["Notte","dalle 23:30"]};
 function epgEnds(L){return L.map((p,j)=>{const nx=j+1<L.length?L[j+1][5]:null;let e=p[6]?p[5]+p[6]/60:(nx!=null?nx:p[5]+90);if(nx!=null)e=Math.min(e,nx);if(nx==null&&!p[6])e=Math.max(e,1440);return e})}
@@ -540,48 +540,33 @@ function renderPal(){const sl=document.getElementById("sl");const d0=new Date();
  document.getElementById("eruler").innerHTML=ru;document.getElementById("ein").style.width=(1440*EPX+40)+"px";
  document.getElementById("erow").innerHTML=L.map((p,j)=>{if(isSpot(p))return"";const a=Math.max(0,p[5]),b=Math.min(1440,E[j]);if(b<=a)return"";const w=(b-a)*EPX-4;const c=st(j);
   return `<button class="eb ${c}${GSEL.size&&!gMatch(p)?" gdim":""}${vmOf(p[3])?" vm14":""}${w<120?" sm":""}" style="left:${a*EPX}px;width:${w}px" data-j="${j}" data-dch="${CH}" title="${esc(p[0]+" · "+p[1])}"><small>${esc(p[0])}${c==="on"?' <em>IN ONDA</em>':""}</small><b>${esc(p[1])}</b>${w>220?`<span>${esc(p[2]||"")}</span>`:""}${c==="on"?`<i class="ebp" style="width:${s.pct.toFixed(1)}%"></i>`:""}</button>`}).join("");
- try{const oth=(ch,rid,nid,bid,nowid)=>{const L2=buildToday(selDay>0?d0:null,ch);const E2=epgEnds(L2);let cur2=-1;if(selDay===0)L2.forEach((p,j)=>{if(p[5]<=nowM&&E2[j]>nowM)cur2=j});
+ try{const chN=c=>`<i class="${chCls(c).trim()}">${CHNUM[c]}</i>${esc(CHS[c].name)}`;const oth=(ch,rid,nid)=>{const L2=buildToday(selDay>0?d0:null,ch);const E2=epgEnds(L2);let cur2=-1;if(selDay===0)L2.forEach((p,j)=>{if(p[5]<=nowM&&E2[j]>nowM)cur2=j});
    document.getElementById(rid).innerHTML=L2.map((p,j)=>{if(isSpot(p))return"";const a=Math.max(0,p[5]),b=Math.min(1440,E2[j]);if(b<=a)return"";const w=(b-a)*EPX-4;const c=selDay>0?"":(j===cur2?"on":E2[j]<=nowM?"past":"");const pc=c==="on"?Math.min(100,(nowM-p[5])/(E2[j]-p[5])*100):0;
     return `<button class="eb oth ${c}${GSEL.size&&!gMatch(p)?" gdim":""}${vmOf(p[3])?" vm14":""}${w<120?" sm":""}" style="left:${a*EPX}px;width:${w}px" data-dch="${ch}" data-j="${j}" title="${esc(CHS[ch].name+" · "+p[0]+" · "+p[1])}"><small>${esc(p[0])}${c==="on"?' <em>IN ONDA</em>':""}</small><b>${esc(p[1])}</b>${w>220?`<span>${esc(p[2]||"")}</span>`:""}${c==="on"?`<i class="ebp" style="width:${pc.toFixed(1)}%"></i>`:""}</button>`}).join("");
-   document.getElementById(nowid).textContent=cur2>=0?"ora: "+L2[cur2][1]:"";document.getElementById(nid).textContent=CHS[ch].name;document.getElementById(bid).textContent=CHBADGE[ch]||"";document.getElementById(bid).dataset.ch=ch};
-  oth(CH2,"erow2","ech2n","ech2b","echnow2");if(CH3)oth(CH3,"erow3","ech3n","ech3b","echnow3");if(CH4)oth(CH4,"erow4","ech4n","ech4b","echnow4");if(CH5)oth(CH5,"erow5","ech5n","ech5b","echnow5");
-  document.getElementById("ech1n").textContent=CHS[CH].name;document.getElementById("ech1b").textContent=CHBADGE[CH]||"";document.getElementById("ech1b").dataset.ch=CH}catch(e){}
- const en=document.getElementById("enow");if(selDay===0){en.hidden=false;en.style.left=(nowM*EPX)+"px";en.firstChild.textContent=hhmm(Math.floor(nowM));document.getElementById("echnow").textContent=cur>=0?"ora: "+L[cur][1]:""}else{en.hidden=true;document.getElementById("echnow").textContent=""}
+   document.getElementById(nid).innerHTML=chN(ch)};
+  oth(CH2,"erow2","ech2n");if(CH3)oth(CH3,"erow3","ech3n");if(CH4)oth(CH4,"erow4","ech4n");if(CH5)oth(CH5,"erow5","ech5n");
+  document.getElementById("ech1n").innerHTML=chN(CH)}catch(e){}
+ const en=document.getElementById("enow");if(selDay===0){en.hidden=false;en.style.left=(nowM*EPX)+"px";en.firstChild.textContent=hhmm(Math.floor(nowM));}else{en.hidden=true}
  document.getElementById("egoto").hidden=selDay!==0;
  if(epgDayShown!==selDay||!epgTouched){if(epgDayShown!==selDay)epgTouched=false;epgDayShown=selDay;const sc=document.getElementById("escroll");const x=selDay===0?Math.max(0,(nowM-45)*EPX):360*EPX-20;sc.scrollLeft=x;requestAnimationFrame(()=>{if(!epgTouched)sc.scrollLeft=x})}
- // elenco (canale scelto)
- const lch=palCh||CH;const LL=lch===CH?L:buildToday(selDay>0?d0:null,lch);const EE=lch===CH?E:epgEnds(LL);let curL=cur;
- if(lch!==CH){curL=-1;if(selDay===0)LL.forEach((p,j)=>{if(p[5]<=nowM&&EE[j]>nowM)curL=j})}
- const stL=j=>selDay>0?"":(j===curL?"on":EE[j]<=nowM?"past":"");
- const cats={};LL.forEach(p=>{if(isSpot(p))return;catsOf(p).forEach(c=>{cats[c]=(cats[c]||0)+1})});const match=p=>gMatch(p);
- document.getElementById("pdflt").innerHTML=`<span class="gflab">Generi</span><button type="button" data-flt="" aria-pressed="${!GSEL.size}">Tutta la programmazione</button>`+CATS.filter(c=>cats[c]||GSEL.has(c)).map(c=>`<button type="button" data-flt="${esc(c)}" aria-pressed="${GSEL.has(c)}" class="${cats[c]?"":"zero"}"><i aria-hidden="true">${CATIC[c]||""}</i>${esc(c)} <small>${cats[c]||0}</small></button>`).join("")+(GSEL.size?`<span class="gfhint">I tuoi generi restano salvati su questo dispositivo</span>`:"");
+ // elenco: un canale oppure tutti insieme, in ordine d'orario
+ const lch=palCh||CH,all=lch==="all";const R=[];(all?CHORD:[lch]).forEach(ch=>{const LL=ch===CH?L:buildToday(selDay>0?d0:null,ch),EE=ch===CH?E:epgEnds(LL);
+  LL.forEach((p,j)=>{if(!isSpot(p)&&p[1])R.push({ch,p,j,e:EE[j],st:selDay>0?"":EE[j]<=nowM?"past":p[5]<=nowM?"on":""})})});
+ if(all)R.sort((a,b)=>a.p[5]-b.p[5]||CHORD.indexOf(a.ch)-CHORD.indexOf(b.ch));
+ const cats={};R.forEach(r=>catsOf(r.p).forEach(c=>{cats[c]=(cats[c]||0)+1}));
+ const fb=document.getElementById("pdflt"),fx=fb.scrollLeft;fb.innerHTML=`<button type="button" data-flt="" aria-pressed="${!GSEL.size}">Tutti</button>`+CATS.filter(c=>cats[c]||GSEL.has(c)).map(c=>`<button type="button" data-flt="${esc(c)}" aria-pressed="${GSEL.has(c)}">${esc(c)} <small>${cats[c]||0}</small></button>`).join("");fb.scrollLeft=fx;
+ {const g=document.getElementById("gfb");g.textContent="Generi"+(GSEL.size?" · "+GSEL.size:"");g.classList.toggle("on",!!GSEL.size)}
  document.querySelectorAll("[data-pch]").forEach(b=>{const on=b.dataset.pch===lch;b.setAttribute("aria-selected",on);b.classList.toggle("on",on)});
+ const S=R.filter(r=>!GSEL.size||gMatch(r.p));
+ {const dn=d0.getDay(),th=all?"Tutti i canali":lch==="jhtv"?(dn===0?"Domenica: fede, ragazzi al mattino e il film della sera":(THEMES[dn]||["Sabato nerd e fantasy"])[0]):{azione:"Film d'azione a rotazione",news:"Documentari e approfondimenti",avventura:"Film d'avventura a rotazione",animazione:"Film d'animazione a rotazione"}[lch];
+  const nF=S.filter(r=>r.p[6]>=3600).length;document.getElementById("pdsum").innerHTML=`<b>${esc(th)}</b> <span>${S.length} ${S.length===1?"programma":"programmi"}${nF?" · "+nF+" film":""}</span>`}
  const dayStart=new Date(d0);dayStart.setHours(0,0,0,0);
- // sintesi
- try{const dn=d0.getDay();const th=lch==="jhtv"?(dn===0?"Domenica: fede, ragazzi al mattino e il film della sera":(THEMES[dn]||[""])[0]+(dn===6?" · Sabato nerd e fantasy":"")):lch==="avventura"?"Film d'avventura a rotazione, tutto il giorno":lch==="animazione"?"Film d'animazione a rotazione, tutto il giorno":"Film d'azione a rotazione, tutto il giorno";
-  const prime=LL.find(q=>q[3]&&!q[7]&&q[5]>=1200&&q[5]<1380&&q[6]>=3000);const late=LL.find(q=>q[3]&&!q[7]&&q[5]>=1380&&q[6]>=3000&&q!==prime);
-  const nFilm=LL.filter(q=>q[6]>=3600).length,nProg=LL.filter(q=>!isSpot(q)).length,hrs=Math.round(LL.reduce((a,q)=>a+(q[6]||0),0)/3600);
-  const card=(lab,q)=>q?`<div class="pdpick"><small>${lab} · ${hhmm(((q[5]%1440)+1440)%1440)}</small><b>${esc(String(q[1]).replace(/^🎄\s*/,""))}</b><span>${esc(q[2]||"")}</span></div>`:"";
-  document.getElementById("pdsum").innerHTML=`<div class="pdsh"><small>${selDay===0?"OGGI":selDay===1?"DOMANI":GGL[dn].toUpperCase()} SU ${esc(CHS[lch].name.toUpperCase())}</small><h3>${esc(th)}</h3><p>${nProg} programmi · ${nFilm} film · ${hrs} ore di TV</p></div>${card("Prima serata",prime)}${card("Seconda serata",late)}`}catch(e){document.getElementById("pdsum").innerHTML=""}
- let h="",lastF="",shown=0;LL.forEach((p,j)=>{if(isSpot(p))return;if(GSEL.size&&!match(p))return;shown++;const fk=p[5]<0?"n0":epgFas(p[5]);
-  if(fk!==lastF){lastF=fk;const grp=LL.map((q,k)=>k).filter(k=>!isSpot(LL[k])&&(LL[k][5]<0?"n0":epgFas(LL[k][5]))===fk&&(!GSEL.size||match(LL[k])));const allPast=selDay===0&&grp.every(k=>stL(k)==="past");
-   h+=`<li class="egh${allPast?" past":""}" id="eg-${fk}"><b>${EFN[fk][0]}</b><span>${EFN[fk][1]}</span></li>`}
-  const c=stL(j),vid=p[7]?(c==="past"&&odFind(p[3])?p[3]:""):p[3];const at=dayStart.getTime()+p[5]*60000;const fut=c===""&&at>Date.now();
-  const badges=[c==="on"?'<em class="b-live">● IN ONDA</em>':"",p[7]?'<em class="b-live">DIRETTA</em>':"",vmOf(vid)?'<em class="vm">VM 14</em>':"",/replica/i.test(p[1]+" "+p[2])?'<em class="b-rep">Replica</em>':"",p[5]<0?'<em class="b-rep">Dalla sera prima</em>':""].join("");
-  const ron=fut&&remHas(p[3]||p[1],at);
-  const act=c==="on"?(lch===CH?'<button class="ea main" data-watch="1">▶ Guarda</button>':`<button class="ea main" data-zapto="${lch}">▶ Vai al ${CHNUM[lch]}</button>`):(vid&&c==="past"&&odFind(vid))?`<button class="ea" data-od="${esc(vid)}">↺ Rivedi</button>`:fut?`<button class="ea bell${ron?" on":""}" data-prem="${j}" data-at="${at}" aria-pressed="${ron}" aria-label="${ron?"Togli promemoria":"Ricordamelo"}: ${esc(p[1])}">🔔<span>${ron?" Avviso attivo":" Ricordamelo"}</span></button><button class="ea ics" data-ics="${j}" data-at="${at}" aria-label="Aggiungi al calendario: ${esc(p[1])}" title="Aggiungi al calendario">📅</button>`:"";
-  h+=`<li class="${c}" data-j="${j}" tabindex="0" aria-label="${esc(p[0]+" "+p[1])}: apri la scheda"><time>${esc(p[0])}<small>${hhmm(Math.floor(((EE[j]%1440)+1440)%1440))}</small></time><div class="eth">${vid?`<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(vid)}/mqdefault.jpg">`:'<img class="elg" alt="" src="logo-bug.png">'}${p[6]?`<span>${fmtDur(p[6])}</span>`:""}</div><div class="einf"><b>${esc(p[1])}</b><span>${esc(p[2]||CHS[lch].name)}</span>${badges?`<div class="ebd">${badges}</div>`:""}${c==="on"&&lch===CH&&s?`<div class="lp"><i style="width:${s.pct.toFixed(1)}%"></i></div>`:""}</div><div class="eact">${act}</div></li>`});
- if(!shown)h=`<li class="egh"><b>Nessun programma dei generi scelti in questo giorno</b><span></span></li>`;
- palLast={LL,lch};
- sl.innerHTML=h;
- if(selDay>0){sl.classList.add("showpast");document.getElementById("pastbtn").hidden=true;document.getElementById("samp").textContent="Palinsesto di "+(selDay===1?"domani":GGL[d0.getDay()].toLowerCase()+" "+d0.getDate()+" "+MM[d0.getMonth()])+": gli orari possono cambiare.";updNow();return}
- document.getElementById("pastbtn").hidden=false;
- document.getElementById("samp").textContent=fromSheet||AUTO?"Palinsesto di oggi, aggiornato dalla Regia JH TV: ogni programma va in onda dall'inizio alla fine.":"Palinsesto di esempio.";updNow()}
-function renderPalOld(){const sl=document.getElementById("sl");
- if(selDay>0){const d=new Date();d.setDate(d.getDate()+selDay);d.setHours(12,0,0,0);const L=buildToday(d);
-  sl.innerHTML=L.length?L.map(p=>`<li><time>${esc(p[0])}</time><div><b>${esc(p[1])}</b><span>${p[5]<0?"Dalla sera prima · ":""}${esc(p[2])}${p[6]?" · "+fmtDur(p[6]):""}</span></div></li>`).join(""):`<li><div><b>Palinsesto non ancora disponibile</b></div></li>`;
-  sl.classList.add("showpast");document.getElementById("pastbtn").hidden=true;
-  document.getElementById("samp").textContent="Palinsesto di "+(selDay===1?"domani":GGL[d.getDay()].toLowerCase()+" "+d.getDate()+" "+MM[d.getMonth()])+": gli orari possono cambiare.";updNow();return}
- document.getElementById("pastbtn").hidden=false;
- const s=slot(),i=s.i;sl.innerHTML=PAL.map((p,j)=>`<li class="${j===i&&!s.gap?"on":j<=i?"past":""}"${j===i&&!s.gap?' data-watch="1" title="Guarda ora"':""}><time>${esc(p[0])}</time><div><b>${esc(p[1])}</b><span>${p[5]<0?"Dalla sera prima · ":""}${esc(p[2])}${p[6]?" · "+fmtDur(p[6]):""}</span></div>${j===i&&!s.gap?`<div class="lp"><i style="width:${s.pct.toFixed(1)}%"></i></div>`:""}</li>`).join("");
- document.getElementById("samp").textContent=fromSheet?"Palinsesto di oggi, aggiornato dalla Regia JH TV: ogni programma va in onda dall'inizio alla fine.":"Palinsesto di esempio.";updNow()}
+ let h="",lastF="";S.forEach(r=>{const p=r.p,c=r.st,fk=p[5]<0?"n0":epgFas(p[5]);
+  if(fk!==lastF){lastF=fk;h+=`<li class="egh${S.every(q=>(q.p[5]<0?"n0":epgFas(q.p[5]))!==fk||q.st==="past")?" past":""}" id="eg-${fk}"><b>${EFN[fk][0]}</b></li>`}
+  const t=gTitle(p),vid=p[7]?(c==="past"&&odFind(p[3])?p[3]:""):p[3],at=dayStart.getTime()+p[5]*60000,fut=c===""&&at>Date.now(),ron=fut&&remHas(p[3]||p[1],at),hm=m=>hhmm(Math.floor(((m%1440)+1440)%1440));
+  const badges=[p[7]?'<em class="b-live">DIRETTA</em>':"",vmOf(vid)?'<em class="vm">VM 14</em>':"",/replica/i.test(p[1]+" "+p[2])?'<em class="b-rep">Replica</em>':""].join("");
+  const act=c==="on"?`<button type="button" class="glx main" data-gnw="${r.ch}" aria-label="Guarda ${esc(t)} su ${esc(CHS[r.ch].name)}">${oaSvg("play")}</button>`:c==="past"&&vid&&odFind(vid)?`<button type="button" class="glx" data-od="${esc(vid)}" aria-label="Rivedi ${esc(t)}">${oaSvg("restart")}</button>`:fut?`<button type="button" class="glx${ron?" on":""}" data-prem="${at}" aria-pressed="${ron}" aria-label="${ron?"Togli il promemoria di":"Ricordami"} ${esc(t)}">${oaSvg(ron?"bellon":"bell")}</button>`:"";
+  h+=`<li class="${c}${chCls(r.ch)}" data-ch="${r.ch}" data-j="${r.j}"><button type="button" class="glb" data-row="1"><time>${hm(p[5])}</time><span class="glt">${vid?`<img loading="lazy" decoding="async" alt="" src="https://i.ytimg.com/vi/${esc(vid)}/mqdefault.jpg">`:'<img class="elg" alt="" src="logo-bug.png">'}</span><span class="gli">${all?`<small class="glc"><i>${CHNUM[r.ch]}</i>${esc(CHS[r.ch].name)}</small>`:""}<b>${esc(t)}</b><small>${c==="on"?`<strong>In onda fino alle ${hm(r.e)}</strong>`:esc([p[6]?fmtDur(p[6]):"",p[2]||""].filter(Boolean).join(" · "))}</small>${badges}${c==="on"?`<span class="glp"><i style="width:${Math.min(100,(nowM-p[5])/(r.e-p[5])*100).toFixed(1)}%"></i></span>`:""}</span></button>${act}</li>`});
+ if(!S.length)h=`<li class="egh"><b>Nessun programma dei generi scelti in questo giorno</b></li><li class="glno"><button type="button" class="gfb" data-nof="1">Mostra tutti i generi</button></li>`;
+ sl.innerHTML=h;const nP=S.filter(r=>r.st==="past").length,pb=document.getElementById("pastbtn"),op=sl.classList.contains("showpast");pb.hidden=!nP;pb.setAttribute("aria-expanded",op);pb.textContent=op?"Nascondi i programmi già andati in onda":nP+(nP===1?" programma già andato in onda":" programmi già andati in onda");
+ document.getElementById("samp").textContent=selDay>0?"Gli orari dei prossimi giorni possono cambiare.":"";updNow()}

@@ -171,8 +171,8 @@ function epgDetail(ch,dd,j){let L=[];try{L=epgList(ch,dd)}catch(e){}const p=L&&L
  const tags=[it.gen,efasName(p[5]),p[7]?"Diretta":"",/replica/i.test(p[1]+" "+(p[2]||""))?"Replica":"",(it.tipo==="adulti"||vmOf(p[3]))?"VM 14":""].filter(Boolean);
  const act=[st==="on"?(ch===CH?`<button type="button" class="ea main" data-ewatch="1">▶ Guarda ora</button>`:`<button type="button" class="ea main" data-ezap="${ch}">▶ Vai al ${CHNUM[ch]} · ${esc(CHS[ch].name)}</button>`):"",
   canOD?`<button type="button" class="ea${st==="past"?" main":""}" data-eod="${esc(vid)}">↺ ${st==="past"?"Rivedi la replica":"Guarda dall'inizio"}</button>`:"",
-  st==="next"?`<button type="button" class="ea bell${ron?" on":""}" data-erem="1" aria-pressed="${ron}">🔔 <span>${ron?"Avviso attivo":"Ricordamelo"}</span></button><button type="button" class="ea" data-eics="1">📅 Calendario</button>`:"",
-  `<button type="button" class="ea" data-eshare="1">↗ Condividi</button>`].join("");
+  st==="next"?`<button type="button" class="ea bell${ron?" on":""}" data-erem="1" aria-pressed="${ron}">🔔 <span>${ron?"Avviso attivo":"Ricordamelo"}</span></button><button type="button" class="ea" data-eics="1">Aggiungi al calendario</button>`:"",
+  `<button type="button" class="ea" data-eshare="1">Condividi</button>`].join("");
  dlg.innerHTML=`<div class="epgdw${chCls(ch)}"><button type="button" class="epgx" data-ex="1" aria-label="Chiudi la scheda">✕</button>
   <div class="epgdv${vid?"":" nov"}"${vid?` style="background-image:url(https://i.ytimg.com/vi/${esc(vid)}/hqdefault.jpg)"`:""}>${vid?`<button type="button" class="epgpv" data-epv="1" aria-label="Guarda un'anteprima di 40 secondi senza audio"><i aria-hidden="true">▶</i> Anteprima</button>`:`<img src="${BUG}" alt="">`}<span class="epgch">${CHNUM[ch]} · ${esc(CHS[ch].name)}</span>${st==="on"?'<span class="epglive"><i></i>IN ONDA</span>':""}</div>
   <div class="epgdb"><small class="epgwhen">${dayLab} · ${hhmm(((p[5]%1440)+1440)%1440)}–${hhmm(Math.round(((end%1440)+1440)%1440))}${p[6]?" · "+fmtDur(p[6]):""}${leftTxt?` · <b>${leftTxt}</b>`:""}</small>
@@ -208,17 +208,17 @@ function esRun(){const inp=document.getElementById("esq"),box=document.getElemen
  document.addEventListener("click",e=>{if(!e.target.closest(".esrch")&&!e.target.closest("#epgd"))box.hidden=true});
  document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/i.test((document.activeElement||{}).tagName||"")&&curPage!=="top"){const r=inp.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight){e.preventDefault();inp.focus()}}})})();
 
-function epgClick(e){const zt=e.target.closest("[data-zapto]");if(zt){zap(zt.dataset.zapto);return}
- const pr=e.target.closest("[data-prem]");if(pr&&palLast){e.stopPropagation();const p=palLast.LL[pr.dataset.prem];if(!p)return;const on=remToggle({vid:p[3]||p[1],at:+pr.dataset.at,t:p[1],ch:palLast.lch});pr.classList.toggle("on",on);pr.setAttribute("aria-pressed",on);pr.innerHTML="🔔<span>"+(on?" Avviso attivo":" Ricordamelo")+"</span>";try{hxSync()}catch(err){}return}
- const ic=e.target.closest("[data-ics]");if(ic&&palLast){e.stopPropagation();const p=palLast.LL[ic.dataset.ics];if(!p)return;const blob=new Blob([icsFor(p,+ic.dataset.at,palLast.lch)],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=String(p[1]).replace(/^🎄\s*/,"").replace(/[^\p{L}\p{N} _-]/gu,"").trim().slice(0,50)+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("📅 Apri il file per aggiungerlo al calendario");return}
- {const gb=e.target.closest(".eb[data-dch]");if(gb){epgDetail(gb.dataset.dch,selDay,+gb.dataset.j);return}}const o=e.target.closest("[data-od]");if(o){e.stopPropagation();odOpen(o.dataset.od);return}
- if(e.target.closest("[data-watch]")){if(!playing)start();toLive();return}
- const li=e.target.closest("#sl li[data-j]");if(li&&!e.target.closest("button")&&palLast){epgDetail(palLast.lch,selDay,+li.dataset.j)}}
-["pointerdown","wheel","touchstart","keydown"].forEach(ev=>document.getElementById("escroll").addEventListener(ev,()=>{epgTouched=true},{passive:true}));document.getElementById("sl").addEventListener("click",epgClick);document.getElementById("erow").addEventListener("click",epgClick);document.getElementById("erow2").addEventListener("click",epgClick);document.getElementById("erow3").addEventListener("click",epgClick);document.getElementById("erow4").addEventListener("click",epgClick);
-document.getElementById("sl").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("li[data-j]")&&palLast){e.preventDefault();epgDetail(palLast.lch,selDay,+e.target.dataset.j)}});
+function epgClick(e){const gb=e.target.closest(".eb[data-dch]");if(gb){epgDetail(gb.dataset.dch,selDay,+gb.dataset.j);return}
+ if(e.target.closest("[data-nof]")){document.querySelector('#pdflt [data-flt=""]').click();return}
+ const o=e.target.closest("[data-od]");if(o){odOpen(o.dataset.od);return}
+ const li=e.target.closest("#sl li[data-j]");if(!li)return;const ch=li.dataset.ch,j=+li.dataset.j;
+ const pr=e.target.closest("[data-prem]");if(pr){const p=epgList(ch,selDay)[j];if(!p)return;remToggle({vid:p[3]||p[1],at:+pr.dataset.prem,t:p[1],ch});renderPal();const b=document.querySelector(`#sl li[data-ch="${ch}"][data-j="${j}"] .glx`);if(b)b.focus({preventScroll:true});return}
+ if(e.target.closest("[data-row]"))epgDetail(ch,selDay,j)}
+["pointerdown","wheel","touchstart","keydown"].forEach(ev=>document.getElementById("escroll").addEventListener(ev,()=>{epgTouched=true},{passive:true}));["sl","erow","erow2","erow3","erow4","erow5"].forEach(k=>document.getElementById(k).addEventListener("click",epgClick));
+document.getElementById("gfb").addEventListener("click",e=>{const b=document.getElementById("pdflt");b.hidden=!b.hidden;e.currentTarget.setAttribute("aria-expanded",!b.hidden)});if(GSEL.size){document.getElementById("pdflt").hidden=false;document.getElementById("gfb").setAttribute("aria-expanded",true)}
 document.getElementById("egoto").addEventListener("click",()=>{const n=new Date(),m=n.getHours()*60+n.getMinutes();document.getElementById("escroll").scrollTo({left:Math.max(0,(m-45)*EPX),behavior:"smooth"})});
-document.getElementById("efas").addEventListener("click",e=>{const b=e.target.closest("[data-fas]");if(!b)return;const k=b.dataset.fas;const st={m:360,p:720,s:1080,n1:1410}[k];document.getElementById("escroll").scrollTo({left:st*EPX-20,behavior:"smooth"});
- const h=document.getElementById("eg-"+k);if(h){document.getElementById("sl").classList.add("showpast");h.scrollIntoView({behavior:"smooth",block:"start"})}});
+document.getElementById("efas").addEventListener("click",e=>{const b=e.target.closest("[data-fas]");if(!b)return;const k=b.dataset.fas;const st={m:360,p:720,s:1080,n1:1410}[k];epgTouched=true;document.getElementById("escroll").scrollTo({left:st*EPX-20,behavior:"smooth"});
+ const h=document.getElementById("eg-"+k);if(h&&GV==="list"){if(h.classList.contains("past")&&!document.getElementById("sl").classList.contains("showpast")){document.getElementById("pastbtn").click();document.getElementById("eg-"+k).scrollIntoView({behavior:"smooth",block:"start"});return}h.scrollIntoView({behavior:"smooth",block:"start"})}});
 const toast=m=>{let t=document.querySelector(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2200)};
 document.getElementById("share").addEventListener("click",async()=>{const base=location.href.split("#")[0].split("?")[0];const url=CH!=="jhtv"?base+"?ch="+CH:base;const s=slot();const on=s&&!s.gap&&s.p[1]!==CHS[CH].name?s.p[1]:"";
  const text=on?"Ora in onda su "+CHS[CH].name+": «"+on+"»":"Guarda "+CHS[CH].name+" su JH TV";
@@ -235,10 +235,10 @@ document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.
 const tabs=[...document.querySelectorAll(".tabbar [data-tab]")];const tio=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){return}})},{rootMargin:"-45% 0px -45% 0px"});
 
 document.querySelector(".pdch").addEventListener("click",e=>{const b=e.target.closest("[data-pch]");if(!b)return;palCh=b.dataset.pch===CH?"":b.dataset.pch;renderPal()});
-document.getElementById("pdflt").addEventListener("click",e=>{const b=e.target.closest("[data-flt]");if(!b)return;const c=b.dataset.flt;if(!c)GSEL.clear();else if(GSEL.has(c))GSEL.delete(c);else GSEL.add(c);try{localStorage.setItem("jh_gsel",JSON.stringify([...GSEL]))}catch(err){}renderPal();if(GSEL.size)document.getElementById("sl").classList.add("showpast")});
+document.getElementById("pdflt").addEventListener("click",e=>{const b=e.target.closest("[data-flt]");if(!b)return;const c=b.dataset.flt;if(!c)GSEL.clear();else if(GSEL.has(c))GSEL.delete(c);else GSEL.add(c);try{localStorage.setItem("jh_gsel",JSON.stringify([...GSEL]))}catch(err){}renderPal();});
 document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;selDay=+b.dataset.day;renderDays();renderPal();b.scrollIntoView({inline:"nearest",block:"nearest"})});
 renderDays();setInterval(renderDays,600000);
-document.getElementById("pastbtn").addEventListener("click",e=>{const sl=document.getElementById("sl");const on=sl.classList.toggle("showpast");e.currentTarget.textContent=on?"Nascondi i programmi già andati in onda":"Mostra i programmi già andati in onda"});
+document.getElementById("pastbtn").addEventListener("click",()=>{document.getElementById("sl").classList.toggle("showpast");renderPal()});
 setInterval(()=>document.body.classList.toggle("watching",playing&&mode!=="off"),700);
 let lastTap=0;tv.addEventListener("touchend",e=>{if(!e.target.closest("[data-shield]"))return;const t=Date.now();if(t-lastTap<300){fsb.click()}lastTap=t});
 let msgDay=0;
