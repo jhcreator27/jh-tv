@@ -29,36 +29,37 @@ function odxBuild(force){if(!LIB)return ODX;const hr=new Date();const sig=[LIBSI
 const odItems=()=>odxBuild()||LIB||[];
 const odFind=vid=>vid?odItems().find(x=>x.vid===vid)||null:null;
 function odxRefresh(){const before=ODX?ODX.length+"|"+ODX.map(x=>x.vid).join().length:"";odxBuild(true);const after=ODX?ODX.length+"|"+ODX.map(x=>x.vid).join().length:"";
- if(before!==after){try{renderOD();if(!document.getElementById("odfsv").hidden)renderFS()}catch(e){}}}
+ if(before!==after){try{renderOD()}catch(e){}}}
 setInterval(()=>{if(LIB)odxRefresh()},300000);
-function odCard(it,p,lab){const pr=p[it.vid];const pct=pr&&pr.d?Math.min(100,pr.t/pr.d*100):0;
- return`<button class="odc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><span class="cat">${esc(lab||odLabel(odCatOf(it)))}</span><span class="du">${esc(odFmt(it.dur))}</span>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</div><b>${esc(it.title.replace(/^🎄\s*/,""))}</b><small>${esc(it.sub||"JH TV")}</small></button>`}
-let odShow=12,odKeyPrev="",odMode="cat";
+function odCard(it,p,lab){const pr=p[it.vid];const seen=odSeenIt(pr),pct=pr&&pr.d&&!seen?Math.min(100,pr.t/pr.d*100):0;
+ return`<button class="odc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt="">${lab?`<span class="cat">${esc(lab)}</span>`:""}${seen?'<span class="vis">Visto</span>':""}<span class="du">${esc(phDur(it.dur))}</span>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</div><b>${esc(it.title.replace(/^🎄\s*/,""))}</b><small>${esc([(it.cats||[])[0]||odLabel(odCatOf(it)),phYear(it)].filter(Boolean).join(" · "))}</small></button>`}
+function odSeenIt(pr){return !!(pr&&pr.d&&pr.t>pr.d-120)}
+let odShow=12,odKeyPrev="",odMode="cat",odLast=[];
 function odAiredRecent(){const out=[],seen=new Set();for(let k=0;k<3&&out.length<14;k++){let L=[];try{L=rpItems(k)}catch(e){}const d=new Date();d.setDate(d.getDate()-k);
   for(const p of L){if(p[5]<0||seen.has(p[3])||isSpot(p))continue;const it=odFind(p[3]);if(!it)continue;seen.add(p[3]);out.push({it,lab:(k===0?"Oggi":k===1?"Ieri":GGL[d.getDay()])+" · "+p[0]})}}return out.slice(0,14)}
 function renderOD(){const box=document.getElementById("odlist");if(!LIB){return}try{odYearsFill()}catch(e){}
- const q=document.getElementById("odq").value.trim().toLowerCase(),p=odProg();if(odKeyPrev!==odMode+"|"+odCat+"|"+q){odKeyPrev=odMode+"|"+odCat+"|"+q;odShow=12}const lim=matchMedia("(max-width:760px)").matches?odShow:1e9;
- const all=odItems().filter(it=>!(odCatOf(it)==="natale"&&!isXmasDay(new Date())&&odCat!=="natale"));
+ const q=document.getElementById("odq").value.trim(),p=odProg(),mob=matchMedia("(max-width:760px)").matches;if(odKeyPrev!==odMode+"|"+odCat+"|"+q){odKeyPrev=odMode+"|"+odCat+"|"+q;odShow=mob?(q?6:12):24}const lim=odShow;
+ const xm=isXmasDay(new Date()),all=odItems().filter(it=>q||xm||odCat==="natale"||odCatOf(it)!=="natale");
  const crOf=it=>wpCreator(it);
  const inSel=it=>!odCat||(odMode==="cat"?odCatOf(it)===odCat:odMode==="gen"?(it.cats||[]).includes(odCat):crOf(it)===odCat);
- let L=all.filter(it=>inSel(it)&&(!q||(it.title+" "+it.sub+" "+crOf(it)+" "+(it.gen||"")).toLowerCase().includes(q)));
- if(odMode==="prod"&&!odCat)L=L.slice().sort((a,b)=>crOf(a).localeCompare(crOf(b),"it"));
- try{L=odTools(L)}catch(e){}
- const cont=all.filter(it=>p[it.vid]).sort((a,b)=>p[b.vid].at-p[a.vid].at).slice(0,8);
+ /* la ricerca guarda in tutto il catalogo, senza il filtro di categoria */
+ const S=q?odSearch(q,all):null;let L=S?S.L:all.filter(inSel);
+ if(!q&&odMode==="prod"&&!odCat)L=L.slice().sort((a,b)=>crOf(a).localeCompare(crOf(b),"it"));
+ const tot=L.length;try{L=odTools(L)}catch(e){}odLast=L;
  let html="";
- if(odMode==="prod"&&odCat){const n=L.length;const jh=/^jh /i.test(odCat);html+=`<div class="odcrh glass"><span class="wav${jh?" jh":""}" style="${jh?"":"background:"+avCol(odCat)}" aria-hidden="true">${jh?"":esc(((odCat.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase())}</span><div><small>${/studios/i.test(odCat)?"Produzione JH STUDIOS":jh?"Selezione JH TV":"Creator / casa di produzione"}</small><b>${esc(odCat)}</b><span>${n} ${n===1?"contenuto":"contenuti"} su JH TV</span></div></div>`}
- if(!q&&!odCat){if(cont.length)html+=`<div class="odrow"><h3>Continua a guardare</h3><div class="odgrid">${cont.map(it=>odCard(it,p)).join("")}</div></div>`;
-  const ar=odAiredRecent();if(ar.length)html+=`<div class="odrow"><h3>Appena andati in onda <small class="odh3s">rivedili quando vuoi</small></h3><div class="odgrid">${ar.slice(0,matchMedia("(max-width:760px)").matches?6:8).map(o=>odCard(o.it,p,o.lab)).join("")}</div></div>`}
- html+=L.length?`<div class="odrow">${!q&&!odCat?"<h3>Tutto il catalogo</h3>":""}<div class="odgrid">${L.slice(0,lim).map(it=>odCard(it,p,odMode==="gen"&&odCat?odCat:odMode==="prod"&&!odCat?crOf(it):null)).join("")}</div>${L.length>lim?`<button class="odmore" type="button" data-odmore="1">Mostra altri ${Math.min(12,L.length-lim)} di ${L.length-lim} ›</button>`:""}</div>`:`<div class="odempty glass odbud"><img class="buddy" src="img/buddy/curioso.webp" width="204" height="300" alt="">Nessun programma trovato${q?" per «"+esc(q)+"»":""}.</div>`;
- box.innerHTML=html;const mb=box.querySelector("[data-odmore]");if(mb)mb.onclick=()=>{odShow+=12;renderOD()};
+ if(!q&&odMode==="prod"&&odCat){const n=L.length;const jh=/^jh /i.test(odCat);html+=`<div class="odcrh glass"><span class="wav${jh?" jh":""}" style="${jh?"":"background:"+avCol(odCat)}" aria-hidden="true">${jh?"":esc(((odCat.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase())}</span><div><small>${/studios/i.test(odCat)?"Produzione JH STUDIOS":jh?"Selezione JH TV":"Creator / casa di produzione"}</small><b>${esc(odCat)}</b><span>${n} ${n===1?"contenuto":"contenuti"} su JH TV</span></div></div>`}
+ if(L.length)html+=`<div class="odgrid">${L.slice(0,lim).map(it=>odCard(it,p,!q&&odMode==="prod"&&!odCat?crOf(it):null)).join("")}</div>${L.length>lim?`<button class="odmore" type="button" data-odmore="1">Mostra altri ${Math.min(mob?12:24,L.length-lim)} di ${L.length-lim} ›</button>`:""}`;
+ else{const n={};all.forEach(it=>(it.cats||[]).forEach(c=>{n[c]=(n[c]||0)+1}));const G=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,6);
+  html+=`<div class="odempty odbud"><img class="buddy" src="img/buddy/curioso.webp" width="204" height="300" alt=""><b>${tot?"Nessun titolo con questi filtri":q?"Non abbiamo «"+esc(q)+"»":"Qui non c'è ancora niente"}</b>${tot?`<span>Senza filtri ce ne sono ${tot}.</span><button type="button" class="phgo" data-pa="odreset">Togli i filtri</button>`:`<span>Prova con un genere, o chiedi il titolo alla redazione.</span><div class="sqchips">${G.map(g=>`<button type="button" data-pa="odgen" data-k="${esc(g)}">${esc(g)}</button>`).join("")}</div><a class="phinf" href="#community">Chiedi un titolo</a>`}</div>`}
+ document.getElementById("ondemand").classList.toggle("odnone",!!q&&!tot);
+ box.innerHTML=html;const mb=box.querySelector("[data-odmore]");if(mb)mb.onclick=()=>{const n=odShow;odShow+=mob?12:24;renderOD();const c=box.querySelectorAll(".odc")[n];if(c)c.focus({preventScroll:true})};
  let chips="";
  if(odMode==="cat")chips=OD_CATS.filter(c=>!c[0]||all.some(it=>odCatOf(it)===c[0])).map(c=>`<button role="tab" aria-selected="${c[0]===odCat}" class="${c[0]===odCat?"on":""}" data-odc="${c[0]}">${c[1]}</button>`).join("");
  else if(odMode==="gen"){const n={};all.forEach(it=>(it.cats||[]).forEach(c=>{n[c]=(n[c]||0)+1}));chips=`<button role="tab" aria-selected="${!odCat}" class="${!odCat?"on":""}" data-odc="">Tutti i generi</button>`+CATS.filter(c=>n[c]).map(c=>`<button role="tab" aria-selected="${c===odCat}" class="${c===odCat?"on":""}" data-odc="${esc(c)}">${CATIC[c]?CATIC[c]+" ":""}${esc(c)} <small>${n[c]}</small></button>`).join("")}
  else{const n={};all.forEach(it=>{const c=crOf(it);n[c]=(n[c]||0)+1});const C=Object.keys(n).sort((a,b)=>(n[b]-n[a])||a.localeCompare(b,"it"));chips=`<button role="tab" aria-selected="${!odCat}" class="${!odCat?"on":""}" data-odc="">Tutte (${C.length})</button>`+C.map(c=>`<button role="tab" aria-selected="${c===odCat}" class="${c===odCat?"on":""}" data-odc="${esc(c)}">${esc(c)} <small>${n[c]}</small></button>`).join("")}
  const ch=document.getElementById("odchips");ch.innerHTML=chips;ch.setAttribute("aria-label",odMode==="cat"?"Categorie":odMode==="gen"?"Generi":"Case di produzione");
  document.querySelectorAll("[data-odmode]").forEach(b=>{const on=b.dataset.odmode===odMode;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
- const st=document.getElementById("odstat");if(st){const ng=new Set(),nc=new Set();all.forEach(it=>{(it.cats||[]).forEach(c=>ng.add(c));nc.add(crOf(it))});const tv=all.filter(it=>it.src).length;
-  st.textContent=all.length+" contenuti · "+ng.size+" generi · "+nc.size+" case di produzione"+(tv?" · "+tv+" dal palinsesto e dalle dirette":"")+" · aggiornato in automatico con la TV"}}
+ const st=document.getElementById("odstat"),n=L.length;st.textContent=q?(S.fuzzy&&n?"Nessun titolo esatto per «"+q+"». Forse cercavi:":n?(n===1?"1 titolo":n+" titoli")+" per «"+q+"»":""):n===1?"1 titolo":n+" titoli";odActUpd()}
 document.getElementById("odq").addEventListener("input",renderOD);
 document.getElementById("odchips").addEventListener("click",e=>{const b=e.target.closest("[data-odc]");if(b){odCat=b.dataset.odc;renderOD()}});
 document.getElementById("odmodes").addEventListener("click",e=>{const b=e.target.closest("[data-odmode]");if(b&&b.dataset.odmode!==odMode){odMode=b.dataset.odmode;odCat="";renderOD()}});
@@ -256,20 +257,8 @@ async function wpPost(msg,par,note){const nome=document.getElementById("wcnome")
 
 
 // --- Film e serie: catalogo per genere ---
-const GEN_ORD=["Natale"].concat(CATS);
 const serKey=it=>{const m=String(it.title).match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?|episodio|puntata)\s*(\d+)/i);return m?{name:m[1].trim(),ep:+m[2]}:null};
 let SERIES={};
-function renderFS(){const box=document.getElementById("odfsv");if(!LIB){box.innerHTML='<div class="odempty glass">Caricamento…</div>';return}
- const xm=isXmasDay(new Date()),p=odProg();SERIES={};const G={};
- for(const it of odItems()){const g0=it.tipo==="natale"?"Natale":(it.cats||[])[0];if(!g0)continue;if(g0==="Natale"&&!xm)continue;const sk=serKey(it);
-  if(sk){const k=sk.name.toLowerCase();if(!SERIES[k]){SERIES[k]={name:sk.name,gen:g0,eps:[]};(G[g0]=G[g0]||[]).push({series:k})}SERIES[k].eps.push(Object.assign({ep:sk.ep},it))}
-  else (G[g0]=G[g0]||[]).push(it)}
- Object.values(SERIES).forEach(s=>s.eps.sort((a,b)=>a.ep-b.ep));
- const gens=Object.keys(G).sort((a,b)=>(GEN_ORD.indexOf(a)+1||99)-(GEN_ORD.indexOf(b)+1||99));
- box.innerHTML=gens.length?gens.map(g=>`<div class="gnr"><h3>${esc(g==="Natale"?"🎄 Natale":g)} <small>${G[g].length}</small></h3><div class="gscr">${G[g].map(x=>{
-   if(x.series){const S=SERIES[x.series],f=S.eps[0];return`<button class="odc" data-ser="${esc(x.series)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(f.vid)}/hqdefault.jpg" alt=""><span class="cat">SERIE · ${S.eps.length} ep.</span></div><b>${esc(S.name)}</b><small>${esc(f.sub||"JH TV")}</small></button>`}
-   return odCard(x,p,g==="Natale"?"Natale":g)}).join("")}</div></div>`).join(""):'<div class="odempty glass">Il catalogo film e serie è in preparazione.</div>'}
-document.getElementById("odfsv").addEventListener("click",e=>{const s=e.target.closest("[data-ser]");if(s){odOpenSeries(s.dataset.ser);return}const b=e.target.closest("[data-od]");if(b)odOpen(b.dataset.od)});
 function odOpenSeries(k,vid){const S=SERIES[k];if(!S)return;const p=odProg();
  const ep=vid?S.eps.find(e=>e.vid===vid):(S.eps.find(e=>p[e.vid])||S.eps[0]);odOpen(ep.vid);
  const box=document.getElementById("oeps");box.hidden=false;box.innerHTML=S.eps.map(e=>`<button class="${e.vid===ep.vid?"on":""}" data-sep="${esc(e.vid)}" data-sk="${esc(k)}">Ep. ${e.ep}${p[e.vid]?" · in corso":""}</button>`).join("");if(WP.vid)wpRenderRel()}

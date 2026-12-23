@@ -91,7 +91,7 @@ function renderRP(){const dd=document.getElementById("rpdays");dd.innerHTML=[0,1
  document.getElementById("rplist").innerHTML=L.length?L.map(p=>`<button class="rpi" data-rpv="${esc(p[3])}" data-rpt="${esc(p[1])}" data-rps="${esc(p[2]||"")}"><span class="tm">${esc(p[0])}</span><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(p[3])}/mqdefault.jpg" alt=""></span><span><b>${esc(String(p[1]).replace(/^🎄\s*(Natale su JH TV · )?/,""))}</b><small>${esc(p[2]||"JH TV")}${p[6]?" · "+odFmt(p[6]):""}</small></span><span class="go">▶ Rivedi</span></button>`).join("")
   :'<div class="odempty glass">'+(rpDay===0?"Oggi non è ancora andato in onda nessun programma da rivedere.":"Nessuna trasmissione da rivedere per questo giorno.")+'</div>'}
 document.querySelector(".odseg").addEventListener("click",e=>{const b=e.target.closest("[data-odv]");if(!b)return;odSetView(b.dataset.odv)});
-if(location.hash==="#film")setTimeout(()=>{document.querySelector('[data-odv="fs"]').click()},600);
+if(location.hash==="#film")setTimeout(()=>{document.querySelector('[data-odv="cat"]').click()},600);
 if(location.hash==="#replay")setTimeout(()=>{document.querySelector('[data-odv="rep"]').click()},600);
 document.getElementById("rpdays").addEventListener("click",e=>{const b=e.target.closest("[data-rpd]");if(b){rpDay=+b.dataset.rpd;renderRP()}});
 document.getElementById("rplist").addEventListener("click",e=>{const b=e.target.closest("[data-rpv]");if(b)odOpen(b.dataset.rpv,{title:b.dataset.rpt,sub:b.dataset.rps})});

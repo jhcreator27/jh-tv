@@ -186,9 +186,10 @@ def check_palinsesto(browser, base):
     check("Guida TV: le schede In onda adesso dicono cosa c'è dopo", pg.locator("#gnow .gnx").count() >= 3)
     check("Guida TV: c'è la spiegazione «Come funziona»", pg.locator("#jhtv details.howto summary").is_visible())
     pg.locator("#gview [data-gv=list]").click(); pg.locator("[data-pch=all]").click(); pg.wait_for_timeout(300)
+    tardi = pg.evaluate("new Date().getHours()") >= 21  # a fine serata restano pochi programmi
     chs = pg.evaluate("[...new Set([...document.querySelectorAll('#sl li[data-ch]')].map(x=>x.dataset.ch))].length")
     ore = pg.evaluate("[...document.querySelectorAll('#sl li[data-ch]:not(.past) time')].map(x=>x.textContent)")
-    check("Guida TV: «Tutti» unisce i 5 canali", chs == 5 and len(ore) > 10, f"{chs} canali, {len(ore)} programmi")
+    check("Guida TV: «Tutti» unisce i 5 canali", chs == 5 and (len(ore) > 10 or (tardi and len(ore) >= 1)), f"{chs} canali, {len(ore)} programmi")
     pg.locator("#days [data-day='1']").click(); pg.wait_for_timeout(400)
     ore = pg.evaluate("[...document.querySelectorAll('#sl li[data-ch] time')].map(x=>x.textContent)").copy()
     check("Guida TV: domani in ordine d'orario, senza «In onda adesso»", len(ore) > 40 and ore[5:40] == sorted(ore[5:40]) and not pg.locator("#gnow").is_visible())
@@ -211,7 +212,7 @@ def check_palinsesto(browser, base):
     # Diretta: Ora / Dopo / Stasera, promemoria, preferito in cima, mini televisore solo se lo hai toccato
     for w in ("dopo", "sera"):
         pg.locator(f"#chSeg [data-chw={w}]").click(); pg.wait_for_timeout(300)
-        check(f"Diretta: «{w}» mostra un programma per ognuno dei 5 canali", pg.locator("#chRows .chr").count() == 5 and pg.locator("#chRows .chrm", has_text=":").count() >= 3)
+        check(f"Diretta: «{w}» mostra un programma per ognuno dei 5 canali", pg.locator("#chRows .chr").count() == 5 and (pg.locator("#chRows .chrm", has_text=":").count() >= 3 or (tardi and w == "sera")))
     if pg.locator("#chRows [data-chrem]").count():
         pg.locator("#chRows [data-chrem]").first.click(); pg.wait_for_timeout(200)
         check("Diretta: la campanella salva il promemoria", pg.locator("#chRows [data-chrem]").first.get_attribute("aria-pressed") == "true" and len(pg.evaluate("JSON.parse(localStorage.jh_rems)")) == 1)
@@ -445,6 +446,36 @@ def check_creator_link(browser, base):
     ctx.close()
 
 
+def check_ondemand(browser, base):
+    """On Demand: titoli prima degli orari, errori di battitura, filtri che si tolgono, già visti, ritorno alla sezione di prima."""
+    real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
+    for w, h in ((1280, 900), (390, 844)):
+        ctx = make_ctx(browser, w, h, real)
+        pg, errs = open_page(ctx, base, "ondemand"); pg.wait_for_selector("#odexpv .phk", state="attached", timeout=10000)
+        num = lambda: int(re.search(r"\d+", pg.inner_text("#odstat")).group())
+        pg.fill("#odq", "natale"); pg.wait_for_timeout(500)
+        t = pg.evaluate("[...document.querySelectorAll('#odlist .odc b')].map(x=>x.textContent.toLowerCase())")
+        check(f"[{w}] ricerca: prima i titoli con la parola cercata", len(t) >= 6 and all("natale" in x for x in t[:6]) and "«natale»" in pg.inner_text("#odstat"), t[:6])
+        pg.fill("#odq", "nattale"); pg.wait_for_timeout(500)
+        check(f"[{w}] ricerca: un errore di battitura propone titoli vicini", "Forse cercavi" in pg.inner_text("#odstat") and pg.locator("#odlist .odc").count() > 0)
+        pg.fill("#odq", "xyzqqk"); pg.wait_for_timeout(500)
+        check(f"[{w}] ricerca: senza risultati propone i generi", pg.locator("#odlist .odempty [data-pa=odgen]").count() >= 3)
+        pg.locator("#odlist .odempty [data-pa=odgen]").first.click(); pg.wait_for_timeout(300)
+        check(f"[{w}] ricerca: il genere scelto svuota la ricerca e apre il catalogo", pg.input_value("#odq") == "" and pg.locator("#odlist .odc").count() > 0)
+        pg.click('[data-odv="exp"]'); pg.fill("#odq", "natale"); pg.click("#odqx"); pg.wait_for_timeout(300)
+        check(f"[{w}] ricerca: cancellando si torna a Esplora", pg.locator("#odexpv").is_visible())
+        pg.click('#odexpv [data-pa=oddur][data-k=s]'); pg.wait_for_timeout(300)
+        n = num(); check(f"[{w}] «Meno di 30 min» filtra il catalogo", 0 < n < 252 and pg.locator("#odAct [data-odx=d]").is_visible())
+        v = pg.get_attribute("#odlist .odc", "data-od"); pg.evaluate("v => localStorage.setItem('jh_od', JSON.stringify({[v]: {t: 600, d: 600, at: Date.now()}}))", v)
+        if w < 500:
+            check("[390] filtri chiusi finché non servono", pg.locator("#odFP").is_hidden()); pg.click("#odFb")
+        pg.click("#odSeen"); pg.wait_for_timeout(200)
+        check(f"[{w}] «Nascondi già visti» toglie il titolo finito", num() == n - 1)
+        pg.click('#odAct [data-odx="*"]'); pg.wait_for_timeout(200)
+        check(f"[{w}] «Togli tutti» azzera i filtri", num() > n and pg.locator("#odAct").is_hidden() and pg.evaluate("document.documentElement.scrollWidth") <= w)
+        check(f"[{w}] On Demand senza errori", not errs, errs[:2]); ctx.close()
+
+
 def check_conversion(browser, base):
     """Pubblicità, Proponi, Lavora con noi: i moduli inviano (invio finto), formati, barra fissa, inviti nel sito."""
     for w, h in ((1280, 900), (390, 844)):
@@ -541,6 +572,7 @@ def main():
             b = p.chromium.launch(**({"executable_path": binary} if binary else {}))
             check_christmas_guide(b, base)
             check_profile(b, base)
+            check_ondemand(b, base)
             check_conversion(b, base)
             check_creator_link(b, base)
             check_palinsesto(b, base)

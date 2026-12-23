@@ -31,8 +31,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=83aabe71c6">
-<link rel="stylesheet" href="css/jhtv-account.css?v=83aabe71c6">
+<link rel="stylesheet" href="css/jhtv.css?v=ff813b468f">
+<link rel="stylesheet" href="css/jhtv-account.css?v=ff813b468f">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -106,12 +106,12 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<script src="js/jhtv-errori.js?v=83aabe71c6"></script>
-<link rel="stylesheet" href="css/jhtv-2.css?v=83aabe71c6">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=83aabe71c6">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=83aabe71c6">
-<link rel="stylesheet" href="css/jhtv-live.css?v=83aabe71c6">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=83aabe71c6">
+<script src="js/jhtv-errori.js?v=ff813b468f"></script>
+<link rel="stylesheet" href="css/jhtv-2.css?v=ff813b468f">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=ff813b468f">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=ff813b468f">
+<link rel="stylesheet" href="css/jhtv-live.css?v=ff813b468f">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=ff813b468f">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -405,24 +405,25 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <section class="band od odx2" id="ondemand"><div class="wrap">
   <div class="odhead2">
-    <div class="odtitle"><span class="odkick">JH TV · Su richiesta</span><h2>On Demand</h2><p class="odcount" id="odCount">Tutto quello che va in onda, da guardare quando vuoi.</p></div>
+    <div class="odtitle"><h2>On Demand</h2><p class="odcount" id="odCount">Tutto quello che va in onda, da guardare quando vuoi.</p></div>
     <div class="odtools2">
-      <label class="odsrch"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="odq" type="search" placeholder="Cerca film, dirette, canali, creator…" aria-label="Cerca su JH TV" autocomplete="off"><button type="button" id="odqx" hidden aria-label="Cancella la ricerca"><svg aria-hidden="true"><use href="#i-close"/></svg></button><button type="button" id="odMic" class="odmic" hidden aria-pressed="false" aria-label="Cerca con la voce"><svg aria-hidden="true"><use href="#i-mic"/></svg></button></label><div class="odsug" id="odSug" hidden></div>
+      <label class="odsrch"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="odq" type="search" placeholder="Cerca film o creator" aria-label="Cerca su JH TV: film, dirette, canali, creator" autocomplete="off"><button type="button" id="odqx" hidden aria-label="Cancella la ricerca"><svg aria-hidden="true"><use href="#i-close"/></svg></button><button type="button" id="odMic" class="odmic" hidden aria-pressed="false" aria-label="Cerca con la voce"><svg aria-hidden="true"><use href="#i-mic"/></svg></button></label><div class="odsug" id="odSug" hidden></div>
       <button type="button" class="odrnd" id="odRand" aria-label="Sorprendimi"><svg aria-hidden="true"><use href="#i-shuffle"/></svg><span>Sorprendimi</span></button>
     </div>
   </div>
   <section class="odspot" id="odSpot" hidden aria-roledescription="carousel" aria-label="Da non perdere"></section>
-  <div class="odseg" role="tablist" aria-label="Sezioni dell'On Demand"><button data-odv="exp" role="tab" aria-selected="true" class="on">Esplora</button><button data-odv="cat" role="tab" aria-selected="false">Catalogo</button><button data-odv="fs" role="tab" aria-selected="false">Film e serie</button><button data-odv="rep" role="tab" aria-selected="false">Replay · 7 giorni</button><button data-odv="my" role="tab" aria-selected="false">La mia lista</button></div>
+  <div class="odseg" role="tablist" aria-label="Sezioni dell'On Demand"><button data-odv="exp" role="tab" aria-selected="true" class="on">Esplora</button><button data-odv="cat" role="tab" aria-selected="false">Catalogo</button><button data-odv="rep" role="tab" aria-selected="false">Replay</button><button data-odv="my" role="tab" aria-selected="false">La mia lista</button></div>
   <div id="odexpv"></div>
   <div id="odcatv" hidden>
 
-  <div class="odquick" id="odQuick" hidden aria-live="polite"></div>
+  <div class="odbar"><div class="odchips" id="odchips" role="tablist" aria-label="Categorie"></div><button type="button" class="odfb" id="odFb" aria-expanded="false" aria-controls="odFP">Filtri<b id="odFn" hidden></b></button></div>
+  <div class="odfp" id="odFP">
   <div class="odmodes" id="odmodes" role="tablist" aria-label="Organizza il catalogo per"><span>Sfoglia per</span><button type="button" role="tab" data-odmode="cat" class="on" aria-selected="true">Categoria</button><button type="button" role="tab" data-odmode="gen" aria-selected="false">Genere</button><button type="button" role="tab" data-odmode="prod" aria-selected="false">Casa di produzione</button></div>
-  <div class="odchips" id="odchips" role="tablist" aria-label="Categorie"></div>
-  <div class="odfilt"><label class="odsort"><span>Anno</span><select id="odYear" aria-label="Filtra per anno"><option value="">Tutti</option></select></label><label class="odsort"><span>Ordina</span><select id="odSort" aria-label="Ordina il catalogo"><option value="">Consigliati</option><option value="new">Più recenti</option><option value="az">Dalla A alla Z</option><option value="short">Più brevi</option><option value="long">Più lunghi</option></select></label><div class="oddurf" id="odDurF" role="group" aria-label="Durata"><button type="button" data-odd="" class="on" aria-pressed="true">Tutte le durate</button><button type="button" data-odd="s" aria-pressed="false">Meno di 30 min</button><button type="button" data-odd="m" aria-pressed="false">30–90 min</button><button type="button" data-odd="l" aria-pressed="false">Oltre 90 min</button></div></div>
+  <div class="odfilt"><label class="odsort"><span>Anno</span><select id="odYear" aria-label="Filtra per anno"><option value="">Tutti</option></select></label><label class="odsort"><span>Ordina</span><select id="odSort" aria-label="Ordina il catalogo"><option value="">Consigliati</option><option value="new">Più recenti</option><option value="az">Dalla A alla Z</option><option value="short">Più brevi</option><option value="long">Più lunghi</option></select></label><div class="oddurf" id="odDurF" role="group" aria-label="Durata"><button type="button" data-odd="" class="on" aria-pressed="true">Tutte le durate</button><button type="button" data-odd="s" aria-pressed="false">Meno di 30 min</button><button type="button" data-odd="m" aria-pressed="false">30–90 min</button><button type="button" data-odd="l" aria-pressed="false">Oltre 90 min</button></div><button type="button" class="odseen" id="odSeen" aria-pressed="false">Nascondi già visti</button></div></div>
+  <div class="odact" id="odAct" hidden></div>
   <p class="odstat" id="odstat" aria-live="polite"></p>
-  <div id="odlist" role="status" aria-live="polite"><div class="skgrid" aria-hidden="true"><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div></div><span class="sr">Caricamento in corso…</span></div></div>
-  <div id="odfsv" hidden></div>
+  <div id="odlist"><div class="skgrid" aria-hidden="true"><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div><div class="skc"><div class="sks th"></div><div class="skl"></div><div class="skl s"></div></div></div><span class="sr">Caricamento in corso…</span></div>
+  <div class="odquick" id="odQuick" hidden></div></div>
   <div id="odmyv" hidden></div>
   <div id="odrepv" hidden><div class="odchips" id="rpdays" role="tablist" aria-label="Giorni"></div><div id="rplist" class="rplist"></div></div>
 </div></section>
@@ -829,10 +830,10 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <footer class="ft"><nav class="fcolab" aria-label="Tutte le pagine"><div><h2>Guarda</h2><ul><li><a href="#top">Diretta TV</a></li><li><a href="#jhtv">Guida TV</a></li><li><a href="#ondemand">On Demand</a></li><li><a href="#originals">JH Originals</a></li><li><a href="./guarda/">Tutti i film e i programmi</a></li><li><a href="./news.html">JH NEWS, il quotidiano</a></li></ul></div><div><h2>Partecipa</h2><ul><li><a href="#community">Community</a></li><li><a href="#proponi">Proponi il tuo programma</a></li><li><a href="#lavora">Lavora con noi</a></li><li><a href="#pubblicita">Pubblicità su JH TV</a></li></ul></div><div><h2>JH TV</h2><ul><li><a href="#chisiamo">Chi siamo</a></li><li><a href="#contatti">Contatti</a></li><li><a href="https://t.me/jh_television" target=_blank rel=noopener>Telegram</a></li><li><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target=_blank rel=noopener>WhatsApp</a></li></ul></div><div><h2>Diritti</h2><ul><li><a href="#legale">Note legali</a></li><li><a href="./privacy.html">Privacy</a></li><li><a href="#rimozione">Chiedi la rimozione di un video</a></li></ul></div></nav><p class="rights">I video appartengono ai rispettivi canali e titolari. JH TV li mostra con il player ufficiale di YouTube, indicando il canale di origine: le visualizzazioni restano ai loro autori.</p><p class="fsign">Un progetto <b>JH STUDIOS</b> · JH NETWORK · Palermo</p></footer>
 
-<script src="gfx.js?v=83aabe71c6" defer></script>
-<script src="cr.js?v=83aabe71c6" defer></script>
-<script src="js/jhtv-colonne.js?v=83aabe71c6"></script>
-<script src="js/jhtv-main.js?v=83aabe71c6"></script>
+<script src="gfx.js?v=ff813b468f" defer></script>
+<script src="cr.js?v=ff813b468f" defer></script>
+<script src="js/jhtv-colonne.js?v=ff813b468f"></script>
+<script src="js/jhtv-main.js?v=ff813b468f"></script>
 
 
 
@@ -843,11 +844,11 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-extras.js?v=83aabe71c6"></script>
-<script src="js/jhtv-firebase-config.js?v=83aabe71c6"></script>
-<script type="module" src="js/jhtv-account.js?v=83aabe71c6"></script>
-<script type="module" src="js/jhtv-contatti.js?v=83aabe71c6"></script>
-<script type="module" src="js/jhtv-push.js?v=83aabe71c6"></script>
-<script type="module" src="js/jhtv-live-list.js?v=83aabe71c6"></script>
+<script src="js/jhtv-extras.js?v=ff813b468f"></script>
+<script src="js/jhtv-firebase-config.js?v=ff813b468f"></script>
+<script type="module" src="js/jhtv-account.js?v=ff813b468f"></script>
+<script type="module" src="js/jhtv-contatti.js?v=ff813b468f"></script>
+<script type="module" src="js/jhtv-push.js?v=ff813b468f"></script>
+<script type="module" src="js/jhtv-live-list.js?v=ff813b468f"></script>
 </body>
 </html>
