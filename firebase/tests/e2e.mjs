@@ -220,7 +220,7 @@ try {
 
   await step("creator: statistiche e moderazione dei commenti in JH STUDIO", async () => {
     await C.page.getByRole("tab", { name: "Statistiche" }).click();
-    await C.page.getByText("1 visualizzazioni · 1 mi piace · 1 commenti").waitFor({ timeout: 20000 });
+    await C.page.getByText("1 visualizzazione · 1 mi piace · 1 commento").waitFor({ timeout: 20000 });
     await shot(C.page, "6-studio-statistiche");
     await C.page.getByRole("tab", { name: "Commenti" }).click();
     await C.page.locator(".cmt", { hasText: "Bellissimo corto!" }).getByRole("button", { name: "Nascondi" }).click();

@@ -73,6 +73,9 @@ function phRows(){const box=document.getElementById("phRows");if(!box||!LIB)retu
  R.push(["cont","Continua a guardare",cont.map(x=>`<div class="phkw">${card(x.it,{pct:x.p.d?x.p.t/x.p.d*100:0,lab:"Riprendi · "+(x.p.d?Math.max(1,Math.round((x.p.d-x.p.t)/60))+" min rimasti":"")}).replace('',"")}<button type="button" class="phx2" data-pa="contrm" data-v="${esc(x.it.vid)}" aria-label="Togli ${esc(phT(x.it.title))} da Continua a guardare"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>`)]);
  /* Avviso: un titolo della tua lista o che stavi guardando è in onda (o sta per iniziare) su un canale */
  R.unshift({raw:phLiveMine(p)});
+ /* Dai creator che segui (pagina del canale, «Segui») */
+ let fo={};try{fo=JSON.parse(localStorage.getItem("jh_follow")||"{}")||{}}catch(e){}
+ R.push(["segui","Dai creator che segui",all.filter(it=>it.owner&&fo[it.owner]).sort((a,b)=>pubDn(b)-pubDn(a)).slice(0,15).map(it=>card(it,{lab:it.cr}))]);
  /* Scelti per te */
  R.push(["perte","Scelti per te",phForYou(all).map(it=>card(it))]);
  /* I canali: guida rapida ora e dopo */

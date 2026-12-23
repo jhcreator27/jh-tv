@@ -5,7 +5,7 @@ b.addEventListener("click",()=>scrollTo({top:0,behavior:rm?"auto":"smooth"}))})(
 
 /* ===== Backup dati locali: esporta e importa liste, preferiti, progressi e promemoria ===== */
 const bkSay=m=>{const el=document.getElementById("bkmsg");if(el)el.textContent=m};
-const BK_KEYS=["jh_mylist","jh_favch","jh_likes","jh_od","jh_rem","jh_rems","jh_theme","jh_odv","jh_lastch"];
+const BK_KEYS=["jh_mylist","jh_follow","jh_favch","jh_likes","jh_od","jh_rem","jh_rems","jh_theme","jh_odv","jh_lastch"];
 document.getElementById("profilo").addEventListener("click",e=>{const b=e.target.closest("[data-bk]");if(!b)return;
  if(b.dataset.bk==="exp"){const d={};BK_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)d[k]=v}catch(err){}});
   const blob=new Blob([JSON.stringify({app:"jhtv-backup",v:1,date:new Date().toISOString(),data:d},null,2)],{type:"application/json"});

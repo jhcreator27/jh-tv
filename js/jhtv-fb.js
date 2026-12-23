@@ -130,3 +130,12 @@ export function tabs(main, names, onPick) {
 /* Come replaceChildren, ma ignora i pezzi vuoti (null/false) invece di scriverli come testo. */
 export function fill(el, ...kids) { el.replaceChildren(...kids.flat().filter(k => k != null && k !== false)); return el; }
 export function say(el, text, kind) { el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); }
+/* Aiuti comuni a JH STUDIO e alle pagine dei creator */
+export const plur = (n, one, many) => n.toLocaleString("it-IT") + " " + (n === 1 ? one : many);
+export async function copyText(t, el, ok) { try { await navigator.clipboard.writeText(t); say(el, ok, "ok"); } catch (e) { say(el, t); } }
+export async function shareLink(title, url, el) { if (navigator.share) { try { await navigator.share({ title, url }); } catch (e) { /* annullato */ } } else copyText(url, el, "Link copiato."); }
+/* Testo scritto da un utente: gli indirizzi https diventano link, il resto rimane testo */
+export function linkify(t) { return String(t || "").split(/(https:\/\/[^\s<>"]+)/).map((x, i) => i % 2 ? h("a", { href: x, target: "_blank", rel: "noopener nofollow ugc", text: x.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "") }) : x); }
+/* Creator seguiti, su questo dispositivo: { uid: nome } */
+export const follows = () => { try { return JSON.parse(localStorage.getItem("jh_follow") || "{}") || {}; } catch (e) { return {}; } };
+export function followToggle(u, name) { const f = follows(); if (f[u]) delete f[u]; else f[u] = String(name).slice(0, 60); try { localStorage.setItem("jh_follow", JSON.stringify(f)); } catch (e) {} return !!f[u]; }

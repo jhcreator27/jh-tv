@@ -1,6 +1,7 @@
 /* JH TV · pagina pubblica di un canale creator (?c=uid) e di un video (?v=id): player, mi piace, commenti. */
 const F = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
-const { enabled, fb, onAccount, h, fmtDate, whoBar, gate, signInButton, say, fill, ytThumb, ytEmbed } = F;
+const { enabled, fb, onAccount, h, fmtDate, whoBar, gate, signInButton, say, fill, plur, shareLink, linkify, follows, followToggle, ytThumb, ytEmbed } = F;
+const L = await import("./jhtv-livechat.js" + new URL(import.meta.url).search);
 const main = document.getElementById("main");
 const P = new URLSearchParams(location.search), C = P.get("c") || "", V = P.get("v") || "", HN = (P.get("h") || "").toLowerCase();
 const okHandle = (x) => /^[a-z0-9][a-z0-9._-]{2,29}$/.test(x);
@@ -16,7 +17,12 @@ else {
 }
 
 const pubQuery = (owner) => fs.query(fs.collection(db, "videos"), fs.where("owner", "==", owner), fs.where("status", "==", "approved"), fs.where("publishAt", "<=", fs.Timestamp.fromMillis(Date.now() - 120000)), fs.orderBy("publishAt", "desc"), fs.limit(60));
-const card = (id, v) => h("a", { class: "crc", href: "./canale.html?v=" + encodeURIComponent(id) }, h("img", { src: ytThumb(v.yt), alt: "", loading: "lazy" }), h("div", {}, h("b", { text: v.title }), h("small", { text: fmtDate(v.publishAt) + " · " + (v.views || 0) + " visualizzazioni" })));
+const mmss = (s) => (s >= 3600 ? Math.floor(s / 3600) + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") : Math.floor(s / 60)) + ":" + String(s % 60).padStart(2, "0");
+const ago = (ts) => { const n = Math.floor((Date.now() - (ts?.toMillis?.() || Date.now())) / 864e5); return n < 1 ? "oggi" : n === 1 ? "ieri" : n < 30 ? n + " giorni fa" : ts.toDate().toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }); };
+const card = (id, v, big) => h("a", { class: "crc" + (big ? " feat" : ""), href: "./canale.html?v=" + encodeURIComponent(id) }, h("span", { class: "crt" }, h("img", { src: ytThumb(v.yt), alt: "", loading: "lazy" }), v.duration ? h("em", { text: mmss(v.duration) }) : null), h("div", {}, big ? h("span", { class: "crk", text: "Ultimo video" }) : null, h("b", { text: v.title }), h("small", { text: ago(v.publishAt) + " · " + plur(v.views || 0, "visualizzazione", "visualizzazioni") }), big && v.description ? h("p", { text: v.description.slice(0, 220) }) : null, big ? h("span", { class: "bt main", text: "Guarda ora" }) : null));
+const followBtn = (u, name) => { const b = h("button", { class: "bt", type: "button" }); const p = (on) => { b.textContent = on ? "✓ Segui già" : "Segui"; b.setAttribute("aria-pressed", String(on)); b.classList.toggle("main", !on); }; p(!!follows()[u]);
+  b.addEventListener("click", () => { const on = followToggle(u, name); p(on); toast(on ? "Trovi i nuovi video di " + name + " nella Home di JH TV." : "Non segui più " + name + "."); }); return b; };
+let toastT = 0; function toast(t) { let e = document.getElementById("crtoast"); if (!e) document.body.append(e = h("p", { id: "crtoast", role: "status" })); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 4000); }
 
 async function getChannel(u) { try { const c = await fs.getDoc(fs.doc(db, "channels", u)); return c.exists() ? c.data() : null; } catch (e) { return null; } }
 
@@ -28,27 +34,35 @@ async function showHandle(n) {
   showChannel(o);
 }
 const chLink = (u, c) => c.handle ? "https://jhtv.eu/@" + c.handle : location.origin + "/canale.html?c=" + encodeURIComponent(u);
-async function shareChannel(u, c) {
-  const url = chLink(u, c);
-  try { if (navigator.share) await navigator.share({ title: c.name + " su JH TV", url }); else { await navigator.clipboard.writeText(url); alert("Link copiato: " + url); } } catch (e) {}
-}
+const shareMsg = () => ({ set textContent(t) { toast(t); }, className: "" }); // l'esito della condivisione compare nell'avviso in basso
 
 async function showChannel(u) {
   const c = await getChannel(u);
   if (!c) return gate(main, "Canale non disponibile", "Questo canale non esiste o non è visibile.", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
   document.title = c.name + " · JH TV";
-  const grid = h("div", { class: "crgrid" }, h("p", { class: "msg", text: "Caricamento dei video…" }));
-  fill(main, 
-    h("div", { class: "cover" }, c.coverUrl ? h("img", { src: c.coverUrl, alt: "" }) : null),
-    h("div", { class: "chhead" }, h("img", { class: "logo", src: c.logoUrl || "logo-bug.png", alt: "" }), h("div", {}, h("h1", { text: c.name }), h("span", { class: "badge cr", text: "Creator JH TV" }), c.handle ? h("span", { class: "badge mut", style: "margin-left:6px", text: "@" + c.handle }) : null),
-      h("button", { class: "bt", type: "button", style: "margin-left:auto", text: "Condividi il canale", onclick: () => shareChannel(u, c) })),
-    c.description ? h("p", { style: "white-space:pre-wrap;max-width:780px", text: c.description }) : null,
-    c.info ? h("p", { class: "msg", style: "white-space:pre-wrap", text: c.info }) : null,
-    h("h2", { style: "font:800 20px Sora,Inter,sans-serif;margin:26px 0 12px", text: "Video" }), grid);
+  const grid = h("div", { class: "crgrid" }, h("p", { class: "msg", text: "Caricamento dei video…" })), top = h("div"), tools = h("div", { class: "stchips", role: "group", "aria-label": "Ordina i video" }), live = h("div"), num = h("small");
+  document.body.classList.add("crpage");
+  fill(main,
+    h("div", { class: "cover" + (c.coverUrl ? "" : " none") }, c.coverUrl ? h("img", { src: c.coverUrl, alt: "" }) : null),
+    h("div", { class: "chhead" }, h("img", { class: "logo", src: c.logoUrl || "logo-bug.png", alt: "" }), h("div", { class: "chn" }, h("h1", { text: c.name }), h("p", {}, c.handle ? h("span", { text: "@" + c.handle }) : null, num)),
+      h("div", { class: "btns" }, followBtn(u, c.name), h("button", { class: "bt", type: "button", text: "Condividi", "aria-label": "Condividi il canale", onclick: () => shareLink(c.name + " su JH TV", chLink(u, c), shareMsg()) }))),
+    live,
+    c.description ? h("p", { class: "crdesc" }, ...linkify(c.description)) : null,
+    c.info ? h("p", { class: "crdesc info" }, ...linkify(c.info)) : null,
+    top, h("div", { class: "sthd" }, h("h2", { text: "Video" }), tools), grid);
+  fs.onSnapshot(fs.doc(db, "lives", u), (x) => { const d = x.exists() ? x.data() : null; live.replaceChildren(...(L.liveOn(d) ? [h("a", { class: "crlive", href: L.liveHref(u) }, h("span", { class: "lvbadge", text: "● LIVE" }), h("b", { text: d.title }), h("span", { class: "bt main", text: "Guarda la diretta" }))] : [])); }, () => {});
   try {
-    const snap = await fs.getDocs(pubQuery(u));
-    grid.replaceChildren(...(snap.empty ? [h("p", { class: "empty", text: "Questo canale non ha ancora pubblicato video." })] : snap.docs.map(d => card(d.id, d.data()))));
-  } catch (e) { grid.replaceChildren(h("p", { class: "msg err", text: "Non riesco a caricare i video." })); }
+    const snap = await fs.getDocs(pubQuery(u)), V = snap.docs.map(d => ({ id: d.id, v: d.data() }));
+    if (!V.length) return grid.replaceChildren(h("p", { class: "empty", text: "Questo canale non ha ancora pubblicato video." }));
+    num.textContent = V.length + " video · " + plur(V.reduce((a, x) => a + (x.v.views || 0), 0), "visualizzazione", "visualizzazioni");
+    top.replaceChildren(card(V[0].id, V[0].v, true)); const rest = V.slice(1);
+    if (!rest.length) return main.querySelector(".sthd").remove(), grid.remove();
+    const cats = [...new Set(rest.flatMap(x => x.v.categories || []))]; let sort = "new", cat = "";
+    const paint = () => { const O = rest.filter(x => !cat || (x.v.categories || []).includes(cat)); if (sort === "top") O.sort((a, b) => (b.v.views || 0) - (a.v.views || 0)); grid.replaceChildren(...O.map(x => card(x.id, x.v)));
+      const b = (t, on, f) => h("button", { type: "button", "aria-pressed": String(on), text: t, onclick: () => { f(); paint(); } });
+      tools.replaceChildren(...(rest.length > 2 ? [b("Più recenti", sort === "new", () => { sort = "new"; }), b("Più visti", sort === "top", () => { sort = "top"; })] : []), ...(rest.length > 5 && cats.length > 1 ? cats.slice(0, 6).map(k => b(k, cat === k, () => { cat = cat === k ? "" : k; })) : [])); };
+    paint();
+  } catch (e) { grid.replaceChildren(h("p", { class: "msg err", text: "Non riesco a caricare i video. Ricarica la pagina tra poco." })); }
 }
 
 let VID = null, likeBtn, likeN, cList, cForm, cFormFor = null;
@@ -65,22 +79,25 @@ async function showVideo() {
   likeN = h("span", { text: "0" });
   likeBtn = h("button", { class: "bt", type: "button", "aria-pressed": "false" }, "♥ Mi piace · ", likeN);
   cList = h("ul", { class: "cmts" }); cForm = h("div");
-  fill(main, 
-    h("iframe", { class: "player", src: ytEmbed(v.yt), title: v.title, allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin", loading: "lazy", style: "border:0;display:block" }),
-    h("h1", { style: "font:800 clamp(20px,3vw,28px) Sora,Inter,sans-serif;margin:16px 0 6px", text: v.title }),
-    h("div", { class: "acch", style: "justify-content:space-between" },
-      h("a", { href: "./canale.html?c=" + encodeURIComponent(v.owner), class: "acch", style: "color:inherit;text-decoration:none" }, h("img", { class: "accav", src: c?.logoUrl || "logo-bug.png", alt: "" }), h("div", { class: "accn" }, h("b", { text: c?.name || "Creator JH TV" }), h("small", { text: fmtDate(v.publishAt) + " · " + ((v.views || 0) + 1) + " visualizzazioni" }))),
-      h("div", { class: "btns", style: "margin:0" }, likeBtn, h("button", { class: "bt", type: "button", text: "Condividi", onclick: share }))),
-    v.categories?.length ? h("p", {}, ...v.categories.map(x => h("span", { class: "badge mut", style: "margin-right:6px", text: x }))) : null,
-    v.description ? h("p", { style: "white-space:pre-wrap;max-width:860px", text: v.description }) : null,
-    h("section", { class: "panel", style: "margin-top:22px" }, h("h2", { text: "Commenti" }), cForm, cList));
+  const nm = c?.name || "Creator JH TV", more = h("aside", { class: "crmore" }), desc = v.description ? h("div", { class: "crtext" }, h("p", { class: "crdesc" }, ...linkify(v.description))) : null;
+  if (desc && (v.description.length > 260 || v.description.split("\n").length > 4)) { desc.classList.add("cut"); desc.append(h("button", { type: "button", "aria-expanded": "false", text: "Leggi tutto", onclick: (e) => { const on = desc.classList.toggle("cut"); e.target.textContent = on ? "Leggi tutto" : "Mostra meno"; e.target.setAttribute("aria-expanded", String(!on)); } })); }
+  const inList = () => { try { return JSON.parse(localStorage.getItem("jh_mylist") || "[]"); } catch (e) { return []; } };
+  const listBtn = h("button", { class: "bt", type: "button" }), lp = () => { const on = inList().includes(v.yt); listBtn.textContent = on ? "✓ Nella tua lista" : "＋ La mia lista"; listBtn.setAttribute("aria-pressed", String(on)); }; lp();
+  listBtn.addEventListener("click", () => { const l = inList(), i = l.indexOf(v.yt); if (i >= 0) l.splice(i, 1); else l.unshift(v.yt); try { localStorage.setItem("jh_mylist", JSON.stringify(l.slice(0, 60))); } catch (e) {} lp(); toast(i >= 0 ? "Tolto dalla tua lista." : "Lo ritrovi nella tua lista su JH TV."); });
+  document.body.classList.add("crpage");
+  fill(main, h("div", { class: "crwatch" }, h("div", {},
+    h("iframe", { class: "player", src: ytEmbed(v.yt), title: v.title, allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin", loading: "lazy" }),
+    h("h1", { text: v.title }),
+    h("p", { class: "crmeta", text: [plur((v.views || 0) + 1, "visualizzazione", "visualizzazioni"), ago(v.publishAt), ...(v.categories || [])].join(" · ") }),
+    h("div", { class: "btns cract" }, likeBtn, listBtn, h("button", { class: "bt", type: "button", text: "Condividi", onclick: () => shareLink(v.title, "https://jhtv.eu/canale.html?v=" + encodeURIComponent(v.id), shareMsg()) })),
+    h("div", { class: "crby" }, h("a", { href: "./canale.html?c=" + encodeURIComponent(v.owner) }, h("img", { src: c?.logoUrl || "logo-bug.png", alt: "" }), h("b", { text: nm })), followBtn(v.owner, nm)),
+    desc,
+    h("section", { class: "crcom" }, h("h2", { text: "Commenti" }), cForm, cList)), more));
+  fs.getDocs(pubQuery(v.owner)).then((sn) => { const o = sn.docs.filter(d => d.id !== v.id).slice(0, 8);
+    fill(more, h("h2", { text: o.length ? "Altri video di " + nm : "Continua su JH TV" }), ...o.map(d => card(d.id, d.data())), h("a", { class: "bt", href: "./#ondemand", text: "Esplora l'On Demand" })); }).catch(() => {});
   likeBtn.addEventListener("click", toggleLike);
   refreshVideoActions();
   loadComments();
-}
-async function share() {
-  const url = location.origin + location.pathname + "?v=" + encodeURIComponent(VID.id);
-  try { if (navigator.share) await navigator.share({ title: VID.title, url }); else { await navigator.clipboard.writeText(url); alert("Link copiato."); } } catch (e) {}
 }
 async function refreshVideoActions() {
   if (!VID) return;
@@ -111,7 +128,7 @@ async function refreshVideoActions() {
   }
 }
 async function toggleLike() {
-  if (!S.user) return alert("Accedi con Google per mettere «Mi piace».");
+  if (!S.user) return toast("Accedi con Google, in alto a destra, per mettere «Mi piace».");
   if (S.suspended) return;
   const ref = fs.doc(db, "videos", VID.id, "likes", S.user.uid);
   likeBtn.disabled = true;

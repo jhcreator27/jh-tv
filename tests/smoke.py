@@ -476,6 +476,48 @@ def check_ondemand(browser, base):
         check(f"[{w}] On Demand senza errori", not errs, errs[:2]); ctx.close()
 
 
+def check_creator_pages(browser, base):
+    """JH STUDIO e pagina del creator con un Firebase finto (tests/fake-firebase.js)."""
+    fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); D = 864e5; t = lambda d: {"$t": d * D}
+    def v(i, title, st, d, views, **k): return {f"videos/{i}": {"owner": "cr1", "yt": i, "title": title, "description": "Vedi https://example.com/x", "categories": ["Documentari"], "status": st, "publishAt": t(d), "updated": t(d), "created": t(d), "views": views, "duration": 754, "rightsOk": True, **k}}
+    db = {"roles/cr1": {"role": "creator"}, "channels/cr1": {"name": "Canale di Prova", "description": "Descrizione", "handle": "prova.uno", "logoUrl": "", "coverUrl": ""}, "handles/prova.uno": {"owner": "cr1"}}
+    for x in (v("AAAAAAAAAA1", "Video uno", "approved", -2, 10), v("AAAAAAAAAA2", "Video due", "approved", -9, 90), v("AAAAAAAAAA3", "Video tre", "approved", -20, 20), v("AAAAAAAAAA4", "Video quattro", "approved", -30, 5), v("AAAAAAAAAA5", "Video rifiutato", "rejected", -3, 0, modNote="Musica non tua")): db.update(x)
+    db["videos/AAAAAAAAAA2/comments/k"] = {"uid": "u", "name": "Prova", "photo": "", "text": "Commento di prova", "hidden": False, "created": t(-1)}
+    for w, h in ((1280, 900), (390, 844)):
+        ctx = make_ctx(browser, w, h); errs = []
+        ctx.route("**/firebasejs/**", lambda r: r.fulfill(status=200, body=fake, content_type="text/javascript", headers={"Access-Control-Allow-Origin": "*"}))
+        ctx.route("**/js/jhtv-firebase-config.js*", lambda r: r.fulfill(status=200, content_type="text/javascript", body='window.JHTV_FIREBASE={apiKey:"x",authDomain:"x",projectId:"x"};'))
+        ctx.add_init_script("window.__DB=%s;window.__USER={uid:'cr1',displayName:'Prova',email:'prova@example.com'};" % json.dumps(db))
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("dialog", lambda d: d.accept())
+        largo = lambda: pg.evaluate("document.documentElement.scrollWidth") > w
+        pg.goto(base + "/jhstudio.html"); pg.wait_for_selector(".stcheck", timeout=10000)
+        check(f"[{w}] STUDIO: il riepilogo dice cosa manca e quale video sistemare", "3 di 4" in pg.inner_text(".stcheck") and "Musica non tua" in pg.inner_text(".stfix") and not largo())
+        pg.click(".tabs [data-tab=video]"); pg.locator(".stchips button", has_text="Rifiutato").click()
+        check(f"[{w}] STUDIO: i video si filtrano per stato", pg.locator(".list .row").count() == 1)
+        pg.get_by_role("button", name="＋ Aggiungi un video").click(); pg.click("text=Invia per la pubblicazione")
+        check(f"[{w}] STUDIO: link mancante segnalato e a fuoco", pg.evaluate("document.activeElement.getAttribute('aria-invalid')") == "true")
+        pg.get_by_label("Link del video YouTube").fill("https://youtu.be/BBBBBBBBBB1"); pg.locator("#vedit").get_by_label("Titolo").fill("Nuovo video")
+        for c in ("Animazione", "Azione", "Avventura", "Commedia", "Storia"): pg.locator("#vedit .cats label", has_text=re.compile("^" + c + "$")).click()
+        check(f"[{w}] STUDIO: dopo 5 categorie le altre si bloccano", pg.locator("#vedit .cats input:disabled").count() == 17 and not largo())
+        pg.locator("#vedit label", has_text="Il video è mio").click(); pg.click("text=Invia per la pubblicazione"); pg.wait_for_selector("#vedit", state="detached", timeout=5000)
+        check(f"[{w}] STUDIO: video inviato in revisione", pg.evaluate("window.__STORE.get('videos/BBBBBBBBBB1').status") == "review")
+        pg.goto(base + "/jhstudio.html?x=1#statistiche"); pg.wait_for_selector(".kpis", timeout=10000); pg.wait_for_timeout(300)
+        check(f"[{w}] STUDIO: statistiche complete anche aprendole dal link", "125" in pg.inner_text(".kpis"), pg.inner_text(".kpis"))
+        pg.click(".tabs [data-tab=commenti]"); pg.wait_for_selector(".cmt", timeout=5000)
+        check(f"[{w}] STUDIO: commenti di tutti i video insieme", "su «Video due»" in pg.inner_text(".cmts"))
+        pg.goto(base + "/canale.html?c=cr1"); pg.wait_for_selector(".crc.feat", timeout=10000)
+        pg.locator(".stchips button", has_text="Più visti").click()
+        check(f"[{w}] canale: ultimo video in apertura e ordine «Più visti»", "Video uno" in pg.inner_text(".crc.feat") and "Video due" in pg.locator(".crgrid .crc").first.inner_text() and not largo())
+        pg.locator(".chhead button", has_text="Segui").click()
+        check(f"[{w}] canale: «Segui» si ricorda", pg.evaluate("JSON.parse(localStorage.getItem('jh_follow')).cr1") == "Canale di Prova")
+        pg.goto(base + "/canale.html?v=AAAAAAAAAA1"); pg.wait_for_selector(".crmore .crc", timeout=10000); pg.locator("button", has_text="La mia lista").click()
+        check(f"[{w}] video del creator: altri video, link cliccabili e salvataggio in lista", pg.locator(".crmore .crc").count() == 3 and pg.locator(".crdesc a[href='https://example.com/x']").count() == 1 and pg.evaluate("localStorage.getItem('jh_mylist')") == '["AAAAAAAAAA1"]' and not largo())
+        if w > 500:
+            pg.goto(base + "/index.html#home"); pg.wait_for_selector("#ph-segui", timeout=15000, state="attached")
+            check("Home: riga «Dai creator che segui»", pg.locator("#ph-segui .phk").count() == 4)
+        check(f"[{w}] pagine creator senza errori", not errs, errs[:2]); ctx.close()
+
+
 def check_conversion(browser, base):
     """Pubblicità, Proponi, Lavora con noi: i moduli inviano (invio finto), formati, barra fissa, inviti nel sito."""
     for w, h in ((1280, 900), (390, 844)):
@@ -573,6 +615,7 @@ def main():
             check_christmas_guide(b, base)
             check_profile(b, base)
             check_ondemand(b, base)
+            check_creator_pages(b, base)
             check_conversion(b, base)
             check_creator_link(b, base)
             check_palinsesto(b, base)
