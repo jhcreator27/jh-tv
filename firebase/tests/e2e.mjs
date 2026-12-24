@@ -346,7 +346,7 @@ try {
 
   await step("JH NEWS: la redazione scrive e pubblica un articolo, il lettore lo trova in prima pagina e lo apre", async () => {
     await A.page.goto(BASE + "/redazione.html", NAV);
-    await A.page.getByRole("button", { name: "＋ Nuovo articolo" }).click({ timeout: 20000 });
+    await A.page.getByRole("link", { name: "Scrivi un articolo" }).click({ timeout: 20000 });
     await A.page.getByLabel("Titolo", { exact: true }).fill("Palermo, inaugurata la nuova biblioteca comunale");
     await A.page.locator("select[name=cat]").selectOption("palermo");
     await A.page.getByLabel("Sommario").fill("Apre al pubblico con 40 mila volumi e una sala per ragazzi.");
@@ -356,7 +356,7 @@ try {
     await A.page.getByText("Bozza salvata.").waitFor({ timeout: 20000 });
     await U.page.goto(BASE + "/news.html", NAV); await U.page.waitForTimeout(2500);
     assert.equal(await U.page.getByText("Palermo, inaugurata la nuova biblioteca comunale").count(), 0, "una bozza non si vede sul giornale");
-    await A.page.getByRole("button", { name: "Pubblica" }).first().click();
+    await A.page.getByRole("button", { name: "Pubblica", exact: true }).click();
     await A.page.getByText("Pubblicato: è già sul giornale.").waitFor({ timeout: 20000 });
     await U.page.locator(".nx-lead h3 a", { hasText: "nuova biblioteca" }).waitFor({ timeout: 20000 });
     await U.page.locator("#nxTicker").getByText("nuova biblioteca", { exact: false }).waitFor();

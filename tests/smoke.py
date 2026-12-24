@@ -519,6 +519,45 @@ def check_ondemand(browser, base):
         check(f"[{w}] On Demand senza errori", not errs, errs[:2]); ctx.close()
 
 
+def check_redazione(browser, base):
+    """JH NEWS · redazione con un Firebase finto: elenco, scrittura, copia di sicurezza, conflitto, pubblicazione."""
+    fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); t = lambda d: {"$t": d * 864e5}
+    art = lambda titolo, stato, d, **k: {"titolo": titolo, "occhiello": "", "sommario": "", "testo": "Testo.", "cat": "palermo", "autore": "Prova", "img": "", "imgCap": "", "vid": "", "fonti": "", "evidenza": False, "ultimora": False, "sponsor": "", "stato": stato, "created": t(d), "updated": t(d), "by": "ed1", **k}
+    db = {"roles/ed1": {"role": "user", "news": True}, "articoli/a1": art("Notizia in pagina", "pubblicato", -2, pubAt=t(-2)), "articoli/a2": art("Bozza di prova", "bozza", -1)}
+    for w, h in ((1280, 900), (390, 844)):
+        ctx = make_ctx(browser, w, h); errs = []
+        ctx.route("**/firebasejs/**", lambda r: r.fulfill(status=200, body=fake, content_type="text/javascript", headers={"Access-Control-Allow-Origin": "*"}))
+        ctx.route("**/js/jhtv-firebase-config.js*", lambda r: r.fulfill(status=200, content_type="text/javascript", body='window.JHTV_FIREBASE={apiKey:"x",authDomain:"x",projectId:"x"};'))
+        ctx.route("**/gviz/tq?*sheet=Notizie*", lambda r: r.fulfill(status=200, content_type="text/csv", headers={"Access-Control-Allow-Origin": "*"}, body="Attiva,Data,Rubrica,Titolo,Sommario,Testo,Autore,Scadenza,Fonte,Link,Verifica,x,Pubblicata\nSI,20/12/2026,Palermo,Notizia dal foglio,S,T,Prova,,,,Verificata,,\n"))
+        ctx.add_init_script("window.__DB=%s;window.__USER={uid:'ed1',displayName:'Prova',email:'prova@example.com'};" % json.dumps(db))
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("dialog", lambda d: d.accept())
+        largo = lambda: pg.evaluate("document.documentElement.scrollWidth") > w
+        pg.goto(base + "/redazione.html"); pg.wait_for_selector(".rx-list li", timeout=10000)
+        pg.locator(".rx-tabs button", has_text="Bozze").click()
+        check(f"[{w}] redazione: elenco filtrato, si elimina solo una bozza", pg.locator(".rx-list li").count() == 1 and pg.get_by_role("button", name="Elimina").count() == 1 and not largo())
+        pg.locator(".rx-tabs button", has_text="In pagina").click()
+        check(f"[{w}] redazione: un articolo in pagina prima si ritira", pg.get_by_role("button", name="Elimina").count() == 0 and pg.get_by_role("button", name="Ritira").count() == 1)
+        pg.locator(".rx-tabs button", has_text="Dal foglio").click()
+        check(f"[{w}] redazione: le notizie del foglio si vedono ma non si modificano", "Notizia dal foglio" in pg.inner_text(".rx-list") and pg.locator(".rx-list .main").count() == 0)
+        pg.click("text=Scrivi un articolo"); pg.wait_for_selector("#rx-titolo"); pg.get_by_role("button", name="Pubblica", exact=True).click()
+        check(f"[{w}] redazione: titolo mancante segnalato e a fuoco", pg.evaluate("document.activeElement.id + document.activeElement.getAttribute('aria-invalid')") == "rx-titolotrue")
+        pg.fill("#rx-titolo", "Titolo di prova nuovo"); pg.fill("#rx-testo", "Primo paragrafo.\n\nOrari"); pg.get_by_role("button", name="Sottotitolo", exact=True).click(); pg.wait_for_timeout(400)
+        check(f"[{w}] redazione: formattazione e anteprima", pg.input_value("#rx-testo").endswith("\n\n## Orari") and pg.evaluate("document.querySelector('.rx-carta h2').textContent") == "Orari" and not largo())
+        pg.go_back(); pg.wait_for_selector(".rx-sosp")
+        check(f"[{w}] redazione: il tasto Indietro non perde il testo", "Titolo di prova nuovo" in pg.inner_text(".rx-sosp"))
+        pg.click("text=Riprendi"); pg.wait_for_selector("#rx-titolo")
+        check(f"[{w}] redazione: si riprende da dove si era", pg.input_value("#rx-titolo") == "Titolo di prova nuovo")
+        pg.get_by_role("button", name="Salva bozza").click(); pg.wait_for_selector("text=Bozza salvata.")
+        check(f"[{w}] redazione: dopo il salvataggio si resta nell'articolo", pg.locator("#rx-titolo").is_visible() and "#scrivi/" in pg.url and pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('jh_rx_')).length") == 0)
+        pg.get_by_role("button", name="Pubblica", exact=True).click(); pg.wait_for_selector("text=Pubblicato: è già sul giornale.")
+        stato = pg.evaluate("[...window.__STORE.values()].filter(x => x.titolo === 'Titolo di prova nuovo').map(x => x.stato + !!x.pubAt)")
+        check(f"[{w}] redazione: pubblicato una volta sola", stato == ["pubblicatotrue"], stato)
+        if w < 500:
+            pg.locator(".rx-sw button", has_text="Anteprima").click()
+            check("[390] redazione: anteprima a schermo intero", pg.locator(".rx-carta").is_visible() and pg.locator("#rx-titolo").is_hidden() and not largo())
+        check(f"[{w}] redazione senza errori", not errs, errs[:2]); ctx.close()
+
+
 def check_creator_pages(browser, base):
     """JH STUDIO e pagina del creator con un Firebase finto (tests/fake-firebase.js)."""
     fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); D = 864e5; t = lambda d: {"$t": d * D}
@@ -656,6 +695,7 @@ def main():
             check_christmas_guide(b, base)
             check_profile(b, base)
             check_ondemand(b, base)
+            check_redazione(b, base)
             check_creator_pages(b, base)
             check_conversion(b, base)
             check_creator_link(b, base)
