@@ -3,7 +3,7 @@
 navigazione Diretta / On Demand / Originals, cambio canale, backup dati.
 Dati esterni (Google, YouTube) sono simulati: il test non richiede rete.
 Uso: python3 tests/smoke.py   (dalla cartella del sito)"""
-import os, re, sys, subprocess, time, json, tempfile
+import os, re, sys, subprocess, time, json, tempfile, http.server, threading
 from datetime import datetime
 from urllib.parse import parse_qs
 from playwright.sync_api import sync_playwright
@@ -485,7 +485,7 @@ def check_creator_link(browser, base):
     pg.wait_for_url("**/canale.html?h=corti.prova", timeout=10000)
     check("link @nome: porta a canale.html?h=nome (minuscolo)", "canale.html?h=corti.prova" in pg.url)
     pg.goto(base + "/@x")
-    check("link @nome troppo corto: resta la pagina «non trovata»", pg.locator("h1", has_text="Pagina non trovata").is_visible())
+    check("link @nome troppo corto: resta la pagina «non trovata»", pg.locator("h1", has_text="non c’è più").is_visible())
     ctx.close()
 
 
@@ -517,6 +517,40 @@ def check_ondemand(browser, base):
         pg.click('#odAct [data-odx="*"]'); pg.wait_for_timeout(200)
         check(f"[{w}] «Togli tutti» azzera i filtri", num() > n and pg.locator("#odAct").is_hidden() and pg.evaluate("document.documentElement.scrollWidth") <= w)
         check(f"[{w}] On Demand senza errori", not errs, errs[:2]); ctx.close()
+
+
+def check_pagine(browser, base):
+    """Pagine aperte da Google e dai link: film (video nella pagina, lista, ripresa), catalogo con ricerca, notizia, 404. Pagine appena generate."""
+    d = tempfile.mkdtemp(); T = "Titolo,Sottotitolo e canale,Video YouTube (link),Durata,Fascia,Tipo,Attivo,Note,Categorie,Diritti,In evidenza,Creator,Data di pubblicazione,Trama,Cast,Anno"
+    open(d + "/l.csv", "w", encoding="utf-8").write("\n".join([T] + [f"Film numero {i},Prova · da Canale,https://youtu.be/TESTvideo{i:02d},1:30:00,Film,Normale,SI,,{'Commedia' if i % 3 else 'Azione'},Da verificare,,,,,," for i in range(30)]))
+    for x in ("css", "js", "img", "logo-bug.png", "404.html", "notizie"): os.symlink(os.path.join(ROOT, x), os.path.join(d, x))
+    subprocess.run(["node", "tools/pagine-titoli.mjs", d + "/l.csv", d], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    class H(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k): super().__init__(*a, directory=d, **k)
+        def log_message(self, *a): pass
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); B = f"http://127.0.0.1:{srv.server_port}"
+    YTF = "window.YT={Player:function(id,o){const p={getCurrentTime:()=>900,getDuration:()=>5400,getPlayerState:()=>1};window.__o=o;setTimeout(()=>o.events.onReady({target:p}),0)}};onYouTubeIframeAPIReady();"
+    for w, h in ((1280, 900), (390, 844)):
+        ctx = browser.new_context(viewport={"width": w, "height": h}); errs = []
+        ctx.route(lambda u: not u.startswith(B), lambda r: r.fulfill(status=200, content_type="text/javascript", body=YTF) if "iframe_api" in r.request.url else r.fulfill(status=200, content_type="text/html", body="") if "embed" in r.request.url else r.abort())
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); largo = lambda: pg.evaluate("document.documentElement.scrollWidth") > w
+        pg.goto(B + "/guarda/TESTvideo01.html"); pg.click("[data-lista]")
+        check(f"[{w}] pagina film: La mia lista è quella dell'app", pg.evaluate("localStorage.jh_mylist") == '["TESTvideo01"]' and not largo())
+        pg.click(".pg-play"); pg.wait_for_timeout(300)
+        check(f"[{w}] pagina film: il video parte nella pagina, senza niente sopra", "embed/TESTvideo01?autoplay=1" in pg.get_attribute("#pgyt", "src") and pg.evaluate("(()=>{const r=pgyt.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===pgyt&&!document.querySelector('.pg-play')})()"))
+        pg.goto(B + "/guarda/TESTvideo01.html")
+        check(f"[{w}] pagina film: riprende dal punto lasciato", "Riprendi da 15 min" in pg.inner_text(".pg-play"), pg.inner_text(".pg-play"))
+        pg.click(".pg-cr a >> nth=1"); pg.wait_for_selector("#pgq:visible")
+        check(f"[{w}] catalogo: la categoria arriva dal film", pg.locator(".pg-cat:visible").count() == 1 and pg.inner_text(".pg-chips [aria-current]").startswith("Commedia"))
+        pg.click(".pg-chips a >> nth=0"); n = pg.locator(".pg-cat li:visible").count(); pg.locator(".pg-tutti:visible").first.click()
+        check(f"[{w}] catalogo: primi titoli e «Vedi tutti»", n == (20 if w > 760 else 12) and pg.locator(".pg-cat li:visible").count() == 20, n)
+        pg.goto(B + "/404.html"); pg.fill("input[name=q]", "numero 29"); pg.keyboard.press("Enter"); pg.wait_for_selector("#pgq:visible")
+        check(f"[{w}] 404: la ricerca arriva al catalogo", pg.locator(".pg-cat li:visible").count() == 1 and "1 titolo trovato" in pg.inner_text("#pgsay") and not largo())
+        nz = sorted(f for f in os.listdir(os.path.join(ROOT, "notizie")) if f.endswith(".html"))
+        if nz and "data-ascolta" in open(os.path.join(ROOT, "notizie", nz[0]), encoding="utf-8").read():
+            pg.goto(B + "/notizie/" + nz[0]); check(f"[{w}] notizia: sezioni, ascolto e condivisione", pg.locator(".nx-nav li").count() > 3 and pg.locator("[data-condividi]:visible").count() == 2 and not largo())
+        check(f"[{w}] pagine dai link senza errori", not errs, errs[:2]); ctx.close()
+    srv.shutdown()
 
 
 def check_redazione(browser, base):
@@ -695,6 +729,7 @@ def main():
             check_christmas_guide(b, base)
             check_profile(b, base)
             check_ondemand(b, base)
+            check_pagine(b, base)
             check_redazione(b, base)
             check_creator_pages(b, base)
             check_conversion(b, base)

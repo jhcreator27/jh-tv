@@ -2,6 +2,7 @@
 // Legge la Libreria con le stesse regole del sito (Attivo, Diritti, «solo autorizzati»). Gira ogni giorno su GitHub (.github/workflows/pagine-titoli.yml).
 // Uso: node tools/pagine-titoli.mjs [libreria.csv] [cartella di uscita]
 import { createRequire } from "node:module";
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync, existsSync } from "node:fs";
 const { jhByName, JH_COLS } = createRequire(import.meta.url)("../js/jhtv-colonne.js");
 const SHEET = "1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc", SITE = "https://jhtv.eu";
@@ -45,12 +46,12 @@ for (const r of jhByName(libreria, JH_COLS.libreria, "Libreria").slice(1)) {
   const google = /propri|autorizzazione|creative|licenz/i.test(dir);
   const g = pub.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   const da = creator || (sub.match(/(?:^|·)\s*(?:dal canale|da)\s+([^·]+?)\s*$/i) || [])[1] || (/originals/i.test(tipo) ? "JH STUDIOS" : "");
-  L.push({ id, google, titolo: titolo.replace(/^🎄\s*/, ""), sub, sec: secondi(dur), tipo, cat: (gen.split(/[,;|]/)[0] || "Altri programmi").trim(), da, trama, cast, anno, data: g ? `${g[3]}-${g[2].padStart(2, "0")}-${g[1].padStart(2, "0")}` : "" });
+  L.push({ id, google, titolo: titolo.replace(/^🎄\s*/, ""), sub, sec: secondi(dur), tipo, cat: (gen.split(/[,;|]/)[0] || "Altri programmi").trim(), cats: gen.split(/[,;|]/).map(x => x.trim()).filter(Boolean), vm: /adulti/i.test(tipo), da, trama, cast, anno, data: g ? `${g[3]}-${g[2].padStart(2, "0")}-${g[1].padStart(2, "0")}` : "" });
 }
 if (L.length < 20) throw new Error(`Solo ${L.length} titoli: non tocco le pagine esistenti`);
 
-const CSS = `*{box-sizing:border-box}body{margin:0;background:#07070a;color:#f4f1ed;font:17px/1.6 Inter,system-ui,sans-serif}a{color:inherit}header,main,footer{max-width:1080px;margin:0 auto;padding:16px 20px}header{display:flex;align-items:center;gap:8px}header a{display:flex;align-items:center;min-height:44px;padding:0 10px;text-decoration:none;font-weight:700}header img{height:40px;width:auto}h1{font-size:clamp(28px,5vw,46px);line-height:1.12;margin:18px 0 8px;letter-spacing:-.02em}h2{font-size:22px;margin:40px 0 14px}.hero{position:relative;display:block;border-radius:18px;overflow:hidden;background:#17171c;aspect-ratio:16/9}.hero img{width:100%;height:100%;object-fit:cover;display:block}.hero span{position:absolute;inset:auto auto 18px 18px}.b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;background:#f60;color:#0b0b0b;font-weight:800;text-decoration:none}.b2{background:none;color:#fff;border:1px solid #55555f}.az{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.m,small{color:#b7b3b0}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;list-style:none;margin:0;padding:0}.g a{text-decoration:none;font-weight:700;line-height:1.35;display:block}.g img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#17171c;display:block;margin-bottom:8px}.g small{display:block;font-weight:400}a:focus-visible{outline:3px solid #f60;outline-offset:3px}footer{color:#b7b3b0;font-size:14px;margin-top:40px;border-top:1px solid #24242d}@media(max-width:560px){.g{grid-template-columns:1fr 1fr;gap:16px 12px;font-size:15px}.az .b{width:100%}}`;
-const pagina = ({ title, desc, url, img, tipo, ld, corpo, google = true }) => `<!doctype html>
+const qui = f => new URL("../" + f, import.meta.url), v = createHash("sha256").update(readFileSync(qui("css/jhtv-pagine.css"))).update(readFileSync(qui("js/jhtv-pagine.js"))).digest("hex").slice(0, 8);
+const pagina = ({ title, desc, url, img, tipo, ld, corpo, google = true, briciole }) => `<!doctype html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -71,42 +72,56 @@ const pagina = ({ title, desc, url, img, tipo, ld, corpo, google = true }) => `<
 <meta property="og:image" content="${img}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${json(ld)}</script>
-<style>${CSS}</style>
+${briciole ? `<script type="application/ld+json">${json(briciole)}</script>\n` : ""}<link rel="stylesheet" href="/css/jhtv-pagine.css?v=${v}">
 </head>
 <body>
-<header><a href="/" aria-label="JH TV, Home"><img src="/logo-bug.png" alt="JH TV" width="40" height="40"></a><a href="/#top">Diretta</a><a href="/#ondemand">On Demand</a></header>
-<main>
+<a class="pg-skip" href="#contenuto">Vai al contenuto</a>
+<header><a href="/" aria-label="JH TV, Home"><img src="/logo-bug.png" alt="JH TV" width="40" height="40"></a><a href="/#top">Diretta TV</a><a href="/guarda/">Film</a><a href="/news.html">JH NEWS</a></header>
+<main id="contenuto">
 ${corpo}
+<section class="pg-tv"><p><strong>JH TV è in onda adesso</strong><span class="m">Cinque canali, 24 ore su 24, gratis e senza registrazione.</span></p><a class="b" href="/#top">Guarda la diretta</a></section>
 </main>
 <footer><p>I video sono riprodotti con il player ufficiale di YouTube. Diritti e visualizzazioni restano ai canali e agli autori originali. <a href="/#legale">Note legali e diritti</a> · <a href="/#contatti">Contatti</a> · <a href="/privacy.html">Privacy</a></p><p>Un progetto <b>JH STUDIOS</b> · JH NETWORK</p></footer>
+<script src="/js/jhtv-pagine.js?v=${v}" defer></script>
 </body>
 </html>
 `;
-const scheda = x => `<li><a href="/guarda/${x.id}.html"><img src="https://i.ytimg.com/vi/${x.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">${esc(x.titolo)}<small>${esc([x.cat, durata(x.sec)].filter(Boolean).join(" · "))}</small></a></li>`;
+const slug = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const scheda = x => `<li data-k="${esc([...x.cats, x.da, x.cast, x.anno].filter(Boolean).join(" "))}"><a href="/guarda/${x.id}.html"><img src="https://i.ytimg.com/vi/${x.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">${esc(x.titolo)}<small>${esc([x.cat, durata(x.sec), x.vm ? "VM 14" : ""].filter(Boolean).join(" · "))}</small></a></li>`;
 const dir = `${out}/guarda`;
 mkdirSync(dir, { recursive: true });
 for (const [n, x] of L.entries()) {
   const url = `${SITE}/guarda/${x.id}.html`, img = `https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`;
-  const meta = [x.cat, x.anno, durata(x.sec), /adulti/i.test(x.tipo) ? "VM 14" : ""].filter(Boolean).join(" · ");
+  const meta = [x.cat, x.anno, durata(x.sec), x.vm ? "VM 14" : ""].filter(Boolean).join(" · ");
   const desc = (x.trama || `${x.titolo}${x.sub ? " – " + x.sub : ""}. Guardalo gratis in streaming su JH TV, senza registrazione.`).slice(0, 300);
-  const simili = L.slice(n + 1).concat(L.slice(0, n)).filter(y => y.cat === x.cat).slice(0, 8);
+  // affini: più categorie in comune, poi stesso canale; i film VM 14 si propongono solo dalle pagine dei film VM 14
+  const punti = y => y.cats.filter(c => x.cats.includes(c)).length * 2 + (y.cat === x.cat) + (y.da && y.da === x.da ? 1 : 0);
+  const simili = L.slice(n + 1).concat(L.slice(0, n)).filter(y => !y.vm || x.vm).map(y => [punti(y), y]).sort((a, b) => b[0] - a[0]).slice(0, 10).map(y => y[1]);
+  const canale = x.sub.replace(/(?:^|\s*·\s*)(?:dal canale|da)\s+[^·]+$/i, "").trim();
   const ld = { "@context": "https://schema.org", "@type": "VideoObject", name: x.titolo, description: desc, thumbnailUrl: [img], embedUrl: `https://www.youtube-nocookie.com/embed/${x.id}`, inLanguage: "it", isAccessibleForFree: true };
   if (x.data) ld.uploadDate = x.data;
   if (x.sec) ld.duration = `PT${Math.floor(x.sec / 3600)}H${Math.floor(x.sec % 3600 / 60)}M${x.sec % 60}S`;
   if (x.da) ld.creator = { "@type": "Organization", name: x.da };
-  writeFileSync(`${dir}/${x.id}.html`, pagina({ title: `${x.titolo} · guarda gratis su JH TV`, desc, url, img, tipo: "video.other", ld, google: x.google, corpo: `<a class="hero" href="/#guarda/${x.id}" aria-label="Guarda ${esc(x.titolo)}"><img src="${img}" alt="" width="480" height="360"><span class="b">▶ Guarda gratis</span></a>
+  const briciole = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Film e programmi", `${SITE}/guarda/`], [x.cat, `${SITE}/guarda/#${slug(x.cat)}`], [x.titolo, url]].map(([name, item], k) => ({ "@type": "ListItem", position: k + 1, name, item })) };
+  writeFileSync(`${dir}/${x.id}.html`, pagina({ title: `${x.titolo} · guarda gratis su JH TV`, desc, url, img, tipo: "video.other", ld, briciole, google: x.google, corpo: `<div class="pg-hero" data-video="${x.id}"><a class="pg-play" href="/#guarda/${x.id}" aria-label="Guarda ${esc(x.titolo)}"><img src="${img}" alt="" width="480" height="360" fetchpriority="high"><b>Guarda gratis</b></a></div>
+<div class="pg-info"><div>
+<p class="pg-cr"><a href="/guarda/">Film e programmi</a> › <a href="/guarda/#${slug(x.cat)}">${esc(x.cat)}</a></p>
 <h1>${esc(x.titolo)}</h1>
-<p class="m">${esc(meta)}${x.da ? ` · di ${esc(x.da)}` : ""}</p>
-<p>${esc(x.trama || x.sub)}</p>
-${x.cast ? `<p class="m">Con ${esc(x.cast)}</p>\n` : ""}<div class="az"><a class="b" href="/#guarda/${x.id}">▶ Guarda gratis</a><a class="b b2" href="/#top">Guarda la diretta TV</a></div>
-${simili.length ? `<h2>Guarda anche</h2><ul class="g">${simili.map(scheda).join("")}</ul>\n` : ""}<p><a href="/guarda/">Tutti i film e i programmi ›</a></p>` }));
+<p class="m">${esc([x.anno, durata(x.sec), x.vm ? "VM 14" : "", x.da ? "di " + x.da : ""].filter(Boolean).join(" · "))}</p>
+${x.trama || canale ? `<p>${esc(x.trama || canale)}</p>\n` : ""}${x.cast ? `<p class="m">Con ${esc(x.cast)}</p>\n` : ""}${x.vm ? `<p class="m">Contenuto consigliato a un pubblico dai 14 anni in su.</p>\n` : ""}</div><div>
+<div class="pg-az"><button class="b b2" type="button" data-lista aria-pressed="false" hidden>＋ La mia lista</button><button class="b b2" type="button" data-condividi hidden>Condividi</button><a class="b b2" href="/#guarda/${x.id}">Commenti e Mi piace</a></div>
+<p id="pgsay" role="status"></p></div></div>
+<section id="anche"><h2>Guarda anche</h2><ul class="g">${simili.map(scheda).join("")}</ul></section>` }));
 }
 // le notizie di JH NEWS (tools/pagine-notizie.mjs, che gira prima)
 const notizie = existsSync(`${out}/notizie`) ? readdirSync(`${out}/notizie`).filter(f => f.endsWith(".html")).sort().map(f => "/notizie/" + f) : [];
-const cat = [...new Set(L.map(x => x.cat))].sort((a, b) => a.localeCompare(b, "it"));
+const cat = [...new Set(L.map(x => x.cat))].map(c => [c, L.filter(x => x.cat === c).length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "it")).map(c => c[0]);
 writeFileSync(`${dir}/index.html`, pagina({ title: "Film, serie e documentari gratis · JH TV", desc: `${L.length} film, serie, documentari e cortometraggi da guardare gratis in streaming su JH TV, senza registrazione.`, url: `${SITE}/guarda/`, img: `${SITE}/screen-wide.jpg`, tipo: "website",
   ld: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Film, serie e documentari gratis su JH TV", url: `${SITE}/guarda/`, inLanguage: "it" },
-  corpo: `<h1>Film, serie e documentari gratis</h1><p class="m">${L.length} titoli da guardare quando vuoi, senza registrazione.</p>\n${cat.map(c => `<h2>${esc(c)}</h2><ul class="g">${L.filter(x => x.cat === c).map(scheda).join("")}</ul>`).join("\n")}` }));
+  corpo: `<div class="pg-testa"><h1>Film, serie e documentari gratis</h1><p class="m">${L.length} titoli da guardare quando vuoi, senza registrazione.</p>
+<form class="pg-cerca" role="search" hidden><input id="pgq" type="search" placeholder="Titolo, attore, genere o canale" aria-label="Cerca nel catalogo" autocomplete="off"></form><p id="pgsay" role="status"></p></div>
+<nav class="pg-chips" aria-label="Categorie"><a href="#">Tutti</a>${cat.map(c => `<a href="#${slug(c)}">${esc(c)} <i>${L.filter(x => x.cat === c).length}</i></a>`).join("")}</nav>
+${cat.map(c => `<section class="pg-cat" id="c-${slug(c)}"><h2>${esc(c)} <a class="pg-tutti" href="#${slug(c)}" hidden>Vedi tutti</a></h2><ul class="g">${L.filter(x => x.cat === c).map(scheda).join("")}</ul></section>`).join("\n")}` }));
 for (const f of readdirSync(dir)) if (f !== "index.html" && !visti.has(f.replace(/\.html$/, ""))) unlinkSync(`${dir}/${f}`);
 writeFileSync(`${out}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -16,6 +16,7 @@ assert(p.includes('og:image" content="https://jhtv.eu/img/news/prova.webp"') && 
 assert(!p.includes("<b>notizia") && p.includes("Primo &lt;/script&gt; paragrafo."));
 assert(p.includes("<li>uno</li><li>due</li>") && p.includes('<th scope="col">Squadra</th>') && p.includes("<td>41</td>"));
 assert.equal(JSON.parse(p.match(/ld\+json">(.*?)<\/script>/s)[1]).datePublished, "2026-12-22T09:00:00.000Z");
+assert(p.includes("data-ascolta") && p.includes('href="/news.html#sezione/sport" aria-current="true"') && !p.includes("#sezione/cultura"));
 // spostare le righe non cambia l'indirizzo; una notizia tolta perde la pagina
 assert.deepEqual(gira([riga({ t: "Nuova" }), A]), [f, "nuova.html"]);
 console.log("Tutti i test delle pagine delle notizie superati");

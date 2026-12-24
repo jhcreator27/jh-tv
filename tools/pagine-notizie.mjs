@@ -1,6 +1,7 @@
 // Una pagina per ogni notizia pubblicata di JH NEWS: notizie/<id>.html, con titolo, foto e testo completo (Google e anteprime dei link condivisi).
 // Fonti: scheda «Notizie» della Regia (attive e verificate) e articoli pubblicati dalla redazione (Firestore, sola lettura pubblica).
 // Uso: node tools/pagine-notizie.mjs [notizie.csv] [cartella di uscita]
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 process.env.TZ = "Europe/Rome";
 const N = await import("../js/jhnews-comune.js"), R = await import("../js/jhnews-regia.js");
@@ -24,6 +25,8 @@ if (!file) try { manuali = await redazione(); } catch (e) { completo = false; co
 const quando = (a) => N.ms(a.pubAt) || N.ms(a.updated);
 const L = R.mergeNews(manuali, automatici).filter((a) => /^[\w-]+$/.test(a.id) && a.titolo).sort((a, b) => quando(b) - quando(a));
 
+const v = createHash("sha256").update(readFileSync(new URL("../css/jhnews.css", import.meta.url))).update(readFileSync(new URL("../js/jhtv-pagine.js", import.meta.url))).digest("hex").slice(0, 8);
+const sezioni = N.CATS.filter(([k]) => L.some((a) => a.cat === k)), giorno = (a) => N.dataLunga(quando(a)).replace(/ \d{4}, ore.*/, "");
 const dir = `${out}/notizie`;
 mkdirSync(dir, { recursive: true });
 for (const a of L) {
@@ -51,28 +54,32 @@ for (const a of L) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/logo-bug.png">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/jhnews.css">
+<link rel="stylesheet" href="/css/jhnews.css?v=${v}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
 <body>
 <a class="nx-skip" href="#nx-main">Vai al contenuto</a>
-<header class="nx-head"><div class="nx-mast"><a class="nx-logo" href="/news.html" aria-label="JH NEWS, prima pagina"><span>JH</span>NEWS</a><p class="nx-tag">Il quotidiano di JH TV · Palermo</p><div class="nx-act"><a class="nx-live" href="/news.html#diretta"><i aria-hidden="true"></i>Diretta TV</a></div></div></header>
+<header class="nx-head"><div class="nx-mast"><a class="nx-logo" href="/news.html" aria-label="JH NEWS, prima pagina"><span>JH</span>NEWS</a><p class="nx-tag">Il quotidiano di JH TV · Palermo</p><div class="nx-act"><a class="nx-live" href="/news.html#diretta"><i aria-hidden="true"></i>Diretta TV</a></div></div>
+<nav class="nx-nav" aria-label="Sezioni"><ul><li><a href="/news.html">Prima pagina</a></li>${sezioni.map(([k, t]) => `<li><a href="/news.html#sezione/${k}"${k === a.cat ? ' aria-current="true"' : ""}>${t}</a></li>`).join("")}<li><a href="/news.html#video">Video</a></li><li><a href="/news.html#archivio">Archivio</a></li></ul></nav></header>
 <main id="nx-main" class="nx-main"><div class="nx-artwrap">
 <article class="nx-art">
 <span class="nx-kick">${a.sponsor ? h("em", { class: "nx-spons", text: "Sponsorizzato · " + a.sponsor }) : h("a", { href: "/news.html#sezione/" + a.cat, text: a.occhiello || N.CATN[a.cat] })}</span>
 <h1>${esc(a.titolo)}</h1>
 ${a.sommario ? h("p", { class: "nx-lede", text: a.sommario }) : ""}
-<p class="nx-by"><b>${esc(a.autore)}</b> · ${N.dataLunga(quando(a))} · ${N.minLettura(a.testo)} min di lettura</p>
+<p class="nx-by"><b>${esc(a.autore)}</b> · ${N.dataLunga(quando(a))}${N.ms(a.updated) - quando(a) > 600000 ? " · aggiornato " + N.dataLunga(N.ms(a.updated)) : ""} · ${N.minLettura(a.testo)} min di lettura</p>
+<div class="nx-share" role="group" aria-label="Ascolta e condividi"><button class="nx-listen" type="button" data-ascolta aria-pressed="false" hidden>Ascolta</button><a href="https://wa.me/?text=${enc(txt + " " + url)}" target="_blank" rel="noopener">WhatsApp</a><button type="button" data-condividi hidden>Condividi</button></div>
+<p id="pgsay" class="nx-by" role="status"></p>
 ${a.img ? h("figure", { class: "nx-fig" + (poster ? " nx-grafica-art" : "") }, `<img src="${esc(a.img)}" alt="${esc(a.imgCap || "")}">`, a.imgCap ? h("figcaption", { text: a.imgCap }) : "") : ""}
 ${a.vid ? `<div class="nx-video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(a.vid)}" title="${esc(a.titolo)}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>` : ""}
 <div class="nx-body">${N.corpo(h, a.testo).join("\n")}</div>
 ${F.length ? h("section", { class: "nx-src" }, h("h2", { text: "Fonti" }), h("ul", {}, ...F.map((f) => h("li", {}, f.u ? h("a", { href: f.u, target: "_blank", rel: "noopener", text: f.t }) : esc(f.t))))) : ""}
-<div class="nx-share" role="group" aria-label="Condividi la notizia"><span>Ti è stata utile? Condividila</span><a href="https://wa.me/?text=${enc(txt + " " + url)}" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.facebook.com/sharer/sharer.php?u=${enc(url)}" target="_blank" rel="noopener">Facebook</a><a href="https://t.me/share/url?url=${enc(url)}&amp;text=${enc(txt)}" target="_blank" rel="noopener">Telegram</a></div>
+<div class="nx-share" role="group" aria-label="Condividi la notizia"><span>Ti è stata utile? Condividila</span><a href="https://wa.me/?text=${enc(txt + " " + url)}" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.facebook.com/sharer/sharer.php?u=${enc(url)}" target="_blank" rel="noopener">Facebook</a><a href="https://t.me/share/url?url=${enc(url)}&amp;text=${enc(txt)}" target="_blank" rel="noopener">Telegram</a><button type="button" data-condividi hidden>Altro</button></div>
 </article>
-<aside class="nx-rail">${altre.length ? `<section><div class="nx-sh"><h2>Leggi anche</h2><a class="nx-more" href="/news.html">Prima pagina ›</a></div><div class="nx-side">${altre.map((x) => `<article class="nx-card small${(x.regia || x.regiaCover) && x.img ? " nx-poster" : ""}">${N.thumb(x) ? `<a class="nx-img${x.regia || x.regiaCover ? " nx-grafica" : ""}" href="/notizie/${x.id}.html" tabindex="-1" aria-hidden="true"><img src="${esc(N.thumb(x))}" alt="" loading="lazy"></a>` : ""}<div class="nx-ctx"><span class="nx-kick">${esc(x.occhiello || N.CATN[x.cat])}</span><h3><a href="/notizie/${x.id}.html">${esc(x.titolo)}</a></h3></div></article>`).join("")}</div></section>` : ""}
+<aside class="nx-rail">${altre.length ? `<section><div class="nx-sh"><h2>Leggi anche</h2><a class="nx-more" href="/news.html">Prima pagina ›</a></div><div class="nx-side">${altre.map((x) => `<article class="nx-card small${(x.regia || x.regiaCover) && x.img ? " nx-poster" : ""}">${N.thumb(x) ? `<a class="nx-img${x.regia || x.regiaCover ? " nx-grafica" : ""}" href="/notizie/${x.id}.html" tabindex="-1" aria-hidden="true"><img src="${esc(N.thumb(x))}" alt="" loading="lazy"></a>` : ""}<div class="nx-ctx"><span class="nx-kick">${esc(x.occhiello || N.CATN[x.cat])}</span><h3><a href="/notizie/${x.id}.html">${esc(x.titolo)}</a></h3><small class="nx-meta">${giorno(x)}</small></div></article>`).join("")}</div></section>` : ""}
 <a class="nx-tvcta" href="/news.html#diretta"><i class="nx-dot" aria-hidden="true"></i><span><b>JH NEWS è in diretta</b>Il canale è in onda 24 ore su 24</span><em>Guarda</em></a></aside>
 </div></main>
 <footer class="nx-foot"><p class="nx-copy">JH NEWS · JH STUDIOS, Palermo · <a href="/news.html">Prima pagina</a> · <a href="/">JH TV</a> · <a href="/privacy.html">Privacy</a></p></footer>
+<script src="/js/jhtv-pagine.js?v=${v}" defer></script>
 </body>
 </html>
 `);
