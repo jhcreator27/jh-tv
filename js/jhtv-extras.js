@@ -17,3 +17,12 @@ document.getElementById("profilo").addEventListener("change",e=>{if(e.target.id!
    let n=0;BK_KEYS.forEach(k=>{const v=j.data[k];if(typeof v!=="string")return;try{JSON.parse(v);localStorage.setItem(k,v);n++}catch(err){}});
    bkSay("Backup importato: "+n+" dati ripristinati. Ricarico la pagina…");setTimeout(()=>location.reload(),1200)}catch(err){bkSay("Impossibile leggere il backup")}};
  r.readAsText(f)});
+
+/* Televisori e telefoni di qualche anno fa non conoscono light-dark() nei fogli di stile e perdono colori e bordi:
+   qui i fogli vengono riletti e ogni light-dark(chiaro, scuro) diventa il colore del tema in uso. */
+function ldPlain(css,light){let o="",i=0;for(;;){const j=css.indexOf("light-dark(",i);if(j<0)return o+css.slice(i);let k=j+11,d=0,c=-1;for(;k<css.length;k++){const x=css[k];if(x==="(")d++;else if(x===")"){if(!d)break;d--}else if(x===","&&!d&&c<0)c=k}
+ o+=css.slice(i,j)+css.slice(light?j+11:c+1,light?c:k).trim();i=k+1}}
+(async()=>{try{if(CSS.supports("color","light-dark(#000,#fff)"))return;const S=[];
+ for(const el of document.querySelectorAll('link[rel=stylesheet][href^="css/"],style')){const t=el.tagName==="LINK"?await(await fetch(el.href)).text():el.textContent;if(!t.includes("light-dark("))continue;const s=document.createElement("style");el.replaceWith(s);S.push([s,t.replace(/url\((["']?)\.\.\//g,"url($1./")])}
+ const paint=()=>{const l=document.documentElement.classList.contains("light");S.forEach(([s,t])=>{s.textContent=ldPlain(t,l)})};paint();
+ let was=document.documentElement.classList.contains("light");new MutationObserver(()=>{const l=document.documentElement.classList.contains("light");if(l!==was){was=l;paint()}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]})}catch(e){}})();

@@ -52,7 +52,7 @@ tv.addEventListener("touchstart",e=>{if(e.touches.length!==1){tY=null;return}tY=
 tv.addEventListener("touchend",e=>{if(tY==null)return;const t=e.changedTouches[0],dy=t.clientY-tY,dx=t.clientX-tX;tY=null;
  if(Math.abs(dy)<45||Math.abs(dx)>Math.abs(dy))return;if(mode!=="prog"&&mode!=="filler")return;
  if(dy<0)openGuide();else closeGuide()},{passive:true});
-function guideHint(){let seen=false;try{seen=!!localStorage.getItem("jh_guide_seen")}catch(e){}if(seen||!tvFocus()||(mode!=="prog"&&mode!=="filler"))return;
+function guideHint(){if(document.documentElement.classList.contains("tvmode"))return;let seen=false;try{seen=!!localStorage.getItem("jh_guide_seen")}catch(e){}if(seen||!tvFocus()||(mode!=="prog"&&mode!=="filler"))return;
  tv.querySelectorAll(".tvhint").forEach(e=>e.remove());tv.insertAdjacentHTML("beforeend",`<div class="tvhint">${matchMedia("(hover:none)").matches?"Scorri in su per la Guida TV":"Premi G o ↑ per la Guida TV"}</div>`);setTimeout(()=>{const h=tv.querySelector(".tvhint");if(h)h.remove()},4200)}
 document.addEventListener("fullscreenchange",()=>setTimeout(guideHint,600));document.addEventListener("webkitfullscreenchange",()=>setTimeout(guideHint,600));
 new MutationObserver(()=>{if(document.body.classList.contains("watching"))setTimeout(guideHint,600)}).observe(document.body,{attributes:true,attributeFilter:["class"]});

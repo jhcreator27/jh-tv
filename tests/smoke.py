@@ -379,6 +379,34 @@ def check_remote(browser, base):
     ctx.close()
 
 
+def check_tv(browser, base):
+    """Smart TV: il telecomando raggiunge i pulsanti di ogni pagina, il menu a sinistra, Indietro, schermo intero; colori sui browser vecchi."""
+    real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
+    ctx = make_ctx(browser, 1920, 1080, real); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    F = lambda js: pg.evaluate("() => { const a = document.activeElement; return " + js + " }")
+    pg.goto(base + "/index.html?tv=1#home", wait_until="commit"); pg.wait_for_selector("#tvhelp", timeout=10000)
+    check("TV: la prima volta spiega il telecomando", F("!!a.closest('#tvhelp')")); pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
+    check("TV: chiusa la guida, il cursore è su un pulsante della Home", F("!!a.closest('#phome')") and pg.locator("#tvhelp").count() == 0)
+    for page in ("top", "jhtv", "ondemand", "originals", "profilo"):
+        pg.evaluate("p => { location.hash = '#' + p }", page); pg.wait_for_timeout(1800); a = F("a.outerHTML.slice(0,80)")
+        ok = F("a !== document.body && !a.closest('#tvrail,.pgoff') && a.getBoundingClientRect().width > 1")
+        pg.keyboard.press("ArrowUp" if page == "profilo" else "ArrowDown"); pg.wait_for_timeout(500); mosso = F("a.outerHTML.slice(0,80)") != a and F("a !== document.body")
+        check(f"TV: «{page}» parte da un pulsante e le frecce si muovono", ok and mosso, a)
+    for _ in range(8):
+        if F("!!a.closest('#tvrail')"): break
+        pg.keyboard.press("ArrowLeft"); pg.wait_for_timeout(250)
+    check("TV: verso sinistra si arriva al menu, sulla voce della pagina", F("a.dataset.tvr") == "profilo")
+    pg.keyboard.press("ArrowUp"); pg.keyboard.press("Enter"); pg.wait_for_timeout(1500); check("TV: OK sul menu cambia pagina", F("location.hash") == "#originals")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(1500); check("TV: Indietro torna alla Home", F("location.hash") == "#home" and F("!!a.closest('#phome')"))
+    pg.evaluate("document.body.dispatchEvent(new KeyboardEvent('keydown', {keyCode: 404, bubbles: true}))"); pg.wait_for_timeout(1200); check("TV: tasto verde apre la Guida", F("location.hash") == "#jhtv")
+    v = pg.evaluate("window.jhLib().find(x => x.vid && x.dur > 3000).vid"); pg.evaluate("v => { location.hash = '#guarda/' + v }", v); pg.wait_for_timeout(2500)
+    check("TV: nel film il cursore è sui comandi", F("!!a.closest('.odctl')"), F("a.outerHTML.slice(0,90)")); pg.keyboard.press("Escape"); pg.wait_for_timeout(900)
+    check("TV: Indietro chiude il film", not pg.evaluate("document.getElementById('odm').classList.contains('on')"))
+    r = pg.evaluate("ldPlain('a{color:light-dark(#fff,rgba(1,2,3,.4));b:light-dark(var(--x,#000), #111)}', false) + ldPlain('a{color:light-dark(#fff,rgba(1,2,3,.4))}', true)")
+    check("Browser vecchi: light-dark() diventa un colore normale", r == "a{color:rgba(1,2,3,.4);b:#111}a{color:#fff}", r)
+    check("TV: niente scorrimento laterale e nessun errore", pg.evaluate("document.documentElement.scrollWidth <= innerWidth") and not errs, errs[:2]); ctx.close()
+
+
 def check_rawffame(browser, base):
     """RAWFFAME: pagina JH ORIGINALS come APEX FRAME, con logo, scaffale negli Originals e link nel menu."""
     ctx = make_ctx(browser, 390, 844)
@@ -637,6 +665,7 @@ def main():
             check_community(b, base)
             check_retention(b, base)
             check_remote(b, base)
+            check_tv(b, base)
             check_rawffame(b, base)
             check_news(b, base)
             for w in (1280, 390):
