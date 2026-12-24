@@ -573,16 +573,14 @@ def check_conversion(browser, base):
         check(f"[{w}] spazio «Il tuo spot qui» fuori dal video e nascosto fuori dalle pause",
               pg.evaluate("() => { const a = document.getElementById('adslot'); return !!a && a.hidden && !a.closest('#tv') && a.getAttribute('href') === '#pubblicita' }"))
         check(f"[{w}] pubblicità: numeri veri del catalogo", pg.locator("#advCat").is_visible() and int(pg.inner_text("#advCat b")) > 0)
-        if w < 500:
-            check("[390] pubblicità: barra «Richiedi una proposta» nascosta in apertura", pg.locator("#advbar").is_hidden())
-            pg.evaluate("document.querySelector('#pubblicita .advsteps').scrollIntoView()")
-            pg.wait_for_timeout(400)
-            check("[390] pubblicità: barra fissa visibile scorrendo la pagina", pg.locator("#advbar").is_visible())
+        pg.click("#advuse"); check(f"[{w}] pubblicità: l'anteprima chiede prima il nome", pg.evaluate("document.activeElement.id") == "advn")
+        pg.fill("#advn", "Attività di prova"); pg.fill("#advf", "Frase di prova"); pg.click('[data-advw="offerto"]'); pg.click('[data-advc="#1746a2"]')
+        check(f"[{w}] pubblicità: l'anteprima segue nome, frase e posto", pg.inner_text("#advpn") == "Attività di prova" and pg.get_attribute("#advpv", "data-w") == "offerto" and pg.locator("#advpv em").is_visible())
+        pg.click("#advuse"); pg.wait_for_timeout(600)
+        check(f"[{w}] pubblicità: l'idea passa nel modulo", pg.input_value("#aaz") == "Attività di prova" and pg.input_value("#afor") == "Programma offerto da" and "Frase di prova" in pg.inner_text("#advidea")); pg.fill("#aaz", "")
         pg.click('[data-afmt="Serata speciale"]')
         pg.wait_for_timeout(600)
         check(f"[{w}] pubblicità: la scheda sceglie il formato nel modulo", pg.input_value("#afor") == "Serata speciale")
-        if w < 500:
-            check("[390] pubblicità: barra fissa sparisce sul modulo", pg.locator("#advbar").is_hidden())
         pg.click("#asend")
         check(f"[{w}] pubblicità: campo mancante segnalato e messo a fuoco", pg.evaluate("document.activeElement.id") == "aaz"
               and "azienda" in pg.inner_text("#anote").lower())
@@ -591,7 +589,7 @@ def check_conversion(browser, base):
         pg.wait_for_selector("#advdone:not([hidden])", timeout=5000)
         leads = pg.evaluate("window.__leads")
         check(f"[{w}] pubblicità: richiesta inviata come sponsor con il formato scelto",
-              len(leads) == 1 and leads[0][0] == "sponsor" and leads[0][1]["area"] == "Serata speciale" and "Bar di Prova" in leads[0][1]["msg"], leads)
+              len(leads) == 1 and leads[0][0] == "sponsor" and leads[0][1]["area"] == "Serata speciale" and "Bar di Prova" in leads[0][1]["msg"] and "Idea: Offerto da, «Frase di prova», colore blu" in leads[0][1]["msg"], leads)
         check(f"[{w}] pubblicità: conferma con nome ed email", "mario@example.com" in pg.inner_text("#advdone"))
         pg.click("[data-advnew]")
         check(f"[{w}] pubblicità: «Invia un'altra richiesta» riapre il modulo", pg.locator("#aform").is_visible())

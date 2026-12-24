@@ -6,9 +6,9 @@
 .advhero .lead{color:var(--mute);margin:0 0 18px;font-size:17px;line-height:1.55}
 .advcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:20px}
 .advcta span{font-size:13px;color:var(--mute)}
-.advbtn,.advbar{min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--or);color:#0b0b0b;font:800 16px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(255,102,0,.28)}
-.advbtn:hover,.advbar:hover{filter:brightness(1.06)}
-.advbtn:focus-visible,.advbar:focus-visible,.af:focus-visible,.pwc:focus-visible{outline:3px solid rgba(255,102,0,.6);outline-offset:3px}
+.advbtn{min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--or);color:#0b0b0b;font:800 16px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(255,102,0,.28)}
+.advbtn:hover{filter:brightness(1.06)}
+.advbtn:focus-visible,.af:focus-visible,.pwc:focus-visible{outline:3px solid rgba(255,102,0,.6);outline-offset:3px}
 .advproof{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .advproof li{display:flex;align-items:baseline;gap:6px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.05))}
 .advproof b{font:900 18px Sora,Inter,sans-serif;color:var(--or)}
@@ -47,12 +47,8 @@ html.light .advmore summary{color:#b34100}
 .advdone .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
 .advdone .pfb{display:inline-flex;align-items:center;text-decoration:none}
 .advok{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--or);color:#0b0b0b;font:900 28px Sora,sans-serif}
-/* barra fissa sul telefono */
-.advbar{display:none}
 @media(max-width:820px){
   .advhero{grid-template-columns:1fr}
-  .advbar:not([hidden]){display:block;position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:55;width:auto}
-  body:not([data-page=pubblicita]) .advbar{display:none!important}
   .advproof{display:grid;grid-template-columns:1fr 1fr}
   #pubblicita .afmt{grid-template-columns:1fr 1fr;gap:10px}
   #pubblicita .af{padding:14px}

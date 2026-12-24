@@ -104,21 +104,29 @@ function ctSet(k){if(!CTM[k])k="altro";const $=i=>document.getElementById(i);$("
 // Proponi: «Compila la proposta» porta alla scelta del formato e al modulo
 document.getElementById("proponi").addEventListener("click",e=>{if(!e.target.closest("[data-pgo]"))return;const h=document.querySelector("#proponi .psub");if(h)h.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const r=document.querySelector("#proponi input[name=pfmt]:checked");if(r)r.focus({preventScroll:true})},450)});
 document.querySelectorAll('.menu .more a').forEach(a=>a.addEventListener('click',()=>a.closest('details').removeAttribute('open')));
-// ================= PUBBLICITÀ: modulo breve, formati che scelgono il modulo, barra fissa sul telefono =================
+// ================= PUBBLICITÀ: modulo breve, formati che scelgono il modulo =================
 (function(){const f=document.getElementById("aform"),btn=document.getElementById("asend"),$=id=>document.getElementById(id),pg=document.getElementById("pubblicita");
  const note=(t,ok)=>{const n=$("anote");n.textContent=t;n.className="jnote on "+(ok?"ok":"err")};
  const toForm=()=>{if(!f.hidden){f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("aaz").focus({preventScroll:true}),450)}else $("advdone").scrollIntoView({behavior:"smooth",block:"center"})};
  pg.addEventListener("click",e=>{if(e.target.closest("[data-advgo]")){toForm();return}
-  const c=e.target.closest("[data-afmt]");if(c){$("afor").value=c.dataset.afmt;pg.querySelectorAll("[data-afmt]").forEach(x=>x.classList.toggle("on",x===c));toForm();return}
+  const c=e.target.closest("[data-afmt]");if(c){$("afor").value=c.dataset.afmt;fmtPaint();toForm();return}
   if(e.target.closest("[data-advnew]")){$("advdone").hidden=true;f.hidden=false;toForm()}});
- // barra «Richiedi una proposta» sul telefono, finché il modulo non è a schermo
- const bar=$("advbar");if("IntersectionObserver"in window){let formIn=false,heroIn=true;const upd=()=>{bar.hidden=formIn||heroIn};
-  new IntersectionObserver(E=>{formIn=E[0].isIntersecting;upd()}).observe($("advwrap"));new IntersectionObserver(E=>{heroIn=E[0].isIntersecting;upd()}).observe(pg.querySelector(".advcta"))}
+ const fmtPaint=()=>pg.querySelectorAll("[data-afmt]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.afmt===$("afor").value));$("afor").addEventListener("change",fmtPaint);
+ /* «Prova il tuo spot»: anteprima nelle pause, come sponsor e su JH NEWS; l'idea si allega alla richiesta */
+ const pv=$("advpv"),W={spot:"Spot nelle pause",offerto:"Programma offerto da",news:"Sito e canali social"},WT={spot:"Pausa in TV",offerto:"Offerto da",news:"JH NEWS"};let col="#ff6600",colN="Arancione",idea="";
+ const pvPaint=()=>{$("advpn").textContent=$("advn").value.trim()||"Il tuo nome";$("advpf").textContent=$("advf").value.trim()||"La tua frase, breve e chiara";pv.style.setProperty("--c",col);
+  const n=parseInt(col.slice(1),16);pv.style.setProperty("--t",((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)>125?"#0b0b0b":"#fff")};pvPaint();["advn","advf"].forEach(i=>$(i).addEventListener("input",pvPaint));
+ pg.querySelector(".advlab").addEventListener("click",e=>{const w=e.target.closest("[data-advw]"),c=e.target.closest("[data-advc]");
+  if(w){pv.dataset.w=w.dataset.advw;pg.querySelectorAll("[data-advw]").forEach(x=>x.setAttribute("aria-pressed",x===w))}
+  if(c){col=c.dataset.advc;colN=c.getAttribute("aria-label");pg.querySelectorAll("[data-advc]").forEach(x=>x.setAttribute("aria-pressed",x===c));pvPaint()}
+  if(e.target.closest("#advuse")){const n=$("advn").value.trim(),t=$("advf").value.trim();if(!n){$("advn").focus();toast("Scrivi prima il nome della tua attività");return}
+   $("aaz").value=n;$("afor").value=W[pv.dataset.w];fmtPaint();idea="Idea: "+WT[pv.dataset.w]+(t?", «"+t+"»":"")+", colore "+colN.toLowerCase();$("advidea").textContent=idea;$("advidea").hidden=false;
+   f.hidden=false;$("advdone").hidden=true;f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("aref").focus({preventScroll:true}),450)}});
  // numeri veri del catalogo
  const cat=()=>{if(!LIB||!LIB.length)return setTimeout(cat,2000);const li=$("advCat");li.querySelector("b").textContent=LIB.filter(x=>x.on!==false).length;li.hidden=false};cat();
  f.addEventListener("submit",async e=>{e.preventDefault();if($("ahp").value)return;
   const v={az:$("aaz").value.trim(),ref:$("aref").value.trim(),mail:$("amail").value.trim(),tel:$("atel").value.trim(),fo:$("afor").value,bud:$("abud").value,site:$("asite").value.trim(),msg:$("amsg").value.trim()};
-  const bad=(id,t)=>{note(t);const el=$(id);if(el){if(el.closest("details"))el.closest("details").open=true;el.focus()}};
+  const bad=(id,t)=>{const el=$(id);if(el.closest("details"))el.closest("details").open=true;modErr(f,$("anote"),t,id)};
   if(v.az.length<2)return bad("aaz","Scrivi il nome della tua azienda o attività.");
   if(v.ref.length<2)return bad("aref","Scrivi il tuo nome.");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail))return bad("amail","Controlla l'indirizzo email: ti rispondiamo lì.");
@@ -126,11 +134,11 @@ document.querySelectorAll('.menu .more a').forEach(a=>a.addEventListener('click'
   let last=0;try{last=+localStorage.getItem("jh_adv_last")||0}catch(err){}
   if(Date.now()-last<300000)return note("Hai appena inviato una richiesta: aspetta qualche minuto prima della prossima.");
   btn.disabled=true;const old=btn.textContent;btn.textContent="Invio in corso…";
-  const msg="AZIENDA: "+v.az+"\nFormato: "+v.fo+"\nBudget: "+v.bud+(v.msg?"\n\n"+v.msg:"");
+  const msg="AZIENDA: "+v.az+"\nFormato: "+v.fo+"\nBudget: "+v.bud+(idea?"\n"+idea:"")+(v.msg?"\n\n"+v.msg:"");
   try{await sendLead("sponsor",{tipo:"Pubblicità e sponsor",nome:v.ref,mail:v.mail,tel:v.tel,area:v.fo,link:v.site,msg});
    try{localStorage.setItem("jh_adv_last",Date.now())}catch(err){}
    $("advdonet").textContent="Grazie "+v.ref.split(" ")[0]+"! Ti scriviamo a "+v.mail+" con una proposta per «"+v.az+"».";
-   f.reset();$("anote").className="jnote";f.hidden=true;$("advdone").hidden=false;$("advdone").focus({preventScroll:true});$("advdone").scrollIntoView({behavior:"smooth",block:"center"})}
+   f.reset();idea="";$("advidea").hidden=true;fmtPaint();modDone(f,$("advdone"))}
   catch(err){note(LEAD_ERR)}
   btn.disabled=false;btn.textContent=old});
 })();
