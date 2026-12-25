@@ -628,6 +628,26 @@ def check_primo_accesso(browser, base):
         check(f"installazione su {nome}: si chiude con Esc, senza errori", ok and not errs, errs[:2]); ctx.close()
 
 
+def check_home(browser, base):
+    """Home: canali con anteprima e promemoria, serata, «+» sui titoli, La mia lista che non sposta la pagina."""
+    real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
+    for w, h in ((1280, 900), (390, 844)):
+        ctx = make_ctx(browser, w, h, real); pg, errs = open_page(ctx, base, "home"); pg.wait_for_selector(".phn", timeout=10000); pg.wait_for_timeout(600)
+        check(f"[{w}] Home: cinque canali con titolo e orario di fine", pg.locator(".phn").count() == 5 and all("alle" in t for t in pg.locator(".phnt small").all_inner_texts()) and pg.evaluate("document.documentElement.scrollWidth") <= w, pg.locator(".phnt small").all_inner_texts())
+        b = pg.locator(".phnx").nth(1); b.focus(); b.click(); pg.wait_for_timeout(300); b = pg.locator(".phnx").nth(1)
+        check(f"[{w}] Home: promemoria dai canali, il cursore resta sul pulsante", b.get_attribute("aria-pressed") == "true" and b.evaluate("e => e === document.activeElement") and pg.evaluate("JSON.parse(localStorage.jh_rems).length") == 1)
+        sera = pg.locator("#ph-stasera")
+        check(f"[{w}] Home: la serata ha un titolo in grande con le sue azioni", sera.count() == 1 and len(sera.locator("h4").inner_text()) > 2 and sera.locator(".phsx button").count() == 2)
+        x = pg.evaluate("[...document.querySelectorAll('.phkw')].filter(e => e.offsetWidth).map(e => [e.offsetWidth, e.querySelector('.phth').offsetWidth]).filter(([a, b]) => Math.abs(a - b) > 1).length")
+        check(f"[{w}] Home: copertine tutte larghe uguali anche con titoli corti", x == 0, x)
+        p = pg.locator("#ph-nuovi .phpl").first; v = p.get_attribute("data-v"); p.scroll_into_view_if_needed(); y = p.bounding_box()["y"]; p.click(); pg.evaluate("phRows()"); pg.wait_for_timeout(300)
+        check(f"[{w}] Home: «+» salva il titolo senza spostare la pagina", pg.evaluate("JSON.parse(localStorage.jh_mylist)[0]") == v and pg.locator(f"#phRows .phpl[data-v='{v}']").first.get_attribute("aria-pressed") == "true" and abs(pg.locator("#ph-nuovi .phpl").first.bounding_box()["y"] - y) < 3)
+        pg.evaluate("location.hash = '#ondemand'"); pg.wait_for_timeout(500); pg.evaluate("location.hash = '#home'"); pg.wait_for_timeout(700)
+        check(f"[{w}] Home: al ritorno c'è «La mia lista»", pg.locator(f"#ph-mia .phpl[data-v='{v}']").count() == 1 and not errs, errs)
+        n = [int(t.split()[0]) for t in pg.locator("#ph-generi small").all_inner_texts()]
+        check(f"[{w}] Home: generi dal più ricco, nessuno con uno o due titoli", n == sorted(n, reverse=True) and min(n) > 2, n[:5]); ctx.close()
+
+
 def check_dirette(browser, base):
     """Dirette dei creator con un Firebase finto: elenco, attesa, diretta, chat, fine; annuncio e avvio da JH STUDIO."""
     fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); t = lambda s: {"$t": s * 1000}
@@ -867,6 +887,7 @@ def main():
             check_admin(b, base)
             check_primo_accesso(b, base)
             check_servizio(b, base)
+            check_home(b, base)
             check_dirette(b, base)
             check_redazione(b, base)
             check_creator_pages(b, base)

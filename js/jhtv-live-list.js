@@ -14,6 +14,7 @@ if (box && F.enabled) {
     box.hidden = !on.length && !pr.length;
     box.innerHTML = (on.length ? `<h3 class="crlh"><i aria-hidden="true"></i>In diretta dai creator</h3><ul class="crll" role="list">${on.map(({ u, d }) =>
       `<li><a class="crl" href="${L.liveHref(u)}"><span class="crlth"><img src="https://i.ytimg.com/vi/${esc(d.vid)}/mqdefault.jpg" alt="" loading="lazy"><em>IN DIRETTA</em></span><span class="crltx"><b>${esc(d.title)}</b><small>${d.logoUrl ? `<img src="${esc(d.logoUrl)}" alt="">` : ""}${esc(d.name)} · da ${esc(L.liveSince(d))}</small></span></a></li>`).join("")}</ul>` : "") + (pr.length ? `<h3 class="crlh crlp">Dirette in arrivo</h3><ul class="crll" role="list">${pr.map(({ u, d }) => `<li><a class="crl crlx" href="${L.liveHref(u)}"><span class="crltx"><b>${esc(d.title)}</b><small>${esc(d.name)} · ${esc(L.progWhen(d).toLowerCase())}</small></span></a></li>`).join("")}</ul>` : "") + (box.hidden ? "" : `<a class="crla" href="./live.html">Tutte le dirette dei creator</a>`);
+    const casa = document.getElementById("phLives"); casa.hidden = box.hidden; casa.innerHTML = box.innerHTML; // le stesse anche in Home
   };
   if (fs) fs.onSnapshot(fs.collection(db, "lives"), (snap) => { docs = snap.docs.map((x) => ({ u: x.id, d: x.data() })); paint(); }, () => { docs = []; paint(); });
   if (fs) fs.onSnapshot(fs.collection(db, "programmate"), (snap) => { prog = snap.docs.map((x) => ({ u: x.id, d: x.data() })); paint(); }, () => {});
