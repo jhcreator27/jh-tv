@@ -1,18 +1,18 @@
 /* JH TV · Pubblicità e Proponi: percorsi per sponsor e creator (riprogetto 19/12/2026) */
 /* --- Pubblicità: apertura con proposta di valore e invito unico --- */
 .advhero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:clamp(18px,3vw,40px);align-items:center;padding:clamp(20px,3vw,34px);border-radius:26px;margin-bottom:28px;
-  background:radial-gradient(600px 300px at 90% 0%,rgba(255,102,0,.28),transparent 60%),light-dark(#fff,rgba(255,255,255,.04));border:1px solid var(--line)}
+  background:radial-gradient(600px 300px at 90% 0%,rgba(var(--jhr,255,102,0),.28),transparent 60%),light-dark(#fff,rgba(255,255,255,.04));border:1px solid var(--line)}
 .advhero h2{font-size:clamp(30px,3.6vw,46px);margin:6px 0 10px;line-height:1.08}
 .advhero .lead{color:var(--mute);margin:0 0 18px;font-size:17px;line-height:1.55}
 .advcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:20px}
 .advcta span{font-size:13px;color:var(--mute)}
-.advbtn{min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--or);color:#0b0b0b;font:800 16px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(255,102,0,.28)}
+.advbtn{min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--or);color:#0b0b0b;font:800 16px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(var(--jhr,255,102,0),.28)}
 .advbtn:hover{filter:brightness(1.06)}
-.advbtn:focus-visible,.af:focus-visible,.pwc:focus-visible{outline:3px solid rgba(255,102,0,.6);outline-offset:3px}
+.advbtn:focus-visible,.af:focus-visible,.pwc:focus-visible{outline:3px solid rgba(var(--jhr,255,102,0),.6);outline-offset:3px}
 .advproof{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .advproof li{display:flex;align-items:baseline;gap:6px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.05))}
 .advproof b{font:900 18px Sora,Inter,sans-serif;color:var(--or)}
-html.light .advproof b{color:#b34100}
+html.light .advproof b{color:var(--jhd,#b34100)}
 .advproof span{font-size:13px;color:var(--mute)}
 .advsteps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .advsteps li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.04));border:1px solid var(--line)}
@@ -29,7 +29,7 @@ html.light .advproof b{color:#b34100}
 #pubblicita .af small{color:var(--mute);font-size:13.5px;line-height:1.45}
 #pubblicita .af .tag{order:-1;align-self:flex-end;margin:-4px 0 -18px}
 .afgo{margin-top:auto;padding-top:6px;font:800 13px Inter,sans-serif;color:var(--or)}
-html.light .afgo{color:#b34100}
+html.light .afgo{color:var(--jhd,#b34100)}
 /* modulo breve */
 #aform h3{margin:0;font:800 22px Sora,Inter,sans-serif}
 .advsub{margin:-6px 0 4px;color:var(--mute);font-size:14px}
@@ -37,7 +37,7 @@ html.light .afgo{color:#b34100}
 .advmore{border:1px dashed var(--line);border-radius:14px;padding:10px 14px}
 .advmore[open]{display:grid;gap:12px}
 .advmore summary{cursor:pointer;font:700 14px Inter,sans-serif;color:var(--or)}
-html.light .advmore summary{color:#b34100}
+html.light .advmore summary{color:var(--jhd,#b34100)}
 .advpriv{margin:0;font-size:12.5px;color:var(--mute);text-align:center}
 .advpriv a{color:inherit}
 .advdone{border-radius:24px;padding:clamp(22px,3vw,34px);text-align:center;display:grid;gap:10px;justify-items:center}
@@ -63,14 +63,14 @@ html.light .advmore summary{color:#b34100}
 .colab b{display:block;font:800 16px Sora,Inter,sans-serif}
 .colab small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
 .colab em{margin-left:auto;flex:none;font:800 13px Inter,sans-serif;font-style:normal;color:var(--or)}
-html.light .colab em{color:#b34100}
+html.light .colab em{color:var(--jhd,#b34100)}
 @media(max-width:700px){.colab{grid-template-columns:1fr}.colab em{display:none}}
 .fcolab{margin:10px 0 0;font-size:13px}
 .fcolab a{color:inherit;font-weight:700}
-.acc.acchl{border-color:var(--or,#ff6600)!important;box-shadow:0 0 0 2px var(--or,#ff6600)}
+.acc.acchl{border-color:var(--or,var(--jh,#ff6600))!important;box-shadow:0 0 0 2px var(--or,var(--jh,#ff6600))}
 .phcolab{max-width:1500px;margin:6px auto 30px;padding:0 max(4vw,14px)}
 .phcolab h3{margin:0 0 10px;font:800 20px Sora,Inter,sans-serif}
-#phome .colab em{color:#ff8a33!important}
+#phome .colab em{color:var(--jh2,#ff8a33)!important}
 /* --- JH BUDDY, la mascotte ufficiale --- */
 .buddy{display:block;height:auto;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28))}
 .phcolabh{display:flex;align-items:flex-end;gap:10px;margin:0 0 6px}
@@ -87,8 +87,8 @@ html.light .colab em{color:#b34100}
 @media(max-width:700px){.pwbud{padding-right:96px}.pwimg{height:80px;right:10px;bottom:auto;top:14px}.advbud{height:130px}}
 @media(prefers-reduced-motion:no-preference){.advokb{animation:bdin .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes bdin{from{transform:translateY(16px) scale(.9);opacity:.4}}}
 /* --- Spazio pubblicitario sotto il player, solo nelle pause «Pubblicità» --- */
-.adslot{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 0;padding:10px 14px;min-height:44px;border-radius:12px;border:1px dashed var(--or,#ff6600);color:inherit;text-decoration:none;font-size:15px}
+.adslot{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 0;padding:10px 14px;min-height:44px;border-radius:12px;border:1px dashed var(--or,var(--jh,#ff6600));color:inherit;text-decoration:none;font-size:15px}
 .adslot[hidden]{display:none}
-.adslot b{color:var(--or,#ff6600)}
+.adslot b{color:var(--or,var(--jh,#ff6600))}
 .adslot:hover span,.adslot:focus-visible span{text-decoration:underline}
 html.simple .adslot,.pfs .adslot{display:none!important}

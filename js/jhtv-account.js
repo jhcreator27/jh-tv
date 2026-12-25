@@ -21,7 +21,7 @@ function init() {
   wrap.insertBefore(box, document.getElementById("profBody"));
   // Ogni modifica locale a lista o progressi viene inviata all'account (se connesso).
   Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && KEYS.includes(k) && st.user && !st.suspended) schedulePush(); };
-  onAccount(async (s) => { st = s; if (s.user && !s.suspended) { try { await pull(); } catch (e) { syncMsg = "Sincronizzazione non riuscita: riprova più tardi."; } } render(); })
+  onAccount(async (s) => { st = s; if (window.jhTemi) window.jhTemi.utente(!!s.user && !s.suspended); if (s.user && !s.suspended) { try { await pull(); } catch (e) { syncMsg = "Sincronizzazione non riuscita: riprova più tardi."; } } render(); })
     .catch(() => box.replaceChildren(h("p", { class: "msg", text: "Gli account non sono raggiungibili in questo momento: lista e cronologia restano su questo dispositivo." })));
   creatorRail();
 }

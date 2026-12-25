@@ -196,11 +196,11 @@ function renderProfile(){const b=document.getElementById("profBody");if(!b)retur
  }else if(PFTAB==="imp"){
   const th=(()=>{try{return localStorage.getItem("jh_theme")||"light"}catch(e){return"light"}})();
   body=`<section class="pfsec"><h3>Preferenze</h3><div class="profset">
-  <div class="psr2"><span><b>Tema</b><small>Home, Dirette TV e On Demand restano in stile cinema</small></span><span class="seg2">${[["light","Chiaro"],["dark","Scuro"],["auto","Auto"]].map(([v,l])=>`<button type="button" data-pf="theme:${v}" aria-pressed="${th===v}" class="${th===v?"on":""}">${l}</button>`).join("")}</span></div>
+  <div class="psr2"><span><b>Tema</b><small>${jhTemi.attuale()?"Scegline uno per tornare ai colori di JH TV":"Home, Dirette TV e On Demand restano in stile cinema"}</small></span><span class="seg2">${[["light","Chiaro"],["dark","Scuro"],["auto","Auto"]].map(([v,l])=>`<button type="button" data-pf="theme:${v}" aria-pressed="${!jhTemi.attuale()&&th===v}" class="${!jhTemi.attuale()&&th===v?"on":""}">${l}</button>`).join("")}</span></div>
   <div class="psr2"><span><b>Sottotitoli</b><small>Quando il video li ha</small></span><button type="button" class="tg2${A11Y&&A11Y.cc?" on":""}" data-pf="cc" role="switch" aria-checked="${!!(A11Y&&A11Y.cc)}" aria-label="Sottotitoli"><i></i></button></div>
   <div class="psr2"><span><b>Accessibilità</b><small>Testo più grande, alto contrasto, movimento ridotto</small></span><button type="button" class="pfb" data-pf="a11y">Apri</button></div>
   </div></section>
-  <section class="pfsec"><h3>Backup dei tuoi dati</h3><p class="bkn">Senza accesso Google, lista, preferiti, progressi e promemoria restano su questo dispositivo. Con un file li porti su un altro.</p><div class="bkb"><button type="button" class="pfb" data-bk="exp">Esporta</button><button type="button" class="pfb" data-bk="imp">Importa</button><input type="file" id="bkFile" accept="application/json,.json" hidden aria-label="File di backup da importare"></div><p class="bkn" id="bkmsg" role="status"></p></section>
+  ${pfTemi()}<section class="pfsec"><h3>Backup dei tuoi dati</h3><p class="bkn">Senza accesso Google, lista, preferiti, progressi e promemoria restano su questo dispositivo. Con un file li porti su un altro.</p><div class="bkb"><button type="button" class="pfb" data-bk="exp">Esporta</button><button type="button" class="pfb" data-bk="imp">Importa</button><input type="file" id="bkFile" accept="application/json,.json" hidden aria-label="File di backup da importare"></div><p class="bkn" id="bkmsg" role="status"></p></section>
   ${my.length?`<section class="pfsec"><h3>I tuoi dati</h3><div class="profset"><div class="psr2"><span><b>La mia lista</b><small>${my.length} titoli salvati</small></span><button type="button" class="pfb" data-pf="clearlist">Svuota</button></div></div></section>`:""}`;
  }else{
   const canInst=!document.getElementById("inst").hidden;
@@ -217,6 +217,11 @@ function renderProfile(){const b=document.getElementById("profBody");if(!b)retur
  {const T=b.querySelector(".pftabs"),t=T.querySelector("[aria-selected=true]");T.scrollLeft=keep;if(t.offsetLeft-T.offsetLeft<T.scrollLeft||t.offsetLeft-T.offsetLeft+t.offsetWidth>T.scrollLeft+T.clientWidth)T.scrollLeft=t.offsetLeft-T.offsetLeft-40}
  if(foc){const t=b.querySelector(`.pftabs [data-pt="${PFTAB}"]`);if(t)t.focus()}}
 function pfUndo(msg,restore){clearTimeout(pfUndo.t);PFUNDO={msg,restore};pfUndo.t=setTimeout(()=>{PFUNDO=null;if(curPage==="profilo")renderProfile()},7000)}
+/* temi speciali a tempo (js/jhtv-temi.js): solo per chi ha fatto l'accesso */
+function pfTemi(){const D=jhTemi.disponibili();if(!D.length)return"";const on=jhTemi.entrato(),ora=jhTemi.attuale(),card=(t,n)=>`<button type="button" class="tmc" data-pf="tema" data-t="${t}" aria-pressed="${ora===t}"${on||!t?"":" disabled"}><i aria-hidden="true"></i><span><b>${n}</b><small>${ora===t?"In uso":""}</small></span></button>`;
+ return`<section class="pfsec" id="temi"><h3>Temi speciali</h3>${on?"":'<div class="tmlog"><span><b>Sono riservati agli utenti registrati.</b> Accedi con Google, è gratis, e scegli il tuo.</span><button type="button" class="pfb pri" data-pf="entra">Vai all\'accesso</button></div>'}
+ ${D.map((g,i)=>{const f=new Date(jhTemi.fine(g)-1);return`<div class="tmgr"><h4>${jhTemi.G[g].nome}</h4><p>Fino al ${f.getDate()} ${MESI[f.getMonth()]} ${f.getFullYear()}, poi tornano i colori di JH TV.</p><div class="tmg">${i?"":card("","JH TV")}${jhTemi.G[g].temi.map(([t,n])=>card(t,n)).join("")}</div></div>`}).join("")}</section>`}
+addEventListener("jh-tema",()=>{themeApply(themeGet());if(curPage==="profilo"&&PFTAB==="imp")renderProfile();try{avvBadge()}catch(e){}});
 function pfTab(k){PFTAB=k;try{localStorage.setItem("jh_pftab",k)}catch(e){}renderProfile()}
 document.getElementById("profilo").addEventListener("change",e=>{if(e.target.matches("[data-ps]")){const k=e.target.dataset.ps,v=e.target.value;if(k==="d")PFDUR=v;else if(k==="c")PFCAT=v;else PFSORT=v;renderProfile();const s=document.querySelector(`#profBody [data-ps="${k}"]`);if(s)s.focus()}});
 document.getElementById("profilo").addEventListener("keydown",e=>{const t=e.target.closest(".pftabs [data-pt]");if(!t||!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();e.stopPropagation();
@@ -233,6 +238,9 @@ document.getElementById("profilo").addEventListener("click",e=>{
   else if(v==="hide"){const P=odProg(),x=P[pf.dataset.v];if(x){const old=Object.assign({},x);P[pf.dataset.v]=Object.assign({},x,{t:x.d,at:Date.now()});try{localStorage.setItem("jh_od",JSON.stringify(P))}catch(e){}
     const it=odFind(pf.dataset.v);pfUndo("«"+phT(it?it.title:"Video")+"» tolto da Continua a guardare",()=>{const Q=odProg();Q[pf.dataset.v]=Object.assign(old,{at:Date.now()});try{localStorage.setItem("jh_od",JSON.stringify(Q))}catch(e){}})}}
   else if(v==="rem"){const it=odFind(pf.dataset.v);remToggle({vid:pf.dataset.v,at:+pf.dataset.at,t:pf.dataset.t||(it?phT(it.title):""),ch:pf.dataset.ch})}
+  else if(v==="tema"){const t=pf.dataset.t;if(jhTemi.scegli(t))toast(t?"Tema «"+pf.querySelector("b").textContent+"» attivo":"Sei tornato ai colori di JH TV");return}
+  else if(v==="temi"){pfTab("imp");const s=document.getElementById("temi");if(s)s.scrollIntoView({block:"start"});return}
+  else if(v==="entra"){const a=document.getElementById("accBox"),b=a&&a.querySelector("button");if(a)a.scrollIntoView({block:"center"});if(b)b.focus({preventScroll:true});return}
   else if(v==="notif"){avvAttiva();return}
   else if(v==="notiftest"){notif("JH TV",{body:"Gli avvisi funzionano: li vedrai così.",icon:"icon.png",tag:"jh-prova",data:{url:"./#profilo"}}).then(ok=>toast(ok?"Notifica inviata: se non la vedi, controlla che il telefono o il computer non sia in Non disturbare.":"Il browser non ha mostrato la notifica."));return}
   else if(v==="unrem"){const L=remList(),x=L.find(r=>(r.vid||"")===pf.dataset.v&&r.at===+pf.dataset.at);remSave(L.filter(r=>r!==x));if(x)pfUndo("Promemoria tolto",()=>{delete x.pid;remSave(remList().concat(x));if(avvOn())remPush(x)})}

@@ -172,6 +172,7 @@ async function loadSettings(){try{const r=await fetch("https://docs.google.com/s
   if(/playlist/i.test(k)&&!newList)newList=listId(v);if(/automatico/i.test(k))auto=/^s[iì]/i.test(v);if(/modulo community/i.test(k)&&v){const p=parsePrefill(v,{nome:["NOME"],tipo:["TIPO"],msg:["MESSAGGIO"],ok:["ACCETTO"]});if(p&&p.nome&&p.msg){Object.assign(COMM,p);enableComm()}}
   if(/modulo candidature/i.test(k)&&v){const p=parsePrefill(v,{tipo:["TIPO"],nome:["NOME"],mail:["EMAIL","MAIL"],tel:["TELEFONO"],citta:["CITTA","CITTÀ"],area:["AREA"],link:["LINK"],msg:["MESSAGGIO"]});if(p&&p.nome){Object.assign(CAND,p);enableCand()}}
   if(/domanda della settimana/i.test(k))setQuestion(v);
+  if(/^temi (magia|eroi) fino al/i.test(k))jhTemi.data(/magia/i.test(k)?"magia":"eroi",v);
   if(/^meteo/i.test(k)&&v){if(v!==WXC){WXC=v;try{localStorage.setItem("jh_wxc",v)}catch(e){}loadWeather()}}
   if(/logo animato/i.test(k)){const n=parseInt(v,10);BUGANI=/^(no|off|spent)/i.test(v)?0:(n>=0?n:10);try{localStorage.setItem("jh_buga",String(BUGANI))}catch(e){}}
   if(/logo di rete/i.test(k)){const w=!/standard|colori/i.test(v);document.documentElement.classList.toggle("bug-white",w);try{localStorage.setItem("jh_bugw",w?"1":"0")}catch(e){}}

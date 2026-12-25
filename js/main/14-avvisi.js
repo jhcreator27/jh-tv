@@ -10,6 +10,7 @@ function avvItems(){const now=Date.now(),my=myList(),tv=my.length?pfOnTv():{},fo
  (window.JHDIR||[]).forEach(d=>R.push(d));
  ORIGINALS.filter(o=>ogW().includes(o.key)&&(ORIG[o.key]||[]).length).forEach(o=>R.push({k:"o"+o.key,v:ORIG[o.key][0].vid,t:o.name,s:"È uscito: ci avevi chiesto di avvisarti",h:"#originals",l:"Apri"}));
  phOD().filter(it=>pubDn(it)>=g-14&&pfBy(it,fo)).sort((a,b)=>pubDn(b)-pubDn(a)).slice(0,8).forEach(it=>R.push({k:"n"+it.vid,v:it.vid,t:phT(it.title),s:"Nuovo video di "+pfBy(it,fo),b:`data-pa="play" data-v="${esc(it.vid)}"`,l:"Guarda"}));
+ if(jhTemi.entrato()&&jhTemi.disponibili().length&&!jhTemi.attuale())R.push({k:"temi27",v:"",t:"Nuovi temi per il tuo JH TV",s:"Sette stili a tempo, solo per chi è registrato",b:'data-pf="temi"',l:"Scegli"});
  return R}
 let avvDette=null;
 function avvBadge(){if(!LIB)return;const S=avvSeen(),I=avvItems(),n=I.filter(x=>!S.includes(x.k)).length;

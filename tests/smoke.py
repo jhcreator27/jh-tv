@@ -628,6 +628,38 @@ def check_primo_accesso(browser, base):
         check(f"installazione su {nome}: si chiude con Esc, senza errori", ok and not errs, errs[:2]); ctx.close()
 
 
+def check_temi(browser, base):
+    """Temi speciali: solo registrati, scelta dal Profilo, ricordati, leggibili, spenti all'uscita e a scadenza (anche dal foglio)."""
+    fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
+    def apri(w, h, uid, hs="profilo", pre="", imp=None, pag="index.html"):
+        ctx = make_ctx(browser, w, h, real); errs = []
+        ctx.route("**/firebasejs/**", lambda r: r.fulfill(status=200, body=fake, content_type="text/javascript", headers={"Access-Control-Allow-Origin": "*"}))
+        ctx.route("**/js/jhtv-firebase-config.js*", lambda r: r.fulfill(status=200, content_type="text/javascript", body='window.JHTV_FIREBASE={apiKey:"x",authDomain:"x",projectId:"x"};'))
+        if imp: ctx.route("**/gviz/tq?*sheet=Impostazioni*", lambda r: r.fulfill(status=200, content_type="text/csv", headers={"Access-Control-Allow-Origin": "*"}, body=imp))
+        ctx.add_init_script("window.__DB={};window.__USER=%s;if(!sessionStorage.x){sessionStorage.x=1;localStorage.jh_pftab='imp';%s}" % (json.dumps({"uid": uid, "displayName": "Prova"} if uid else None), pre))
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(f"{base}/{pag}#{hs}", wait_until="commit"); return ctx, pg, errs
+    T = lambda pg: pg.evaluate("document.documentElement.dataset.tema || ''")
+    if not (__import__("datetime").date.today() <= __import__("datetime").date(2027, 2, 8)): return
+    lum = """(() => { const L = c => { const v = c.match(/[\\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] }, k = (a, b) => { a = L(a); b = L(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
+      const p = document.createElement('p'); document.body.append(p); const C = v => { p.style.color = v; return getComputedStyle(p).color }; const a = C('var(--jh)'), f = C('var(--jh0)'); const r = [k(a, 'rgb(11,11,11)'), k(a, f), k('rgb(244,241,237)', f), k(C('var(--tmg)'), 'rgb(244,241,237)')]; p.remove(); return r })()"""
+    for w, h in ((1280, 900), (390, 844)):
+        ctx, pg, errs = apri(w, h, None, pre="localStorage.jh_tema='verde'"); pg.wait_for_selector(".tmlog", timeout=10000); pg.wait_for_timeout(800)
+        check(f"[{w}] temi: senza accesso si vedono ma non si usano, e quello salvato si spegne", pg.locator(".tmc:disabled").count() == 7 and T(pg) == "" and not errs, errs); ctx.close()
+        ctx, pg, errs = apri(w, h, "u1"); pg.wait_for_selector(".tmc:not(:disabled) >> nth=7", timeout=10000); C = []
+        for t in ("rosso", "verde", "blu", "giallo", "titanio", "meteora", "cosmo"):
+            pg.click(f".tmc[data-t={t}]"); pg.wait_for_function("t => document.documentElement.dataset.tema === t", arg=t); C.append([t, min(pg.evaluate(lum))])
+        check(f"[{w}] temi: sette stili, testi sempre leggibili (contrasto almeno 4,5)", all(c >= 4.5 for _, c in C) and pg.evaluate("document.documentElement.scrollWidth") <= w, C)
+        pg.reload(wait_until="commit"); pg.wait_for_selector(".tmc", timeout=10000)
+        check(f"[{w}] temi: la scelta resta dopo il ricaricamento", T(pg) == "cosmo" and pg.get_attribute(".tmc[data-t=cosmo]", "aria-pressed") == "true")
+        pg.evaluate("location.hash = '#home'"); pg.wait_for_timeout(1200); ac = pg.evaluate("getComputedStyle(document.querySelector('.phgo')).backgroundColor")
+        pg.evaluate("location.hash = '#profilo'"); pg.wait_for_timeout(300); pg.click(".tmc[data-t='']"); pg.wait_for_function("!document.documentElement.dataset.tema"); pg.evaluate("location.hash = '#home'"); pg.wait_for_timeout(500); ac2 = pg.evaluate("getComputedStyle(document.querySelector('.phgo')).backgroundColor")
+        check(f"[{w}] temi: i pulsanti cambiano colore e poi tornano arancio JH TV", ac == "rgb(183, 155, 255)" and ac2 == "rgb(255, 102, 0)" and pg.evaluate("document.documentElement.classList.contains('light')") and not errs, [ac, ac2, errs]); ctx.close()
+    ctx, pg, errs = apri(1280, 900, "u1", pre="localStorage.jh_tema='meteora'", imp="Impostazione,Valore\nTemi eroi fino al (gg/mm/aaaa),1/12/2026\nPalinsesto automatico,SI\n"); pg.wait_for_function("!document.documentElement.dataset.tema", timeout=12000); pg.wait_for_selector(".tmc")
+    check("temi: a scadenza (data dal foglio) torna la grafica JH TV e la collezione sparisce", pg.evaluate("localStorage.jh_tema || ''") == "" and pg.locator(".tmc").count() == 5 and not errs, [pg.locator(".tmc").count(), errs]); ctx.close()
+    ctx, pg, errs = apri(390, 844, "u1", "", "localStorage.jh_tema='blu'", pag="live.html"); pg.wait_for_selector(".lvhub", timeout=9000)
+    check("temi: valgono anche nella pagina delle dirette", T(pg) == "blu" and not errs, errs); ctx.close()
+
+
 def check_capodanno(browser, base):
     """Capodanno: conto alla rovescia, mezzanotte a schermo intero, video mai coperti, telecomando, ripristino della grafica."""
     import datetime
@@ -650,8 +682,8 @@ def check_capodanno(browser, base):
         check(f"[{w}] Capodanno: «Indietro» chiude e la pagina resta dov'era", pg.locator(".cpf").count() == 0 and pg.evaluate("location.hash") == "#home" and pg.inner_text("#capoh") == "Buon 2027 da JHTV!" and not errs, errs); ctx.close()
         ctx, pg, errs = apri(w, h, "86393"); pg.wait_for_selector(".cpp"); pg.wait_for_function("!document.querySelector('.cpp')", timeout=9000)
         check(f"[{w}] Capodanno: alla fine torna la grafica originale", pg.evaluate("document.querySelectorAll('.cpl,.cpc,.cpp,.cpf,link[href*=capodanno]').length === 0 && !/capo/.test(document.documentElement.className)") and not errs, errs); ctx.close()
-    ctx, pg, errs = apri(1280, 900, "-9", "top"); pg.wait_for_function("window.jhCapoTv"); pg.evaluate("window.__c = []; const o = jhCapoTv; window.jhCapoTv = { ferma: () => { __c.push('ferma'); return true }, riprendi: () => { __c.push('riprendi'); o.riprendi() } }")
-    pg.wait_for_selector(".cpg:visible", timeout=16000); pg.locator(".cpg .pri").click()
+    ctx, pg, errs = apri(1280, 900, "-15", "top"); pg.wait_for_function("window.jhCapoTv"); pg.evaluate("window.__c = []; const o = jhCapoTv; window.jhCapoTv = { ferma: () => { __c.push('ferma'); return true }, riprendi: () => { __c.push('riprendi'); o.riprendi() } }")
+    pg.wait_for_selector(".cpg:visible", timeout=22000); pg.locator(".cpg .pri").click()
     check("Capodanno: la Diretta si ferma per la festa e poi riprende", pg.evaluate("__c") == ["ferma", "riprendi"] and not errs, errs); ctx.close()
     ctx, pg, errs = apri(1280, 900, "-15", "ondemand"); pg.wait_for_function("document.querySelector('.cpc')"); pg.evaluate("document.body.insertAdjacentHTML('beforeend', '<iframe id=prv src=\"about:blank?youtube\" style=\"position:fixed;left:200px;top:160px;width:800px;height:450px\"></iframe>')")
     pg.wait_for_selector(".cps:visible", timeout=22000); so = pg.evaluate("(() => { const a = document.querySelector('.cps').getBoundingClientRect(), v = document.querySelector('#prv').getBoundingClientRect(); return a.bottom <= v.top || a.top >= v.bottom })()")
@@ -950,6 +982,7 @@ def main():
             check_admin(b, base)
             check_primo_accesso(b, base)
             check_servizio(b, base)
+            check_temi(b, base)
             check_capodanno(b, base)
             check_avvisi(b, base)
             check_home(b, base)
