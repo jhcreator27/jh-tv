@@ -50,7 +50,9 @@ async function showChannel(u) {
     c.description ? h("p", { class: "crdesc" }, ...linkify(c.description)) : null,
     c.info ? h("p", { class: "crdesc info" }, ...linkify(c.info)) : null,
     top, h("div", { class: "sthd" }, h("h2", { text: "Video" }), tools), grid);
-  fs.onSnapshot(fs.doc(db, "lives", u), (x) => { const d = x.exists() ? x.data() : null; live.replaceChildren(...(L.liveOn(d) ? [h("a", { class: "crlive", href: L.liveHref(u) }, h("span", { class: "lvbadge", text: "● LIVE" }), h("b", { text: d.title }), h("span", { class: "bt main", text: "Guarda la diretta" }))] : [])); }, () => {});
+  fs.onSnapshot(fs.doc(db, "lives", u), (x) => { const d = x.exists() ? x.data() : null; live.replaceChildren(...(L.liveOn(d) ? [h("a", { class: "crlive", href: L.liveHref(u) }, h("span", { class: "lvbadge", text: "IN DIRETTA" }), h("b", { text: d.title }), h("span", { class: "bt main", text: "Guarda la diretta" }))] : [])); }, () => {});
+  const prox = h("div"); live.after(prox);
+  fs.onSnapshot(fs.doc(db, "programmate", u), (x) => { const p = x.exists() ? x.data() : null; prox.replaceChildren(...(L.progOn(p) ? [h("a", { class: "crlive crprox", href: L.liveHref(u) }, h("span", { text: L.progWhen(p) }), h("b", { text: p.title }), h("span", { class: "bt", text: "Dettagli" }))] : [])); }, () => {});
   try {
     const snap = await fs.getDocs(pubQuery(u)), V = snap.docs.map(d => ({ id: d.id, v: d.data() }));
     if (!V.length) return grid.replaceChildren(h("p", { class: "empty", text: "Questo canale non ha ancora pubblicato video." }));

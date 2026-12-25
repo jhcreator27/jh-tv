@@ -62,7 +62,9 @@ async function tabHome(area) {
 let beatT = null, liveUi = null;
 const liveRef = () => fs.doc(db, "lives", uid);
 const stopBeat = () => { clearInterval(beatT); beatT = null; window.onbeforeunload = null; };
-const startBeat = () => { stopBeat(); beatT = setInterval(() => fs.updateDoc(liveRef(), { beat: fs.serverTimestamp() }).catch(() => {}), L.LIVE_BEAT);
+/* se la conferma non passa, il creator lo deve sapere: dopo 3 minuti il canale sparisce */
+const segnale = (ok) => { const e = main.querySelector(".lvkeep"); if (e) { e.classList.toggle("ko", !ok); e.textContent = ok ? "Tieni aperta questa pagina: se la chiudi, il canale sparisce da JH TV entro 3 minuti." : "Connessione persa. Se non torna entro 3 minuti il pubblico vedrà la diretta come terminata: controlla la rete."; } };
+const startBeat = () => { stopBeat(); let via = false; beatT = setInterval(() => { via = false; const t = setTimeout(() => { if (!via) segnale(false); }, 15000); fs.updateDoc(liveRef(), { beat: fs.serverTimestamp() }).then(() => { via = true; clearTimeout(t); segnale(true); }, () => { clearTimeout(t); segnale(false); }); }, L.LIVE_BEAT);
   window.onbeforeunload = (e) => { e.preventDefault(); return ""; }; };
 async function tabLive(area) {
   area.replaceChildren(h("p", { class: "msg", text: "Caricamento…" }));
@@ -70,31 +72,52 @@ async function tabLive(area) {
   if (d && !L.liveOn(d)) { try { await fs.deleteDoc(liveRef()); } catch (e) {} d = null; } // una diretta lasciata a metà si chiude qui
   return d ? liveRunning(area, d) : liveForm(area);
 }
-function liveForm(area) {
-  const title = h("input", { maxlength: "120", required: true, placeholder: "Es. Dietro le quinte del nuovo video" });
-  const link = h("input", { required: true, inputmode: "url", placeholder: "https://youtube.com/live/…", "aria-describedby": "lvhelp" });
-  const msg = h("p", { class: "msg", role: "status" });
-  const go = h("button", { class: "bt main", type: "submit", text: "● Avvia la diretta" });
-  const form = h("form", { class: "panel" },
-    h("h2", { text: "Vai in diretta su JH TV" }),
-    h("ol", { class: "lvsteps", id: "lvhelp" },
-      h("li", { text: "Avvia la diretta sul tuo canale YouTube (da YouTube Studio, OBS o dal telefono) e lasciala «Pubblica» o «Non in elenco», con l'incorporamento attivo." }),
-      h("li", { text: "Incolla qui sotto il link della diretta e scrivi un titolo." }),
-      h("li", { text: "Tocca «Avvia la diretta»: su JH TV, in Diretta TV, compare subito il tuo canale con il bollino LIVE e la chat." })),
-    h("label", { class: "fld" }, "Titolo della diretta", title),
-    h("label", { class: "fld" }, "Link della diretta YouTube", link),
-    h("div", { class: "btns" }, go), msg);
+const progRef = () => fs.doc(db, "programmate", uid);
+const PROG_NO = "Le dirette programmate non sono ancora attive su JH TV. Puoi andare in onda subito.";
+async function liveForm(area, ok) {
+  let p = null; try { const x = await fs.getDoc(progRef()); p = x.exists() && L.progOn(x.data()) ? x.data() : null; } catch (e) {}
+  const title = h("input", { maxlength: "120", required: true, placeholder: "Es. Dietro le quinte del nuovo video", value: p?.title || "" });
+  const link = h("input", { required: true, inputmode: "url", placeholder: "https://youtube.com/live/…" }), prova = h("div", { class: "lvtry" });
+  const quando = h("input", { type: "datetime-local", min: toLocal({ toDate: () => new Date() }) });
+  const msg = h("p", { class: "msg", role: "status" }), go = h("button", { class: "bt main", type: "submit" });
+  const linkF = h("label", { class: "fld" }, "Link della diretta YouTube", link), quandoF = h("label", { class: "fld" }, "Giorno e ora", quando);
+  let dopo = false;
+  const modo = (x) => { dopo = x; ora.setAttribute("aria-pressed", String(!x)); poi.setAttribute("aria-pressed", String(x)); linkF.hidden = prova.hidden = x; quandoF.hidden = !x; go.textContent = x ? "Annuncia la diretta" : "● Avvia la diretta"; say(msg, ""); };
+  const ora = h("button", { type: "button", text: "Vado in onda adesso", onclick: () => modo(false) }), poi = h("button", { type: "button", text: "Annuncio una data", onclick: () => modo(true) });
+  const bad = (el, t) => { el.setAttribute("aria-invalid", "true"); el.focus(); say(msg, t, "err"); };
+  const form = h("form", { class: "lvnew", novalidate: true }, h("div", { class: "stchips", role: "group", "aria-label": "Quando" }, ora, poi), linkF, prova, h("label", { class: "fld" }, "Titolo della diretta", title), quandoF, h("div", { class: "btns" }, go), msg);
+  form.addEventListener("input", (e) => e.target.removeAttribute("aria-invalid"));
+  /* dal link: si vede subito se la diretta si può trasmettere, e il titolo si compila */
+  let letto = "", mio = "";
+  link.addEventListener("input", async () => {
+    const v = ytId(link.value); if (v === letto) return; letto = v; prova.replaceChildren(); say(msg, ""); if (!v) return;
+    const b = h("div"), t = h("p", { class: "msg", role: "status", text: "Controllo la diretta…" }); prova.append(b, t); const r = await readVideo(b, v); if (letto !== v || !prova.isConnected) return;
+    if (r.err === 101 || r.err === 150) say(t, "Così il pubblico non la vedrebbe: in YouTube Studio attiva «Consenti incorporamento».", "err");
+    else if (r.err === 100) say(t, "La diretta è privata o non esiste. Rendila pubblica o non in elenco.", "err");
+    else if (r.err) say(t, "Non riesco a controllarla adesso. Puoi avviarla lo stesso.");
+    else { say(t, "La diretta si vede: puoi andare in onda.", "ok"); if (!title.value || title.value === mio) title.value = mio = r.title.slice(0, 120); }
+  });
   form.addEventListener("submit", async (e) => {
-    e.preventDefault(); const vid = ytId(link.value), t = title.value.trim();
-    if (!t) { title.focus(); return say(msg, "Scrivi il titolo della diretta.", "err"); }
-    if (!vid) { link.focus(); return say(msg, "Incolla il link di una diretta YouTube (youtube.com/live/… o youtube.com/watch?v=…).", "err"); }
-    go.disabled = true; say(msg, "Avvio…");
-    let ch = {}; try { const c = await fs.getDoc(fs.doc(db, "channels", uid)); ch = c.exists() ? c.data() : {}; } catch (x) {}
-    const data = { name: (ch.name || S.user.displayName || "Creator JH TV").slice(0, 80), title: t, vid, logoUrl: ch.logoUrl || "", started: fs.serverTimestamp(), beat: fs.serverTimestamp() };
-    try { await fs.setDoc(liveRef(), data); const s = await fs.getDoc(liveRef()); liveRunning(area, s.data()); }
+    e.preventDefault(); const t = title.value.trim(), vid = ytId(link.value), at = +new Date(quando.value);
+    if (!dopo && !vid) return bad(link, "Incolla il link di una diretta YouTube (youtube.com/live/… o youtube.com/watch?v=…).");
+    if (!t) return bad(title, "Scrivi il titolo della diretta.");
+    if (dopo && !(at > Date.now() + 60000)) return bad(quando, "Scegli un giorno e un'ora nel futuro.");
+    if (dopo && at > Date.now() + 59 * 864e5) return bad(quando, "Puoi annunciare una diretta entro due mesi.");
+    go.disabled = true; say(msg, dopo ? "Annuncio in corso…" : "Avvio…");
+    const ch = await getCh(), base = { name: (ch.name || S.user.displayName || "Creator JH TV").slice(0, 80), title: t, logoUrl: ch.logoUrl || "" };
+    if (dopo) { try { await fs.setDoc(progRef(), { ...base, at: fs.Timestamp.fromMillis(at) }); return liveForm(area, "Diretta annunciata: è nella pagina delle dirette e sul tuo canale."); }
+      catch (x) { go.disabled = false; return say(msg, x.code === "permission-denied" ? PROG_NO : "Annuncio non riuscito (" + (x.code || x.message) + ").", "err"); } }
+    try { await fs.setDoc(liveRef(), { ...base, vid, started: fs.serverTimestamp(), beat: fs.serverTimestamp() }); fs.deleteDoc(progRef()).catch(() => {}); const s = await fs.getDoc(liveRef()); liveRunning(area, s.data()); }
     catch (x) { go.disabled = false; say(msg, "Non riesco ad avviare la diretta (" + (x.code || x.message) + ").", "err"); }
   });
-  area.replaceChildren(form);
+  const pm = h("p", { class: "msg", role: "status" });
+  fill(area, h("h2", { text: "Vai in diretta su JH TV" }),
+    p ? h("section", { class: "lvnext" }, h("small", { text: "La tua prossima diretta" }), h("b", { text: p.title }), h("p", { text: L.progWhen(p) }),
+      h("div", { class: "btns" }, h("button", { class: "bt main", type: "button", text: "Condividi l'annuncio", onclick: () => shareLink(p.title + " · in diretta su JH TV", L.liveUrl(uid), pm) }), h("a", { class: "bt", href: L.liveHref(uid), target: "_blank", rel: "noopener", text: "Vedi la pagina" }),
+        h("button", { class: "bt danger", type: "button", text: "Annulla l'annuncio", onclick: async () => { if (!confirm("Togliere l'annuncio della diretta?")) return; try { await fs.deleteDoc(progRef()); liveForm(area, "Annuncio tolto."); } catch (x) { say(pm, "Non riesco a toglierlo (" + (x.code || x.message) + ").", "err"); } } })), pm) : null,
+    form,
+    h("details", { class: "sthelp" }, h("summary", { text: "Come funziona" }), h("p", { text: "Trasmetti sul tuo canale YouTube (da YouTube Studio, OBS o dal telefono), con la diretta pubblica o non in elenco. Qui incolli il link: il tuo canale compare in Diretta TV con la chat. Tieni aperta questa pagina finché sei in onda." })));
+  modo(false); if (ok) say(msg, ok, "ok");
 }
 function liveRunning(area, d) {
   startBeat();
@@ -102,22 +125,22 @@ function liveRunning(area, d) {
   const tick = setInterval(() => { since.textContent = "In onda da " + L.liveSince(d); }, 30000);
   const titleIn = h("input", { maxlength: "120", value: d.title, "aria-label": "Titolo della diretta" });
   const msg = h("p", { class: "msg", role: "status" });
-  const box = h("aside", { class: "lvchat panel" });
+  const box = h("aside", { class: "lvchat", "aria-label": "Chat della diretta" });
   const end = h("button", { class: "bt danger", type: "button", text: "■ Termina la diretta" });
   area.replaceChildren(h("div", { class: "lvpage" },
     h("section", { class: "lvmain" },
       h("div", { class: "lvplayer" }, h("iframe", { src: F.ytEmbed(d.vid) + "&mute=1&autoplay=1", title: "Anteprima della diretta", allow: "autoplay; encrypted-media; picture-in-picture", allowfullscreen: true })),
-      h("div", { class: "lvinfo" }, h("span", { class: "lvbadge", text: "● LIVE SU JH TV" }), since,
-        h("p", { class: "lvkeep", text: "Tieni aperta questa pagina durante la diretta: se la chiudi, il canale sparisce da JH TV entro 3 minuti." }),
+      h("div", { class: "lvinfo" }, h("span", { class: "lvbadge", text: "IN DIRETTA SU JH TV" }), since,
+        h("p", { class: "lvkeep", role: "status", text: "Tieni aperta questa pagina: se la chiudi, il canale sparisce da JH TV entro 3 minuti." }),
         h("label", { class: "fld" }, "Titolo", h("div", { class: "acch", style: "gap:8px" }, titleIn, h("button", { class: "bt", type: "button", text: "Aggiorna", onclick: async () => { const t = titleIn.value.trim(); if (!t) return; try { await fs.updateDoc(liveRef(), { title: t, beat: fs.serverTimestamp() }); d.title = t; say(msg, "Titolo aggiornato.", "ok"); } catch (x) { say(msg, "Non aggiornato (" + (x.code || x.message) + ").", "err"); } } }))),
-        h("div", { class: "btns" }, h("a", { class: "bt", href: L.liveHref(uid), target: "_blank", rel: "noopener", text: "Vedi come la vede il pubblico ↗" }), end), msg)),
+        h("div", { class: "btns" }, h("button", { class: "bt main", type: "button", text: "Condividi la diretta", onclick: () => shareLink(d.title + " · in diretta su JH TV", L.liveUrl(uid), msg) }), h("a", { class: "bt", href: L.liveHref(uid), target: "_blank", rel: "noopener", text: "Vedi come il pubblico" }), end), msg)),
     box));
   const chat = L.mountChat(box, { fs, db, u: uid, started: d.started, getUser: () => S.user, canMod: () => true, signIn: () => signInButton() });
   liveUi = () => { chat.stop(); clearInterval(tick); }; // cambiando scheda il segnale continua: la diretta resta in onda
   end.addEventListener("click", async () => {
     if (!confirm("Terminare la diretta? Il canale sparisce subito da JH TV. Ricordati di chiudere anche la diretta su YouTube.")) return;
     end.disabled = true;
-    try { await fs.deleteDoc(liveRef()); stopBeat(); chat.stop(); clearInterval(tick); liveUi = null; liveForm(area); say(area.querySelector(".msg"), "Diretta terminata: il canale è stato tolto da JH TV.", "ok"); }
+    try { await fs.deleteDoc(liveRef()); stopBeat(); chat.stop(); clearInterval(tick); liveUi = null; liveForm(area, "Diretta terminata: il canale è stato tolto da JH TV."); }
     catch (x) { end.disabled = false; say(msg, "Non riesco a terminare (" + (x.code || x.message) + ").", "err"); }
   });
 }

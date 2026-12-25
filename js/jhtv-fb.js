@@ -70,6 +70,7 @@ export async function deleteAccount(m, user, step = () => {}) {
     await fs.deleteDoc(v.ref);
   }
   await fs.deleteDoc(fs.doc(db, "channels", uid));
+  for (const c of ["lives", "programmate"]) await fs.deleteDoc(fs.doc(db, c, uid)).catch(() => {});
   step("Commenti e «mi piace»…");
   for (const g of ["comments", "likes"]) { const s = await fs.getDocs(fs.query(fs.collectionGroup(db, g), fs.where("uid", "==", uid))); await Promise.all(s.docs.map(d => fs.deleteDoc(d.ref))); }
   step("Profilo, lista e cronologia…");

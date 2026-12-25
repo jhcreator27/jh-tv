@@ -4,7 +4,8 @@
 const D = (window.__STORE ||= new Map(Object.entries(window.__DB || {}))), subs = (window.__SUBS ||= new Set());
 class TS { constructor(ms) { this.ms = ms; } toMillis() { return this.ms; } toDate() { return new Date(this.ms); } static fromMillis(m) { return new TS(m); } static fromDate(d) { return new TS(+d); } }
 export const Timestamp = TS;
-const rev = (v) => v && typeof v === "object" && "$t" in v ? new TS(Date.now() + v.$t) : v;
+const T0 = Date.now(); // orari fissi: una data non cambia da una lettura all'altra, come nel database vero
+const rev = (v) => v && typeof v === "object" && "$t" in v ? new TS(T0 + v.$t) : v;
 const val = (v, old) => v && v.$now ? new TS(Date.now()) : v && "$inc" in Object(v) ? (old || 0) + v.$inc : v;
 const read = (p) => { const x = D.get(p); if (!x) return undefined; const o = {}; for (const k in x) o[k] = rev(x[k]); return o; };
 const cmp = (v) => v instanceof TS ? v.ms : v;
@@ -15,7 +16,7 @@ const list = (q) => { let L = [...D.keys()].filter(p => q.group ? p.split("/").a
   for (const c of q.c || []) {
     if (c.w) { const [f, op, v] = c.w; L = L.filter(s => { const x = cmp(s.data()[f]), y = cmp(v); return op === "==" ? x === y : op === "<=" ? x <= y : x >= y; }); }
     if (c.o) L.sort((a, b) => (cmp(a.data()[c.o]) > cmp(b.data()[c.o]) ? 1 : -1) * (c.desc ? -1 : 1));
-    if (c.l) L = L.slice(0, c.l); }
+    if (c.l) L = c.l < 0 ? L.slice(c.l) : L.slice(0, c.l); }
   return { docs: L, size: L.length, empty: !L.length, forEach: f => L.forEach(f) }; };
 export const initializeApp = () => ({}), getAuth = () => ({}), getFirestore = () => ({ path: "" }), connectAuthEmulator = () => {}, connectFirestoreEmulator = () => {};
 export const getRedirectResult = async () => null, onAuthStateChanged = (a, f) => setTimeout(() => f(window.__USER || null), 0), signOut = async () => {};
@@ -23,7 +24,7 @@ export class GoogleAuthProvider { setCustomParameters() {} }
 export const signInWithPopup = async () => {};
 const join = (b, s) => [b.path, ...s].filter(Boolean).join("/");
 export const doc = (b, ...s) => ({ path: join(b, s) }), collection = (b, ...s) => ({ path: join(b, s) }), collectionGroup = (b, g) => ({ group: g });
-export const query = (q, ...c) => ({ ...q, c: [...(q.c || []), ...c] }), where = (...w) => ({ w }), orderBy = (o, d) => ({ o, desc: d === "desc" }), limit = (l) => ({ l });
+export const query = (q, ...c) => ({ ...q, c: [...(q.c || []), ...c] }), where = (...w) => ({ w }), orderBy = (o, d) => ({ o, desc: d === "desc" }), limit = (l) => ({ l }), limitToLast = (l) => ({ l: -l });
 export const serverTimestamp = () => ({ $now: 1 }), increment = (n) => ({ $inc: n });
 export const getDoc = async (r) => snap(r.path), getDocs = async (q) => { if (q.path === "roles" && D.get("roles/" + window.__USER?.uid)?.role !== "admin") throw { code: "permission-denied" }; return list(q); };
 export const setDoc = async (r, d, o) => put(r.path, d, o && o.merge), updateDoc = async (r, d) => put(r.path, d, true), deleteDoc = async (r) => { D.delete(r.path); fire(); };

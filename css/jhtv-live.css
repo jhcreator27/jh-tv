@@ -524,3 +524,6 @@ html.tvmode :is(#days, .pdch, .phs, .odchips, .pftabs, .pgsc, .phtabs, .stchips)
 :is(.phwel, .insd) :is(button, a):focus-visible { outline: 3px solid #ff813b; outline-offset: 2px; } .loge { flex-basis: 100%; max-width: 46ch; }
 @media (max-width: 900px) { html.nuovo:not(.tvmode) .phwel { grid-template-columns: minmax(0, 1fr); padding: 20px; margin: 4px 14px 28px; } .phwel h2 { padding-right: 40px; } .phweld { display: grid; grid-template-columns: 1fr 1fr; } .phweld > * { padding: 0 8px; } }
 @media (max-width: 480px) { .insd { padding: 20px 18px; } .inst4 { grid-template-columns: 1fr 1fr; } }
+
+/* ===== Dirette dei creator in Diretta TV: in arrivo ed elenco completo (25/12/2026) ===== */
+.crlx { background: #1d1d23; border-color: #3a3a42; padding: 10px 14px; } .crlx:hover, .crlx:focus-visible { background: #2a2a31; } .crlp { margin-top: 14px; } .crla { display: inline-flex; align-items: center; min-height: 44px; color: #ff9a52; font: 700 15px Inter, sans-serif; } .crltx small { font-size: 13px; } .crlth em { font-size: 11px; letter-spacing: 0; }

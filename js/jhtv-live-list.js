@@ -5,14 +5,17 @@ const box = document.getElementById("crLives");
 if (box && F.enabled) {
   const L = await import("./jhtv-livechat.js" + new URL(import.meta.url).search);
   let fs, db; try { ({ fs, db } = await F.fb()); } catch (e) { fs = null; } // Firebase non raggiungibile: niente canali live, il resto va
-  let docs = [];
+  let docs = [], prog = [];
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const paint = () => {
-    const on = docs.filter((x) => L.liveOn(x.d)).sort((a, b) => (b.d.started?.toMillis?.() || 0) - (a.d.started?.toMillis?.() || 0));
-    box.hidden = !on.length;
-    box.innerHTML = on.length ? `<h3 class="crlh"><i aria-hidden="true"></i>In diretta dai creator</h3><ul class="crll" role="list">${on.map(({ u, d }) =>
-      `<li><a class="crl" href="${L.liveHref(u)}"><span class="crlth"><img src="https://i.ytimg.com/vi/${esc(d.vid)}/mqdefault.jpg" alt="" loading="lazy"><em>● LIVE</em></span><span class="crltx"><b>${esc(d.title)}</b><small>${d.logoUrl ? `<img src="${esc(d.logoUrl)}" alt="">` : ""}${esc(d.name)} · da ${esc(L.liveSince(d))}</small></span></a></li>`).join("")}</ul>` : "";
+    const on = docs.filter((x) => L.liveOn(x.d)).sort((a, b) => !!F.follows()[b.u] - !!F.follows()[a.u] || (b.d.started?.toMillis?.() || 0) - (a.d.started?.toMillis?.() || 0));
+    /* le prossime 24 ore, al massimo due: il resto è in live.html */
+    const pr = prog.filter((x) => L.progOn(x.d) && x.d.at.toMillis() < Date.now() + 864e5 && !on.some((y) => y.u === x.u)).sort((a, b) => a.d.at.toMillis() - b.d.at.toMillis()).slice(0, 2);
+    box.hidden = !on.length && !pr.length;
+    box.innerHTML = (on.length ? `<h3 class="crlh"><i aria-hidden="true"></i>In diretta dai creator</h3><ul class="crll" role="list">${on.map(({ u, d }) =>
+      `<li><a class="crl" href="${L.liveHref(u)}"><span class="crlth"><img src="https://i.ytimg.com/vi/${esc(d.vid)}/mqdefault.jpg" alt="" loading="lazy"><em>IN DIRETTA</em></span><span class="crltx"><b>${esc(d.title)}</b><small>${d.logoUrl ? `<img src="${esc(d.logoUrl)}" alt="">` : ""}${esc(d.name)} · da ${esc(L.liveSince(d))}</small></span></a></li>`).join("")}</ul>` : "") + (pr.length ? `<h3 class="crlh crlp">Dirette in arrivo</h3><ul class="crll" role="list">${pr.map(({ u, d }) => `<li><a class="crl crlx" href="${L.liveHref(u)}"><span class="crltx"><b>${esc(d.title)}</b><small>${esc(d.name)} · ${esc(L.progWhen(d).toLowerCase())}</small></span></a></li>`).join("")}</ul>` : "") + (box.hidden ? "" : `<a class="crla" href="./live.html">Tutte le dirette dei creator</a>`);
   };
   if (fs) fs.onSnapshot(fs.collection(db, "lives"), (snap) => { docs = snap.docs.map((x) => ({ u: x.id, d: x.data() })); paint(); }, () => { docs = []; paint(); });
+  if (fs) fs.onSnapshot(fs.collection(db, "programmate"), (snap) => { prog = snap.docs.map((x) => ({ u: x.id, d: x.data() })); paint(); }, () => {});
   setInterval(paint, 30000);
 }

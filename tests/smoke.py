@@ -628,6 +628,52 @@ def check_primo_accesso(browser, base):
         check(f"installazione su {nome}: si chiude con Esc, senza errori", ok and not errs, errs[:2]); ctx.close()
 
 
+def check_dirette(browser, base):
+    """Dirette dei creator con un Firebase finto: elenco, attesa, diretta, chat, fine; annuncio e avvio da JH STUDIO."""
+    fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); t = lambda s: {"$t": s * 1000}
+    live = {"name": "Prova uno", "title": "Prova in diretta", "vid": "abcdefghijk", "logoUrl": "", "started": t(-600), "beat": t(-5)}
+    pr = lambda tit, h: {"name": "Prova due", "title": tit, "logoUrl": "", "at": t(h * 3600 + 30)}
+    ms = lambda i, uid, txt: {"uid": uid, "name": "Prova " + str(i), "photo": "", "text": txt, "at": t(-500 + i)}
+    db = {"roles/c1": {"role": "creator"}, "channels/c1": {"name": "Prova uno"}, "lives/c1": live, "programmate/c2": pr("Diretta di domani", 26), "programmate/c3": pr("Diretta passata", -3), "programmate/c4": pr("Diretta vicina", 3), **{f"lives/c1/chat/m{i:02d}": ms(i, "c1" if i == 39 else "u1", "👏" if i == 38 else "Messaggio numero " + str(i)) for i in range(40)}}
+    def apri(w, h, url, uid):
+        ctx = make_ctx(browser, w, h); errs = []
+        ctx.route("**/firebasejs/**", lambda r: r.fulfill(status=200, body=fake, content_type="text/javascript", headers={"Access-Control-Allow-Origin": "*"}))
+        ctx.route("**/js/jhtv-firebase-config.js*", lambda r: r.fulfill(status=200, content_type="text/javascript", body='window.JHTV_FIREBASE={apiKey:"x",authDomain:"x",projectId:"x"};'))
+        ctx.add_init_script("window.__DB=%s;window.__USER=%s;" % (json.dumps(db), json.dumps({"uid": uid, "displayName": "Prova"} if uid else None)))
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("dialog", lambda d: d.accept()); pg.goto(base + url); return ctx, pg, errs
+    for w, h in ((1280, 900), (390, 844)):
+        largo = lambda: pg.evaluate("document.documentElement.scrollWidth") > w
+        ctx, pg, errs = apri(w, h, "/live.html", None); pg.wait_for_selector(".lvgrid li", timeout=10000); x = pg.locator(".lvprog li").all_inner_texts()
+        check(f"[{w}] dirette: in onda e in arrivo, in ordine e senza quelle passate", pg.locator(".lvgrid li").count() == 1 and len(x) == 2 and "vicina" in x[0] and "domani" in x[1] and not largo() and not errs, x or errs); ctx.close()
+        ctx, pg, errs = apri(w, h, "/live.html?c=c2", None); pg.wait_for_selector(".lvwait", timeout=10000)
+        ok = "alle" in pg.inner_text(".lvwhen"); sx = pg.inner_text(".lvleft")
+        with pg.expect_download() as dl: pg.get_by_role("button", name="Aggiungi al calendario").click()
+        ics = open(dl.value.path(), encoding="utf-8").read()
+        check(f"[{w}] dirette: attesa con orario, conto alla rovescia e calendario", ok and sx.startswith("Tra 1 giorno") and "BEGIN:VALARM" in ics and "Diretta di domani" in ics and not largo(), sx)
+        pg.evaluate("d => { const v = { ...d }; v.started = { $t: 0 }; v.beat = { $t: 0 }; window.__STORE.set('lives/c2', v); window.__SUBS.forEach(f => f()) }", live); pg.wait_for_selector(".lvplayer iframe", timeout=5000)
+        check(f"[{w}] dirette: dall'attesa si passa da soli alla diretta", pg.inner_text(".lvinfo h1") == "Prova in diretta" and not errs, errs); ctx.close()
+        ctx, pg, errs = apri(w, h, "/live.html?c=c1", "u1"); pg.wait_for_selector(".lvm", timeout=10000); pg.wait_for_timeout(400)
+        box = lambda s: pg.evaluate("s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom] }", s)
+        check(f"[{w}] diretta: video, chat e campo per scrivere nello stesso schermo", box(".lvplayer")[0] >= 0 and box(".lvform input")[1] <= h and pg.evaluate("document.documentElement.scrollHeight") <= max(h, pg.evaluate("innerWidth > 1000 ? 9999 : 0")) and not largo(), [box(".lvplayer"), box(".lvform input")])
+        check(f"[{w}] diretta: la chat parte dall'ultimo messaggio; creator e reazioni riconoscibili", pg.evaluate("(() => { const l = document.querySelector('.lvmsgs'); return l.scrollHeight - l.scrollTop - l.clientHeight < 5 })()") and pg.locator(".lvm.host em").count() == 1 and pg.locator(".lvm.solo").count() == 1 and pg.locator(".lvdel").count() == 39)
+        pg.evaluate("document.querySelector('.lvmsgs').scrollTop = 0"); pg.evaluate("window.__riga = document.querySelector('.lvm'); window.__STORE.set('lives/c1/chat/z1', { uid: 'u9', name: 'Prova', photo: '', text: 'Nuovo', at: { $t: 0 } }); window.__SUBS.forEach(f => f())"); pg.wait_for_selector(".lvgiu:visible")
+        check(f"[{w}] diretta: chi rilegge non viene spostato", pg.evaluate("document.querySelector('.lvmsgs').scrollTop < 60 && window.__riga.isConnected")); pg.click(".lvgiu")
+        pg.fill(".lvform input", "Ciao a tutti"); pg.keyboard.press("Enter"); pg.wait_for_selector(".lvm:has-text('Ciao a tutti')"); pg.click(".lvre button >> nth=0")
+        check(f"[{w}] diretta: messaggio inviato, poi si aspetta un attimo", pg.input_value(".lvform input") == "" and "Aspetta" in pg.inner_text(".lvchat .msg"))
+        pg.evaluate("window.__STORE.delete('lives/c1'); window.__SUBS.forEach(f => f())"); pg.wait_for_selector(".lvend:visible")
+        check(f"[{w}] diretta: alla fine il video resta e la chat si chiude", pg.locator(".lvplayer iframe").count() == 1 and "chiusa" in pg.inner_text(".lvfoot") and not largo() and not errs, errs); ctx.close()
+        ctx, pg, errs = apri(w, h, "/live.html?c=nessuno", None); pg.wait_for_selector("text=Questa diretta non è in onda", timeout=8000); check(f"[{w}] diretta inesistente: spiegata", pg.locator("a[href='./live.html']").count() >= 1 and not errs, errs); ctx.close()
+        ctx, pg, errs = apri(w, h, "/jhstudio.html#diretta", "c1"); pg.wait_for_selector(".lvkeep", timeout=10000); pg.get_by_role("button", name="Termina la diretta").click(); pg.wait_for_selector(".lvnew")
+        pg.evaluate("window.YT = { Player: function (d, o) { this.getDuration = () => 90; this.getVideoData = () => ({ title: 'Titolo da YouTube', author: 'x' }); this.pauseVideo = this.mute = this.playVideo = () => {} } }")
+        pg.get_by_role("button", name="Annuncio una data").click(); pg.get_by_label("Titolo della diretta").fill("Diretta annunciata"); pg.get_by_role("button", name="Annuncia la diretta").click()
+        e1 = "nel futuro" in pg.inner_text(".lvnew > .msg"); pg.evaluate("(() => { const d = new Date(Date.now() + 5 * 3600e3), p = n => String(n).padStart(2, '0'); const i = document.querySelector('.lvnew input[type=datetime-local]'); i.value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; i.dispatchEvent(new Event('input', { bubbles: true })) })()")
+        pg.get_by_role("button", name="Annuncia la diretta").click(); pg.wait_for_selector(".lvnext")
+        check(f"[{w}] studio: annuncio con data controllata", e1 and "Diretta annunciata" in pg.inner_text(".lvnext") and pg.evaluate("window.__STORE.has('programmate/c1')") and not largo())
+        pg.get_by_label("Titolo della diretta").fill(""); pg.get_by_label("Link della diretta YouTube").fill("https://www.youtube.com/live/zyxwvutsrqp"); pg.wait_for_selector("text=puoi andare in onda", timeout=5000); tt = pg.input_value(".lvnew .fld input[maxlength]")
+        pg.get_by_role("button", name="Avvia la diretta").click(); pg.wait_for_selector(".lvkeep")
+        check(f"[{w}] studio: dal link titolo e via in onda, l'annuncio si toglie", tt == "Titolo da YouTube" and pg.evaluate("window.__STORE.get('lives/c1').vid") == "zyxwvutsrqp" and not pg.evaluate("window.__STORE.has('programmate/c1')") and not largo() and not errs, [tt, errs]); ctx.close()
+
+
 def check_redazione(browser, base):
     """JH NEWS · redazione con un Firebase finto: elenco, scrittura, copia di sicurezza, conflitto, pubblicazione."""
     fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); t = lambda d: {"$t": d * 864e5}
@@ -821,6 +867,7 @@ def main():
             check_admin(b, base)
             check_primo_accesso(b, base)
             check_servizio(b, base)
+            check_dirette(b, base)
             check_redazione(b, base)
             check_creator_pages(b, base)
             check_conversion(b, base)
