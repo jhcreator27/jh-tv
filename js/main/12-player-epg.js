@@ -149,7 +149,7 @@ function goSlim(){if(!tv.classList.contains("mini"))return;try{if(player&&player
 function unSlim(){tv.classList.remove("slim");if(slimPaused){slimPaused=false;try{if(player&&player.playVideo)player.playVideo();const v=tv.querySelector("video");if(v)v.play().catch(()=>{})}catch(e){}}}
 const land=()=>matchMedia("(max-width:960px) and (orientation:landscape) and (max-height:520px)").matches;
 const io=new IntersectionObserver(([en])=>setMini(playing&&!en.isIntersecting&&!document.fullscreenElement&&!land()),{threshold:.25});io.observe(box);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&playing){wake(true);if(slot().key!==curKey&&mode!=="intro")transition()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&playing){wake(true);if(slot().key!==curKey&&mode!=="intro"&&mode!=="capo")transition()}});
 muteB.addEventListener("click",()=>{tvUser=true;if(!playing){setMute(false);start();return}setMute(!muted)});
 function icsFor(p,at,lch){const d=new Date(at),e=new Date(at+Math.max(1800,p[6]||3600)*1000);const f=x=>x.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");const clean=t=>String(t||"").replace(/^🎄\s*/,"").replace(/[,;\\]/g," ").replace(/\n/g," ");
  const url=new URL(CHS[lch].url,location.href).href;

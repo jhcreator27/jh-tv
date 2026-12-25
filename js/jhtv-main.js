@@ -2786,7 +2786,7 @@ function goSlim(){if(!tv.classList.contains("mini"))return;try{if(player&&player
 function unSlim(){tv.classList.remove("slim");if(slimPaused){slimPaused=false;try{if(player&&player.playVideo)player.playVideo();const v=tv.querySelector("video");if(v)v.play().catch(()=>{})}catch(e){}}}
 const land=()=>matchMedia("(max-width:960px) and (orientation:landscape) and (max-height:520px)").matches;
 const io=new IntersectionObserver(([en])=>setMini(playing&&!en.isIntersecting&&!document.fullscreenElement&&!land()),{threshold:.25});io.observe(box);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&playing){wake(true);if(slot().key!==curKey&&mode!=="intro")transition()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&playing){wake(true);if(slot().key!==curKey&&mode!=="intro"&&mode!=="capo")transition()}});
 muteB.addEventListener("click",()=>{tvUser=true;if(!playing){setMute(false);start();return}setMute(!muted)});
 function icsFor(p,at,lch){const d=new Date(at),e=new Date(at+Math.max(1800,p[6]||3600)*1000);const f=x=>x.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");const clean=t=>String(t||"").replace(/^🎄\s*/,"").replace(/[,;\\]/g," ").replace(/\n/g," ");
  const url=new URL(CHS[lch].url,location.href).href;
@@ -3071,4 +3071,7 @@ setTimeout(avvBadge,2500);setInterval(()=>{avvBadge()},20000);
 window.jhLib=()=>LIB||[];
 window.jhRefresh=()=>{try{hxSync()}catch(e){}try{renderProfile()}catch(e){}};
 function setCreatorVideos(list){EXTRA_LIB=(list||[]).filter(v=>/^[\w-]{11}$/.test(v.yt||"")).map((v,i)=>{const it={id:"cr"+i,title:String(v.title||"").slice(0,120),sub:"Creator JH TV · da "+v.channel,vid:v.yt,dur:v.dur>0?v.dur:3600,f:"film",tipo:"normale",gen:(v.cats||[]).join(", "),dir:"Autorizzazione del creator",ev:false,on:true,note:"",cr:v.channel,pub:v.pub||"",plot:String(v.desc||"").slice(0,600),cast:"",yr:v.yr||"",src:"creator",owner:v.owner};it.prio=false;it.cats=catParse(it.gen,it);it.gen=it.cats.join(" · ");return it});if(LIB)loadLib()}
+/* Capodanno (js/jhtv-capodanno.js): alla mezzanotte la Diretta lascia il video alla festa e poi riprende da sola, come un'interruzione di rete */
+window.jhCapoTv={ferma(){if(!playing||mode==="off")return false;killPlayer();clearTimeout(gfxT);clearTimeout(promoT);GFXCUR=0;mode="capo";tv.classList.remove("yt","hasbrk");tv.innerHTML='<div class="idn"></div>';updNow();return true},
+ riprendi(){if(playing&&mode==="capo"){mode="prog";prog()}}};
 }

@@ -628,6 +628,42 @@ def check_primo_accesso(browser, base):
         check(f"installazione su {nome}: si chiude con Esc, senza errori", ok and not errs, errs[:2]); ctx.close()
 
 
+def check_capodanno(browser, base):
+    """Capodanno: conto alla rovescia, mezzanotte a schermo intero, video mai coperti, telecomando, ripristino della grafica."""
+    import datetime
+    real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
+    if datetime.datetime.now(datetime.timezone.utc) >= datetime.datetime(2027, 1, 1, 23, tzinfo=datetime.timezone.utc): return
+    def apri(w, h, q, hs="home", pag="index.html", calmo=False):
+        ctx = make_ctx(browser, w, h, real); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        if calmo: pg.emulate_media(reduced_motion="reduce")
+        pg.goto(f"{base}/{pag}?capodanno={q}#{hs}", wait_until="commit"); return ctx, pg, errs
+    for w, h in ((1280, 900), (390, 844)):
+        ctx, pg, errs = apri(w, h, "-90000"); pg.wait_for_selector(".cpp"); pg.wait_for_timeout(1500)
+        c = lambda: pg.locator(".cpd b").all_inner_texts(); a = c(); pg.wait_for_timeout(1300); b = c()
+        check(f"[{w}] Capodanno: il conto scorre in tempo reale", a[:2] == ["1", "00"] and a != b and pg.evaluate("document.documentElement.scrollWidth") <= w and not errs, [a, b, errs])
+        pg.evaluate("location.hash = '#profilo'"); pg.wait_for_timeout(500)
+        check(f"[{w}] Capodanno: il tempo c'è anche nelle altre pagine", pg.locator(".cpc").is_visible() and pg.evaluate("document.documentElement.scrollWidth") <= w); ctx.close()
+        ctx, pg, errs = apri(w, h, "-9"); pg.wait_for_selector(".cpf[open]", timeout=9000); n = pg.inner_text(".cpn")
+        pg.wait_for_selector(".cpg:visible", timeout=14000); r = pg.evaluate("(() => { const r = document.querySelector('.cpf').getBoundingClientRect(), t = document.querySelector('.cpg h2').getBoundingClientRect(); return [r.width, r.height, t.left >= 0 && t.right <= innerWidth && t.top >= 0] })()")
+        check(f"[{w}] Capodanno: ultimi secondi e «Buon 2027 da JHTV!» a tutto schermo", n.isdigit() and pg.inner_text(".cpg h2").replace("\n", " ") == "Buon 2027 da JHTV!" and r == [w, h, True], [n, r])
+        pg.keyboard.press("ArrowRight"); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+        check(f"[{w}] Capodanno: «Indietro» chiude e la pagina resta dov'era", pg.locator(".cpf").count() == 0 and pg.evaluate("location.hash") == "#home" and pg.inner_text("#capoh") == "Buon 2027 da JHTV!" and not errs, errs); ctx.close()
+        ctx, pg, errs = apri(w, h, "86393"); pg.wait_for_selector(".cpp"); pg.wait_for_function("!document.querySelector('.cpp')", timeout=9000)
+        check(f"[{w}] Capodanno: alla fine torna la grafica originale", pg.evaluate("document.querySelectorAll('.cpl,.cpc,.cpp,.cpf,link[href*=capodanno]').length === 0 && !/capo/.test(document.documentElement.className)") and not errs, errs); ctx.close()
+    ctx, pg, errs = apri(1280, 900, "-9", "top"); pg.wait_for_function("window.jhCapoTv"); pg.evaluate("window.__c = []; const o = jhCapoTv; window.jhCapoTv = { ferma: () => { __c.push('ferma'); return true }, riprendi: () => { __c.push('riprendi'); o.riprendi() } }")
+    pg.wait_for_selector(".cpg:visible", timeout=16000); pg.locator(".cpg .pri").click()
+    check("Capodanno: la Diretta si ferma per la festa e poi riprende", pg.evaluate("__c") == ["ferma", "riprendi"] and not errs, errs); ctx.close()
+    ctx, pg, errs = apri(1280, 900, "-15", "ondemand"); pg.wait_for_function("document.querySelector('.cpc')"); pg.evaluate("document.body.insertAdjacentHTML('beforeend', '<iframe id=prv src=\"about:blank?youtube\" style=\"position:fixed;left:200px;top:160px;width:800px;height:450px\"></iframe>')")
+    pg.wait_for_selector(".cps:visible", timeout=22000); so = pg.evaluate("(() => { const a = document.querySelector('.cps').getBoundingClientRect(), v = document.querySelector('#prv').getBoundingClientRect(); return a.bottom <= v.top || a.top >= v.bottom })()")
+    check("Capodanno: con un film aperto il messaggio sta accanto, mai sopra il video", so and pg.locator(".cpf").count() == 0)
+    pg.click(".cps button >> nth=0"); pg.wait_for_selector(".cpg:visible"); check("Capodanno: «Festeggia» apre la festa quando lo scegli tu", pg.locator(".cps").count() == 0 and not errs, errs); ctx.close()
+    ctx, pg, errs = apri(1280, 900, "10", calmo=True); pg.wait_for_selector(".cpg:visible", timeout=9000); x = pg.evaluate("(() => { const c = document.querySelector('.cpf canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return d.some(v => v) })()")
+    check("Capodanno: con «meno movimento» niente fuochi, solo il messaggio", not x and not errs, errs); ctx.close()
+    for pag in ("news.html", "live.html", "canale.html"):
+        w = 390 if pag == "news.html" else 1280; ctx, pg, errs = apri(w, 844, "-90000", "", pag); pg.wait_for_selector(".cpc", timeout=9000)
+        check(f"Capodanno: conto alla rovescia in {pag}", pg.locator(".cpc").is_visible() and pg.evaluate("document.documentElement.scrollWidth") <= w); ctx.close()
+
+
 def check_avvisi(browser, base):
     """Avvisi: campanella col numero, novità di chi segui, promemoria con «Annulla», programmi persi, notifiche (anche Android)."""
     import datetime
@@ -914,6 +950,7 @@ def main():
             check_admin(b, base)
             check_primo_accesso(b, base)
             check_servizio(b, base)
+            check_capodanno(b, base)
             check_avvisi(b, base)
             check_home(b, base)
             check_dirette(b, base)
