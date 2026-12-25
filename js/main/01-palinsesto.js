@@ -496,9 +496,12 @@ setInterval(loadJHBlocks,60000);setTimeout(loadJHBlocks,0);
 /* Pubblicità JH TV: uno spot circa ogni 60 minuti, nelle pause tra un programma e l'altro (non interrompe mai un programma) */
 const SPOT={vid:"Q5Cn1NxBUBU",title:"Pubblicità",sub:"JH TV – La televisione di JH STUDIOS"};
 const spotDur=()=>{let d=0;try{d=+localStorage.getItem("jh_spot_dur")||0}catch(e){}return d>5&&d<600?d:60};
-/* Spot promozionale ufficiale JH TV (video di 8 secondi, ospitato sul sito): va in onda nelle pause, prima del programma successivo */
+/* Spot promozionali ufficiali JH TV: rotazione deterministica nelle pause; riserva la durata effettiva di ogni clip. */
 const PROMO={src:"spot_jhtv.mp4",sec:8,title:"Spot JH TV",sub:"JH TV – La televisione di JH STUDIOS",list:"clip:spot",gapMin:30};
+const PROMO_CINEMA={...PROMO,src:"spot_jhtv_accendi_cinema.mp4",sec:22,title:"Spot JH TV · Accendi il tuo cinema",sub:"JH TV – Diretta TV, On Demand, Originals e News"};
+const PROMOS=[PROMO_CINEMA,PROMO];
 const isPromo=p=>!!p&&(Array.isArray(p)?p[4]:p.list)===PROMO.list;
+const promoFor=p=>isPromo(p)&&(Array.isArray(p)?p[6]:p.dur)===PROMO_CINEMA.sec?PROMO_CINEMA:PROMO;
 const isSpot=p=>!!p&&((Array.isArray(p)?p[3]:p.vid)===SPOT.vid||isPromo(p));
 function withSpots(all){const sd=spotDur(),sm=Math.ceil(sd/60);const out=[];let last=-1e9;
  all.forEach((x,k)=>{out.push(x);if(x.live&&!x.dur)return;const nx=all[k+1];if(!nx||!x.dur)return;const end=x.t+x.dur/60;const at=Math.ceil(end);
@@ -508,14 +511,18 @@ function withSpots(all){const sd=spotDur(),sm=Math.ceil(sd/60);const out=[];let 
 /* Spot JH TV nel palinsesto: alla fine di ogni pausa, subito prima del programma successivo (mai dentro un programma, mai due di fila).
    Frequenza equilibrata: al massimo uno ogni 30 minuti, ma sempre prima delle prime visioni e delle produzioni Originals. */
 function promoMust(x){if(!x||!x.vid)return false;if(/^Prima visione/.test(x.sub||""))return true;try{const it=(LIB||[]).find(i=>i.vid===x.vid);if(!it)return false;if(it.tipo==="originals")return true;const m=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m){const d=new Date();return +m[1]===d.getDate()&&+m[2]===d.getMonth()+1&&+m[3]===d.getFullYear()}}catch(e){}return false}
-function withPromos(all){const S=PROMO.sec/60;const out=[];let last=-1e9;
+function withPromos(all){const out=[];let last=-1e9,nextPromo=0;
  for(let k=0;k<all.length;k++){const x=all[k],nx=all[k+1];out.push(x);if(!nx||isSpot(nx)||isPromo(x))continue;if(x.live&&!x.dur)continue;
   const must=promoMust(nx)||(nx.vid&&nx.t>=1200&&nx.t<=1230);if(!must&&nx.t-last<PROMO.gapMin)continue;
-  let end=x.t+(x.dur||0)/60;if(!x.dur)continue;
-  /* se la pausa è troppo corta ma prima c'è la playlist di riempimento, la si accorcia di 8 secondi */
-  if(nx.t-end<S+.02&&!x.vid&&x.list&&!x.live&&x.dur>PROMO.sec+60){out[out.length-1]=Object.assign({},x,{dur:Math.max(60,Math.floor((nx.t-S-x.t)*60)-2)});end=x.t+out[out.length-1].dur/60}
-  if(nx.t-end<S+.02)continue;
-  out.push({t:nx.t-S,title:PROMO.title,sub:PROMO.sub,vid:"",list:PROMO.list,dur:PROMO.sec,promo:1});last=nx.t}
+  if(!x.dur)continue;
+  // Preferisce a turno il nuovo spot lungo e quello breve; se la pausa è corta usa solo quello che entra intero.
+  for(const j of [nextPromo,1-nextPromo]){const p=PROMOS[j],S=p.sec/60;let end=x.t+x.dur/60,shortened=null;
+   // Si può accorciare solo una playlist di riempimento, mai un film o una diretta.
+   if(nx.t-end<S+.02&&!x.vid&&x.list&&!x.live&&x.dur>p.sec+60){shortened=Object.assign({},x,{dur:Math.max(60,Math.floor((nx.t-S-x.t)*60)-2)});end=x.t+shortened.dur/60}
+   if(nx.t-end<S+.02)continue;
+   if(shortened)out[out.length-1]=shortened;
+   out.push({t:nx.t-S,title:p.title,sub:p.sub,vid:"",list:p.list,dur:p.sec,promo:1});last=nx.t;nextPromo=1-j;break;
+  }}
  return out}
 /* Domenica: Angelus in diretta da Vatican News (interrompe la programmazione) */
 const ANGELUS={t:720,dur:20*60,title:"✝ Angelus · in diretta",sub:"Da Piazza San Pietro · da Vatican News",vid:"r6_6NNEwFgg",list:"",live:true};

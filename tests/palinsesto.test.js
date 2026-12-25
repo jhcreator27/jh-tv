@@ -191,5 +191,27 @@ t("Film cristiani: 24 e 27, esclusivi e completi; filtri diritti e canale rispet
   assert.equal(xmasBuild(24)[0][4],"slate:fede");
   assert.equal(xmasBuild(27)[0][6],86400);
 });
+// Rotazione spot promozionali: i programmi non si spostano e le pause corte usano il clip breve.
+const promoCtx=vm.createContext({Date,Math,LIB:[],localStorage:{getItem:()=>null}});
+vm.runInContext(grab("const SPOT=", "/* Domenica: Angelus")+ ";this.withPromos=withPromos;this.promoFor=promoFor;this.isPromo=isPromo;",promoCtx);
+const program=(t,dur,vid)=>({t,dur,vid,title:vid,list:""});
+t("Spot JH TV: quello nuovo di 22 secondi alterna con lo spot da 8",()=>{
+ const original=[program(0,3540,"a"),program(60,3540,"b"),program(120,3540,"c"),program(180,3540,"d")];
+ const plan=promoCtx.withPromos(original),spots=plan.filter(promoCtx.isPromo);
+ assert.deepStrictEqual(Array.from(spots,p=>p.dur),[22,8,22]);
+ assert.deepStrictEqual(Array.from(plan.filter(p=>!promoCtx.isPromo(p)),p=>[p.t,p.dur]),original.map(p=>[p.t,p.dur]));
+ for(const p of spots){const next=plan[plan.indexOf(p)+1];assert.ok(Math.abs((p.t+p.dur/60)-next.t)<1e-8)}
+ assert.equal(promoCtx.promoFor(["",spots[0].title,"","",spots[0].list,spots[0].t,spots[0].dur]).src,"spot_jhtv_accendi_cinema.mp4");
+ assert.equal(promoCtx.promoFor(spots[1]).src,"spot_jhtv.mp4");
+});
+t("Spot JH TV: pausa breve ripiega sul clip di 8 secondi, senza tagliare il film",()=>{
+ const original=[program(0,3590,"a"),program(60,3600,"b"),program(120,3600,"c")];
+ const plan=promoCtx.withPromos(original),spots=plan.filter(promoCtx.isPromo);
+ assert.equal(spots.length,1);assert.equal(spots[0].dur,8);assert.equal(plan[0].dur,3590);assert.equal(plan[2].t,60);
+});
+t("Spot JH TV: nessuna sovrapposizione con diretta o pausa insufficiente",()=>{
+ const a={...program(0,3600,"live"),live:true};
+ assert.equal(promoCtx.withPromos([a,program(60,3600,"b")]).length,2);
+});
 console.log(fail ? "\n" + fail + " test falliti" : "\nTutti i test del palinsesto superati");
 process.exit(fail ? 1 : 0);
