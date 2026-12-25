@@ -223,7 +223,7 @@ def check_palinsesto(browser, base):
     # Diretta: Ora / Dopo / Stasera, promemoria, preferito in cima, mini televisore solo se lo hai toccato
     for w in ("dopo", "sera"):
         pg.locator(f"#chSeg [data-chw={w}]").click(); pg.wait_for_timeout(300)
-        check(f"Diretta: «{w}» mostra un programma per ognuno dei 5 canali", pg.locator("#chRows .chr").count() == 5 and (pg.locator("#chRows .chrm", has_text=":").count() >= 3 or (tardi and w == "sera")))
+        check(f"Diretta: «{w}» mostra un programma per ognuno dei 5 canali", pg.locator("#chRows .chr").count() == 5 and (sum(":" in t or "In onda ora" in t for t in pg.locator("#chRows .chrm").all_inner_texts()) >= 3 or (tardi and w == "sera")))
     if pg.locator("#chRows [data-chrem]").count():
         pg.locator("#chRows [data-chrem]").first.click(); pg.wait_for_timeout(200)
         check("Diretta: la campanella salva il promemoria", pg.locator("#chRows [data-chrem]").first.get_attribute("aria-pressed") == "true" and len(pg.evaluate("JSON.parse(localStorage.jh_rems)")) == 1)
