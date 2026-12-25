@@ -123,7 +123,7 @@ try {
     await U.page.getByText("Canale non trovato").waitFor({ timeout: 20000 });
   });
 
-  await step("diretta: il creator la avvia da JH STUDIO, compare in Diretta TV con LIVE e chat, sparisce quando termina", async () => {
+  await step("diretta: il creator la avvia da JH STUDIO, compare in Diretta TV con la chat, sparisce quando termina", async () => {
     await C.page.getByRole("tab", { name: "Diretta" }).click();
     await C.page.getByLabel("Titolo della diretta").fill("Prova in diretta");
     await C.page.getByLabel("Link della diretta YouTube").fill("https://www.youtube.com/live/dQw4w9WgXcQ");
@@ -134,7 +134,7 @@ try {
     await U.page.goto(BASE + "/index.html#top", NAV);
     const ch = U.page.locator("#crLives a.crl");
     await ch.waitFor({ timeout: 20000 });
-    assert.match(await ch.innerText(), /Prova in diretta/); assert.match(await ch.innerText(), /LIVE/);
+    assert.match(await ch.innerText(), /Prova in diretta/); assert.match(await ch.innerText(), /IN DIRETTA/);
     await ch.click();
     await U.page.getByRole("heading", { name: "Prova in diretta" }).waitFor({ timeout: 20000 });
     await U.page.getByText("Accedi per scrivere in chat").waitFor();
