@@ -1,9 +1,11 @@
 // JH TV – service worker
-const V = "jhtv-2a327f1027";
-const SHELL = ["./", "./index.html", "./logo.png", "./icon.png", "./icon512.png", "./icon-maskable-512.png", "./manifest.webmanifest", "./css/jhtv.css", "./css/jhtv-live.css", "./js/jhtv-colonne.js", "./js/jhtv-main.js", "./js/jhtv-extras.js"];
+const V = "jhtv-7e78334850";
+const SHELL = ["./offline.html", "./logo-bug.png", "./icon.png"];
+// Notizie già aperte: si rileggono anche senza rete. Resta tra una versione del sito e l'altra.
+const LETTI = "jhtv-letti", MAX_LETTI = 20;
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== LETTI).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
@@ -17,13 +19,19 @@ self.addEventListener("fetch", e => {
     if (/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) e.respondWith(cacheFirst(r));
     return;
   }
-  if (r.mode === "navigate" || u.pathname.endsWith("/") || u.pathname.endsWith(".html")) { e.respondWith(networkFirst(r)); return; }
+  if (/^\/notizie\/.+/.test(u.pathname) || /\/(jhnews\.css|jhtv-pagine\.js)$/.test(u.pathname)) { e.respondWith(letti(r, u)); return; }
+  if (r.mode === "navigate") { e.respondWith(fetch(r).catch(offline)); return; }
   if (/\.(png|jpg|jpeg|svg|webp|webmanifest)$/i.test(u.pathname)) e.respondWith(staleWhileRevalidate(r));
 });
-async function networkFirst(r) {
-  const c = await caches.open(V);
-  try { const res = await fetch(r); if (res.ok) await c.put(r, res.clone()); return res; }
-  catch (err) { const u = new URL(r.url); const scope = new URL(self.registration.scope).pathname; const home = u.pathname === scope || u.pathname === scope + "index.html"; return (await c.match(r)) || (home && ((await c.match("./index.html")) || (await c.match("./")))) || new Response("JH TV è offline", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }); }
+const offline = async () => (await caches.match("./offline.html")) || new Response("JH TV è offline", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+async function letti(r, u) {
+  const c = await caches.open(LETTI), k = u.origin + u.pathname; // senza ?v=: una sola copia per file
+  try {
+    const res = await fetch(r);
+    if (res.ok) { await c.delete(k); await c.put(k, res.clone());
+      const K = (await c.keys()).filter(x => /\/notizie\//.test(x.url)); await Promise.all(K.slice(0, -MAX_LETTI).map(x => c.delete(x))); }
+    return res;
+  } catch (err) { return (await c.match(k)) || (r.mode === "navigate" ? offline() : Response.error()); }
 }
 async function staleWhileRevalidate(r) {
   const c = await caches.open(V); const hit = await c.match(r);

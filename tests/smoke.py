@@ -584,6 +584,32 @@ def check_admin(browser, base):
         check(f"[{w}] admin: account sospeso, senza errori", st("roles/u4")["suspended"] is True and not largo() and not errs, errs[:2]); ctx.close()
 
 
+def check_servizio(browser, base):
+    """Privacy (dati sul dispositivo) e pagina senza connessione, con il service worker vero e un server che si spegne."""
+    for w, h in ((1280, 900), (390, 844)):
+        ctx = make_ctx(browser, w, h); errs = []; pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("dialog", lambda d: d.accept())
+        pg.goto(base + "/privacy.html"); check(f"[{w}] privacy: senza dati lo dice", "Non c'è niente" in pg.inner_text("#dlista") and pg.locator("#dtutto").is_hidden())
+        pg.evaluate("""() => { const s = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); s('jh_mylist', ['a', 'b']); s('jh_od', { x: { t: 1 } }); s('jh_follow', { u: 'n' }); s('jh_favch', ['news']); s('jh_theme', 'dark'); s('altro_sito', '1') }"""); pg.reload()
+        t = pg.inner_text("#dlista"); check(f"[{w}] privacy: elenco dei dati sul dispositivo", "2 titoli" in t and "1 video" in t and "2 canali" in t and "Impostazioni" in t and pg.evaluate("document.documentElement.className") == "dark", t)
+        pg.get_by_role("button", name="Cancella: La mia lista").click()
+        check(f"[{w}] privacy: si cancella una voce sola", pg.evaluate("[localStorage.jh_mylist, !!localStorage.jh_od]") == [None, True] and "La mia lista" not in pg.inner_text("#dlista"))
+        pg.click("#dtutto"); check(f"[{w}] privacy: cancella tutto, solo di JH TV", pg.evaluate("Object.keys(localStorage)") == ["altro_sito"])
+        rotti = pg.evaluate("[...document.querySelectorAll('nav a, .testo a[href^=\\'#\\']')].filter(a => !document.getElementById(a.hash.slice(1))).length")
+        check(f"[{w}] privacy: indice giusto e pagina nello schermo", rotti == 0 and pg.evaluate("document.documentElement.scrollWidth") <= w and not errs, errs); ctx.close()
+    class H(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
+        def log_message(self, *a): pass
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); srv.daemon_threads = True; threading.Thread(target=srv.serve_forever, daemon=True).start(); B = f"http://127.0.0.1:{srv.server_port}"
+    nz = "/notizie/" + sorted(f for f in os.listdir(os.path.join(ROOT, "notizie")) if f.endswith(".html"))[0]
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}); ctx.route(lambda u: not u.startswith(B), lambda r: r.abort()); pg = ctx.new_page()
+    pg.goto(B + "/privacy.html"); pg.evaluate("navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(() => new Promise(r => { const f = () => navigator.serviceWorker.controller ? r() : setTimeout(f, 100); f() }))")
+    pg.goto(B + nz); titolo = pg.inner_text("h1"); srv.shutdown(); srv.server_close()
+    pg.goto(B + "/index.html"); check("senza rete: pagina chiara al posto della scritta", pg.inner_text("h1") == "Sei senza connessione" and pg.evaluate("document.querySelector('img').naturalWidth") > 0)
+    pg.wait_for_selector("#l a"); pg.click("#r"); pg.wait_for_selector("#s:has-text('Ancora niente rete')")
+    pg.click("#l a"); check("senza rete: la notizia già letta si riapre con il suo stile", pg.inner_text("h1") == titolo and pg.evaluate("getComputedStyle(document.querySelector('.nx-nav ul') || document.body).display") == "flex")
+    pg.goto(B + "/regia.html"); check("senza rete: vale per ogni pagina", pg.inner_text("h1") == "Sei senza connessione"); ctx.close()
+
+
 def check_redazione(browser, base):
     """JH NEWS · redazione con un Firebase finto: elenco, scrittura, copia di sicurezza, conflitto, pubblicazione."""
     fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); t = lambda d: {"$t": d * 864e5}
@@ -775,6 +801,7 @@ def main():
             check_ondemand(b, base)
             check_pagine(b, base)
             check_admin(b, base)
+            check_servizio(b, base)
             check_redazione(b, base)
             check_creator_pages(b, base)
             check_conversion(b, base)
