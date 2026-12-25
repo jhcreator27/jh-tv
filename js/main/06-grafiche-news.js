@@ -10,7 +10,7 @@ async function loadBreaking(){try{const r=await fetch("https://docs.google.com/s
  if(CRV.breaking){const b=CRV.breaking;nb={title:b.title,text:b.text||"",ty:brkType(b.tipo),link:/^https?:\/\//i.test(b.link||"")?b.link:"",at:b.ts}}
  const was=BRK?BRK.title+"|"+BRK.text+"|"+BRK.ty.lab:"",now_=nb?nb.title+"|"+nb.text+"|"+nb.ty.lab:"";
  if(was===now_)return;const fresh=nb&&(!BRK||BRK.title!==nb.title);BRK=nb;drawBrk();
- if(fresh&&document.hidden){try{if("Notification"in window&&Notification.permission==="granted")new Notification("JH TV · "+nb.ty.lab,{body:nb.title,icon:"logo-bug.png",tag:"jh-brk"})}catch(e){}}
+ if(fresh&&document.hidden){if(avvOn())notif("JH TV · "+nb.ty.lab,{body:nb.title,icon:"icon.png",tag:"jh-brk",data:{url:"./?ch=news#top"}});}
  if(fresh&&playing&&(mode==="prog"||mode==="filler")){brkPending=true;transition()}}catch(e){}}
 const brkTime=()=>{if(!BRK||!BRK.at)return"";const d=new Date(BRK.at);return"ore "+hhmm(d.getHours()*60+d.getMinutes())};
 function brkHTML(){if(!BRK)return"";const tk=(BRK.text||BRK.title)+"  ·  "+CHS[CH].name+"  ·  ";return`<div class="brk on ${BRK.ty.c}" aria-live="polite"><div class="bt"><span class="tag"><i></i>${esc(BRK.ty.lab)}</span><span class="ttl">${esc(BRK.title)}</span><span class="btm">${esc(brkTime())}</span></div><div class="tk"><span style="--d:${Math.max(14,Math.round(tk.length*0.28))}s">${esc(tk+tk)}</span></div></div>`}

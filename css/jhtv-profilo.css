@@ -53,3 +53,12 @@ html:not(.light) .pflink{color:#ff8a33}
  .pfgl{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.pfon img{width:84px}.pfon .pfb{padding:0 12px}.prof .profrem li{flex-wrap:wrap}.profrem .pfbt{width:100%}.profrem .pfb{flex:1}.pfseg li{gap:10px}.pfseg .pfb{padding:0 12px}
 }
 .sqb.c-animazione{background:#7c3aed;color:#fff}
+
+/* avvisi (25/12/2026) */
+.avb{position:relative;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:inherit}.avb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.avb:hover{background:rgba(128,128,128,.22)}.avb:focus-visible{outline:3px solid #ff813b;outline-offset:1px}
+.avb em{position:absolute;top:3px;right:1px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:#ff6600;color:#0b0b0b;font:800 12.5px/20px Inter,sans-serif;text-align:center}.avb em:empty{display:none}html.tvmode header#top .avb{display:none}
+.tabbar .avdot{position:relative}.tabbar .avdot::after{content:"";position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#ff6600}
+.avst{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;margin:0 0 30px;padding:18px 20px;border-radius:14px;background:light-dark(#f3f0ea,#1b1b20)}.avst svg{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.avst.on svg{stroke:light-dark(#b34100,#ff9a52)}.avst span{flex:1 1 240px;min-width:0}.avst b{display:block;font:700 17px/1.3 Inter,sans-serif}.avst small{display:block;margin-top:3px;color:var(--mu);font-size:15px;line-height:1.45}
+.avrem{margin:0 0 30px}.avrem a{color:light-dark(#b34100,#ff9a52);font-weight:700}.pfpanel .pfon{margin-bottom:30px}.pfon b .avnu{font:800 12.5px Inter,sans-serif;padding:2px 7px;border-radius:5px;background:#ff6600;color:#0b0b0b;vertical-align:1px}
+@media(max-width:760px){header#top .avb{margin-left:auto}}
+@media(max-width:700px){.avst{padding:16px}.avst span{flex:1 1 200px}.avst .pfb{flex:1 1 100%}}

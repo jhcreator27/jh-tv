@@ -11,6 +11,10 @@ if (box && F.enabled) {
     const on = docs.filter((x) => L.liveOn(x.d)).sort((a, b) => !!F.follows()[b.u] - !!F.follows()[a.u] || (b.d.started?.toMillis?.() || 0) - (a.d.started?.toMillis?.() || 0));
     /* le prossime 24 ore, al massimo due: il resto è in live.html */
     const pr = prog.filter((x) => L.progOn(x.d) && x.d.at.toMillis() < Date.now() + 864e5 && !on.some((y) => y.u === x.u)).sort((a, b) => a.d.at.toMillis() - b.d.at.toMillis()).slice(0, 2);
+    /* chi segui, per gli Avvisi (js/main/14-avvisi.js) */
+    const fo = F.follows(), avv = (x, live) => ({ k: (live ? "l" : "p") + x.u + (live ? x.d.started : x.d.at)?.toMillis?.(), live, v: live ? x.d.vid : "", t: x.d.title, s: x.d.name + (live ? " è in diretta" : " va in diretta " + L.progWhen(x.d).toLowerCase()), h: L.liveHref(x.u), l: live ? "Guarda" : "Dettagli" });
+    window.JHDIR = on.filter((x) => fo[x.u]).map((x) => avv(x, true)).concat(prog.filter((x) => fo[x.u] && L.progOn(x.d) && !on.some((y) => y.u === x.u)).map((x) => avv(x, false)));
+    dispatchEvent(new Event("jh-dir"));
     box.hidden = !on.length && !pr.length;
     box.innerHTML = (on.length ? `<h3 class="crlh"><i aria-hidden="true"></i>In diretta dai creator</h3><ul class="crll" role="list">${on.map(({ u, d }) =>
       `<li><a class="crl" href="${L.liveHref(u)}"><span class="crlth"><img src="https://i.ytimg.com/vi/${esc(d.vid)}/mqdefault.jpg" alt="" loading="lazy"><em>IN DIRETTA</em></span><span class="crltx"><b>${esc(d.title)}</b><small>${d.logoUrl ? `<img src="${esc(d.logoUrl)}" alt="">` : ""}${esc(d.name)} · da ${esc(L.liveSince(d))}</small></span></a></li>`).join("")}</ul>` : "") + (pr.length ? `<h3 class="crlh crlp">Dirette in arrivo</h3><ul class="crll" role="list">${pr.map(({ u, d }) => `<li><a class="crl crlx" href="${L.liveHref(u)}"><span class="crltx"><b>${esc(d.title)}</b><small>${esc(d.name)} · ${esc(L.progWhen(d).toLowerCase())}</small></span></a></li>`).join("")}</ul>` : "") + (box.hidden ? "" : `<a class="crla" href="./live.html">Tutte le dirette dei creator</a>`);

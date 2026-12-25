@@ -628,6 +628,33 @@ def check_primo_accesso(browser, base):
         check(f"installazione su {nome}: si chiude con Esc, senza errori", ok and not errs, errs[:2]); ctx.close()
 
 
+def check_avvisi(browser, base):
+    """Avvisi: campanella col numero, novità di chi segui, promemoria con «Annulla», programmi persi, notifiche (anche Android)."""
+    import datetime
+    head = CSV.splitlines()[0]; oggi = datetime.date.today(); g = lambda k: (oggi - datetime.timedelta(days=k)).strftime("%-d/%-m/%Y")
+    rows = [("Apex Frame – Novità", "AvvNuovo001", g(1), "Originals", "APEX FRAME"), ("Film perso", "AvvPerso002", g(60), "Film", "JH STUDIOS"), ("Film di prova", "AvvProva003", g(60), "Film", "JH STUDIOS"), ("Apex Frame – Vecchio", "AvvVecch004", g(60), "Originals", "APEX FRAME")]
+    csv_text = head + "\n" + "\n".join(f"{t},da Canale,https://www.youtube.com/watch?v={v},1:30:00,{k},Normale,SI,,Drammatico,Proprio,,{s},{d},,," for t, v, d, k, s in rows) + "\n"
+    for w, h in ((1280, 900), (390, 844)):
+        ctx = make_ctx(browser, w, h, csv_text)
+        ctx.add_init_script("""if (!localStorage.jh_follow) { localStorage.jh_follow = JSON.stringify({ 'studio:apexframe': 'APEX FRAME' });
+          localStorage.jh_rems = JSON.stringify([{ vid: 'AvvPerso002', at: Date.now() - 5 * 36e5, t: 'Film perso', ch: 'azione' }, { vid: 'AvvProva003', at: Date.now() + 36e5, t: 'Film di prova', ch: 'jhtv' }]) }
+          window.__N = []; window.Notification = class { constructor() { throw new TypeError('Illegal constructor') } }; Notification.permission = 'default'; Notification.requestPermission = async () => Notification.permission = 'granted';
+          navigator.serviceWorker.getRegistration = async () => ({ showNotification: async (t, o) => __N.push([t, o.body]) })""")
+        pg, errs = open_page(ctx, base, "home"); pg.wait_for_timeout(3200); b = pg.locator("[data-avv]:visible")
+        check(f"[{w}] avvisi: campanella con il numero di novità", b.count() == 1 and b.locator("em").inner_text() == "1" and "1 nuovo" in b.get_attribute("aria-label"), b.count())
+        check(f"[{w}] avvisi: nessun avviso in ritardo per un programma di ore fa", pg.locator(".hxalert").count() == 0)
+        b.click(); pg.wait_for_selector(".avst"); t = pg.locator("#pfp").inner_text()
+        check(f"[{w}] avvisi: novità, promemoria e programma perso al loro posto", pg.locator(".avnu").count() == 1 and "Nuovo video di APEX FRAME" in t and "Vecchio" not in t and pg.locator(".profrem li").count() == 1 and "Disponibile On Demand" in t and pg.evaluate("document.documentElement.scrollWidth") <= w, t[:300])
+        pg.click("[data-pf=unrem]"); n0 = pg.locator(".profrem li").count(); pg.click(".pfundo [data-pf=undo]")
+        check(f"[{w}] avvisi: promemoria tolto e rimesso con «Annulla»", n0 == 0 and pg.locator(".profrem li").count() == 1)
+        pg.click("[data-pf=notif]"); pg.wait_for_selector("[data-pf=notiftest]"); pg.click("[data-pf=notiftest]"); pg.wait_for_timeout(200)
+        check(f"[{w}] avvisi: attivazione e notifica di prova anche dove «new Notification» è vietato", len(pg.evaluate("__N")) == 1)
+        pg.evaluate("location.hash = '#home'"); pg.wait_for_timeout(500)
+        check(f"[{w}] avvisi: visti, il numero sparisce", pg.locator("[data-avv]:visible em").text_content() == "" and not errs, errs)
+        pg.evaluate("Object.defineProperty(document, 'hidden', { value: true }); __N.length = 0; localStorage.jh_rems = JSON.stringify([{ vid: 'AvvProva003', at: Date.now() + 2e5, t: 'Film di prova', ch: 'jhtv' }]); remCheck()"); pg.wait_for_timeout(300)
+        check(f"[{w}] avvisi: il promemoria arriva con JH TV in un'altra scheda", len(pg.evaluate("__N")) == 1 and "Film di prova" in pg.evaluate("__N[0][1]")); ctx.close()
+
+
 def check_home(browser, base):
     """Home: canali con anteprima e promemoria, serata, «+» sui titoli, La mia lista che non sposta la pagina."""
     real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
@@ -887,6 +914,7 @@ def main():
             check_admin(b, base)
             check_primo_accesso(b, base)
             check_servizio(b, base)
+            check_avvisi(b, base)
             check_home(b, base)
             check_dirette(b, base)
             check_redazione(b, base)

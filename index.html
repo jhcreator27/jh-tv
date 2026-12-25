@@ -31,8 +31,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=3a4ae94ef2">
-<link rel="stylesheet" href="css/jhtv-account.css?v=3a4ae94ef2">
+<link rel="stylesheet" href="css/jhtv.css?v=a684e12f3c">
+<link rel="stylesheet" href="css/jhtv-account.css?v=a684e12f3c">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -102,12 +102,12 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<script src="js/jhtv-errori.js?v=3a4ae94ef2"></script>
-<link rel="stylesheet" href="css/jhtv-2.css?v=3a4ae94ef2">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=3a4ae94ef2">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=3a4ae94ef2">
-<link rel="stylesheet" href="css/jhtv-live.css?v=3a4ae94ef2">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=3a4ae94ef2">
+<script src="js/jhtv-errori.js?v=a684e12f3c"></script>
+<link rel="stylesheet" href="css/jhtv-2.css?v=a684e12f3c">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=a684e12f3c">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=a684e12f3c">
+<link rel="stylesheet" href="css/jhtv-live.css?v=a684e12f3c">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=a684e12f3c">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -195,6 +195,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
   <nav class="chsw" aria-label="Canali"><a href="./" data-ch="jhtv">JH TV</a><a href="./?ch=azione" data-ch="azione"><i>⚡</i>Azione</a><a href="./?ch=news" data-ch="news"><i>◆</i>News</a><a href="./?ch=avventura" data-ch="avventura"><i>🧭</i>Avventura</a><a href="./?ch=animazione" data-ch="animazione"><i>🎨</i>Animazione</a></nav>
   <div class="menu"><a href="#home">Home</a><a href="#top">Dirette TV</a><a href="#jhtv">Guida TV</a><a href="#ondemand">On Demand</a><a href="#profilo">Profilo</a></div>
   <form class="hsearch" id="hsearch" role="search" autocomplete="off"><input id="hsq" type="search" role="combobox" aria-autocomplete="list" placeholder="Cerca film, programmi, creator…" aria-label="Cerca su JH TV" aria-controls="hsres" aria-expanded="false" enterkeyhint="search"><button type="submit" class="hsgo" aria-label="Cerca"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><div class="hsres" id="hsres" role="listbox" hidden></div></form>
+  <a href="#profilo" class="avb" data-avv aria-label="Avvisi"><svg aria-hidden="true"><use href="#i-bell"/></svg><em aria-hidden="true"></em></a>
   <div class="hr"><button type="button" class="hicon hsopen" id="hsopen" aria-label="Cerca"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="hicon" id="themeb" aria-label="Tema chiaro o scuro" title="Tema chiaro o scuro"><span aria-hidden="true" id="themei">☀️</span></button><span class="xmas" id="xmas" hidden>🎄 Speciale Natale</span><div class="clock glass"><span class="dot"></span><span id="clk">In diretta</span></div><button class="share glass inst" id="inst" hidden aria-label="Installa l'app JH TV">⬇︎ Installa app</button><button class="share glass a11yb" id="a11yb" aria-label="Accessibilità" aria-haspopup="dialog"><span aria-hidden="true">Aa</span><span class="a11yl">&nbsp;Accessibilità</span></button><button class="share glass" id="share" aria-label="Condividi JH TV">Condividi</button></div>
 </nav></header>
 <nav class="pgsw" aria-label="Cambia sezione"><a href="#top" data-pgsw="top">📺 Diretta TV</a><a href="#ondemand" data-pgsw="ondemand">▶️ On Demand</a><a href="#originals" data-pgsw="originals">⭐ Originals</a></nav>
@@ -236,7 +237,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
   <header class="phhead">
     <span class="phsp" aria-hidden="true"></span>
     <a class="phlogo" href="#home" aria-label="JH TV, torna alla Home"><img src="logo-bug.png" alt="JH TV" width="96" height="96"></a>
-    <span class="phsp" aria-hidden="true"></span>
+    <a href="#profilo" class="avb" data-avv aria-label="Avvisi"><svg aria-hidden="true"><use href="#i-bell"/></svg><em aria-hidden="true"></em></a>
   </header>
   <nav class="phtabs" id="phTabs" aria-label="Categorie della Home"></nav>
   <section class="phhero" aria-roledescription="carousel" aria-label="In evidenza su JH TV">
@@ -827,10 +828,10 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <footer class="ft"><nav class="fcolab" aria-label="Tutte le pagine"><div><h2>Guarda</h2><ul><li><a href="#top">Diretta TV</a></li><li><a href="#jhtv">Guida TV</a></li><li><a href="#ondemand">On Demand</a></li><li><a href="#originals">JH Originals</a></li><li><a href="./guarda/">Tutti i film e i programmi</a></li><li><a href="./news.html">JH NEWS, il quotidiano</a></li></ul></div><div><h2>Partecipa</h2><ul><li><a href="#community">Community</a></li><li><a href="#proponi">Proponi il tuo programma</a></li><li><a href="#lavora">Lavora con noi</a></li><li><a href="#pubblicita">Pubblicità su JH TV</a></li></ul></div><div><h2>JH TV</h2><ul><li><a href="#chisiamo">Chi siamo</a></li><li><a href="#contatti">Contatti</a></li><li><a href="https://t.me/jh_television" target=_blank rel=noopener>Telegram</a></li><li><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target=_blank rel=noopener>WhatsApp</a></li></ul></div><div><h2>Diritti</h2><ul><li><a href="#legale">Note legali</a></li><li><a href="./privacy.html">Privacy</a></li><li><a href="#rimozione">Chiedi la rimozione di un video</a></li></ul></div></nav><p class="rights">I video appartengono ai rispettivi canali e titolari. JH TV li mostra con il player ufficiale di YouTube, indicando il canale di origine: le visualizzazioni restano ai loro autori.</p><p class="fsign">Un progetto <b>JH STUDIOS</b> · JH NETWORK · Palermo</p></footer>
 
-<script src="gfx.js?v=3a4ae94ef2" defer></script>
-<script src="cr.js?v=3a4ae94ef2" defer></script>
-<script src="js/jhtv-colonne.js?v=3a4ae94ef2"></script>
-<script src="js/jhtv-main.js?v=3a4ae94ef2"></script>
+<script src="gfx.js?v=a684e12f3c" defer></script>
+<script src="cr.js?v=a684e12f3c" defer></script>
+<script src="js/jhtv-colonne.js?v=a684e12f3c"></script>
+<script src="js/jhtv-main.js?v=a684e12f3c"></script>
 
 
 
@@ -841,11 +842,11 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-extras.js?v=3a4ae94ef2"></script>
-<script src="js/jhtv-firebase-config.js?v=3a4ae94ef2"></script>
-<script type="module" src="js/jhtv-account.js?v=3a4ae94ef2"></script>
-<script type="module" src="js/jhtv-contatti.js?v=3a4ae94ef2"></script>
-<script type="module" src="js/jhtv-push.js?v=3a4ae94ef2"></script>
-<script type="module" src="js/jhtv-live-list.js?v=3a4ae94ef2"></script>
+<script src="js/jhtv-extras.js?v=a684e12f3c"></script>
+<script src="js/jhtv-firebase-config.js?v=a684e12f3c"></script>
+<script type="module" src="js/jhtv-account.js?v=a684e12f3c"></script>
+<script type="module" src="js/jhtv-contatti.js?v=a684e12f3c"></script>
+<script type="module" src="js/jhtv-push.js?v=a684e12f3c"></script>
+<script type="module" src="js/jhtv-live-list.js?v=a684e12f3c"></script>
 </body>
 </html>

@@ -25,10 +25,10 @@ const remGet=()=>null;
 /* aggiorna il pulsante «La mia lista» della scheda On Demand */
 function hxSync(){const o=document.getElementById("odadd");if(o&&odCur){const x=myList().includes(odCur.vid);o.setAttribute("aria-pressed",x);o.textContent=x?"✓ Nella lista":"＋ La mia lista"}}
 function remCheck(){const L=remList();if(!L.length)return;let ch=false;const now=Date.now();
- const K=L.filter(r=>r.at-now>-30*60000);if(K.length!==L.length)ch=true;
- K.forEach(rm=>{const d=rm.at-now;if(d>5*60000||rm.done)return;rm.done=1;ch=true;
+ const K=L.filter(r=>r.at-now>-48*36e5);if(K.length!==L.length)ch=true;
+ K.forEach(rm=>{const d=rm.at-now;if(d>5*60000||d<-30*60000||rm.done)return;rm.done=1;ch=true;
   const other=rm.ch&&rm.ch!==CH;const msg=(d>0?"Tra "+Math.max(1,Math.round(d/60000))+" min":"Sta iniziando")+(other?" su "+CHS[rm.ch].name:"")+": "+String(rm.t).replace(/^🎄\s*/,"");
-  try{if("Notification"in window&&Notification.permission==="granted"&&document.hidden)new Notification("JH TV",{body:msg,icon:"logo-bug.png"})}catch(e){}
+  if(!rm.pid&&avvOn()&&document.hidden)notif("JH TV",{body:msg,icon:"icon.png",tag:"jh-rem",data:{url:"./?ch="+(rm.ch||"jhtv")+"#top"}});
   const b=document.createElement("div");b.className="hxalert";b.setAttribute("role","alert");b.innerHTML=`<span>🔔 ${esc(msg)}</span><button type="button">${other?"Vai al canale":"Guarda in diretta"}</button><button type="button" aria-label="Chiudi">✕</button>`;
   document.body.appendChild(b);const bs=b.querySelectorAll("button");bs[0].onclick=()=>{b.remove();if(other){zap(rm.ch);return}toLive();if(!playing&&typeof start==="function")start()};bs[1].onclick=()=>b.remove();setTimeout(()=>b.remove(),120000)});
  if(ch)remSave(K)}
