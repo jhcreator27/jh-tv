@@ -50,6 +50,16 @@ try:
         op = pg.evaluate("window.__opened")
         q = parse_qs(urlparse(op[-1]).query) if op else {}
         check("con app: film nuovo inviato all'app Google con i dati giusti", bool(op) and op[-1].startswith(APP) and q.get("action") == ["add"] and q.get("title") == ["Film nuovo"] and q.get("seconds") == ["5400"] and q.get("view") == ["libreria"])
+        # dal link: titolo pulito, canale e durata dal player (YouTube finto); non tocca i campi scritti a mano
+        pg.evaluate("window.YT={Player:function(d,o){this.getDuration=()=>3725;this.getVideoData=()=>o.videoId==='bloccatobbb'?{}:{title:'Il drago di fuoco (Film completo in italiano HD) #fantasy',author:'Canale Prova'};this.pauseVideo=this.mute=this.playVideo=()=>{};if(o.videoId==='bloccatobbb')setTimeout(()=>o.events.onError({data:150}),0)}}")
+        pg.click("#rd-close"); pg.click("#qaVid"); pg.fill("#rd-url", "https://youtu.be/zyxwvutsrqp?si=x"); pg.wait_for_timeout(700)
+        v = [pg.input_value("#rd-" + k) for k in ("name", "channel", "duration", "category")]
+        check("dal link: campi compilati da YouTube", v == ["Il drago di fuoco", "Canale Prova", "01:02:05", "Fantasy"])
+        if v[0] != "Il drago di fuoco": print("    ", v)
+        pg.fill("#rd-name", "Scritto a mano"); pg.fill("#rd-url", "https://youtu.be/bloccatobbb"); pg.wait_for_timeout(700)
+        check("dal link: video non incorporabile segnalato, titolo a mano intatto", "non partirebbe" in pg.inner_text("#rd-yt-st") and pg.input_value("#rd-name") == "Scritto a mano")
+        pg.fill("#rd-url", "https://youtu.be/dQw4w9WgXc0"); pg.wait_for_timeout(300)
+        check("dal link: doppione segnalato subito", "È già nel catalogo" in pg.inner_text("#rd-yt-st"))
         pg.fill("#rd-cat-q", "prova"); pg.wait_for_timeout(200)
         check("catalogo: ricerca mostra i titoli della Libreria", pg.locator("#rd-cat li").count() >= 1)
         pg.locator("#rd-cat li").first.get_by_role("button", name="Modifica").first.click(); pg.wait_for_timeout(200)

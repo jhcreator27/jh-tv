@@ -25,7 +25,7 @@ const join = (b, s) => [b.path, ...s].filter(Boolean).join("/");
 export const doc = (b, ...s) => ({ path: join(b, s) }), collection = (b, ...s) => ({ path: join(b, s) }), collectionGroup = (b, g) => ({ group: g });
 export const query = (q, ...c) => ({ ...q, c: [...(q.c || []), ...c] }), where = (...w) => ({ w }), orderBy = (o, d) => ({ o, desc: d === "desc" }), limit = (l) => ({ l });
 export const serverTimestamp = () => ({ $now: 1 }), increment = (n) => ({ $inc: n });
-export const getDoc = async (r) => snap(r.path), getDocs = async (q) => { if (q.path === "roles") throw { code: "permission-denied" }; return list(q); };
+export const getDoc = async (r) => snap(r.path), getDocs = async (q) => { if (q.path === "roles" && D.get("roles/" + window.__USER?.uid)?.role !== "admin") throw { code: "permission-denied" }; return list(q); };
 export const setDoc = async (r, d, o) => put(r.path, d, o && o.merge), updateDoc = async (r, d) => put(r.path, d, true), deleteDoc = async (r) => { D.delete(r.path); fire(); };
 export const addDoc = async (r, d) => { const p = r.path + "/x" + D.size; put(p, d); return { path: p, id: p.split("/").pop() }; };
 export const getCountFromServer = async (q) => ({ data: () => ({ count: list(q).size }) });

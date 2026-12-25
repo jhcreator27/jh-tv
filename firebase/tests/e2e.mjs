@@ -92,7 +92,7 @@ try {
   await step("admin: approva la richiesta (ruolo e canale creati)", async () => {
     await A.page.getByRole("tab", { name: "Richieste Creator" }).click();
     await A.page.getByText("Canale di Prova").waitFor({ timeout: 15000 });
-    await A.page.getByRole("button", { name: "Approva" }).first().click();
+    await A.page.locator(".row").getByRole("button", { name: "Approva" }).first().click(); await A.page.locator("dialog .bt.main").click();
     await A.page.getByText("è ora un Creator").waitFor({ timeout: 15000 });
     const r = await seed(db => getDoc(doc(db, "roles", crUid)));
     assert.equal(r.data().role, "creator");
@@ -267,7 +267,7 @@ try {
 
   await step("admin: «Proponi per la TV» apre la conferma Google per la Libreria", async () => {
     await A.page.getByRole("tab", { name: "Moderazione" }).click();
-    await A.page.locator("select").first().selectOption("approved");
+    await A.page.getByRole("button", { name: "Pubblicati", exact: true }).click();
     await A.page.locator(".row", { hasText: "Il mio primo corto" }).getByRole("button", { name: "Proponi per la TV" }).click();
     const url = new URL((await A.page.evaluate(() => window.__opened)).pop());
     assert.equal(url.origin, "https://script.google.com");
@@ -278,7 +278,7 @@ try {
 
   await step("admin: sospende l'utente, che non può più commentare", async () => {
     await A.page.getByRole("tab", { name: "Account" }).click();
-    await A.page.locator(".row", { hasText: "fan1@example.com" }).getByRole("button", { name: "Sospendi" }).click();
+    await A.page.locator(".row", { hasText: "fan1@example.com" }).getByRole("button", { name: "Sospendi" }).click(); await A.page.locator("dialog .bt.main").click();
     await A.page.getByText("Account sospeso").first().waitFor({ timeout: 15000 });
     await shot(A.page, "9-admin-account");
     await U.page.goto(BASE + "/canale.html?v=" + videoId, NAV);
@@ -286,7 +286,7 @@ try {
   });
 
   await step("admin: sospendere un creator toglie i suoi video dal pubblico", async () => {
-    await A.page.locator(".row", { hasText: "creator1@example.com" }).getByRole("button", { name: "Sospendi" }).click();
+    await A.page.locator(".row", { hasText: "creator1@example.com" }).getByRole("button", { name: "Sospendi" }).click(); await A.page.locator("dialog .bt.main").click();
     await A.page.getByText("1 video aggiornati").waitFor({ timeout: 15000 });
     const ctx = await browser.newContext(); await ctx.route("**/js/jhtv-firebase-config.js*", r => r.fulfill({ contentType: "text/javascript", body: CFG }));
     const p = await ctx.newPage(); await p.goto(BASE + "/canale.html?v=" + videoId, NAV);
@@ -337,7 +337,7 @@ try {
     assert.equal(r.kind, "sponsor"); assert.equal(r.area, "Serata speciale"); assert.equal(r.status, "nuovo"); assert.match(r.msg, /Bar di Prova/);
     await A.page.getByRole("tab", { name: "Contatti" }).click();
     await A.page.getByText("Mario Rossi").waitFor({ timeout: 15000 });
-    await A.page.getByRole("combobox", { name: "Stato" }).last().selectOption("in corso");
+    await A.page.getByRole("button", { name: "Prendi in carico" }).click();
     for (let i = 0; i < 50; i++) { if ((await seed(db => getDoc(doc(db, "contatti", all.docs[0].id)))).data().status === "in corso") break; await new Promise(r => setTimeout(r, 100)); }
     assert.equal((await seed(db => getDoc(doc(db, "contatti", all.docs[0].id)))).data().status, "in corso");
     await shot(A.page, "6-admin-contatti");

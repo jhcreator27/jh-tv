@@ -162,6 +162,30 @@ th{position:sticky;top:0;background:var(--card)}
 
 .ps-card{margin:0 0 20px}.ps-kick{margin:0 0 4px;color:#ffad6d;font-size:11px;font-weight:800;letter-spacing:.1em}.ps-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.ps-head h2{margin:0}.ps-head .pill{white-space:nowrap}.ps-card p.muted{margin:8px 0 13px}.ps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.ps-card label{display:grid;gap:5px;font-size:13px;font-weight:700;min-width:0}.ps-date{max-width:230px}.ps-card input,.ps-card select{min-width:0;width:100%;min-height:43px;border:1px solid #6c5542;border-radius:7px;background:#29231d;color:#fff;padding:6px 9px;font-size:16px}.ps-actions{display:flex;gap:8px;flex-wrap:wrap}.ps-status{min-height:18px;color:#ffd2af;margin:8px 0;font-size:13px}.ps-history{margin-top:16px;border-top:1px solid #6c5542;padding-top:12px}.ps-history h3{margin:0 0 7px}.ps-history ul{list-style:none;padding:0;margin:0}.ps-history li{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid #523d2e}.ps-history small{display:block;color:#d9c4b1}.ps-history button{flex-shrink:0}.ps-card [hidden]{display:none!important}.ps-card :focus-visible{outline:2px solid #ffa75d;outline-offset:3px}
 @media(max-width:850px){.ps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.ps-grid{grid-template-columns:1fr}.ps-head{flex-wrap:wrap}}
+
+/* ===== Regia · riprogetto 25/12/2026: stessa famiglia del pannello Admin, numeri e testi leggibili ===== */
+:root{--bg:#0b0b0b;--mute:#c4c0bb;--card:#141416;--card2:#1c1c1f;--line:#2f2f34}
+body{background:var(--bg);font-size:16px}
+.top{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}.top .wrap{gap:6px 14px;min-height:0;flex-wrap:nowrap}.lg{display:flex}.top img{height:32px}
+.tools{display:flex;gap:2px}.tools a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--mute);font:700 15px Inter,sans-serif;text-decoration:none;white-space:nowrap}.tools a:hover{color:#fff;background:var(--card2)}.tools [aria-current]{color:#fff;box-shadow:inset 0 -3px 0 var(--or);border-radius:0}
+.clock b{font-size:22px}.clock small{font-size:14px}.sync{font-size:14.5px;align-self:center}
+.wrap>.tabs{gap:0;padding:0;margin-bottom:22px;border-bottom:1px solid var(--line)}.wrap>.tabs button{min-height:50px;padding:0 14px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);font-size:15.5px}.wrap>.tabs button:hover{background:none;color:#fff}.wrap>.tabs button[aria-selected=true],.wrap>.tabs button[aria-selected=true]:hover{background:none;color:#fff;border-color:var(--or)}.wrap>.tabs button:focus-visible{outline-offset:-3px}
+.tabs button .n{min-width:24px;height:24px;font-size:13px;background:var(--or);color:#0b0b0b}
+h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.015em}h2::before{display:none}.pane>h2:not(:first-child){margin-top:40px!important}
+.card,.kpi,.cr,.iss,.lk,.ev{background:var(--card)}.kpi b{background:none;-webkit-background-clip:border-box;color:inherit}
+.muted,.kpi small,.ev small,.hc small,.lw small,.lt2 small,.cr small,.lk small,.dx small,.fasrow b,.br{font-size:14.5px}.pill{font-size:13px;font-weight:700;border-radius:6px;padding:3px 9px}th{font:700 14.5px Inter,sans-serif;letter-spacing:0;text-transform:none}
+.qb,.cbtn,button,.btn{border-radius:10px;font-size:15px}.qb{min-height:46px}.cin{min-height:46px;font-size:16px;border-color:#6f6c72}
+.hbn,.hbn.ok,.hbn.warn{padding:0;border:0;background:none;margin-bottom:16px}.hbn b{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em}.hbn.ok b,.hbn.warn b{color:#fff}.hbn span{font-size:16px}
+.hc{display:block;min-height:0;padding:16px;border-radius:12px}.hc b{display:block;margin-bottom:8px;font-size:34px}.hc span{font-size:16px}.qa{margin:18px 0 32px}
+.screen,.mon .screen,.mon:has(.ch.az) .screen,.mon:has(.ch.nw) .screen,.mon:has(.ch.av) .screen{border:0;box-shadow:none;border-radius:10px}.screen .pgm,.pv .tag,.mhead .ch{font:700 12.5px Inter,sans-serif;letter-spacing:0}.screen .lt small,.pv .t small{font:600 14px Inter,sans-serif;letter-spacing:0}.pv .t b{font-size:14px}.pv,.pv:not(:first-child){border:0}
+.iss{grid-template-columns:auto 1fr auto}.lk{padding:16px}.lk b{font-size:16px}
+.pal7 td{min-width:190px}.pal7 td:first-child,.pal7 th:first-child{position:sticky;left:0;z-index:1;min-width:92px;background:var(--card)}.pal7 .pp{display:block;margin:7px 0 2px;font-size:15px;line-height:1.35}.pal7 small{color:var(--mute);font-size:14px}
+.come{margin:10px 0 16px}.come summary,.rd-ocr summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer}.come summary::before,.rd-ocr summary::before{content:"+";width:22px;font-weight:800;color:var(--or)}.come[open] summary::before,.rd-ocr[open] summary::before{content:"–"}.ps-card label{font-size:15px}.ps-card input,.ps-card select,.rd-fields input,.rd-fields select{min-height:48px;border-color:#6f6c72;border-radius:10px;background:#0f0f11}.ps-status,.rd-status{color:#ffd2af;font-size:15px}.ps-history,.ps-history li,.rd-list,.rd-list li{border-color:var(--line)}
+#reg-drafts{width:min(680px,calc(100% - 24px));padding:0 24px 24px;border-color:#3a3a40;background:#18181b;color:#fff}.rd-head{position:sticky;top:0;z-index:2;align-items:center;padding:16px 0 10px;background:#18181b}.rd-head h2{margin:0;font-size:25px}.rd-note,.rd-empty,.rd-list small{font-size:15px;color:var(--mute)}.rd-fields{gap:16px 14px}.rd-fields label{align-content:start;gap:6px;font-size:15px}.rd-fields label:first-child,.rd-fields label:nth-of-type(2){grid-column:1/-1}.rd-fields label small{font-weight:500;color:var(--mute)}#rd-url{min-height:56px;border:2px solid var(--or)}
+.rd-yt p{margin:0;color:var(--mute);font-size:15px}.rd-yt p:empty{display:none}.rd-yt:has(p:empty){display:none}.rd-yt .pl{aspect-ratio:16/9;max-width:340px;margin-bottom:8px;overflow:hidden;border-radius:10px;background:#000}.rd-yt .pl iframe{display:block;width:100%;height:100%;border:0}
+.rd-ocr{margin:16px 0 0;padding:4px 14px;border-color:#55555c;background:none}.rd-ocr p,.rd-ocr .rd-ocr-status{color:var(--mute);font-size:14.5px}.rd-ocr[open]{padding-bottom:14px}.rd-salva .qb.pri{min-height:54px;padding:0 26px;font-size:16px}.rd-row-actions .qb{min-height:44px;padding:0 14px;font-size:14.5px}.catdlg{background:#18181b}
+@media(max-width:1000px){.top .clock small{display:none}}
+@media(max-width:760px){.top .wrap{gap:4px;padding-inline:10px}.top .clock{display:none}.tools{margin-right:auto}.tools a{padding:0 8px}.top .qb{min-height:44px;padding:0 13px;font-size:0}.top .qb::before{content:"Aggiungi";font-size:15px}.wrap>.tabs{margin-inline:-12px;padding-inline:4px}.qa .qb{flex:1 1 40%;justify-content:center;text-align:center;padding:6px 10px}.hc{padding:13px 14px}.hc b{font-size:28px}#reg-drafts{padding:0 16px 18px}.pal7 td{min-width:170px}.pal7 td:first-child,.pal7 th:first-child{min-width:76px}}
 </style>
 <meta name="jhtv-blocchi-app-url" content="">
 <!-- Indirizzo dell'app web Google che scrive nella Libreria (tools/apps-script/Libreria.gs). Vuoto = solo bozze. -->
@@ -169,23 +193,23 @@ th{position:sticky;top:0;background:var(--card)}
 </head>
 <body>
 <div class="top"><div class="wrap">
-  <img src="logo-bug.png" alt="JH TV"><h1>REGIA <span>· JH TV</span></h1><span class="tally"><i></i>ON AIR</span><span class="sync" id="sync">Aggiornamento…</span>
-  <button type="button" class="rfb" id="rfb" title="Aggiorna tutto (R)">↻ Aggiorna</button><div class="clock"><b id="clk">--:--:--</b><small id="day"></small></div>
+  <a class="lg" href="./"><img src="logo-bug.png" alt="JH TV"></a><nav class="tools" aria-label="Strumenti"><a href="regia.html" aria-current="page">Regia</a><a href="admin.html">Admin</a><a href="redazione.html">JH NEWS</a></nav>
+  <div class="clock"><b id="clk">--:--:--</b><small id="day"></small></div><button class="qb pri" id="qaVid" type="button">Aggiungi un video</button>
 </div></div>
 <div class="wrap">
   <div class="tabs" role="tablist">
-    <button role="tab" data-p="air" aria-selected="true">📺 In onda</button>
-    <button role="tab" data-p="pal">🗓️ Palinsesto<span class="n" id="n_pal"></span></button>
-    <button role="tab" data-p="lib">📚 Libreria<span class="n" id="n_lib"></span></button>
-    <button role="tab" data-p="cat">🏷️ Categorie<span class="n" id="n_cat"></span></button>
-    <button role="tab" data-p="dir">✉️ Diritti<span class="n" id="n_dir"></span></button>
-    <button role="tab" data-p="vid">🎞️ Controllo video<span class="n" id="n_vid"></span></button>
-    <button role="tab" data-p="lnk">🔗 Collegamenti</button>
+    <button role="tab" data-p="air" aria-selected="true">In onda</button>
+    <button role="tab" data-p="pal">Palinsesto<span class="n" id="n_pal"></span></button>
+    <button role="tab" data-p="lib">Libreria<span class="n" id="n_lib"></span></button>
+    <button role="tab" data-p="cat">Categorie<span class="n" id="n_cat"></span></button>
+    <button role="tab" data-p="dir">Diritti<span class="n" id="n_dir"></span></button>
+    <button role="tab" data-p="vid">Controllo video<span class="n" id="n_vid"></span></button>
+    <button role="tab" data-p="lnk">Collegamenti</button>
   </div>
 
   <section class="pane on" id="p_air">
     <div id="health" class="health"><div class="hbn load">Controllo della regia…</div></div>
-    <div class="qa" id="qa"><button class="qb pri" id="qaVid" type="button">＋ Aggiungi un video</button><a class="qb" id="qaSheet" target="_blank" rel="noopener">Apri Libreria Google</a><a class="qb" id="qaLive" target="_blank" rel="noopener">🔴 Programma una diretta</a><a class="qb" href="./" target="_blank" rel="noopener">📺 Apri JH TV</a><button type="button" class="qb" id="qaCopy">🔗 Copia il link del sito</button></div>
+    <div class="qa" id="qa"><a class="qb" id="qaLive" target="_blank" rel="noopener">Programma una diretta</a><a class="qb" id="qaSheet" target="_blank" rel="noopener">Apri la Libreria</a><button type="button" class="qb" id="qaCopy">Copia il link del sito</button><button type="button" class="qb" id="rfb" title="Aggiorna tutto (tasto R)">Aggiorna</button><span class="sync" id="sync" role="status">Aggiornamento…</span></div>
     <div id="livebox" class="livebox" hidden></div>
     <div class="grid2" id="multi"><div class="load card">Collegamento al palinsesto in corso…</div></div>
     <h2 style="margin-top:22px">Prossimi appuntamenti</h2>
@@ -195,12 +219,14 @@ th{position:sticky;top:0;background:var(--card)}
   <section class="pane" id="p_pal">
 
 <div class="card ps-card" id="ps-card">
- <div class="ps-head"><div><p class="ps-kick">JH TV · CANALE PRINCIPALE</p><h2>Programma i blocchi per categoria</h2></div><span class="pill warn">Bozze locali</span></div>
- <p class="muted">Scegli una categoria per fascia, senza scegliere i singoli titoli. La Regia mostra le scelte pubblicate. Per ora salva la bozza qui e pubblica dal foglio Google: il sito legge le righe confermate automaticamente.</p>
+ <div class="ps-head"><h2>Programma i blocchi per categoria</h2></div>
+ <p class="muted">Scegli il genere di ogni fascia di JH TV. Dove lasci «Automatico» decide la rotazione normale.</p>
  <p class="muted" id="ps-live" role="status">Lettura della configurazione pubblicata…</p>
- <p class="muted" id="ps-write-note">Il foglio è collegato alla messa in onda. Per pubblicare direttamente dalla Regia va ancora attivato il modulo Google privato.</p>
- <p class="muted">Nel foglio aggiungi una nuova riga per ogni modifica: non sostituire le righe precedenti. Usa date in formato AAAA-MM-GG e indica in «Registrato il» la data di oggi. Una fascia vuota resta automatica. Se mancano titoli adatti, il motore completa con la rotazione normale.</p>
+ <details class="come"><summary>Come si pubblica</summary>
+ <p class="muted" id="ps-write-note">Qui salvi una bozza su questo dispositivo. Per mandarla in onda copia la riga e incollala nel foglio Google: il sito la legge da solo.</p>
+ <p class="muted">Aggiungi sempre una riga nuova, senza cambiare quelle vecchie. Le date sono in formato AAAA-MM-GG e in «Registrato il» va la data di oggi. Se mancano titoli adatti, completa la rotazione normale.</p>
  <div class="ps-actions"><a class="qb" href="https://docs.google.com/spreadsheets/d/1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc/edit#gid=2060418611" target="_blank" rel="noopener">Apri impostazioni pubblicate in Google</a></div>
+ </details>
  <form id="ps-form">
   <label class="ps-date">Giorno<input id="ps-date" type="date" required></label>
   <div id="ps-fields" class="ps-grid"></div>
@@ -213,15 +239,16 @@ th{position:sticky;top:0;background:var(--card)}
  </section>
 </div>
     <h2>Controllo palinsesto · prossimi 7 giorni</h2>
-    <p class="muted" style="margin-top:-6px">Minuti di riempitivo = tempo coperto dalla playlist perché mancano programmi adatti. Più sono bassi, meglio è.</p>
-    <div class="tbl"><table id="paltab"><tr><td class="load">Calcolo in corso…</td></tr></table></div>
+    <p class="muted">In grassetto la prima serata. Il riempitivo è il tempo coperto dalla playlist quando mancano programmi adatti: meno è, meglio è. Tocca un giorno per aprirlo.</p>
+    <div class="tbl"><table id="paltab" class="pal7"><tr><td class="load">Calcolo in corso…</td></tr></table></div>
     <h2 style="margin-top:22px">Segnalazioni</h2>
     <div class="issues" id="palwarn"></div>
     <h2 style="margin-top:22px">Storico JH TV · passaggi di ogni titolo</h2>
-    <p class="muted" style="margin-top:-6px">Il palinsesto si genera da solo dalla Libreria: nessun titolo torna in onda prima di 7 giorni, chi aspetta da più tempo passa per primo. I contenuti aggiunti oggi entrano da domani.</p>
+    <p class="muted">Il palinsesto si genera da solo dalla Libreria: nessun titolo torna in onda prima di 7 giorni, chi aspetta da più tempo passa per primo. I contenuti aggiunti oggi entrano da domani.</p>
     <div class="grid4" id="histkpi"></div>
-    <input id="histq" type="search" placeholder="Cerca un titolo…" style="margin:12px 0;width:100%;max-width:360px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;font:inherit">
+    <input id="histq" type="search" placeholder="Cerca un titolo…" class="cin" aria-label="Cerca un titolo nello storico" style="margin:12px 0;width:100%;max-width:380px">
     <div class="tbl"><table id="histtab"><tr><td class="load">Calcolo in corso…</td></tr></table></div>
+    <button type="button" class="qb" id="histall" style="margin-top:14px" hidden>Mostra tutti</button>
   </section>
 
   <section class="pane" id="p_lib">
@@ -242,7 +269,7 @@ th{position:sticky;top:0;background:var(--card)}
       <div class="card"><h3>Varietà per fascia</h3><p class="muted" style="font-size:12.5px;margin:0 0 10px">Le categorie principali in ogni fascia: più sono, più il palinsesto è vario.</p><div id="catfas"></div></div>
     </div>
     <h2 style="margin-top:22px">Catalogo e categorie</h2>
-    <div class="bar"><input id="catq" type="search" placeholder="Cerca un titolo…" aria-label="Cerca un titolo" class="cin"><select id="catf" aria-label="Filtra per categoria" class="cin"><option value="">Tutte le categorie</option><option value="!">⚠️ Da sistemare</option></select></div>
+    <div class="bar"><input id="catq" type="search" placeholder="Cerca un titolo…" aria-label="Cerca un titolo" class="cin"><select id="catf" aria-label="Filtra per categoria" class="cin"><option value="">Tutte le categorie</option><option value="!">Da sistemare</option></select></div>
     <div id="catlist" class="catlist"></div>
   </section>
   <dialog id="daydlg" class="catdlg daydlg" aria-labelledby="dayh">
@@ -255,7 +282,7 @@ th{position:sticky;top:0;background:var(--card)}
     <h2 id="catdh">Categorie</h2><p class="muted" id="catdsub"></p>
     <div class="catpick" id="catpick" role="group" aria-label="Categorie"></div>
     <div class="catout"><small>Da incollare nella colonna I (Categorie)</small><code id="catcode"></code></div>
-    <div class="catact"><button type="button" class="cbtn" id="catclose">Chiudi</button><a class="cbtn" id="catopen" target="_blank" rel="noopener">Apri la cella nel foglio ↗</a><button type="button" class="cbtn pri" id="catcopy">📋 Copia categorie</button></div>
+    <div class="catact"><button type="button" class="cbtn" id="catclose">Chiudi</button><a class="cbtn" id="catopen" target="_blank" rel="noopener">Apri la cella nel foglio ↗</a><button type="button" class="cbtn pri" id="catcopy">Copia categorie</button></div>
   </dialog>
 
   <section class="pane" id="p_dir">
@@ -267,8 +294,8 @@ th{position:sticky;top:0;background:var(--card)}
   </section>
   <section class="pane" id="p_vid">
     <h2>Controllo video</h2>
-    <p class="muted" style="margin-top:-6px">Apre ogni video della Libreria con il player di YouTube: controlla che si possa vedere su JH TV e quanto dura davvero.</p>
-    <div class="bar"><button class="pri" id="go">▶ Avvia il controllo</button><button id="cpall" disabled>Copia colonna D</button><button id="cpclaude" disabled>Copia i problemi per Claude</button><a class="btn" href="https://docs.google.com/spreadsheets/d/1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc/edit#gid=5" target="_blank" rel="noopener">Apri la Libreria ↗</a></div>
+    <p class="muted">Apre ogni video della Libreria con il player di YouTube: controlla che si possa vedere su JH TV e quanto dura davvero.</p>
+    <div class="bar"><button class="pri" id="go">Avvia il controllo</button><button id="cpall" disabled>Copia colonna D</button><button id="cpclaude" disabled>Copia i problemi per Claude</button><a class="btn" href="https://docs.google.com/spreadsheets/d/1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc/edit#gid=5" target="_blank" rel="noopener">Apri la Libreria ↗</a></div>
     <div class="card" id="vsum">Tocca <b>Avvia il controllo</b>. Ci vogliono pochi secondi per ogni video: puoi lasciare la pagina aperta e fare altro.<div class="prog"><i id="pg"></i></div></div>
     <div class="f" style="margin-top:12px"><label><input type="checkbox" id="onlybad" checked> Mostra solo i problemi</label></div>
     <div class="tbl"><table id="vtab"></table></div>
@@ -277,48 +304,49 @@ th{position:sticky;top:0;background:var(--card)}
   <section class="pane" id="p_lnk">
     <h2>Collegamenti rapidi</h2>
     <div class="links">
-      <a class="lk" href="./" target="_blank"><i>📺</i><span><b>JH TV</b><small>Il sito in diretta</small></span></a>
-      <a class="lk" href="./?ch=azione" target="_blank"><i>⚡</i><span><b>JH Azione</b><small>Il secondo canale</small></span></a><a class="lk" href="./?ch=avventura" target="_blank"><i>🧭</i><span><b>JH Avventura</b><small>Il quarto canale</small></span></a><a class="lk" href="./?ch=animazione" target="_blank"><i>🎨</i><span><b>JH Animazione</b><small>Il quinto canale</small></span></a>
-      <a class="lk" data-gid="5" target="_blank"><i>📚</i><span><b>Libreria</b><small>Programmi, durate, fasce, diritti</small></span></a>
-      <a class="lk" data-gid="0" target="_blank"><i>🗓️</i><span><b>Palinsesto</b><small>Serate speciali con data</small></span></a>
-      <a class="lk" data-gid="2" target="_blank"><i>🔴</i><span><b>Breaking News</b><small>Notizia in sovrimpressione sul sito</small></span></a>
-      <a class="lk" data-gid="3" target="_blank"><i>💬</i><span><b>Community</b><small>Messaggi approvati e pubblicati</small></span></a>
-      <a class="lk" data-gid="4" target="_blank"><i>⚙️</i><span><b>Impostazioni</b><small>Playlist, moduli, domanda della settimana</small></span></a>
-      <a class="lk" data-gid="6" target="_blank"><i>✉️</i><span><b>Richieste diritti</b><small>Permessi ai canali e modello email</small></span></a>
-      <a class="lk" href="https://docs.google.com/spreadsheets/d/11qgIfvU4Lv3m5byfA-a6qNjTHRfzI3-ueGI4cjbJiGI/edit" target="_blank" rel="noopener"><i>🛡</i><span><b>Moderazione Community</b><small>Foglio privato dei messaggi ricevuti</small></span></a>
-      <a class="lk" href="https://docs.google.com/spreadsheets/d/1mtzvdDfceUiuX8MYinV3-Plb4zOQWi_xmrMGEE2Jpbk/edit" target="_blank" rel="noopener"><i>🤝</i><span><b>Candidature e proposte</b><small>Foglio privato</small></span></a>
-      <a class="lk" href="https://www.youtube.com/playlist?list=PLJVc5Cae7nzY" target="_blank" rel="noopener"><i>▶️</i><span><b>Playlist JH TV</b><small>Su YouTube</small></span></a>
+      <a class="lk" href="./" target="_blank"><span><b>JH TV</b><small>Il sito in diretta</small></span></a>
+      <a class="lk" href="./?ch=azione" target="_blank"><span><b>JH Azione</b><small>Il secondo canale</small></span></a><a class="lk" href="./?ch=avventura" target="_blank"><span><b>JH Avventura</b><small>Il quarto canale</small></span></a><a class="lk" href="./?ch=animazione" target="_blank"><span><b>JH Animazione</b><small>Il quinto canale</small></span></a>
+      <a class="lk" data-gid="5" target="_blank"><span><b>Libreria</b><small>Programmi, durate, fasce, diritti</small></span></a>
+      <a class="lk" data-gid="0" target="_blank"><span><b>Palinsesto</b><small>Serate speciali con data</small></span></a>
+      <a class="lk" data-gid="2" target="_blank"><span><b>Breaking News</b><small>Notizia in sovrimpressione sul sito</small></span></a>
+      <a class="lk" data-gid="3" target="_blank"><span><b>Community</b><small>Messaggi approvati e pubblicati</small></span></a>
+      <a class="lk" data-gid="4" target="_blank"><span><b>Impostazioni</b><small>Playlist, moduli, domanda della settimana</small></span></a>
+      <a class="lk" data-gid="6" target="_blank"><span><b>Richieste diritti</b><small>Permessi ai canali e modello email</small></span></a>
+      <a class="lk" href="https://docs.google.com/spreadsheets/d/11qgIfvU4Lv3m5byfA-a6qNjTHRfzI3-ueGI4cjbJiGI/edit" target="_blank" rel="noopener"><span><b>Moderazione Community</b><small>Foglio privato dei messaggi ricevuti</small></span></a>
+      <a class="lk" href="https://docs.google.com/spreadsheets/d/1mtzvdDfceUiuX8MYinV3-Plb4zOQWi_xmrMGEE2Jpbk/edit" target="_blank" rel="noopener"><span><b>Candidature e proposte</b><small>Foglio privato</small></span></a>
+      <a class="lk" href="https://www.youtube.com/playlist?list=PLJVc5Cae7nzY" target="_blank" rel="noopener"><span><b>Playlist JH TV</b><small>Su YouTube</small></span></a>
     </div>
   </section>
 </div>
 
 <dialog id="reg-drafts" aria-labelledby="rd-title">
- <div class="rd-head"><div><p>REGIA JHTV · BOZZE</p><h2 id="rd-title">Aggiungi un video</h2></div><button type="button" class="qb" id="rd-close" aria-label="Chiudi">✕</button></div>
- <p class="rd-note">Le bozze restano in questo browser. Non vengono inviate al foglio Google e non cambiano il palinsesto.</p>
+ <div class="rd-head"><h2 id="rd-title">Aggiungi un video</h2><button type="button" class="qb" id="rd-close" aria-label="Chiudi">✕</button></div>
+ <p class="rd-note" id="rd-note">Le bozze restano in questo browser. Non vengono inviate al foglio Google e non cambiano il palinsesto.</p>
 
- <section class="rd-ocr" id="rd-ocr" aria-labelledby="rd-ocr-title">
-  <b id="rd-ocr-title">Compila da uno screenshot</b>
-  <p>Incolla o carica un’immagine con un solo programma. La lettura avviene nel browser.</p>
-  <input id="rd-ocr-file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden aria-label="Carica immagine">
-  <div class="rd-actions"><button type="button" class="qb" id="rd-ocr-paste">Incolla immagine</button><button type="button" class="qb" id="rd-ocr-load">Carica immagine</button></div>
-  <p id="rd-ocr-status" class="rd-ocr-status" role="status" aria-live="polite"></p>
- </section>
  <form id="rd-form">
   <div class="rd-fields">
-   <label>Titolo<input id="rd-name" name="name" maxlength="180" required autofocus placeholder="Es. Il corto della sera"></label>
+   <label class="rd-video-url">Link del video YouTube <small id="rd-url-note">(se presente)</small><input id="rd-url" name="videoUrl" type="url" maxlength="400" autofocus aria-describedby="rd-yt-st" placeholder="https://youtu.be/…"></label>
+   <div class="rd-yt rd-video-url"><div id="rd-yt"></div><p id="rd-yt-st" role="status"></p></div>
+   <div class="rd-actions rd-video-url" style="margin-top:0;"><button type="button" class="qb" id="rd-copy-url">Copia link</button><a class="qb" id="rd-find-url" target="_blank" rel="noopener noreferrer">Cerca il video su YouTube</a></div>
+   <label>Titolo<input id="rd-name" name="name" maxlength="180" required placeholder="Es. Il corto della sera"></label>
    <label>Canale YouTube<input id="rd-channel" name="youtubeChannel" type="text" maxlength="120" required placeholder="Es. Nova Lectio o @nomecanale"></label>
    <label>Categoria cinema<select id="rd-category" name="category" required><option value="">Scegli una categoria</option><option>Film cristiani</option><option>Cortometraggi</option><option>Sport</option><option>Live e dirette</option><option>Azione</option><option>Azione e avventura</option><option>Avventura</option><option>Animazione</option><option>Commedia</option><option>Crime</option><option>Documentari</option><option>Drammatico</option><option>Famiglia</option><option>Fantasy</option><option>Storia</option><option>Horror</option><option>Kids</option><option>Korean Drama</option><option>Musica</option><option>Mistero</option><option>Reality</option><option>Romantico</option><option>Sci-Fi &amp; Fantasy</option><option>Fantascienza</option><option>Soap Opera</option><option>Thriller</option><option>Film TV</option><option>Guerra</option><option>Guerra e politica</option><option>Western</option></select></label>
    <label>Durata totale<input id="rd-duration" name="duration" maxlength="12" required placeholder="Es. 25 oppure 25:30" aria-describedby="rd-duration-help"><small id="rd-duration-help">Minuti, mm:ss oppure hh:mm:ss.</small></label>
    <label>Ora di inizio <small>(se presente)</small><input id="rd-start" name="start" type="time" step="60"></label>
-   <label class="rd-video-url">Link del video YouTube <small id="rd-url-note">(se presente)</small><input id="rd-url" name="videoUrl" type="url" maxlength="400" placeholder="https://youtu.be/…"></label>
-   <div class="rd-actions rd-video-url" style="margin-top:0;"><button type="button" class="qb" id="rd-copy-url">Copia link</button><a class="qb" id="rd-find-url" target="_blank" rel="noopener noreferrer">Cerca il video su YouTube</a></div>
    <label class="rd-own" id="rd-own-wrap" hidden><input id="rd-own" type="checkbox"> Produzione propria (JH STUDIOS)</label>
   </div>
-  <div class="rd-actions"><button type="submit" class="qb pri" id="rd-save">Salva bozza</button><button type="button" class="qb" id="rd-cancel" hidden>Annulla modifica</button></div>
+ <details class="rd-ocr" id="rd-ocr">
+  <summary>Non hai il link? Parti da uno screenshot</summary>
+  <p>Incolla o carica un’immagine con un solo programma. La lettura avviene nel browser.</p>
+  <input id="rd-ocr-file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden aria-label="Carica immagine">
+  <div class="rd-actions"><button type="button" class="qb" id="rd-ocr-paste">Incolla immagine</button><button type="button" class="qb" id="rd-ocr-load">Carica immagine</button></div>
+  <p id="rd-ocr-status" class="rd-ocr-status" role="status" aria-live="polite"></p>
+ </details>
+  <div class="rd-actions rd-salva"><button type="submit" class="qb pri" id="rd-save">Salva bozza</button><button type="button" class="qb" id="rd-cancel" hidden>Annulla modifica</button></div>
  </form>
  <p id="rd-status" class="rd-status" role="status" aria-live="polite"></p>
  <section class="rd-list" aria-labelledby="rd-list-title">
-  <h3 id="rd-list-title">Bozze salvate</h3><p class="rd-empty" id="rd-empty">Non ci sono ancora bozze.</p><ul id="rd-rows"></ul>
+  <h3 id="rd-list-title">Bozze su questo dispositivo</h3><p class="rd-empty" id="rd-empty">Non ci sono ancora bozze.</p><ul id="rd-rows"></ul>
  </section>
  <section class="rd-list" id="rd-cat-sec" aria-labelledby="rd-cat-title" hidden>
   <h3 id="rd-cat-title">Nel catalogo</h3><input id="rd-cat-q" type="search" placeholder="Cerca un titolo nel catalogo" aria-label="Cerca un titolo nel catalogo"><p class="rd-empty" id="rd-cat-empty">Scrivi almeno due lettere per cercare.</p><ul id="rd-cat"></ul>
@@ -326,7 +354,7 @@ th{position:sticky;top:0;background:var(--card)}
 </dialog>
 <iframe id="eng" src="index.html?regia=1" title="Motore del palinsesto" tabindex="-1" aria-hidden="true"></iframe>
 <div id="yt"></div><div class="toast" id="toast"></div>
-<script src="js/jhtv-colonne.js?v=99f3f991c4"></script>
+<script src="js/jhtv-colonne.js?v=b74802c2a7"></script>
 <script>
 {
 const SHEET="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
@@ -349,7 +377,7 @@ document.querySelectorAll("[data-gid]").forEach(a=>{a.href=EDIT+a.dataset.gid;a.
 const GG=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MM=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 setInterval(()=>{const d=new Date();$("clk").textContent=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());$("day").textContent=GG[d.getDay()]+" "+d.getDate()+" "+MM[d.getMonth()]},1000);
 /* schede */
-document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;document.querySelectorAll(".tabs [data-p]").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p_"+b.dataset.p));history.replaceState(null,"","#"+b.dataset.p)});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;document.querySelectorAll(".tabs [data-p]").forEach(x=>x.setAttribute("aria-selected",x===b));b.scrollIntoView({block:"nearest",inline:"center"});document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p_"+b.dataset.p));history.replaceState(null,"","#"+b.dataset.p)});
 if(location.hash){const b=document.querySelector('.tabs [data-p="'+location.hash.slice(1)+'"]');b&&b.click()}
 
 /* ===== collegamento al motore del palinsesto (stesso codice del sito) ===== */
@@ -359,19 +387,20 @@ const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()+n.get
 function libByVid(){const m={};(R.lib()||[]).forEach(it=>{if(it.vid)m[it.vid]=it});return m}
 function waitEngine(){return new Promise(res=>{let n=0;const iv=setInterval(()=>{n++;try{const w=$("eng").contentWindow;const r=w&&w.__regia;if(r&&r.lib()&&r.lib().length&&(r.auto()||n>16)){clearInterval(iv);res(r)}}catch(e){}if(n>80){clearInterval(iv);res(null)}},500)})}
 
+const isPub=p=>p[1]==="Pubblicità";/* i nostri spot non sono programmi */
 function renderAir(){const box=$("multi");const nm=nowMin();const LB=libByVid();let html="";const evs=[];
  for(const ch of CHL){let L=[];try{L=R.build(null,ch)}catch(e){}if(!L.length)continue;const E=ends(L);let i=-1;L.forEach((p,j)=>{if(p[5]<=nm&&E[j]>nm)i=j});
-  const cur=i>=0?L[i]:null,gap=!cur||!cur[3];const nx=L.slice(i+1).slice(0,3);
+  const cur=i>=0?L[i]:null,gap=!cur||!cur[3];const nx=L.slice(i+1).filter(p=>!isPub(p)).slice(0,3);
   const rem=cur?(E[i]-nm)*60:0,pct=cur?Math.min(100,(nm-cur[5])/(E[i]-cur[5])*100):0;
   const vm=cur&&LB[cur[3]]&&LB[cur[3]].tipo==="adulti";
   html+=`<div class="card mon"><div class="mhead"><span class="ch ${CHT[ch][0]}">${CHT[ch][1]}</span><b>${CHN[ch]}</b><a href="${CHT[ch][2]}" target="_blank">Apri ↗</a></div>
-   <div class="screen ${gap?"gap":""}">${cur?thumb(cur[3]):thumb("")}<span class="pgm">${gap?"RIEMPITIVO":"PGM · IN ONDA"}</span>${cur?`<span class="cd">−${mmss(rem)}</span>`:""}
+   <div class="screen ${gap?"gap":""}">${cur?thumb(cur[3]):thumb("")}<span class="pgm">${gap?"Riempitivo":"In onda"}</span>${cur?`<span class="cd">−${mmss(rem)}</span>`:""}
     <div class="lt"><small>${cur?esc(cur[0])+" – "+hhmm(E[i]):""}${vm?' · VM 14':""}${cur&&cur[7]?' · DIRETTA':""}</small><b>${esc(cur?cur[1]:"Nessun programma")}</b><span>${esc(cur?cur[2]||"":"")}</span></div><div class="pb"><i style="width:${pct.toFixed(1)}%"></i></div></div>
-   <div class="pvw">${nx.map((p,k)=>`<div class="pv">${k===0?'<span class="tag">PVW · A SEGUIRE</span>':""}${thumb(p[3])}<div class="t"><small>${esc(p[0])}</small><b>${esc(p[1])}</b></div></div>`).join("")}</div></div>`;
-  const prime=L.find(p=>p[5]>=(ch!=="jhtv"?1260:1200)&&p[3]);if(prime&&prime[5]>nm)evs.push({w:CHN[ch]+" · Prima serata",t:prime[0],title:prime[1],at:prime[5]});
+   <div class="pvw">${nx.map((p,k)=>`<div class="pv">${k===0?'<span class="tag">A seguire</span>':""}${thumb(p[3])}<div class="t"><small>${esc(p[0])}</small><b>${esc(p[1])}</b></div></div>`).join("")}</div></div>`;
+  const prime=L.find(p=>p[5]>=(ch!=="jhtv"?1260:1200)&&p[3]&&!isPub(p));if(prime&&prime[5]>nm)evs.push({w:CHN[ch]+" · Prima serata",t:prime[0],title:prime[1],at:prime[5]});
   const ss=L.find(p=>/Seconda serata/.test(p[2]||""));if(ss&&ss[5]>nm)evs.push({w:CHN[ch]+" · Seconda serata",t:ss[0],title:ss[1],at:ss[5]});
   const ang=L.find(p=>p[7]);if(ang&&E[L.indexOf(ang)]>nm)evs.push({w:"JH TV · Diretta",t:ang[0],title:ang[1],at:ang[5]});
-  if(i>=0&&L[i+1])evs.push({w:CHN[ch]+" · Prossimo cambio",t:L[i+1][0],title:L[i+1][1],at:L[i+1][5]})}
+  if(i>=0&&nx[0])evs.push({w:CHN[ch]+" · Prossimo cambio",t:nx[0][0],title:nx[0][1],at:nx[0][5]})}
  box.innerHTML=html||'<div class="card load">Palinsesto non disponibile.</div>';
  evs.sort((a,b)=>a.at-b.at);$("events").innerHTML=evs.map(e=>`<div class="ev"><small>${esc(e.w)}</small><b>${esc(e.title)}</b><span class="muted">alle ${esc(e.t)}</span><div class="cd2" data-at="${e.at}"></div></div>`).join("")||'<div class="muted">Nessun appuntamento per oggi.</div>';tickEv()}
 function tickEv(){const nm=nowMin();document.querySelectorAll("[data-at]").forEach(el=>{el.textContent="tra "+mmss((+el.dataset.at-nm)*60)})}
@@ -380,17 +409,17 @@ setInterval(tickEv,1000);
 function renderPal(){const LB=libByVid();let rows="",warns=[];const today=new Date();
  for(let k=0;k<7;k++){const d=new Date(today);d.setDate(d.getDate()+k);d.setHours(12,0,0,0);const lab=k===0?"Oggi":k===1?"Domani":GG[d.getDay()][0].toUpperCase()+GG[d.getDay()].slice(1,3)+" "+d.getDate();
   const cells=CHL.map(ch=>{let L=[];try{L=R.build(d,ch).filter(p=>p[5]>=0)}catch(e){}const E=ends(L);let prog=0,fill=0,rep=0,early=0;const seen={};let dup=0;
-   L.forEach((p,j)=>{const len=Math.max(0,Math.min(E[j],1440)-p[5]);if(p[3]){prog++;if(/^Replica/.test(p[1]))rep++;const it=LB[p[3]];if(it&&it.tipo==="adulti"&&p[5]>=420&&p[5]<1350){early++;warns.push({lv:"bad",t:`${lab} · ${CHN[ch]}: «${p[1]}» (Adulti) alle ${p[0]}, prima delle 22:30`})}
+   L.forEach((p,j)=>{const len=Math.max(0,Math.min(E[j],1440)-p[5]);if(isPub(p))return;if(p[3]){prog++;if(/^Replica/.test(p[1]))rep++;const it=LB[p[3]];if(it&&it.tipo==="adulti"&&p[5]>=420&&p[5]<1350){early++;warns.push({lv:"bad",t:`${lab} · ${CHN[ch]}: «${p[1]}» (Adulti) alle ${p[0]}, prima delle 22:30`})}
     if(seen[p[3]]!=null&&p[5]-seen[p[3]]<240){dup++}seen[p[3]]=p[5]}else fill+=len});
-   const prime=L.find(p=>p[5]>=(ch!=="jhtv"?1260:1200)&&p[3]);if(!prime)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: nessun programma in prima serata`});
+   const prime=L.find(p=>p[5]>=(ch!=="jhtv"?1260:1200)&&p[3]&&!isPub(p));if(!prime)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: nessun programma in prima serata`});
    if(fill>240)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: ${Math.round(fill/60)} ore di riempitivo con la playlist`});
    return{prog,fill,rep,prime:prime?prime[0]+" "+prime[1]:"—",dup}});
-  rows+=`<tr class="dayrow" data-day="${k}" tabindex="0" role="button" aria-label="Apri il palinsesto di ${lab}"><td><b>${lab} ›</b></td>${cells.map(c=>`<td class="num">${c.prog}</td><td class="num"><span class="pill ${c.fill>240?"bad":c.fill>90?"warn":"ok"}">${Math.round(c.fill)} min</span></td><td class="num">${c.rep}</td><td>${esc(c.prime)}</td>`).join("")}</tr>`}
- $("paltab").innerHTML=`<tr><th rowspan="2">Giorno</th>${CHL.map(c=>`<th colspan="4">${CHN[c]}</th>`).join("")}</tr><tr>${"<th>Programmi</th><th>Riempitivo</th><th>Repliche</th><th>Prima serata</th>".repeat(CHL.length)}</tr>`+rows;
- $("palwarn").innerHTML=warns.length?warns.map(w=>`<div class="iss"><div class="n">${w.lv==="bad"?"⛔":"⚠️"}</div><div><b>${esc(w.t)}</b></div></div>`).join(""):'<div class="card">Nessun problema nel palinsesto dei prossimi 7 giorni 👏</div>';
+  rows+=`<tr class="dayrow" data-day="${k}" tabindex="0" role="button" aria-label="Apri il palinsesto di ${lab}"><td><b>${lab} ›</b></td>${cells.map(c=>`<td><span class="pill ${c.fill>240?"bad":c.fill>90?"warn":"ok"}">${Math.round(c.fill)} min di riempitivo</span><b class="pp">${esc(c.prime)}</b><small>${c.prog} programmi${c.rep?", "+c.rep+(c.rep===1?" replica":" repliche"):""}</small></td>`).join("")}</tr>`}
+ $("paltab").innerHTML=`<tr><th>Giorno</th>${CHL.map(c=>`<th>${CHN[c]}</th>`).join("")}</tr>`+rows;
+ $("palwarn").innerHTML=warns.length?warns.map(w=>`<div class="iss"><span class="pill ${w.lv}">${w.lv==="bad"?"Errore":"Avviso"}</span><div><b>${esc(w.t)}</b></div></div>`).join(""):'<div class="card">Nessun problema nel palinsesto dei prossimi 7 giorni</div>';
  $("n_pal").textContent=warns.length||"";ST.pal=warns.length;try{renderHealth()}catch(e){}renderHist()}
 
-function renderHist(){if(!R.hist)return;let H=[];try{H=R.hist(8)}catch(e){return}const d0=new Date();const dn=Math.floor(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),12).getTime()/864e5);
+let HTUTTI=false;function renderHist(){if(!R.hist)return;let H=[];try{H=R.hist(8)}catch(e){return}const d0=new Date();const dn=Math.floor(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),12).getTime()/864e5);
  const fd=n=>{const d=new Date(n*864e5);return n===dn?"oggi":n===dn+1?"domani":n===dn-1?"ieri":GG[d.getDay()].slice(0,3)+" "+d.getDate()+"/"+(d.getMonth()+1)};
  const rows=H.map(h=>{const past=h.days.filter(x=>x<=dn),fut=h.days.filter(x=>x>dn);return{...h,last:past.length?past[past.length-1]:null,next:fut.length?fut[0]:null,n28:past.filter(x=>dn-x<28).length}});
  const wait=rows.filter(r=>r.last==null&&r.next==null),w7=rows.filter(r=>r.last!=null&&dn-r.last<7),nx=rows.filter(r=>r.next!=null);
@@ -398,7 +427,8 @@ function renderHist(){if(!R.hist)return;let H=[];try{H=R.hist(8)}catch(e){return
  $("histkpi").innerHTML=k(rows.length,"titoli nel palinsesto JH TV","ok")+k(w7.length,"andati in onda negli ultimi 7 giorni","ok")+k(nx.length,"in programma nei prossimi 7 giorni","ok")+k(wait.length,"in attesa del primo passaggio",wait.length>rows.length/2?"warn":"ok");
  const q=($("histq").value||"").trim().toLowerCase();
  const L=rows.filter(r=>!q||r.title.toLowerCase().includes(q)).sort((a,b)=>(a.next??1e9)-(b.next??1e9)||(a.last??-1e9)-(b.last??-1e9));
- $("histtab").innerHTML="<tr><th>Titolo</th><th>Fascia</th><th>Ultimo passaggio</th><th>Prossimo passaggio</th><th>Passaggi (28 gg)</th></tr>"+L.map(r=>`<tr><td><b>${esc(r.title)}</b></td><td>${esc(r.q)}</td><td>${r.last!=null?fd(r.last):'<span class="pill warn">mai</span>'}</td><td>${r.next!=null?fd(r.next):'<span class="muted">nei giorni successivi</span>'}</td><td class="num">${r.n28}</td></tr>`).join("")}
+ $("histtab").innerHTML="<tr><th>Titolo</th><th>Fascia</th><th>Ultimo passaggio</th><th>Prossimo passaggio</th><th>Passaggi (28 gg)</th></tr>"+(HTUTTI||q?L:L.slice(0,25)).map(r=>`<tr><td><b>${esc(r.title)}</b></td><td>${esc(r.q)}</td><td>${r.last!=null?fd(r.last):'<span class="pill warn">mai</span>'}</td><td>${r.next!=null?fd(r.next):'<span class="muted">nei giorni successivi</span>'}</td><td class="num">${r.n28}</td></tr>`).join("");$("histall").hidden=HTUTTI||!!q||L.length<=25;$("histall").textContent="Mostra tutti i "+L.length+" titoli"}
+$("histall").addEventListener("click",()=>{HTUTTI=true;renderHist()});
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="histq")renderHist()});
 async function loadRows(){const r=await fetch(CSV+"&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw new Error("foglio");
  ROWS=jhByName(parseCSV(t),JH_COLS.libreria,"Libreria").slice(1).map((x,i)=>({n:i+2,title:(x[0]||"").trim(),sub:x[1]||"",link:(x[2]||"").trim(),vid:vidId(x[2]),list:/list=/.test(x[2]||""),raw:String(x[3]||"").trim(),sheet:toSec(x[3]),f:(x[4]||"").trim(),tipo:(x[5]||"Normale").trim(),on:!/^no$/i.test(String(x[6]||"").trim()),note:(x[7]||"").trim(),gen:(x[8]||"").trim(),dir:(x[9]||"").trim()})).filter(r=>r.title)}
@@ -420,7 +450,7 @@ function renderLib(){const act=ROWS.filter(r=>r.on);const nolink=act.filter(r=>!
 function renderIss(){const only=$("onlylink").checked;const L=ROWS.filter(r=>r.on).map(r=>{const w=[];if(!r.vid&&!r.list)w.push(["bad","Manca il link"]);if(r.sheet==null&&r.vid)w.push(["bad","Durata mancante"]);if(/stimat/i.test(r.note))w.push(["warn","Durata stimata"]);
   if(/titolo da completare/i.test(r.note)||/…$/.test(r.title))w.push(["warn","Titolo da completare"]);if(/indica il canale|canale da verificare/i.test(r.note))w.push(["warn","Canale da indicare"]);if(/Film|fantasy/i.test(r.f)&&!r.gen)w.push(["warn","Genere mancante"]);
   if(/non autorizzat/i.test(r.dir))w.push(["mute","Non autorizzato: non va in onda"]);return{r,w}}).filter(x=>x.w.length&&(!only||x.w.some(w=>w[1]==="Manca il link")));
- $("libiss").innerHTML=L.length?L.map(({r,w})=>`<div class="iss"><div class="n">${r.n}<small>riga</small></div><div><b>${esc(r.title)}</b><div class="why">${w.map(x=>`<span class="pill ${x[0]}">${esc(x[1])}</span>`).join("")}</div></div><a class="btn act" href="${EDIT}5&range=A${r.n}" target="_blank" rel="noopener">Apri riga ↗</a></div>`).join(""):'<div class="card">Tutto in ordine 👏</div>';
+ $("libiss").innerHTML=L.length?L.map(({r,w})=>`<div class="iss"><div class="n">${r.n}<small>riga</small></div><div><b>${esc(r.title)}</b><div class="why">${w.map(x=>`<span class="pill ${x[0]}">${esc(x[1])}</span>`).join("")}</div></div><a class="btn act" href="${EDIT}5&range=A${r.n}" target="_blank" rel="noopener">Apri riga ↗</a></div>`).join(""):'<div class="card">Tutto in ordine</div>';
  $("n_lib").textContent=ROWS.filter(r=>r.on&&!r.vid&&!r.list).length||"";ST.lib=L.length;try{renderHealth()}catch(e){}}
 $("onlylink").addEventListener("change",renderIss);
 
@@ -437,7 +467,7 @@ function vstatus(r){if(r.list&&!r.vid)return["mute","Playlist"];if(!r.vid)return
  if(x.err!=null)return["bad",x.err===-1?"Non risponde":ERRS[x.err]||"Errore "+x.err];if(r.sheet==null)return["warn","Durata mancante: "+fmt(x.d)];const diff=Math.round(x.d-r.sheet);if(Math.abs(diff)<=60)return["ok","Ok"];return["warn",(diff>0?"+":"−")+fmt(Math.abs(diff)).replace(/^0:/,"")+" rispetto al foglio"]}
 function renderVid(){const only=$("onlybad").checked;let done=0,tot=0,bad=0,warn=0;const rows=ROWS.filter(r=>r.on).map(r=>{const st=vstatus(r);if(r.vid){tot++;if(RES[r.vid]!==undefined)done++}if(st[0]==="bad")bad++;if(st[0]==="warn")warn++;if(only&&(st[0]==="ok"||st[0]==="mute"))return"";const x=r.vid&&RES[r.vid];
   return`<tr><td class="num">${r.n}</td><td><b>${esc(r.title)}</b><br><span class="muted" style="font-size:12px">${esc(r.f)}</span></td><td class="num">${esc(r.raw||"—")}</td><td class="num">${x&&x.d?fmt(x.d):"—"}</td><td><span class="pill ${st[0]}">${esc(st[1])}</span>${x&&x.d&&st[0]==="warn"?` <button data-cp="${fmt(x.d)}" style="min-height:30px;padding:0 10px;font-size:12px">Copia</button>`:""}</td></tr>`}).join("");
- $("vtab").innerHTML=`<tr><th>Riga</th><th>Programma</th><th>Nel foglio</th><th>Durata vera</th><th>Stato</th></tr>`+(rows||`<tr><td colspan="5">${done?"Nessun problema 👏":"Avvia il controllo per vedere i risultati."}</td></tr>`);
+ $("vtab").innerHTML=`<tr><th>Riga</th><th>Programma</th><th>Nel foglio</th><th>Durata vera</th><th>Stato</th></tr>`+(rows||`<tr><td colspan="5">${done?"Nessun problema":"Avvia il controllo per vedere i risultati."}</td></tr>`);
  $("pg").style.width=(tot?done/tot*100:0)+"%";if(tot&&done>=tot){$("vsum").innerHTML=`Controllo finito: <b>${bad}</b> da sistemare subito (bloccati, rimossi o senza link) e <b>${warn}</b> con la durata da correggere.<div class="prog"><i id="pg" style="width:100%"></i></div>`;$("cpall").disabled=false;$("cpclaude").disabled=false;$("n_vid").textContent=bad||""}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(b)copy(b.dataset.cp,"Durata copiata: incollala nella colonna D")});
 $("onlybad").addEventListener("change",renderVid);
@@ -468,7 +498,7 @@ function renderCat(){const act=ROWS.filter(r=>r.on);act.forEach(r=>{const c=catS
  const sel=$("catf");if(sel.options.length<4)CATS.forEach(c=>sel.insertAdjacentHTML("beforeend",`<option>${esc(c)}</option>`));
  catList()}
 function catList(){const q=$("catq").value.trim().toLowerCase(),f=$("catf").value;const L=ROWS.filter(r=>r.on&&(!q||r.title.toLowerCase().includes(q))&&(!f||(f==="!"?(!r.cats.length||r.cbad.length):r.cats.includes(f))));
- $("catlist").innerHTML=L.length?L.map(r=>`<div class="cr${!r.cats.length||r.cbad.length?" bad":""}"><div><b>${esc(r.title)}</b><small>Riga ${r.n} · ${esc(r.f||"senza fascia")}${r.tipo&&!/normale/i.test(r.tipo)?" · "+esc(r.tipo):""}</small><div class="chs">${r.cats.map((c,i)=>`<span class="${i?"":"p"}" title="${i?"":"Categoria principale"}">${i?"":"★ "}${esc(c)}</span>`).join("")}${r.cbad.map(x=>`<span class="x" title="Non è nella lista delle categorie">⚠ ${esc(x)}</span>`).join("")}${!r.cats.length&&!r.cbad.length?'<span class="x">⚠ Nessuna categoria</span>':""}</div></div><button type="button" class="cbtn" data-catn="${r.n}">✎ Categorie</button></div>`).join(""):'<p class="muted">Nessun contenuto trovato.</p>'}
+ $("catlist").innerHTML=L.length?L.map(r=>`<div class="cr${!r.cats.length||r.cbad.length?" bad":""}"><div><b>${esc(r.title)}</b><small>Riga ${r.n} · ${esc(r.f||"senza fascia")}${r.tipo&&!/normale/i.test(r.tipo)?" · "+esc(r.tipo):""}</small><div class="chs">${r.cats.map((c,i)=>`<span class="${i?"":"p"}" title="${i?"":"Categoria principale"}">${i?"":"★ "}${esc(c)}</span>`).join("")}${r.cbad.map(x=>`<span class="x" title="Non è nella lista delle categorie">⚠ ${esc(x)}</span>`).join("")}${!r.cats.length&&!r.cbad.length?'<span class="x">⚠ Nessuna categoria</span>':""}</div></div><button type="button" class="cbtn" data-catn="${r.n}">Categorie</button></div>`).join(""):'<p class="muted">Nessun contenuto trovato.</p>'}
 $("catq").addEventListener("input",catList);$("catf").addEventListener("change",catList);
 function catCode(){return CATSEL.join(", ")}
 function catPaint(){$("catpick").innerHTML=CATS.map(c=>{const i=CATSEL.indexOf(c);return`<label><input type="checkbox" value="${esc(c)}"${i>=0?" checked":""}>${esc(c)}${i===0?"<em>PRINCIPALE</em>":""}</label>`}).join("");$("catcode").textContent=catCode()||"—"}
@@ -476,14 +506,14 @@ $("catlist").addEventListener("click",e=>{const b=e.target.closest("[data-catn]"
  $("catdh").textContent=r.title;$("catdsub").textContent="Spunta una o più categorie. La prima che spunti è la principale (decide le serate a tema e l'alternanza).";$("catopen").href=EDIT+"5&range=I"+r.n;catPaint();$("catdlg").showModal()});
 $("catpick").addEventListener("change",e=>{const c=e.target.value;if(e.target.checked){if(!CATSEL.includes(c))CATSEL.push(c)}else CATSEL=CATSEL.filter(x=>x!==c);catPaint()});
 $("catclose").addEventListener("click",()=>$("catdlg").close());
-$("catcopy").addEventListener("click",()=>{const t=catCode();if(!t)return;navigator.clipboard.writeText(t).then(()=>{$("catcopy").textContent="✓ Copiato: incollalo nella cella";setTimeout(()=>$("catcopy").textContent="📋 Copia categorie",2200)}).catch(()=>{})});
+$("catcopy").addEventListener("click",()=>{const t=catCode();if(!t)return;navigator.clipboard.writeText(t).then(()=>{$("catcopy").textContent="✓ Copiato: incollalo nella cella";setTimeout(()=>$("catcopy").textContent="Copia categorie",2200)}).catch(()=>{})});
 
 /* ===== Regia v2: stato, dirette, diritti, giorno per giorno ===== */
 const ST={pal:0,lib:0,cat:0,dir:0,live:null};
 const parseIt=(d,t)=>{const m=String(d||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m)return null;const h=String(t||"0:00").match(/(\d{1,2}):(\d{2})/)||[0,0,0];return new Date(+m[3],+m[2]-1,+m[1],+h[1],+h[2]).getTime()};
 function renderHealth(){const items=[["pal","🗓️","Palinsesto",ST.pal,"segnalazioni"],["lib","📚","Libreria",ST.lib,"da sistemare"],["cat","🏷️","Categorie",ST.cat,"da sistemare"],["dir","✉️","Diritti",ST.dir,"da inviare"]];
  const tot=ST.pal+ST.lib+ST.cat;const nx=ST.live;
- $("health").innerHTML=`<div class="hbn ${tot?"warn":"ok"}"><b>${tot?`${tot} ${tot===1?"cosa da guardare":"cose da guardare"}`:"Tutto in regola"}</b><span>${tot?"Controlla le schede qui sotto: ogni numero ti porta al punto giusto.":"Palinsesto, Libreria e Categorie sono a posto."}</span></div><div class="hgrid">${items.map(([k,i,n,v,l])=>`<button type="button" class="hc ${v?(k==="dir"?"info":"warn"):"ok"}" data-go="${k}"><i>${i}</i><b>${v}</b><span>${n}<small>${v?l:"tutto ok"}</small></span></button>`).join("")}<button type="button" class="hc ${nx?"live":"ok"}" data-go="air"><i>🔴</i><b>${nx?nx.cd:"—"}</b><span>Prossima diretta<small>${nx?esc(nx.t):"nessuna in programma"}</small></span></button></div>`}
+ $("health").innerHTML=`<div class="hbn ${tot?"warn":"ok"}"><b>${tot?`${tot} ${tot===1?"cosa da guardare":"cose da guardare"}`:"Tutto in regola"}</b><span>${tot?"Controlla le schede qui sotto: ogni numero ti porta al punto giusto.":"Palinsesto, Libreria e Categorie sono a posto."}</span></div><div class="hgrid">${items.map(([k,i,n,v,l])=>`<button type="button" class="hc ${v?(k==="dir"?"info":"warn"):"ok"}" data-go="${k}"><b>${v}</b><span>${n}<small>${v?l:"tutto ok"}</small></span></button>`).join("")}<button type="button" class="hc ${nx?"live":"ok"}" data-go="air"><b>${nx?nx.cd:"—"}</b><span>Prossima diretta<small>${nx?esc(nx.t):"nessuna in programma"}</small></span></button></div>`}
 async function loadLive(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&sheet=Dirette&headers=1&t="+Date.now());const t=await r.text();if(/^\s*</.test(t))throw 0;
  const L=jhByName(parseCSV(t),JH_COLS.dirette,"Dirette").slice(1).map((x,i)=>({n:i+2,on:!/^no$/i.test(String(x[0]||"").trim())&&(x[4]||"").trim(),at:parseIt(x[1],x[2]),dur:toSec(x[3])||3600,title:(x[4]||"").trim(),sub:(x[5]||"").trim(),link:(x[6]||"").trim(),ch:(x[7]||"").trim(),od:!/^no$/i.test(String(x[8]||"").trim())})).filter(x=>x.on&&x.at);
  const now=Date.now();LIVE=L.filter(x=>x.at+x.dur*1000>now).sort((a,b)=>a.at-b.at)}catch(e){LIVE=null}renderLive()}
@@ -491,7 +521,7 @@ let LIVE=[];
 function fmtWhen(ms){const d=new Date(ms),t=new Date();const k=Math.round((new Date(d).setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return(k===0?"Oggi":k===1?"Domani":GG[d.getDay()]+" "+d.getDate()+" "+MM[d.getMonth()].slice(0,3))+" · "+pad(d.getHours())+":"+pad(d.getMinutes())}
 function renderLive(){const b=$("livebox");if(LIVE===null){b.hidden=false;b.innerHTML='<h2>Dirette programmate</h2><div class="card load">Non riesco a leggere il foglio Dirette.</div>';return}
  const now=Date.now();const nx=LIVE.find(x=>x.at>now||x.at+x.dur*1000>now);ST.live=nx?{t:nx.title,cd:nx.at<=now?"ORA":(nx.at-now<36e5?Math.max(1,Math.round((nx.at-now)/6e4))+" min":nx.at-now<1728e5?Math.round((nx.at-now)/36e5)+" h":Math.ceil((nx.at-now)/864e5)+" gg")}:null;
- b.hidden=false;b.innerHTML=`<h2>Dirette programmate <small class="muted">${LIVE.length}</small></h2>`+(LIVE.length?`<div class="lvl">${LIVE.map(x=>{const on=x.at<=now;return`<div class="lv ${on?"on":""}"><div class="lw"><b>${on?"🔴 IN DIRETTA":fmtWhen(x.at)}</b><small>${esc(x.ch||"JH TV")} · ${fmt(x.dur).replace(/^0:/,"")}</small></div><div class="lt2"><b>${esc(x.title)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</div><div class="lb"><span class="pill ${x.od?"mute":"ok"}">${x.od?"poi On Demand":"solo diretta"}</span><a class="btn" href="${EDIT}8&range=A${x.n}" target="_blank" rel="noopener">Modifica</a></div></div>`}).join("")}</div>`:'<div class="card">Nessuna diretta in programma. Usa «Programma una diretta» per aggiungerne una.</div>');renderHealth()}
+ b.hidden=false;b.innerHTML=`<h2>Dirette programmate <small class="muted">${LIVE.length}</small></h2>`+(LIVE.length?`<div class="lvl">${LIVE.map(x=>{const on=x.at<=now;return`<div class="lv ${on?"on":""}"><div class="lw"><b>${on?"In diretta":fmtWhen(x.at)}</b><small>${esc(x.ch||"JH TV")} · ${fmt(x.dur).replace(/^0:/,"")}</small></div><div class="lt2"><b>${esc(x.title)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</div><div class="lb"><span class="pill ${x.od?"mute":"ok"}">${x.od?"poi On Demand":"solo diretta"}</span><a class="btn" href="${EDIT}8&range=A${x.n}" target="_blank" rel="noopener">Modifica</a></div></div>`}).join("")}</div>`:'<div class="card">Nessuna diretta in programma. Usa «Programma una diretta» per aggiungerne una.</div>');renderHealth()}
 setInterval(()=>{if(LIVE&&LIVE.length)renderLive()},30000);
 /* diritti */
 let RIGHTS=[],TPL="";
@@ -509,7 +539,7 @@ function renderRights(){const k=(v,l,c)=>`<div class="kpi ${c||""}"><b>${v}</b><
  $("n_dir").textContent=ST.dir||"";const f=$("dirf").value,q=$("dirq").value.trim().toLowerCase();
  const L=RIGHTS.filter(g=>(!f||g.st===f)&&(!q||(g.c+" "+g.titles.join(" ")).toLowerCase().includes(q))).sort((a,b)=>({da:0,inv:1,ok:2,no:3}[a.st]-{da:0,inv:1,ok:2,no:3}[b.st])||a.c.localeCompare(b.c));
  const lab={da:["warn","Da inviare"],inv:["mute","Inviata"],ok:["ok","Autorizzato"],no:["bad","Non autorizzato"]};
- $("dirlist").innerHTML=L.length?L.map(g=>`<div class="cr"><div><b>${esc(g.c)}</b><small>${g.titles.length} ${g.titles.length===1?"contenuto":"contenuti"}${g.contact?" · "+esc(g.contact):" · contatto da trovare nella pagina Informazioni del canale"}</small><div class="chs">${g.titles.slice(0,6).map(t=>`<span>${esc(t.length>38?t.slice(0,36)+"…":t)}</span>`).join("")}${g.titles.length>6?`<span>+${g.titles.length-6}</span>`:""}</div></div><div class="cact"><span class="pill ${lab[g.st][0]}">${lab[g.st][1]}</span><button type="button" class="cbtn pri" data-mail="${esc(g.c)}">✉️ Copia email</button><a class="cbtn" href="${EDIT}6&range=A${g.rows[0]}" target="_blank" rel="noopener">Foglio</a></div></div>`).join(""):'<div class="card">Nessun risultato.</div>';renderHealth()}
+ $("dirlist").innerHTML=L.length?L.map(g=>`<div class="cr"><div><b>${esc(g.c)}</b><small>${g.titles.length} ${g.titles.length===1?"contenuto":"contenuti"}${g.contact?" · "+esc(g.contact):" · contatto da trovare nella pagina Informazioni del canale"}</small><div class="chs">${g.titles.slice(0,6).map(t=>`<span>${esc(t.length>38?t.slice(0,36)+"…":t)}</span>`).join("")}${g.titles.length>6?`<span>+${g.titles.length-6}</span>`:""}</div></div><div class="cact"><span class="pill ${lab[g.st][0]}">${lab[g.st][1]}</span><button type="button" class="cbtn pri" data-mail="${esc(g.c)}">Copia email</button><a class="cbtn" href="${EDIT}6&range=A${g.rows[0]}" target="_blank" rel="noopener">Foglio</a></div></div>`).join(""):'<div class="card">Nessun risultato.</div>';renderHealth()}
 $("dirf").addEventListener("change",()=>RIGHTS&&renderRights());$("dirq").addEventListener("input",()=>RIGHTS&&renderRights());
 $("dirlist").addEventListener("click",e=>{const b=e.target.closest("[data-mail]");if(!b)return;const g=RIGHTS.find(x=>x.c===b.dataset.mail);if(g)copy(mailFor(g),"Email copiata: incollala nel tuo programma di posta")});
 /* palinsesto giorno per giorno */
@@ -530,10 +560,10 @@ $("health").addEventListener("click",e=>{const b=e.target.closest("[data-go]");i
 $("qaSheet").href=EDIT+"5&range=A"+(ROWS.length+2);$("qaLive").href=EDIT+"8";
 $("qaCopy").addEventListener("click",()=>copy("https://jhtv.eu","Link copiato: https://jhtv.eu"));
 const upd=()=>{const n=new Date();$("sync").textContent="Aggiornato alle "+pad(n.getHours())+":"+pad(n.getMinutes())};
-async function refreshAll(){const b=$("rfb");b.disabled=true;b.textContent="↻ …";
+async function refreshAll(){const b=$("rfb");b.disabled=true;b.textContent="Aggiorno…";
  try{await Promise.all([loadRows().then(()=>{renderLib();renderCat();renderVid();$("qaSheet").href=EDIT+"5&range=A"+(ROWS.length+2)}),loadLive(),loadRights()])}catch(e){toast("Non riesco a leggere i fogli: riprova")}
  try{$("eng").contentWindow.location.reload();R=null;R=await waitEngine();if(R&&R.build){const B0=R.build;R.build=(d,c)=>B0(d,c).filter(p=>p[4]!=="clip:spot")}if(R){renderAir();renderPal()}}catch(e){}
- upd();renderHealth();b.disabled=false;b.textContent="↻ Aggiorna";toast("Regia aggiornata")}
+ upd();renderHealth();b.disabled=false;b.textContent="Aggiorna";toast("Regia aggiornata")}
 $("rfb").addEventListener("click",refreshAll);
 document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea,dialog")||e.metaKey||e.ctrlKey||e.altKey)return;const tabs=[...document.querySelectorAll(".tabs [data-p]")];if(/^[1-9]$/.test(e.key)&&tabs[+e.key-1]){tabs[+e.key-1].click();return}if(e.key==="r"||e.key==="R")refreshAll()});
 
@@ -688,7 +718,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
   if(ocrBusy)return;
   if(!file||!imageType.test(file.type)){sayOCR("Usa uno screenshot PNG, JPEG, WebP o BMP.");return;}
   if(file.size>12*1024*1024){sayOCR("L’immagine è troppo grande. Scegline una sotto i 12 MB.");return;}
-  ocrBusy=true;
+  ocrBusy=true;ocr.open=true;
   const controls=[by("rd-ocr-paste"),by("rd-ocr-load")];controls.forEach(b=>b.disabled=true);
   sayOCR("Lettura dell’immagine… il primo avvio può richiedere qualche secondo.");
   let w,bitmap,timer,expired=false;const openGeneration=ocrGeneration;
@@ -766,14 +796,14 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  ocr.addEventListener("dragleave",()=>ocr.classList.remove("rd-drop-active"));
  ocr.addEventListener("drop",e=>{e.preventDefault();ocr.classList.remove("rd-drop-active");if(e.dataTransfer?.files[0])scanImage(e.dataTransfer.files[0]);});
 
- function reset(){clearOCR();editId=null;catKey=null;form.reset();duration.setCustomValidity("");name.setCustomValidity("");channel.setCustomValidity("");url.setCustomValidity("");updateURLActions();by("rd-save").textContent=SAVE;by("rd-cancel").hidden=true;}
+ function reset(){clearOCR();ytStop();editId=null;catKey=null;form.reset();duration.setCustomValidity("");name.setCustomValidity("");channel.setCustomValidity("");url.setCustomValidity("");updateURLActions();by("rd-save").textContent=SAVE;by("rd-cancel").hidden=true;}
  function button(text,action,row){
   const b=document.createElement("button");b.type="button";b.className="qb";b.textContent=text;b.setAttribute("aria-label",text+" "+row.name);
   b.addEventListener("click",action);return b;
  }
  function paint(){
   const data=safe(read);if(data===null)return;
-  list.replaceChildren();by("rd-empty").hidden=data.length!==0;
+  list.replaceChildren();by("rd-empty").hidden=data.length!==0;by("rd-list-title").parentElement.hidden=!!app&&!data.length;
   for(const row of data){
    const li=document.createElement("li"),text=document.createElement("div"),title=document.createElement("b"),small=document.createElement("small"),actions=document.createElement("div");
    title.textContent=row.name;small.textContent=(row.youtubeChannel?"YouTube: "+row.youtubeChannel:"Canale YouTube da indicare")+" · "+(row.category||"Categoria da scegliere")+" · Durata "+fmt(row.seconds)+(isStart(row.start)?" · Inizio "+row.start:"");text.append(title,small);
@@ -788,7 +818,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
    },row));li.append(text,actions);list.append(li)
   }
  }
- by("qaVid").addEventListener("click",()=>{announce("");reset();paint();dialog.showModal()});
+ by("qaVid").addEventListener("click",()=>{announce("");reset();paint();dialog.showModal();url.focus()});
  by("rd-close").addEventListener("click",()=>dialog.close());
  by("rd-cancel").addEventListener("click",()=>{reset();announce("Modifica annullata.");name.focus()});
  duration.addEventListener("input",()=>duration.setCustomValidity(""));
@@ -796,6 +826,24 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  channel.addEventListener("input",()=>{channel.setCustomValidity("");updateURLActions();});
  name.addEventListener("input",updateURLActions);
  url.addEventListener("input",()=>{url.setCustomValidity("");updateURLActions();});
+ /* Dal link: titolo, canale e durata letti dal player di YouTube; riempie solo i campi vuoti o già compilati da sé */
+ let ytN=0,ytVid="",ytAuto={};const ytSt=by("rd-yt-st"),ytBox=by("rd-yt");
+ function ytStop(){ytN++;ytVid="";ytAuto={};ytBox.replaceChildren();ytSt.textContent=""}
+ const pulito=t=>String(t||"").replace(/#[\p{L}\d_]+/gu," ").replace(/\p{Extended_Pictographic}|\uFE0F/gu," ").replace(/[\[(|\-–—:·]*\s*\b(?:film|movie|documentario)\s+(?:completo|completi|intero|complete)\b(?:\s+(?:in|hd|full\s*hd|4k|italiano|ita|gratis)\b)*\s*[\])]*/gi," ").replace(/[\[(]\s*(?:full\s*)?(?:hd|4k|1080p|720p|ita|sub\s*ita)\s*[\])]/gi," ").replace(/\s+/g," ").replace(/^[\s|\-–—:·]+|[\s|\-–—:·]+$/g,"").slice(0,180);
+ async function daLink(){
+  const v=videoURL(url.value),vid=v?vidId(v):"";
+  if(vid===ytVid)return;ytBox.replaceChildren();ytSt.textContent="";ytVid=vid;const n=++ytN;if(!vid)return;
+  const gia=catRows().find(x=>x.vid===vid&&x.vid!==catKey);
+  if(gia){ytSt.textContent="È già nel catalogo: «"+gia.title+"» (riga "+gia.n+").";return}
+  ytSt.textContent="Leggo il video da YouTube…";
+  let x={err:-1};try{const m=await import("./js/jhtv-yt.js");x=await m.readVideo(ytBox,vid)}catch(e){}
+  if(n!==ytN||!dialog.open)return;
+  if(x.err){ytSt.textContent=x.err===101||x.err===150?"Il proprietario non permette di vedere questo video fuori da YouTube: su JH TV non partirebbe.":x.err===100?"Questo video non esiste più o è privato.":"Non riesco a leggerlo adesso. Compila i campi a mano.";return}
+  const t=pulito(x.title),dati=[[name,t],[channel,x.author||""],[duration,fmt(Math.round(x.d))],[category,inferCategory(x.title)]];
+  for(const [el,val] of dati)if(val&&(!el.value||el.value===ytAuto[el.id])){el.value=val;el.setCustomValidity("");ytAuto[el.id]=el.value}
+  updateURLActions();ytSt.textContent="Titolo, canale e durata letti da YouTube."+(category.value?" Controlla la categoria.":" Scegli la categoria.");
+ }
+ url.addEventListener("input",daLink);
  function updateURLActions(){
   by("rd-copy-url").disabled=!videoURL(url.value);
   const q=[name.value.trim(),channel.value.trim()].filter(Boolean).join(" ");
@@ -855,7 +903,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
    li.append(text,actions);catUl.append(li);
   }
  }
- if(app){by("rd-cat-sec").hidden=false;by("rd-own-wrap").hidden=false;by("rd-url-note").textContent="(obbligatorio per il catalogo)";by("rd-save").textContent=SAVE;catQ.addEventListener("input",catPaint);}
+ if(app){by("rd-note").textContent="Incolla il link: titolo, canale e durata si compilano da soli. Alla fine confermi nella finestra di Google e il video entra in Libreria.";by("rd-cat-sec").hidden=false;by("rd-own-wrap").hidden=false;by("rd-url-note").textContent="(obbligatorio per il catalogo)";by("rd-save").textContent=SAVE;catQ.addEventListener("input",catPaint);}
 })();
 </script>
 

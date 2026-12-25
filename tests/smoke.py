@@ -553,6 +553,37 @@ def check_pagine(browser, base):
     srv.shutdown()
 
 
+def check_admin(browser, base):
+    """Pannello Admin con un Firebase finto: Da fare, contatti, conferme, moderazione, account."""
+    fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); t = lambda d: {"$t": d * 864e5}
+    c = lambda nome, tipo, d: {"kind": "programma", "nome": nome, "mail": "prova@example.com", "tel": "", "area": "", "tipo": tipo, "msg": "Messaggio di prova.", "link": "", "note": "", "status": "nuovo", "created": t(d)}
+    db = {"roles/ad1": {"role": "admin"}, "contatti/c1": c("Persona Uno", "Documentario", -1), "contatti/c2": c("Persona Due", "Contatti · Togliere un contenuto", -5),
+          "creatorRequests/u2": {"name": "Prova", "email": "due@example.com", "channelName": "Canale di Prova", "description": "Corti.", "links": "", "status": "pending", "note": "", "updated": t(-2)},
+          "videos/v1": {"owner": "u3", "title": "Corto di prova", "yt": "abcdefghijk", "description": "", "categories": [], "status": "review", "publishAt": t(1), "updated": t(-1), "modNote": ""},
+          "accounts/u4": {"name": "Spettatore", "email": "quattro@example.com", "created": t(-3)}}
+    for w, h in ((1280, 900), (390, 844)):
+        ctx = make_ctx(browser, w, h); errs = []
+        ctx.route("**/firebasejs/**", lambda r: r.fulfill(status=200, body=fake, content_type="text/javascript", headers={"Access-Control-Allow-Origin": "*"}))
+        ctx.route("**/js/jhtv-firebase-config.js*", lambda r: r.fulfill(status=200, content_type="text/javascript", body='window.JHTV_FIREBASE={apiKey:"x",authDomain:"x",projectId:"x"};'))
+        ctx.add_init_script("window.__DB=%s;window.__USER={uid:'ad1',displayName:'Prova',email:'prova@example.com'};" % json.dumps(db))
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); st = lambda k: pg.evaluate("k => window.__STORE.get(k)", k)
+        largo = lambda: pg.evaluate("document.documentElement.scrollWidth") > w; tab = lambda n: pg.locator("[data-tab=%s]" % n).click()
+        pg.goto(base + "/admin.html"); pg.wait_for_selector(".todo", timeout=10000)
+        check(f"[{w}] admin: «Da fare» con le rimozioni in cima e i numeri nelle schede", "togliere un contenuto" in pg.locator(".todo").first.inner_text() and "5 giorni" in pg.locator(".todo").first.inner_text() and pg.inner_text("[data-tab=contatti] .n") == "2" and not largo())
+        pg.locator(".todo").first.get_by_role("button").click(); pg.wait_for_selector(".row")
+        check(f"[{w}] admin: contatti, rimozioni per prime e nessun Elimina sui nuovi", "Persona Due" in pg.locator(".row").first.inner_text() and pg.get_by_role("button", name="Elimina").count() == 0 and not largo())
+        r = pg.locator(".row").first; r.locator("summary").click(); r.locator("textarea").fill("Da sentire"); r.get_by_role("button", name="Salva la nota").click(); pg.wait_for_selector("text=Nota salvata.")
+        pg.locator(".row").first.get_by_role("button", name="Prendi in carico").click(); pg.wait_for_timeout(400)
+        check(f"[{w}] admin: nota e stato salvati, numero aggiornato", st("contatti/c2")["note"] == "Da sentire" and st("contatti/c2")["status"] == "in corso" and pg.inner_text("[data-tab=contatti] .n") == "1")
+        tab("moderazione"); pg.wait_for_selector(".row"); pg.get_by_role("button", name="Rifiuta", exact=True).click(); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+        ok = st("videos/v1")["status"] == "review"; pg.get_by_role("button", name="Rifiuta", exact=True).click(); pg.locator("dialog .motivi button").first.click(); no = not largo(); pg.locator("dialog .bt.main").click(); pg.wait_for_timeout(400)
+        check(f"[{w}] admin: Esc annulla, il rifiuto porta il motivo scelto", ok and no and st("videos/v1")["status"] == "rejected" and "Diritti" in st("videos/v1")["modNote"], st("videos/v1"))
+        tab("richieste"); pg.wait_for_selector(".row"); pg.get_by_role("button", name="Approva", exact=True).click(); pg.locator("dialog .bt.main").click(); pg.wait_for_selector("text=è ora un Creator")
+        check(f"[{w}] admin: Creator approvato", st("roles/u2")["role"] == "creator")
+        tab("account"); pg.wait_for_selector(".row"); pg.get_by_role("button", name="Sospendi").click(); pg.locator("dialog .bt.main").click(); pg.wait_for_selector("text=Account sospeso")
+        check(f"[{w}] admin: account sospeso, senza errori", st("roles/u4")["suspended"] is True and not largo() and not errs, errs[:2]); ctx.close()
+
+
 def check_redazione(browser, base):
     """JH NEWS · redazione con un Firebase finto: elenco, scrittura, copia di sicurezza, conflitto, pubblicazione."""
     fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); t = lambda d: {"$t": d * 864e5}
@@ -730,6 +761,7 @@ def main():
             check_profile(b, base)
             check_ondemand(b, base)
             check_pagine(b, base)
+            check_admin(b, base)
             check_redazione(b, base)
             check_creator_pages(b, base)
             check_conversion(b, base)
