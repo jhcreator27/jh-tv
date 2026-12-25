@@ -17,15 +17,15 @@ let tpT=null;function tpTick(){clearInterval(tpT);const run=()=>{if(mode!=="fill
  const c=tv.querySelector(".fgc");if(c){const tot=Math.max(60,Math.min(1800,(tv._tpTot=tv._tpTot&&tv._tpKey===N.at?tv._tpTot:(tv._tpKey=N.at,Math.max(L,60)))));c.style.strokeDashoffset=String(100-Math.min(100,(1-L/tot)*100))}
  const lab=tv.querySelector(".tpl");if(lab&&L<=600&&lab.lastChild.textContent!=="TRA POCO"){lab.lastChild.textContent="TRA POCO"}};run();tpT=setInterval(run,1000)}
 let promoDone="",promoT=null;
-function promoPlay(s,after){killPlayer();clearTimeout(promoT);mode="promo";curKey=s.key;promoDone=s.key;tv.classList.remove("yt","hasbrk");
- tv.innerHTML=`<video class="intro promo" src="${PROMO.src}" playsinline autoplay preload="auto"${muted?" muted":""}></video><span class="promol" aria-hidden="true">${esc(CHS[CH].name)} · SPOT</span>${sndBtn()}`;updNow();
+function promoPlay(s,after){const asset=promoFor(s.p);killPlayer();clearTimeout(promoT);mode="promo";curKey=s.key;promoDone=s.key;tv.classList.remove("yt","hasbrk");
+ tv.innerHTML=`<video class="intro promo" src="${asset.src}" playsinline autoplay preload="auto"${muted?" muted":""}></video><span class="promol" aria-hidden="true">${esc(CHS[CH].name)} · SPOT</span>${sndBtn()}`;updNow();
  const v=tv.querySelector("video");v.muted=muted;try{v.volume=(VOL||100)/100}catch(e){}const off=Math.max(0,s.off||0);
  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(promoT);if(!playing)return;if(after){mode="prog";after();return}
   /* se lo spot finisce qualche istante prima dell'orario, si aspetta l'inizio esatto del programma successivo */
-  mode="promowait";const n=slot();const wait=isPromo(n.p)&&n.key===s.key&&!n.gap?Math.max(150,(PROMO.sec-n.off)*1000+150):0;promoT=setTimeout(()=>{if(mode!=="promowait")return;mode="prog";transition()},wait)};
- if(off>=PROMO.sec-.5){go();return}
+  mode="promowait";const n=slot();const wait=isPromo(n.p)&&n.key===s.key&&!n.gap?Math.max(150,(asset.sec-n.off)*1000+150):0;promoT=setTimeout(()=>{if(mode!=="promowait")return;mode="prog";transition()},wait)};
+ if(off>=asset.sec-.5){go();return}
  v.addEventListener("loadedmetadata",()=>{if(off>.5){try{v.currentTime=off}catch(e){}}},{once:true});
- v.addEventListener("ended",go);v.addEventListener("error",go);promoT=setTimeout(go,(PROMO.sec-off+4)*1000);
+ v.addEventListener("ended",go);v.addEventListener("error",go);promoT=setTimeout(go,(asset.sec-off+4)*1000);
  v.play().catch(()=>{if(!v.muted){setMute(true);v.muted=true;v.play().catch(go)}else go()})}
 /* lo spot dura pochi secondi: un controllo ogni secondo lo fa partire puntuale (senza interrompere il programma in corso) */
 const xmasDayKey=d=>isEditorialSpecial(d,"jhtv")?dkey(d):"";
@@ -38,7 +38,7 @@ function transition(){const s=slot();if(isEditorialSpecial(new Date(),CH)){brkPe
  if(isPromo(s.p)){promoPlay(s);return}
  if(s.gap){prog();return}
  /* lo spot previsto prima di questo programma è saltato (il video precedente è durato di più): va in onda adesso, prima della presentazione */
- {const pv=PAL[s.i-1];if(pv&&isPromo(pv)&&promoDone!==pv.join("|")&&s.off<120&&!s.p[7]){promoPlay({key:pv.join("|"),p:pv,off:0},transition);return}}
+ {const pv=PAL[s.i-1];if(pv&&isPromo(pv)&&promoFor(pv)===PROMO&&promoDone!==pv.join("|")&&s.off<120&&!s.p[7]){promoPlay({key:pv.join("|"),p:pv,off:0},transition);return}}
  if(isSpot(s.p)){adBumper("open",prog);return}
  const idp=()=>ident(prog);
  if(isEvent(s.p)){const go2=()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],idp);if(evCdKey===s.key)go2();else evCount10(s.p,go2)}
