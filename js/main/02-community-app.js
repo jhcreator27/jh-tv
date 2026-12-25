@@ -135,19 +135,35 @@ const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigat
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInst=e;if(!isStandalone())instB.hidden=false});
 addEventListener("appinstalled",()=>{instB.hidden=true;deferredInst=null;try{toast("JH TV è stata installata!")}catch(err){}});
-if(isIOS&&!isStandalone())instB.hidden=false;
-instB.addEventListener("click",async()=>{if(deferredInst){deferredInst.prompt();const c=await deferredInst.userChoice.catch(()=>null);deferredInst=null;if(c&&c.outcome==="accepted")instB.hidden=true;return}
- document.getElementById("instios").hidden=!isIOS;document.getElementById("instother").hidden=isIOS;instP.classList.add("on")});
+const isAnd=/android/i.test(navigator.userAgent);if((isIOS||isAnd)&&!isStandalone())instB.hidden=false;
+/* browser interni delle app social: da lì non si installa e Google non fa accedere (stesso elenco in js/jhtv-fb.js, inApp) */
+const inAppN=(navigator.userAgent.match(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp/)||[""])[0].replace(/^FB.*/,"Facebook").replace(/musical_ly|BytedanceWebview/,"TikTok").replace("LinkedInApp","LinkedIn");
+const INS={ios:["Tocca <b>Condividi</b>, il quadrato con la freccia in su. Se non lo vedi, tocca prima i tre puntini.","Scorri e scegli <b>Aggiungi alla schermata Home</b>.","Tocca <b>Aggiungi</b>. L’icona di JH TV è tra le tue app."],
+ android:["Tocca il menu del browser, i tre puntini in alto a destra.","Scegli <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.","Conferma con <b>Installa</b>. L’icona di JH TV è tra le tue app."],
+ pc:["Apri <b>jhtv.eu</b> con Chrome o Edge.","Clicca l’icona di installazione a destra nella barra degli indirizzi.","Su Mac con Safari scegli <b>File</b>, poi <b>Aggiungi al Dock</b>."],
+ tv:["Apri il browser della TV e vai su <b>jhtv.eu</b>.","Usa le frecce e il tasto OK del telecomando.","Salva la pagina nei preferiti o nella schermata iniziale della TV."]};
+function instTab(k){document.querySelectorAll("[data-ins]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ins===k));document.getElementById("inststeps").innerHTML=INS[k].map(x=>"<li><span>"+x+"</span></li>").join("");document.getElementById("instgo").hidden=!deferredInst||k!==(isAnd?"android":"pc")}
+function instShow(){const a=document.getElementById("instapp"),c=document.getElementById("instchrome");a.hidden=!inAppN;if(inAppN)a.innerHTML="Hai aperto JH TV dentro <b>"+inAppN+"</b>, e da qui non si può installare. "+(isAnd?"Aprila in Chrome.":"Tocca i tre puntini e scegli <b>Apri nel browser</b>, oppure copia il link e incollalo in Safari.");
+ c.hidden=!(inAppN&&isAnd);c.href="intent://"+location.host+"/#installa"+"#Intent;scheme=https;package=com.android.chrome;end";
+ instTab(isIOS?"ios":isAnd?"android":document.documentElement.classList.contains("tvmode")?"tv":"pc");if(!instP.open)try{instP.showModal()}catch(e){instP.setAttribute("open","")}}
+async function instPrompt(){const d=deferredInst;deferredInst=null;d.prompt();const c=await d.userChoice.catch(()=>null);if(c&&c.outcome==="accepted"){instB.hidden=true;if(instP.open)instP.close()}else if(instP.open)document.getElementById("instgo").hidden=true}
+instB.addEventListener("click",()=>{if(deferredInst)instPrompt();else instShow()});
+document.getElementById("instgo").addEventListener("click",instPrompt);
+document.getElementById("instcopy").addEventListener("click",async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText("https://jhtv.eu/#installa");b.textContent="Link copiato"}catch(x){b.textContent="Il link è jhtv.eu"}});
+instP.addEventListener("click",e=>{const b=e.target.closest("[data-ins]");if(b)instTab(b.dataset.ins);else if(e.target===instP||e.target.closest("#instclose"))instP.close()});
+/* jhtv.eu/#installa: link da condividere, apre subito le istruzioni */
+function instHash(){if(location.hash==="#installa"){history.replaceState(null,"","#home");instShow()}}setTimeout(instHash,0);addEventListener("hashchange",instHash);
+/* benvenuto della prima visita */
+document.getElementById("phwelx").addEventListener("click",()=>document.documentElement.classList.remove("nuovo"));
+document.querySelector(".phweld").addEventListener("click",()=>setTimeout(()=>document.documentElement.classList.remove("nuovo"),400));
 /* Proposta di installazione sul telefono: solo a chi torna (secondo giorno) o ha già guardato qualcosa; «Non ora» vale 30 giorni */
-function instAsk(){try{if(isStandalone()||instP.classList.contains("on")||document.querySelector(".instask")||!matchMedia("(max-width:760px)").matches||!(deferredInst||isIOS))return;
+function instAsk(){try{if(isStandalone()||instP.open||document.querySelector(".instask")||!matchMedia("(max-width:760px)").matches||!(deferredInst||isIOS||inAppN))return;
  if(!["home","ondemand","profilo"].includes(curPage)||document.getElementById("odm").classList.contains("on"))return;
  if(Date.now()-(+localStorage.getItem("jh_inst_no")||0)<30*864e5)return;const g=new Date().toDateString(),D=JSON.parse(localStorage.getItem("jh_days")||"[]");if(!D.includes(g)){D.push(g);localStorage.setItem("jh_days",JSON.stringify(D.slice(-5)))}
  if(D.length<2&&!Object.keys(odProg()).length)return;
  const b=document.createElement("div");b.className="instask";b.setAttribute("role","region");b.setAttribute("aria-label","Installa JH TV");b.innerHTML='<img src="icon.png" alt="" width="48" height="48"><p><b>Tieni JH TV a portata di mano</b><span>Un\'icona sulla schermata Home: apri e guardi, a tutto schermo.</span></p><div><button type="button" data-in="1">Installa</button><button type="button" data-in="0">Non ora</button></div>';
  document.body.appendChild(b);b.addEventListener("click",e=>{const x=e.target.closest("[data-in]");if(!x)return;localStorage.setItem("jh_inst_no",Date.now());b.remove();if(x.dataset.in==="1")instB.click()})}catch(e){}}
 setTimeout(instAsk,12000);addEventListener("hashchange",()=>{const b=document.querySelector(".instask");if(b)b.remove();setTimeout(instAsk,6000)});
-document.getElementById("instclose").addEventListener("click",()=>instP.classList.remove("on"));
-instP.addEventListener("click",e=>{if(e.target===instP)instP.classList.remove("on")});
 const offbar=document.createElement("div");offbar.className="offbar";offbar.setAttribute("role","status");offbar.textContent="Sei offline: la diretta riparte quando torna la connessione";document.body.appendChild(offbar);
 const netUpd=()=>offbar.classList.toggle("on",!navigator.onLine);addEventListener("online",()=>{netUpd();if(playing&&(mode!=="intro"||tv.querySelector(".svc.int")))svcShow("ripresa",()=>{mode="prog";prog()})});addEventListener("offline",()=>{netUpd();if(playing&&!tv.classList.contains("mini"))svcShow("torniamo",null,{off:1})});netUpd();
 // --- Collegamento playlist dalla Regia (scheda "Impostazioni", cella B2) ---

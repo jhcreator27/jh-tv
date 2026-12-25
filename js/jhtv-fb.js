@@ -44,7 +44,14 @@ export async function onAccount(cb) {
     cb({ user, role, suspended, m });
   });
 }
+/* Dentro Instagram, Facebook, TikTok… Google blocca l'accesso: meglio dirlo prima (stesso elenco in js/main/02-community-app.js) */
+export const inApp = () => (navigator.userAgent.match(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp/) || [""])[0].replace(/^FB.*/, "Facebook").replace(/musical_ly|BytedanceWebview/, "TikTok").replace("LinkedInApp", "LinkedIn");
+export const loginErr = (e) => e.code === "jh/in-app" ? "Google non fa accedere da dentro " + inApp() + ". Tocca i tre puntini, scegli «Apri nel browser» e riprova da lì."
+  : e.code === "auth/network-request-failed" ? "Non c'è connessione: riprova tra poco."
+  : e.code === "auth/user-disabled" ? "Questo account è stato disattivato. Per chiarimenti scrivici dalla pagina Contatti."
+  : "Accesso non riuscito. Riprova; se continua, scrivici dalla pagina Contatti (codice: " + (e.code || e.message) + ").";
 export async function signIn() {
+  if (inApp()) throw { code: "jh/in-app" };
   const m = await fb(); if (!m) return;
   const p = new m.au.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
   try { await m.au.signInWithPopup(m.auth, p); }
@@ -115,7 +122,8 @@ export function gate(main, title, text, ...actions) {
   main.replaceChildren(h("section", { class: "gate" }, h("h1", { text: title }), h("p", { text }), h("div", { class: "btns", style: "justify-content:center" }, ...actions)));
 }
 export function signInButton(label) {
-  return h("button", { class: "bt g", type: "button", text: label || "Accedi con Google", onclick: (e) => { e.currentTarget.disabled = true; signIn().catch(() => {}).finally(() => { e.currentTarget && (e.currentTarget.disabled = false); }); } });
+  return h("button", { class: "bt g", type: "button", text: label || "Accedi con Google", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; if (b.nextElementSibling?.classList.contains("loge")) b.nextElementSibling.remove();
+    try { await signIn(); } catch (x) { b.after(h("p", { class: "msg err loge", role: "alert", text: loginErr(x) })); } b.disabled = false; } });
 }
 export function tabs(main, names, onPick) {
   const bar = h("div", { class: "tabs", role: "tablist" }), area = h("div", { role: "tabpanel" });

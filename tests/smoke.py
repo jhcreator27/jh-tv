@@ -610,6 +610,24 @@ def check_servizio(browser, base):
     pg.goto(B + "/regia.html"); check("senza rete: vale per ogni pagina", pg.inner_text("h1") == "Sei senza connessione"); ctx.close()
 
 
+def check_primo_accesso(browser, base):
+    """Prima visita: benvenuto; installazione guidata per dispositivo; browser interni di Instagram e simili."""
+    IPH = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"; AND = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+    ctx = make_ctx(browser, 390, 844); pg, errs = open_page(ctx, base, "home")
+    check("benvenuto: si vede alla prima visita, nel primo schermo", pg.locator("#phwel").is_visible() and pg.evaluate("document.getElementById('phwel').getBoundingClientRect().top") < 700)
+    pg.click("#phwel [data-k='ragazzi e giovani']"); pg.wait_for_timeout(900)
+    check("benvenuto: «Per i ragazzi» apre la categoria", pg.evaluate("location.hash") == "#ondemand" and pg.locator("#phwel").is_hidden())
+    pg.goto(base + "/index.html?due=1#home", wait_until="commit"); pg.wait_for_timeout(1500); check("benvenuto: chi torna non lo rivede", pg.locator("#phwel").is_hidden() and not errs, errs[:2]); ctx.close()
+    for nome, ua, tab, testo in (("iPhone", IPH, "ios", "Aggiungi alla schermata Home"), ("Android", AND, "android", "Installa app"), ("Instagram su iPhone", IPH + " Instagram 350.0", "ios", "dentro Instagram"), ("Facebook su Android", AND + " [FB_IAB/FB4A;FBAV/480.0]", "android", "Aprila in Chrome")):
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, user_agent=ua, locale="it-IT"); ctx.route(lambda u: not u.startswith(base), lambda r: r.abort()); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(base + "/index.html#installa", wait_until="commit"); pg.wait_for_selector("#instpanel[open]", timeout=8000)
+        check(f"installazione su {nome}: istruzioni giuste", pg.get_attribute(f"[data-ins={tab}]", "aria-pressed") == "true" and testo in pg.inner_text("#instpanel") and pg.locator("#instchrome").is_visible() == nome.startswith("Facebook") and pg.evaluate("document.documentElement.scrollWidth") <= 390, pg.inner_text("#instpanel")[:200])
+        pg.keyboard.press("Escape"); ok = pg.locator("#instpanel").is_hidden()
+        if nome.startswith("Instagram"):
+            r = pg.evaluate("import('./js/jhtv-fb.js').then(F => F.signIn().then(() => '', e => F.loginErr(e)))"); check("accesso da Instagram: spiegato subito", "Apri nel browser" in r and "Instagram" in r, r)
+        check(f"installazione su {nome}: si chiude con Esc, senza errori", ok and not errs, errs[:2]); ctx.close()
+
+
 def check_redazione(browser, base):
     """JH NEWS · redazione con un Firebase finto: elenco, scrittura, copia di sicurezza, conflitto, pubblicazione."""
     fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); t = lambda d: {"$t": d * 864e5}
@@ -801,6 +819,7 @@ def main():
             check_ondemand(b, base)
             check_pagine(b, base)
             check_admin(b, base)
+            check_primo_accesso(b, base)
             check_servizio(b, base)
             check_redazione(b, base)
             check_creator_pages(b, base)
