@@ -55,16 +55,6 @@ html.light .advmore summary{color:#b34100}
   #pubblicita .af small{display:none}
   #pubblicita .af .tag{display:none}
 }
-/* --- Proponi: due strade, Creator o redazione --- */
-.pway{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 26px}
-.pwc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 20px;border-radius:20px;border:1px solid var(--line);text-align:left;font:inherit;color:inherit;text-decoration:none;cursor:pointer;transition:border-color .15s,transform .15s}
-.pwc:hover{border-color:var(--or);transform:translateY(-2px)}
-.pwk{font:800 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.pwc b{font:800 19px Sora,Inter,sans-serif}
-.pwc small{color:var(--mute);font-size:13.5px;line-height:1.45}
-.pwgo{margin-top:auto;padding-top:6px;font:800 14px Inter,sans-serif;color:var(--or)}
-html.light .pwgo{color:#b34100}
-@media(max-width:700px){.pway{grid-template-columns:1fr}}
 /* --- inviti nel resto del sito --- */
 .colab{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 26px}
 .colab a{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:light-dark(#fff,rgba(255,255,255,.04));color:inherit;text-decoration:none}

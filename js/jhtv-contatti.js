@@ -18,3 +18,5 @@ window.jhSendLead = async (kind, d) => {
   });
   notifyAdmin("JH TV - Nuovo contatto", (/rimoz|togliere/i.test(d.tipo) ? "Richiesta di rimozione di un video: rispondi entro 48 ore" : AVVISO[kind]) + ". Aprila nel pannello Admin.", "contatti");
 };
+/* «Il tuo video può andare in onda?»: il lettore si carica solo quando serve (js/main non usa import() per le Smart TV vecchie) */
+window.jhReadVideo = async (box, id) => (await import("./jhtv-yt.js" + new URL(import.meta.url).search)).readVideo(box, id);

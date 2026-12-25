@@ -354,7 +354,7 @@ h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.015em}h2::before{display:no
 </dialog>
 <iframe id="eng" src="index.html?regia=1" title="Motore del palinsesto" tabindex="-1" aria-hidden="true"></iframe>
 <div id="yt"></div><div class="toast" id="toast"></div>
-<script src="js/jhtv-colonne.js?v=b74802c2a7"></script>
+<script src="js/jhtv-colonne.js?v=2a327f1027"></script>
 <script>
 {
 const SHEET="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
@@ -829,7 +829,6 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  /* Dal link: titolo, canale e durata letti dal player di YouTube; riempie solo i campi vuoti o già compilati da sé */
  let ytN=0,ytVid="",ytAuto={};const ytSt=by("rd-yt-st"),ytBox=by("rd-yt");
  function ytStop(){ytN++;ytVid="";ytAuto={};ytBox.replaceChildren();ytSt.textContent=""}
- const pulito=t=>String(t||"").replace(/#[\p{L}\d_]+/gu," ").replace(/\p{Extended_Pictographic}|\uFE0F/gu," ").replace(/[\[(|\-–—:·]*\s*\b(?:film|movie|documentario)\s+(?:completo|completi|intero|complete)\b(?:\s+(?:in|hd|full\s*hd|4k|italiano|ita|gratis)\b)*\s*[\])]*/gi," ").replace(/[\[(]\s*(?:full\s*)?(?:hd|4k|1080p|720p|ita|sub\s*ita)\s*[\])]/gi," ").replace(/\s+/g," ").replace(/^[\s|\-–—:·]+|[\s|\-–—:·]+$/g,"").slice(0,180);
  async function daLink(){
   const v=videoURL(url.value),vid=v?vidId(v):"";
   if(vid===ytVid)return;ytBox.replaceChildren();ytSt.textContent="";ytVid=vid;const n=++ytN;if(!vid)return;
@@ -839,7 +838,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
   let x={err:-1};try{const m=await import("./js/jhtv-yt.js");x=await m.readVideo(ytBox,vid)}catch(e){}
   if(n!==ytN||!dialog.open)return;
   if(x.err){ytSt.textContent=x.err===101||x.err===150?"Il proprietario non permette di vedere questo video fuori da YouTube: su JH TV non partirebbe.":x.err===100?"Questo video non esiste più o è privato.":"Non riesco a leggerlo adesso. Compila i campi a mano.";return}
-  const t=pulito(x.title),dati=[[name,t],[channel,x.author||""],[duration,fmt(Math.round(x.d))],[category,inferCategory(x.title)]];
+  const t=x.pulito,dati=[[name,t],[channel,x.author||""],[duration,fmt(Math.round(x.d))],[category,inferCategory(x.title)]];
   for(const [el,val] of dati)if(val&&(!el.value||el.value===ytAuto[el.id])){el.value=val;el.setCustomValidity("");ytAuto[el.id]=el.value}
   updateURLActions();ytSt.textContent="Titolo, canale e durata letti da YouTube."+(category.value?" Controlla la categoria.":" Scegli la categoria.");
  }

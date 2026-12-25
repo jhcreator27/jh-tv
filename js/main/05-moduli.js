@@ -42,67 +42,69 @@ function ctSet(k){if(!CTM[k])k="altro";const $=i=>document.getElementById(i);$("
   catch(err){note(LEAD_ERR)}
   btn.disabled=false;btn.textContent=old});
 })();
-// ================= PROPONI IL TUO PROGRAMMA (usa lo stesso modulo di Lavora con noi) =================
-(function(){const f=document.getElementById("pform"),btn=document.getElementById("psend"),$=id=>document.getElementById(id);
- const note=(t,ok)=>{const n=$("pnote");n.textContent=t;n.className="jnote on "+(ok?"ok":"err")};
- const FAS={"Documentario o reportage":"Pomeriggio, 15–20 · Documentari e report","Inchiesta o approfondimento":"Pomeriggio, 15–20 · Documentari e report","Ragazzi e giovani":"Mattina, 7–12 · Ragazzi e giovani (anche il weekend)","Nerd, gaming e tecnologia":"Sabato · Nerd e fantasy","Fantasy e animazione":"Mezzogiorno, 12–15 · Film fantasy, e il sabato","Fede e spiritualità":"Domenica · Fede","Intrattenimento e comicità":"Mattina o pomeriggio, a seconda del pubblico","Cortometraggio o film":"Sera, dalle 20 · Film","Musica":"Negli spazi tra un programma e l'altro","Altro":"La redazione sceglie la fascia più adatta"};
- const fasUpd=()=>{$("pfas").innerHTML="📺 Potrebbe andare in onda: <b>"+esc(FAS[$("pgen").value]||"")+"</b>"};$("pgen").addEventListener("change",fasUpd);fasUpd();
- const vidOf=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:""};
- let chkP=null,chkPl=null,chkV="",chkRes={};const fmtD=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+" h "+m+" min":m+" min"};
- async function checkVid(v){chkV=v;const ul=$("pchk");ul.innerHTML='<li class="wait">Controllo del video in corso…</li>';
-  try{await ytApi()}catch(e){}if(!window.YT||!YT.Player){ul.innerHTML='<li class="wait">Non riesco a controllare il video adesso: lo farà la redazione.</li>';return}
-  if(!chkP)chkP=new Promise(res=>{const d=document.createElement("div");d.id="pchkp";d.style.cssText="position:fixed;left:-9999px;top:0;width:200px;height:113px";document.body.appendChild(d);chkPl=new YT.Player("pchkp",{width:200,height:113,playerVars:{autoplay:0,controls:0,mute:1,playsinline:1},events:{onReady:()=>res(),onError:e=>{chkPl._err=e.data}}})});
-  await chkP;if(chkV!==v)return;chkPl._err=null;try{chkPl.cueVideoById(v)}catch(e){}let t=0,loaded=false;
-  const iv=setInterval(()=>{if(chkV!==v){clearInterval(iv);return}t++;let d=0;try{d=chkPl.getDuration()}catch(e){}
-   const done=r=>{clearInterval(iv);try{chkPl.stopVideo()}catch(e){}chkRes=r;const L=[];
-    if(r.err==null){L.push(['ok','Il video si può trasmettere su JH TV']);L.push([r.d>=600&&r.d<=7200?'ok':'warn','Durata: '+fmtD(r.d)+(r.d<600?' (sotto i 10 minuti richiesti)':r.d>7200?' (oltre le 2 ore)':'')])}
-    else if(r.err===101||r.err===150)L.push(['bad','Incorporamento disattivato: su YouTube Studio attiva «Consenti incorporamento», altrimenti JH TV non può trasmetterlo']);
-    else if(r.err===100)L.push(['bad','Video privato o rimosso: rendilo pubblico o non in elenco']);else L.push(['warn','Non riesco a controllare il video: lo farà la redazione']);
-    ul.innerHTML=L.map(x=>`<li class="${x[0]}">${x[0]==="ok"?"✓":x[0]==="bad"?"✕":"!"} ${esc(x[1])}</li>`).join("")};
-   if(chkPl._err!=null)return done({err:chkPl._err});if(d>0&&chkPl.getVideoData&&chkPl.getVideoData().video_id===v)return done({d});if(t>40)return done({err:-1});if(t===8&&!loaded){loaded=true;try{chkPl.mute();chkPl.loadVideoById(v)}catch(e){}}},250)}
- let chkTo=null;$("plink").addEventListener("input",()=>{const v=vidOf($("plink").value);$("pprev").hidden=!v;if(v){$("pprevimg").src="https://i.ytimg.com/vi/"+v+"/mqdefault.jpg";clearTimeout(chkTo);chkTo=setTimeout(()=>checkVid(v),600)}else chkRes={}});
- $("pdesc").addEventListener("input",()=>{$("pcnt").textContent=$("pdesc").value.length+"/1200"});
- const fmt=()=>(document.querySelector("input[name=pfmt]:checked")||{}).value||"Format";
- const DK="jh_prop_draft",FIELDS=["ptit","pgen","plink","pdur","pdesc","paut","pmail","pcan"];
+// ================= PROPONI IL TUO PROGRAMMA: si parte dal link, il controllo del video compila il modulo =================
+(function(){const $=id=>document.getElementById(id),f=$("pform"),btn=$("psend"),note=(t,id)=>modErr(f,$("pnote"),t,id);
+ const vidOf=u=>{const m=String(u).match(/^\s*(?:https?:\/\/)?(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|live\/|shorts\/|embed\/))([\w-]{11})(?![\w-])/i);return m?m[1]:""};
+ const fmtD=s=>{const m=Math.max(1,Math.round(s/60)),h=Math.floor(m/60);return h?h+" h"+(m%60?" "+m%60+" min":""):m+" min"};
+ const fmt=()=>(f.querySelector("input[name=pfmt]:checked")||{}).value||"Format";
+ let chkV="",chkRes=null,auto={};
+ const look=()=>{const v=vidOf($("plink").value);$("plook").parentElement.hidden=!v;$("plook").innerHTML=`<div class="odc"><div class="th">${v?`<img alt="" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg">`:""}<span class="cat">Autori indipendenti</span>${chkRes&&chkRes.d?`<span class="du">${esc(fmtD(chkRes.d))}</span>`:""}</div><b>${esc($("ptit").value.trim()||"Il titolo del programma")}</b><small>${esc(fmt())} · di ${esc($("paut").value.trim()||"te")}</small></div>`;
+  const n=$("pdesc").value.length;$("pcnt").textContent=n>900?n+" caratteri su 1200":""};
+ const esito=(k,t)=>{$("pchk").className=k;$("pchk").textContent=t;$("pprev").hidden=false;$("proponi").querySelector("[data-pgo]").hidden=k!=="ok"&&k!=="warn"};
+ async function checkVid(){const v=vidOf($("plink").value);if(v===chkV)return;chkV=v;chkRes=null;$("pvid").replaceChildren();look();
+  if(!v){$("pprev").hidden=true;return}
+  esito("wait","Controllo il video…");let r={err:-1};
+  try{await ytApi();if(chkV!==v)return;r=await window.jhReadVideo($("pvid"),v)}catch(e){}
+  if(chkV!==v)return;chkRes=r;
+  if(r.err===101||r.err===150)esito("bad","Così no: il video non si può vedere fuori da YouTube. In YouTube Studio apri Dettagli, Mostra altro e attiva «Consenti incorporamento». Poi premi di nuovo Controlla.");
+  else if(r.err===100)esito("bad","Così no: il video è privato o non esiste più. Rendilo pubblico o non in elenco, poi premi di nuovo Controlla.");
+  else if(r.err)esito("warn","Non riesco a controllarlo adesso. Puoi proporlo lo stesso: lo guarda la redazione.");
+  else{const inTv=(LIB||[]).some(it=>it.vid===v);
+   if(inTv)esito("warn","Questo video è già su JH TV. Se è tuo, puoi proporci un altro programma.");
+   else if(r.d<600||r.d>7200)esito("warn","Si può trasmettere, ma dura "+fmtD(r.d)+": di solito cerchiamo puntate da 10 minuti a 2 ore. Se è un trailer, va benissimo.");
+   else esito("ok","Sì, può andare in onda. Dura "+fmtD(r.d)+".");
+   /* riempie solo i campi vuoti o già compilati da qui */
+   [["ptit",(r.pulito||"").slice(0,80)],["paut",(r.author||"").slice(0,60)],["pcan",(r.author||"").slice(0,100)]].forEach(x=>{const el=$(x[0]);if(x[1]&&(!el.value||el.value===auto[x[0]])){el.value=x[1];auto[x[0]]=x[1]}});save()}
+  look()}
+ let to=null;$("plink").addEventListener("input",()=>{clearTimeout(to);$("plink").removeAttribute("aria-invalid");save();to=setTimeout(checkVid,500)});
+ $("plink").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("pchkb").click()}});
+ $("pchkb").addEventListener("click",()=>{clearTimeout(to);if(!vidOf($("plink").value)){$("pvid").replaceChildren();chkV="";esito("bad","Incolla il link di un video YouTube, per esempio https://youtu.be/…");$("plink").focus();return}chkV="";checkVid()});
+ $("proponi").querySelector("[data-pgo]").addEventListener("click",()=>{f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>f.querySelector("input[name=pfmt]:checked").focus({preventScroll:true}),450)});
+ const DK="jh_prop_draft",FIELDS=["ptit","pgen","plink","pdur","pdesc","pmorel","paut","pmail","pcan"];
  const save=()=>{try{const o={fmt:fmt()};FIELDS.forEach(k=>o[k]=$(k).value);localStorage.setItem(DK,JSON.stringify(o));$("pdraft").textContent="Bozza salvata su questo dispositivo"}catch(e){}};
- try{const o=JSON.parse(localStorage.getItem(DK)||"null");if(o){FIELDS.forEach(k=>{if(o[k])$(k).value=o[k]});const r=document.querySelector('input[name=pfmt][value="'+o.fmt+'"]');if(r)r.checked=true;fasUpd();$("plink").dispatchEvent(new Event("input"));$("pdesc").dispatchEvent(new Event("input"));if(o.ptit)$("pdraft").textContent="Abbiamo ripreso la tua bozza"}}catch(e){}
- f.addEventListener("input",save);document.querySelector(".pfmts").addEventListener("change",save);
- let step=0;const go=n=>{step=n;f.querySelectorAll(".pst").forEach(x=>x.classList.toggle("on",+x.dataset.st===n));$("pnav").querySelectorAll("li").forEach((li,i)=>{li.classList.toggle("on",i===n);li.classList.toggle("done",i<n)});$("ppbar").style.width=((n+1)/3*100)+"%";
-  if(n===2){const v=vidOf($("plink").value);$("plook").innerHTML=`<div class="odc"><div class="th">${v?`<img alt="" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg">`:""}<span class="cat">Autori indipendenti</span>${chkRes.d?`<span class="du">${esc(fmtD(chkRes.d))}</span>`:""}</div><b>${esc($("ptit").value)}</b><small>${esc(fmt())} · di ${esc($("paut").value)}${$("pcan").value?" · "+esc($("pcan").value):""}</small></div>`}
-  if(n===2)$("psum").innerHTML=`<div><small>${esc(fmt())} · ${esc($("pgen").value)}</small><b>${esc($("ptit").value)}</b><span>di ${esc($("paut").value)}${$("pcan").value?" · "+esc($("pcan").value):""}</span></div>${vidOf($("plink").value)?`<img alt="" src="https://i.ytimg.com/vi/${vidOf($("plink").value)}/mqdefault.jpg">`:""}`;
-  f.scrollIntoView({behavior:"smooth",block:"start"});const first=f.querySelector(".pst.on input,.pst.on select,.pst.on textarea");if(first)setTimeout(()=>first.focus({preventScroll:true}),350)};
- const check=n=>{if(n===0){if($("ptit").value.trim().length<2)return"Scrivi il titolo del programma.";if(!/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test($("plink").value.trim()))return"Il link deve essere un video di YouTube (youtube.com o youtu.be).";
-   if([100,101,150].includes(chkRes.err))return"Questo video non può andare in onda così: controlla l'anteprima qui sotto e sistema la visibilità o l'incorporamento su YouTube.";if($("pdesc").value.trim().length<30)return"Raccontaci qualcosa in più del programma (almeno 30 caratteri)."}
-  if(n===1){if($("paut").value.trim().length<2)return"Scrivi il tuo nome o nome d'arte.";if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("pmail").value.trim()))return"Controlla l'indirizzo email."}return""};
- f.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const n=+b.dataset.go;if(n>step){const err=check(step);if(err)return note(err);}$("pnote").className="jnote";go(n)});
- function propMine(){let my=[];try{my=JSON.parse(localStorage.getItem("jh_prop_my")||"[]")}catch(e){}const box=$("pmine");if(!my.length){box.hidden=true;return}box.hidden=false;
-  const live=new Set((LIB||[]).map(it=>it.vid));$("pminel").innerHTML=my.map(m=>{const on=m.vid&&live.has(m.vid);const d=new Date(m.at);return`<li><span class="pill ${on?"ok":"warn"}">${on?"✓ In palinsesto":"Inviata il "+d.getDate()+"/"+(d.getMonth()+1)}</span><b>${esc(m.t)}</b><small>${esc(m.f)}</small></li>`}).join("")}
+ let ripresa=false;try{const o=JSON.parse(localStorage.getItem(DK)||"null");if(o){FIELDS.forEach(k=>{if(o[k])$(k).value=o[k]});const r=f.querySelector('input[name=pfmt][value="'+o.fmt+'"]');if(r)r.checked=true;ripresa=!!o.plink;if(o.ptit)$("pdraft").textContent="Abbiamo ripreso la tua bozza"}}catch(e){}
+ /* il video della bozza si ricontrolla quando si apre la pagina, non a ogni visita del sito */
+ const riprendi=()=>{if(ripresa&&location.hash==="#proponi"){ripresa=false;setTimeout(checkVid,1200)}};window.addEventListener("hashchange",riprendi);riprendi();
+ f.addEventListener("input",()=>{save();look()});look();
+ function propMine(){let my=[];try{my=JSON.parse(localStorage.getItem("jh_prop_my")||"[]")}catch(e){}const box=$("pmine");box.hidden=!my.length;
+  const live=new Set((LIB||[]).map(it=>it.vid));$("pminel").innerHTML=my.map(m=>{const on=m.vid&&live.has(m.vid),d=new Date(m.at);return`<li><b>${esc(m.t)}</b><span class="${on?"on":""}">${on?`È su JH TV. <a href="#guarda/${esc(m.vid)}">Guardalo</a>`:"Inviata il "+d.getDate()+"/"+(d.getMonth()+1)+", in valutazione"}</span></li>`}).join("")}
  setTimeout(propMine,1500);setInterval(propMine,60000);
  function showcase(){try{if(!LIB)return;const A=LIB.filter(it=>odCatOf(it)==="autori");const box=$("pshow");if(!A.length){box.hidden=true;return}box.hidden=false;const p=odProg();$("pshowr").innerHTML=A.slice().reverse().map(it=>odCard(it,p)).join("")}catch(e){}}
  $("pshowr").addEventListener("click",e=>{const b=e.target.closest("[data-od]");if(b)odOpen(b.dataset.od)});setInterval(showcase,5000);setTimeout(showcase,1500);
+ $("pagain").addEventListener("click",()=>{$("pdone").hidden=true;f.hidden=false;$("plink").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("plink").focus({preventScroll:true}),450)});
  f.addEventListener("submit",async e=>{e.preventDefault();if($("php").value)return;
-  const v={tit:$("ptit").value.trim(),gen:$("pgen").value,aut:$("paut").value.trim(),mail:$("pmail").value.trim(),link:$("plink").value.trim(),can:$("pcan").value.trim(),dur:$("pdur").value.trim(),desc:$("pdesc").value.trim()};
-  if(v.tit.length<2)return note("Scrivi il titolo del programma.");
-  if(v.aut.length<2)return note("Scrivi il tuo nome o nome d'arte.");
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail))return note("Controlla l'indirizzo email.");
-  if(!/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(v.link))return note("Il link deve essere un video di YouTube (youtube.com o youtu.be).");
-  if(v.desc.length<30)return note("Raccontaci qualcosa in più del programma.");
-  if(!$("prights").checked)return note("Per proporre un programma devi dichiarare di averne i diritti.");
-  if(!$("page").checked)return note("Per proporre un programma devi avere almeno 18 anni.");
-  let last=0;try{last=+localStorage.getItem("jh_prop_last")||0}catch(err){}
+  const g=k=>$(k).value.trim(),v={tit:g("ptit"),gen:$("pgen").value,aut:g("paut"),mail:g("pmail"),vid:vidOf($("plink").value),can:g("pcan"),dur:g("pdur"),desc:g("pdesc")},err=chkRes&&chkRes.err;$("plink").removeAttribute("aria-invalid");
+  const alLink=t=>{note(t,"plink");$("plink").scrollIntoView({behavior:"smooth",block:"center"});esito("bad",t)};
+  if(!v.vid)return alLink("Manca il video: incolla qui il link YouTube di una puntata o del trailer.");
+  if([100,101,150].includes(err))return alLink($("pchk").textContent);
+  if(v.tit.length<2)return note("Scrivi il titolo del programma.","ptit");
+  if(v.desc.length<30)return note("Raccontaci qualcosa in più del programma: bastano un paio di righe.","pdesc");
+  if(v.aut.length<2)return note("Scrivi il tuo nome o nome d'arte.","paut");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.mail))return note("Controlla l'indirizzo email: ci serve per risponderti.","pmail");
+  if(!$("prights").checked)return note("Per proporre un programma devi dichiarare di averne i diritti.","prights");
+  if(!$("page").checked)return note("Per proporre un programma devi avere almeno 18 anni.","page");
+  let last=0;try{last=+localStorage.getItem("jh_prop_last")||0}catch(x){}
   if(Date.now()-last<300000)return note("Hai appena inviato una proposta: aspetta qualche minuto prima della prossima.");
-  btn.disabled=true;const old=btn.textContent;btn.textContent="Invio in corso…";
-  const extra=$("pmorel").value.split(/\s+/).filter(u=>/youtu/.test(u)).slice(0,5);
-  const chk=chkRes.err==null&&chkRes.d?"ok, "+fmtD(chkRes.d):chkRes.err===101||chkRes.err===150?"INCORPORAMENTO DISATTIVATO":chkRes.err===100?"privato o rimosso":"non controllato";
-  const msg="PROGRAMMA: "+v.tit+"\nFormato: "+fmt()+"\nGenere: "+v.gen+"\nCanale: "+(v.can||"-")+"\nDurata e puntate: "+(v.dur||"-")+"\nControllo video: "+chk+(extra.length?"\nAltre puntate: "+extra.join(" "):"")+"\nDiritti dichiarati: sì\n\n"+v.desc;
-  const map={tipo:"Proposta di programma (autore indipendente)",nome:v.aut,mail:v.mail,area:v.gen,link:v.link,msg};
-  try{await sendLead("programma",map);
-   try{localStorage.setItem("jh_prop_last",Date.now());localStorage.removeItem(DK);const my=JSON.parse(localStorage.getItem("jh_prop_my")||"[]");my.unshift({t:v.tit,f:fmt(),at:Date.now(),vid:vidOf(v.link)});localStorage.setItem("jh_prop_my",JSON.stringify(my.slice(0,8)))}catch(err){}f.reset();$("pmorel").value="";chkRes={};propMine();$("pprev").hidden=true;$("pdraft").textContent="";go(0);note("Grazie! La proposta è arrivata alla redazione di JH TV. Ti risponderemo via email dopo averla guardata.",true)}
-  catch(err){note(LEAD_ERR)}
-  btn.disabled=false;btn.textContent=old});
+  btn.disabled=true;btn.textContent="Invio in corso…";
+  const extra=$("pmorel").value.split(/\s+/).map(vidOf).filter(Boolean).slice(0,5).map(x=>"https://youtu.be/"+x);
+  const chk=chkRes&&chkRes.d?"ok, "+fmtD(chkRes.d):"non controllato";
+  const msg="PROGRAMMA: "+v.tit+"\nFormato: "+fmt()+"\nGenere: "+v.gen+"\nCanale: "+(v.can||"-")+"\nPuntate: "+(v.dur||"-")+"\nControllo video: "+chk+(extra.length?"\nAltre puntate: "+extra.join(" "):"")+"\nDiritti dichiarati: sì\n\n"+v.desc;
+  try{await sendLead("programma",{tipo:"Proposta di programma (autore indipendente)",nome:v.aut,mail:v.mail,area:v.gen,link:"https://youtu.be/"+v.vid,msg});
+   try{localStorage.setItem("jh_prop_last",Date.now());localStorage.removeItem(DK);const my=JSON.parse(localStorage.getItem("jh_prop_my")||"[]");my.unshift({t:v.tit,f:fmt(),at:Date.now(),vid:v.vid});localStorage.setItem("jh_prop_my",JSON.stringify(my.slice(0,8)))}catch(x){}
+   f.reset();$("plink").value="";chkV="";chkRes=null;auto={};$("pvid").replaceChildren();$("pprev").hidden=true;$("pdraft").textContent="";look();propMine();modDone(f,$("pdone"))}
+  catch(x){note(LEAD_ERR)}
+  btn.disabled=false;btn.textContent="Invia la proposta"});
 })();
-// Proponi: «Compila la proposta» porta alla scelta del formato e al modulo
-document.getElementById("proponi").addEventListener("click",e=>{if(!e.target.closest("[data-pgo]"))return;const h=document.querySelector("#proponi .psub");if(h)h.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const r=document.querySelector("#proponi input[name=pfmt]:checked");if(r)r.focus({preventScroll:true})},450)});
 document.querySelectorAll('.menu .more a').forEach(a=>a.addEventListener('click',()=>a.closest('details').removeAttribute('open')));
 // ================= PUBBLICITÀ: modulo breve, formati che scelgono il modulo =================
 (function(){const f=document.getElementById("aform"),btn=document.getElementById("asend"),$=id=>document.getElementById(id),pg=document.getElementById("pubblicita");
