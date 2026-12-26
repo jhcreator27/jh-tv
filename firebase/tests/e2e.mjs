@@ -358,9 +358,9 @@ try {
     assert.equal(await U.page.getByText("Palermo, inaugurata la nuova biblioteca comunale").count(), 0, "una bozza non si vede sul giornale");
     await A.page.getByRole("button", { name: "Pubblica", exact: true }).click();
     await A.page.getByText("Pubblicato: è già sul giornale.").waitFor({ timeout: 20000 });
-    await U.page.locator(".nx-lead h3 a", { hasText: "nuova biblioteca" }).waitFor({ timeout: 20000 });
+    await U.page.locator(".nx-lead h2 a", { hasText: "nuova biblioteca" }).waitFor({ timeout: 20000 });
     await U.page.locator("#nxTicker").getByText("nuova biblioteca", { exact: false }).waitFor();
-    await U.page.locator(".nx-lead h3 a").click();
+    await U.page.locator(".nx-lead h2 a").click();
     await U.page.getByRole("heading", { level: 1, name: "Palermo, inaugurata la nuova biblioteca comunale" }).waitFor({ timeout: 20000 });
     await U.page.getByRole("heading", { name: "Gli orari" }).waitFor();
     assert.ok(await U.page.locator(".nx-share a[href*='wa.me']").first().isVisible());
