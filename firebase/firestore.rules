@@ -380,7 +380,7 @@ service cloud.firestore {
       allow read: if resource.data.at <= request.time || (signedIn() && k == 'u:' + me()) || isAdmin();
       allow create, update: if active() && onlyKeys(request.resource.data, ['at', 'uid']) && request.resource.data.uid == me()
         && thePost().uid == me() && thePost().at == request.resource.data.at
-        && (k == 'u:' + me() || (k == 'short' && thePost().kind == 'short') || (k.matches('^t:[a-z0-9_]{2,30}$') && k[2:32] in thePost().tags));
+        && (k == 'u:' + me() || (k == 'short' && thePost().kind == 'short') || (k.matches('^t:[a-z0-9_]{2,30}$') && k.split(':')[1] in thePost().tags));
       allow delete: if signedIn() && (resource.data.uid == me() || isAdmin());
     }
 
