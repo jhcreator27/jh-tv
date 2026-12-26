@@ -90,7 +90,7 @@ function officialFollowPaint(){const b=document.getElementById("jhofffol");if(!b
 function renderOfficial(){
  const sec=document.getElementById("jhtv-ufficiale");if(!sec)return;officialFollowPaint();
  const L=(LIB||[]).filter(officialOwn),own=L.slice().sort((a,b)=>ogPub(b)-ogPub(a));
- sec.querySelector("#jhofflibrary").innerHTML=own.length?'<h3 class="apxh3">Le nostre produzioni</h3><div class="apxgrid">'+own.map(it=>`<button type="button" class="apxc" data-jhoffod="${esc(it.vid)}"><span class="th"><img loading="lazy" src="${ogImg(it.vid)}" alt=""><em>${esc(odFmt(it.dur))}</em></span><b>${esc(it.title)}</b><small>${esc(stSub(it))}</small></button>`).join("")+'</div>':"";
+ sec.querySelector("#jhofflibrary").innerHTML=own.length?'<h3 class="apxh3">Le nostre produzioni</h3><div class="apxgrid">'+own.map(it=>`<button type="button" class="apxc" data-jhoffod="${esc(it.vid)}"><span class="th"><img loading="lazy" src="${ogImg(it.vid)}" alt=""><em>${esc(it.dur<60?Math.round(it.dur)+" sec":odFmt(it.dur))}</em></span><b>${esc(it.title)}</b><small>${esc(stSub(it))}</small></button>`).join("")+'</div>':"";
  sec.querySelector("#jhoffformats").innerHTML=ORIGINALS.map(o=>{const eps=L.filter(it=>ogO(it)===o);return `<button type="button" class="apxc" data-jhoffformat="${esc(o.key)}"><span class="th"><img loading="lazy" src="${o.promo}.jpg" alt=""><em>${eps.length?eps.length+" episodi":"Promo"}</em></span><b>${esc(o.name)}</b><small>${esc(o.desc)}</small></button>`}).join("");
 }
 (()=>{const sec=document.getElementById("jhtv-ufficiale");if(!sec)return;

@@ -5,7 +5,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec=importlib.util.spec_from_file_location("smoke", os.path.join(ROOT,"tests","smoke.py"))
 sm=importlib.util.module_from_spec(spec); spec.loader.exec_module(sm)
 csv=sm.CSV.rstrip()+"\n"+"\n".join([
-"Captain Sicilia – Episodio 1,Test,https://www.youtube.com/watch?v=OFFICIAL001,0:15:00,Film,Originals,SI,,Animazione,Proprio,,JH STUDIOS,20/12/2026",
+"Captain Sicilia – Episodio 1,Test,https://www.youtube.com/watch?v=OFFICIAL001,0:00:49,Film,Originals,SI,,Animazione,Proprio,,JH STUDIOS,20/12/2026",
 "APEX FRAME – Prova,Test,https://www.youtube.com/watch?v=APEXTEST001,0:05:00,Film,Originals,SI,,Cortometraggi,Proprio,,APEX FRAME,20/12/2026",
 "RAWFFAME – Prova,Test,https://www.youtube.com/watch?v=RAWFTEST001,0:05:00,Film,Originals,SI,,Cortometraggi,Proprio,,RAWFFAME,20/12/2026",
 "Prova terzi,Test,https://www.youtube.com/watch?v=THIRDTEST01,0:05:00,Film,Originals,SI,,Cortometraggi,Proprio,,Altro Studio,20/12/2026"])
@@ -23,6 +23,7 @@ try:
    assert pg.locator("#jhoffformats button").count()==5
    pg.locator('#jhofflibrary [data-jhoffod="OFFICIAL001"]').wait_for()
    assert pg.locator('#jhofflibrary button').count()==1
+   assert pg.locator('#jhofflibrary em').inner_text()=='49 sec'
    pg.click("#jhofffol"); assert pg.get_attribute("#jhofffol","aria-pressed")=="true"
    pg.reload(); pg.locator("#jhofffol[aria-pressed=true]").wait_for()
    pg.click("#jhofffol"); assert pg.get_attribute("#jhofffol","aria-pressed")=="false"
