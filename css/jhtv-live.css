@@ -553,6 +553,6 @@ html:not(.ch-azione):not(.ch-avventura):not(.ch-animazione) :is(.oalab, .oachl b
 /* pulsanti comodi da toccare */
 #jhtv.g2 #gview button, .ocod, #odMic, #aform summary { min-height: 44px; } .ocod, #odMic { min-width: 44px; } #aform summary { display: flex; align-items: center; } #tv .pbtn { min-width: 44px; min-height: 44px; } .hpick button { position: relative; } .hpick button::after { content: ""; position: absolute; inset: -14px -5px; }
 /* spazi già pronti: la pagina non salta mentre si carica */
-body[data-page="home"] { background: #050505; } .phtabs { min-height: 60px; box-sizing: border-box; }
+body[data-page="home"] { background: #050505 !important; } .phtabs { min-height: 60px; box-sizing: border-box; }
 @media (max-width: 760px) and (orientation: portrait) { html:not(.still):not(.risp) body[data-page="top"] .tvbox { min-height: calc(56.25vw + 76px); } }
 .pgsw a { padding-inline: 20px; }
