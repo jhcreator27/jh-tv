@@ -11,7 +11,7 @@ function tonight(ch){ch=ch||CH;try{const n=new Date(),m=n.getHours()*60+n.getMin
  let q=pick(buildToday(null,ch),m),day=0;if(!q){const t=new Date();t.setDate(t.getDate()+1);q=pick(buildToday(t,ch),-1);day=1}
  if(!q)return null;const d=new Date();d.setDate(d.getDate()+day);d.setHours(0,0,0,0);const at=d.getTime()+q[5]*60000;
  const it=(LIB||[]).find(x=>x.vid===q[3])||{vid:q[3],title:q[1],sub:q[2],dur:q[6]};
- const th=ch==="jhtv"?(d.getDay()===0?"Il film della domenica":(THEMES[d.getDay()]||[""])[0]):ch==="animazione"?"Prima serata d'animazione":ch==="avventura"?"Prima serata d'avventura":"Prima serata d'azione";
+ const th=ch==="jhtv"?(d.getDay()===0?"Il film della domenica":(THEMES[d.getDay()]||[""])[0]):ch==="animazione"?"Prima serata d'animazione":ch==="commedia"?"Prima serata da ridere":ch==="avventura"?"Prima serata d'avventura":"Prima serata d'azione";
  return{q,it,day,at,live:!day&&q[5]<=m,th}}catch(e){return null}}
 function remList(){let L=[];try{L=JSON.parse(localStorage.getItem("jh_rems")||"[]")}catch(e){}try{const o=JSON.parse(localStorage.getItem("jh_rem")||"null");if(o){L.push(o);localStorage.removeItem("jh_rem")}}catch(e){}return L}
 const remSave=L=>{L=L.slice(-40);try{const keep=new Set(L.map(r=>r.pid));remList().forEach(r=>{if(r.pid&&!keep.has(r.pid)&&window.jhPushDel)window.jhPushDel(r.pid)})}catch(e){}try{localStorage.setItem("jh_rems",JSON.stringify(L))}catch(e){}};

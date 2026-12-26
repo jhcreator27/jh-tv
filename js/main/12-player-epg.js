@@ -155,7 +155,6 @@ function icsFor(p,at,lch){const d=new Date(at),e=new Date(at+Math.max(1800,p[6]|
  const url=new URL(CHS[lch].url,location.href).href;
  return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JH TV//Palinsesto//IT","BEGIN:VEVENT","UID:"+at+"-"+(p[3]||"jh")+"@jhtv","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(e),"SUMMARY:"+clean(p[1])+" su "+CHS[lch].name,"DESCRIPTION:"+clean(p[2])+" - Guarda su "+url,"URL:"+url,"BEGIN:VALARM","TRIGGER:-PT5M","ACTION:DISPLAY","DESCRIPTION:Sta per iniziare su "+CHS[lch].name,"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n")}
 /* ===== EPG: scheda programma (Program Details), anteprima (Program Preview), ricerca (Search Program) ===== */
-let CH3=CHORD.find(c=>c!==CH&&c!==CH2)||"",CH4=CHORD.find(c=>c!==CH&&c!==CH2&&c!==CH3)||"",CH5=CHORD.find(c=>c!==CH&&c!==CH2&&c!==CH3&&c!==CH4)||"";
 function epgDay(dd){const d=new Date();d.setDate(d.getDate()+dd);d.setHours(12,0,0,0);return d}
 function epgList(ch,dd){if(dd===0&&ch===CH)return PAL;return buildToday(dd>0?epgDay(dd):null,ch)}
 const efasName=t=>{t=((t%1440)+1440)%1440;return t<360?"Notte":t<720?"Mattina":t<1080?"Pomeriggio":t<1200?"Preserale":t<1350?"Prima serata":"Seconda serata"};
@@ -214,7 +213,7 @@ function epgClick(e){const gb=e.target.closest(".eb[data-dch]");if(gb){epgDetail
  const li=e.target.closest("#sl li[data-j]");if(!li)return;const ch=li.dataset.ch,j=+li.dataset.j;
  const pr=e.target.closest("[data-prem]");if(pr){const p=epgList(ch,selDay)[j];if(!p)return;remToggle({vid:p[3]||p[1],at:+pr.dataset.prem,t:p[1],ch});renderPal();const b=document.querySelector(`#sl li[data-ch="${ch}"][data-j="${j}"] .glx`);if(b)b.focus({preventScroll:true});return}
  if(e.target.closest("[data-row]"))epgDetail(ch,selDay,j)}
-["pointerdown","wheel","touchstart","keydown"].forEach(ev=>document.getElementById("escroll").addEventListener(ev,()=>{epgTouched=true},{passive:true}));["sl","erow","erow2","erow3","erow4","erow5"].forEach(k=>document.getElementById(k).addEventListener("click",epgClick));
+["pointerdown","wheel","touchstart","keydown"].forEach(ev=>document.getElementById("escroll").addEventListener(ev,()=>{epgTouched=true},{passive:true}));["sl","erow","erow2","erow3","erow4","erow5","erow6"].forEach(k=>document.getElementById(k).addEventListener("click",epgClick));
 document.getElementById("gfb").addEventListener("click",e=>{const b=document.getElementById("pdflt");b.hidden=!b.hidden;e.currentTarget.setAttribute("aria-expanded",!b.hidden)});if(GSEL.size){document.getElementById("pdflt").hidden=false;document.getElementById("gfb").setAttribute("aria-expanded",true)}
 document.getElementById("egoto").addEventListener("click",()=>{const n=new Date(),m=n.getHours()*60+n.getMinutes();document.getElementById("escroll").scrollTo({left:Math.max(0,(m-45)*EPX),behavior:"smooth"})});
 document.getElementById("efas").addEventListener("click",e=>{const b=e.target.closest("[data-fas]");if(!b)return;const k=b.dataset.fas;const st={m:360,p:720,s:1080,n1:1410}[k];epgTouched=true;document.getElementById("escroll").scrollTo({left:st*EPX-20,behavior:"smooth"});

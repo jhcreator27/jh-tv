@@ -106,7 +106,7 @@ function gMine(){const box=document.getElementById("gmine");if(!box)return;const
  box.hidden=false;box.innerHTML=`<div class="gsh"><h3>I miei promemoria</h3><span>${L.length} ${L.length===1?"programma":"programmi"} · ti avviso 5 minuti prima</span></div><div class="gmr">${L.map(r=>`<div class="gm"><span class="gmt"><small>${lab(r.at)}${r.ch&&CHS[r.ch]?" · "+esc(CHS[r.ch].name):""}</small><b>${esc(gTitle([0,r.t||"Programma"]))}</b></span><button type="button" data-gmx="${esc(r.vid)}|${r.at}" aria-label="Togli promemoria: ${esc(r.t||"")}">✕</button></div>`).join("")}</div>`}
 function gExtras(){try{gNow()}catch(e){}try{gPrime()}catch(e){}try{gMine()}catch(e){}
  try{const n=new Date();document.getElementById("gclk").textContent=hhmm(n.getHours()*60+n.getMinutes());document.getElementById("gjump").hidden=selDay!==0;
-  const sub=document.getElementById("gsub");["gnow","gnowh"].forEach(k=>{document.getElementById(k).hidden=selDay!==0});if(sub)sub.textContent=selDay===0?"Cosa c'è oggi sui 5 canali di JH TV.":"Palinsesto di "+(selDay===1?"domani":GGL[new Date(Date.now()+selDay*864e5).getDay()].toLowerCase())+": gli orari possono variare."}catch(e){}}
+  const sub=document.getElementById("gsub");["gnow","gnowh"].forEach(k=>{document.getElementById(k).hidden=selDay!==0});if(sub)sub.textContent=selDay===0?"Cosa c'è oggi sui "+CHORD.length+" canali di JH TV.":"Palinsesto di "+(selDay===1?"domani":GGL[new Date(Date.now()+selDay*864e5).getDay()].toLowerCase())+": gli orari possono variare."}catch(e){}}
 const _rpG=renderPal;renderPal=function(){_rpG.apply(this,arguments);gExtras()};
 (()=>{const sec=document.getElementById("jhtv");
  sec.addEventListener("click",e=>{

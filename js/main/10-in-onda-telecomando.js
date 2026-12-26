@@ -166,7 +166,7 @@ setInterval(deckSync,4000);document.addEventListener("fullscreenchange",()=>setT
 /* Navigazione con telecomando e frecce (Smart TV): ci si muove tra i comandi della barra e del pannello */
 const navEls=()=>[...pdeck.querySelectorAll("button"),...(pdp.hidden?[]:pdp.querySelectorAll("button,a,summary")),...document.querySelectorAll("#onair button,#onair a,#oaOth a,#oaOth button,#phome button,#phome a,#profilo button,.tabbar.tb5 button,#chl button,#chl a,#ondemand.odx2 button,#ondemand.odx2 a")].filter(x=>x.offsetParent!==null&&!x.disabled);
 const BACK=new Set([8,461,10009,27]);
-/* Telecomando: 1–5 cambiano canale (anche dalle altre pagine), 0 torna all'ultimo canale */
+/* Telecomando: 1–6 cambiano canale (anche dalle altre pagine), 0 torna all'ultimo canale */
 function numKey(d){if(d==="0"){const l=lastchGet();if(l)numKey(String(CHNUM[l]));else toast("Nessun canale precedente");return}
  const to=CHORD.find(c=>String(CHNUM[c])===d);if(!to)return;if(to===CH)toast(d+" · "+CHS[to].name+": ci sei già");else zap(to);if(curPage!=="top")location.hash="#top"}
 /* Ricerca dal telecomando (tasto Cerca, tasto blu o «/»): apre la ricerca col campo pronto per il microfono del telecomando */

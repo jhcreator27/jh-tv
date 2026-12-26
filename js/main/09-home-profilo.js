@@ -147,7 +147,7 @@ async function pfShareList(){const L=pfFil(myList().map(v=>odFind(v)).filter(Boo
  if(navigator.share){try{await navigator.share({title:"La mia lista su JH TV",text,url})}catch(e){}}else try{await navigator.clipboard.writeText(text+"\n"+url);toast("Lista copiata: incollala in un messaggio")}catch(e){toast("Non riesco a copiare la lista su questo browser")}}
 /* Continua a guardare = iniziato e non finito (stessa regola della sincronizzazione account). */
 const pfOpen=x=>x&&x.d&&x.t>30&&x.t/x.d<.95,pfDone=x=>x&&x.d&&x.t/x.d>=.95;
-/* Quando un titolo della lista passa in TV oggi o domani, su uno dei 5 canali. */
+/* Quando un titolo della lista passa in TV oggi o domani, su uno dei canali. */
 function pfOnTv(){const M={},n=new Date(),now=n.getHours()*60+n.getMinutes(),tom=new Date(n);tom.setDate(n.getDate()+1);
  for(const c of CHORD)for(const[day,d]of[[0,null],[1,tom]]){let L=[];try{L=buildToday(d,c)}catch(e){}
   L.forEach(q=>{const v=q[3];if(!v||q[7]||isSpot(q))return;const st=q[5]+day*1440,en=st+(q[6]||0)/60;if(en<=now||st>=2880)return;
@@ -311,7 +311,7 @@ drawer.addEventListener("click",e=>{if(e.target.closest("[data-dclose]")){closeD
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!drawer.hidden)closeDrawer()});
 window.addEventListener("hashchange",route);route();
 
-/* Chi siamo: numeri e cosa va in onda ora sui cinque canali */
+/* Chi siamo: numeri e cosa va in onda ora sui canali */
 function chiUpdate(){try{if(!LIB||!LIB.length)return;const L=LIB.filter(it=>it.vid);document.getElementById("cn1").textContent=CHORD.length;document.getElementById("cn2").textContent=L.length;
  const ch=new Set();L.forEach(it=>{const m=String(it.sub||"").match(/da (.+)$/);if(m)ch.add(m[1].split(/ e | · /)[0].trim().toLowerCase())});document.getElementById("cn3").textContent=ch.size||"—";
  document.querySelectorAll("[data-cnow]").forEach(a=>{const o=gOn(a.dataset.cnow);if(!o)return;const im=a.querySelector("img"),v=o.q[3];if(v&&!im.src.includes(v)){im.src="https://i.ytimg.com/vi/"+v+"/mqdefault.jpg";im.hidden=false}
@@ -325,5 +325,6 @@ setTimeout(chiUpdate,2500);setInterval(chiUpdate,60000);
   const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Azione"}
  if(CH==="avventura"){document.title="JH Avventura · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Avventura <span>· il canale dell\'avventura di JH TV</span>';
   const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Avventura"}
+ if(CH==="commedia"){document.title="JH Commedia · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Commedia <span>· il canale della commedia di JH TV</span>';const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Commedia"}
  if(CH==="animazione"){document.title="JH Animazione · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Animazione <span>· il canale dell\'animazione di JH TV</span>';const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Animazione"}
  const keep=()=>{const q=CH==="azione"?"?ch=azione":"";document.querySelectorAll('a[href^="./?app=1"]').forEach(a=>{})};keep()})();

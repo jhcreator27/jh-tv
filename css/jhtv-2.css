@@ -1083,8 +1083,8 @@ html.bug-white :is(.idtop,.inttop,.evtop,.bktop) img,html.bug-white .bmc img,htm
 .tdp-tv .d i{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--ac);margin-right:.4em;vertical-align:middle;animation:jhblive 1.4s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.tdnow i,.tdp-tv .d i{animation:none}}
 /* ===== EPG: griglia a 3 canali, ricerca, scheda programma ===== */
-.ein{height:482px}.erow3{top:212px}.erow4{top:302px}.erow5{top:392px}
-.ech{grid-template-rows:repeat(5,88px)!important}
+.ein{height:572px}.erow3{top:212px}.erow4{top:302px}.erow5{top:392px}.erow6{top:482px}
+.ech{grid-template-rows:repeat(6,88px)!important}
 .echc.oth+.echc.oth{border-top:1px solid var(--line)}
 .esrch{position:relative;display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:0 14px;min-height:48px;border-radius:999px;background:var(--card);border:1px solid var(--line,rgba(255,255,255,.1));transition:border-color .2s,box-shadow .2s}
 .esrch:focus-within{border-color:var(--or);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 25%,transparent)}

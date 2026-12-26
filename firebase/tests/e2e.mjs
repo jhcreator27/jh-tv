@@ -255,7 +255,7 @@ try {
         const ent = v instanceof Map ? [...v.entries()] : v instanceof Set ? [...v].map((x, k) => [k, x]) : Object.entries(v);
         for (const [k, x] of ent) { if (x === id) where.push(path + "." + k); else walk(x, path + "." + k); } })(jh3State(), "JH3");
       const days = [];
-      for (const ch of ["jhtv", "azione", "news", "avventura", "animazione"]) for (let d = 0; d < 4; d++) {
+      for (const ch of ["jhtv", "azione", "news", "avventura", "animazione", "commedia"]) for (let d = 0; d < 4; d++) {
         try { const L = itemsFor(new Date(Date.now() + d * 86400000), ch) || []; if (JSON.stringify(L).includes(id)) days.push(ch + "+" + d); } catch (e) { days.push("errore " + ch + ": " + e.message); }
       }
       return { inLib: window.jhLib().some(x => x.vid === id && x.src === "creator"), where, days };

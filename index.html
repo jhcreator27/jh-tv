@@ -13,10 +13,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JH TV">
-<meta name="description" content="Film, serie, documentari e cinque canali in diretta 24 ore su 24, gratis e senza registrazione. JH TV è la televisione di JH STUDIOS, da Palermo: su telefono, computer e Smart TV.">
+<meta name="description" content="Film, serie, documentari e sei canali in diretta 24 ore su 24, gratis e senza registrazione. JH TV è la televisione di JH STUDIOS, da Palermo: su telefono, computer e Smart TV.">
 <meta name="theme-color" content="#0b0b0b">
 <script>(function(){var t="light";try{t=localStorage.getItem("jh_theme")||"light"}catch(e){}var d=t==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;if(d==="light"){document.documentElement.classList.add("light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#ffffff"}document.documentElement.dataset.jhtheme=t;/* prima visita: nessun dato di JH TV sul dispositivo → benvenuto nella Home (senza spostare la pagina dopo) */try{if(!Object.keys(localStorage).some(function(k){return/^jh_/.test(k)}))document.documentElement.classList.add("nuovo")}catch(e){}})()</script>
-<script src="js/jhtv-temi.js?v=88ae9a8f43"></script>
+<script src="js/jhtv-temi.js?v=2099851f9a"></script>
 <link rel="canonical" href="https://jhtv.eu/">
 <meta property="og:site_name" content="JH TV">
 <meta property="og:type" content="website">
@@ -32,8 +32,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=88ae9a8f43">
-<link rel="stylesheet" href="css/jhtv-account.css?v=88ae9a8f43">
+<link rel="stylesheet" href="css/jhtv.css?v=2099851f9a">
+<link rel="stylesheet" href="css/jhtv-account.css?v=2099851f9a">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -103,13 +103,13 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<script src="js/jhtv-errori.js?v=88ae9a8f43"></script>
-<link rel="stylesheet" href="css/jhtv-2.css?v=88ae9a8f43">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=88ae9a8f43">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=88ae9a8f43">
-<link rel="stylesheet" href="css/jhtv-live.css?v=88ae9a8f43">
-<link rel="stylesheet" href="css/jhtv-temi.css?v=88ae9a8f43">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=88ae9a8f43">
+<script src="js/jhtv-errori.js?v=2099851f9a"></script>
+<link rel="stylesheet" href="css/jhtv-2.css?v=2099851f9a">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=2099851f9a">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=2099851f9a">
+<link rel="stylesheet" href="css/jhtv-live.css?v=2099851f9a">
+<link rel="stylesheet" href="css/jhtv-temi.css?v=2099851f9a">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=2099851f9a">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -197,7 +197,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
 <header class="band" id="top" style="padding-bottom:0"><nav class="wrap">
   <button class="hamb" id="hamb" type="button" aria-label="Apri il menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
   <a class="logo" href="#home" aria-label="JH TV, torna alla Home"><img src="logo.png" alt="JH TV" width="58" height="46"></a>
-  <nav class="chsw" aria-label="Canali"><a href="./" data-ch="jhtv">JH TV</a><a href="./?ch=azione" data-ch="azione"><i>⚡</i>Azione</a><a href="./?ch=news" data-ch="news"><i>◆</i>News</a><a href="./?ch=avventura" data-ch="avventura"><i>🧭</i>Avventura</a><a href="./?ch=animazione" data-ch="animazione"><i>🎨</i>Animazione</a></nav>
+  <nav class="chsw" aria-label="Canali"><a href="./" data-ch="jhtv">JH TV</a><a href="./?ch=azione" data-ch="azione"><i>⚡</i>Azione</a><a href="./?ch=news" data-ch="news"><i>◆</i>News</a><a href="./?ch=avventura" data-ch="avventura"><i>🧭</i>Avventura</a><a href="./?ch=animazione" data-ch="animazione"><i>🎨</i>Animazione</a><a href="./?ch=commedia" data-ch="commedia"><i>😄</i>Commedia</a></nav>
   <div class="menu"><a href="#home">Home</a><a href="#top">Dirette TV</a><a href="#jhtv">Guida TV</a><a href="#ondemand">On Demand</a><a href="#profilo">Profilo</a></div>
   <form class="hsearch" id="hsearch" role="search" autocomplete="off"><input id="hsq" type="search" role="combobox" aria-autocomplete="list" placeholder="Cerca film, programmi, creator…" aria-label="Cerca su JH TV" aria-controls="hsres" aria-expanded="false" enterkeyhint="search"><button type="submit" class="hsgo" aria-label="Cerca"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><div class="hsres" id="hsres" role="listbox" hidden></div></form>
   <a href="#profilo" class="avb" data-avv aria-label="Avvisi"><svg aria-hidden="true"><use href="#i-bell"/></svg><em aria-hidden="true"></em></a>
@@ -208,7 +208,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
   <div class="dscrim" data-dclose="1"></div>
   <aside class="dpanel" role="dialog" aria-modal="true" aria-label="Menu di JH TV">
     <div class="dhead"><img src="logo-bug.png" alt="JH TV"><b>Menu</b><button class="dx" type="button" data-dclose="1" aria-label="Chiudi il menu">✕</button></div>
-    <div class="dch"><a href="./#top" data-ch="jhtv"><b>JH TV</b><small>Generalista</small></a><a href="./?ch=azione#top" data-ch="azione"><b>JH Azione</b><small>Film d'azione</small></a><a href="./?ch=news#top" data-ch="news"><b>JH NEWS</b><small>Notiziari JH</small></a><a href="./?ch=avventura#top" data-ch="avventura"><b>JH Avventura</b><small>Film d'avventura</small></a><a href="./?ch=animazione#top" data-ch="animazione"><b>JH Animazione</b><small>Film d'animazione</small></a></div>
+    <div class="dch"><a href="./#top" data-ch="jhtv"><b>JH TV</b><small>Generalista</small></a><a href="./?ch=azione#top" data-ch="azione"><b>JH Azione</b><small>Film d'azione</small></a><a href="./?ch=news#top" data-ch="news"><b>JH NEWS</b><small>Notiziari JH</small></a><a href="./?ch=avventura#top" data-ch="avventura"><b>JH Avventura</b><small>Film d'avventura</small></a><a href="./?ch=animazione#top" data-ch="animazione"><b>JH Animazione</b><small>Film d'animazione</small></a><a href="./?ch=commedia#top" data-ch="commedia"><b>JH Commedia</b><small>Commedie e film da ridere</small></a></div>
     <nav class="dnav" aria-label="Sezioni">
       <h4>Guarda</h4>
       <a href="#top" data-pg="top"><i>📺</i><span><b>Diretta</b><small>Il canale in onda ora</small></span></a>
@@ -332,16 +332,16 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
 
 <section class="band epg g2" id="jhtv" data-gv="list"><div class="wrap">
   <div class="epgh">
-    <div><h2>Guida TV</h2><p id="gsub">Cosa c'è oggi sui 5 canali di JH TV.</p></div>
+    <div><h2>Guida TV</h2><p id="gsub">Cosa c'è oggi sui 6 canali di JH TV.</p></div>
     <div class="gclk" aria-live="off"><i></i><span id="gclk">--:--</span></div>
     <div class="esrch" role="search"><span aria-hidden="true">⌕</span><input id="esq" type="search" role="combobox" aria-autocomplete="list" placeholder="Cerca nel palinsesto…" aria-label="Cerca nel palinsesto dei prossimi 7 giorni" autocomplete="off" aria-controls="esres" aria-expanded="false"><kbd>/</kbd><div class="esres" id="esres" hidden></div></div>
   </div>
   <div class="gnowh" id="gnowh"><h3>In onda adesso</h3></div>
-  <div class="gnow" id="gnow" role="list" aria-label="In onda adesso sui 5 canali"></div>
+  <div class="gnow" id="gnow" role="list" aria-label="In onda adesso sui 6 canali"></div>
   <div class="gmine" id="gmine" hidden></div>
   <div class="gbar" id="gbar">
     <div class="days" id="days" role="tablist" aria-label="Giorni della settimana"></div>
-    <div class="pdch" role="tablist" aria-label="Canale"><button type="button" role="tab" data-pch="all">Tutti</button><button type="button" role="tab" data-pch="jhtv"><em>1</em>JH TV</button><button type="button" role="tab" data-pch="azione"><em>2</em>JH Azione</button><button type="button" role="tab" data-pch="news"><em>3</em>JH NEWS</button><button type="button" role="tab" data-pch="avventura"><em>4</em>JH Avventura</button><button type="button" role="tab" data-pch="animazione"><em>5</em>JH Animazione</button></div>
+    <div class="pdch" role="tablist" aria-label="Canale"><button type="button" role="tab" data-pch="all">Tutti</button><button type="button" role="tab" data-pch="jhtv"><em>1</em>JH TV</button><button type="button" role="tab" data-pch="azione"><em>2</em>JH Azione</button><button type="button" role="tab" data-pch="news"><em>3</em>JH NEWS</button><button type="button" role="tab" data-pch="avventura"><em>4</em>JH Avventura</button><button type="button" role="tab" data-pch="animazione"><em>5</em>JH Animazione</button><button type="button" role="tab" data-pch="commedia"><em>6</em>JH Commedia</button></div>
   </div>
   <div class="grow">
     <div class="efas" id="efas" role="group" aria-label="Vai alla fascia"><button type="button" class="gnowb" id="gjump" aria-label="Vai a ora"><i></i>Ora</button><button type="button" data-fas="m">Mattina</button><button type="button" data-fas="p">Pomeriggio</button><button type="button" data-fas="s">Sera</button><button type="button" data-fas="n1">Notte</button></div>
@@ -350,8 +350,8 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
   </div>
   <div class="pdflt" id="pdflt" role="group" aria-label="Filtra per genere" hidden></div>
   <div class="egrid" id="egrid">
-    <div class="ech" aria-hidden="true"><div class="echc"><b id="ech1n">JH TV</b></div><div class="echc oth"><b id="ech2n">JH Azione</b></div><div class="echc oth"><b id="ech3n">JH NEWS</b></div><div class="echc oth"><b id="ech4n">JH Avventura</b></div><div class="echc oth"><b id="ech5n">JH Animazione</b></div></div>
-    <div class="escroll" id="escroll" tabindex="-1"><div class="ein" id="ein"><div class="eruler" id="eruler"></div><div class="erow" id="erow"></div><div class="erow erow2" id="erow2"></div><div class="erow erow3" id="erow3"></div><div class="erow erow4" id="erow4"></div><div class="erow erow5" id="erow5"></div><div class="enow" id="enow" hidden><span></span></div></div></div>
+    <div class="ech" aria-hidden="true"><div class="echc"><b id="ech1n">JH TV</b></div><div class="echc oth"><b id="ech2n">JH Azione</b></div><div class="echc oth"><b id="ech3n">JH NEWS</b></div><div class="echc oth"><b id="ech4n">JH Avventura</b></div><div class="echc oth"><b id="ech5n">JH Animazione</b></div><div class="echc oth"><b id="ech6n">JH Commedia</b></div></div>
+    <div class="escroll" id="escroll" tabindex="-1"><div class="ein" id="ein"><div class="eruler" id="eruler"></div><div class="erow" id="erow"></div><div class="erow erow2" id="erow2"></div><div class="erow erow3" id="erow3"></div><div class="erow erow4" id="erow4"></div><div class="erow erow5" id="erow5"></div><div class="erow erow6" id="erow6"></div><div class="enow" id="enow" hidden><span></span></div></div></div>
     <button class="egoto" id="egoto" type="button">● Ora</button>
   </div>
   <div class="pday">
@@ -633,7 +633,7 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
       <h2>La tua attività, in onda su JH TV</h2>
       <p class="lead">Spot, sponsor e video su misura sulla web TV nata a Palermo. Prova subito come ti vedrebbero.</p>
       <div class="advcta"><button type="button" class="advbtn" data-advgo>Richiedi una proposta gratuita</button></div>
-      <p class="advcat" id="advCat" hidden>5 canali in onda 24 ore su 24 e <b>0</b> titoli in catalogo, su telefono, computer e Smart TV.</p>
+      <p class="advcat" id="advCat" hidden>6 canali in onda 24 ore su 24 e <b>0</b> titoli in catalogo, su telefono, computer e Smart TV.</p>
     </div>
     <div class="advlab" aria-labelledby="advlabh">
       <h3 id="advlabh">Prova il tuo spot</h3>
@@ -738,6 +738,7 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
     <a class="c2 c-news" href="./?ch=news#top" data-cnow="news"><span class="c2t"><img alt="" hidden><em>3</em></span><span><b>JH NEWS</b><small>Notizie, documentari e approfondimenti.</small><i></i></span></a>
     <a class="c2 c-avventura" href="./?ch=avventura#top" data-cnow="avventura"><span class="c2t"><img alt="" hidden><em>4</em></span><span><b>JH Avventura</b><small>Esploratori, mondi lontani e grandi imprese.</small><i></i></span></a>
     <a class="c2 c-animazione" href="./?ch=animazione#top" data-cnow="animazione"><span class="c2t"><img alt="" hidden><em>5</em></span><span><b>JH Animazione</b><small>Cartoni e storie animate per tutte le età.</small><i></i></span></a>
+    <a class="c2 c-commedia" href="./?ch=commedia#top" data-cnow="commedia"><span class="c2t"><img alt="" hidden><em>6</em></span><span><b>JH Commedia</b><small>Film da ridere, commedie romantiche e grandi comici.</small><i></i></span></a>
   </div>
 
   <div class="c3">
@@ -755,6 +756,7 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
         <li><time datetime="2026-12-12">12 dicembre</time><b>Arriva JH Avventura</b></li>
         <li><time datetime="2026-12-19">19 dicembre</time><b>Arriva JH Animazione</b></li>
         <li><time datetime="2026-12-22">22 dicembre</time><b>JH NEWS diventa anche un quotidiano online</b></li>
+        <li><time datetime="2026-12-26">26 dicembre</time><b>Arriva JH Commedia</b></li>
       </ol>
     </div>
   </div>
@@ -834,10 +836,10 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <footer class="ft"><nav class="fcolab" aria-label="Tutte le pagine"><div><h2>Guarda</h2><ul><li><a href="#top">Diretta TV</a></li><li><a href="#jhtv">Guida TV</a></li><li><a href="#ondemand">On Demand</a></li><li><a href="#originals">JH Originals</a></li><li><a href="./guarda/">Tutti i film e i programmi</a></li><li><a href="./news.html">JH NEWS, il quotidiano</a></li></ul></div><div><h2>Partecipa</h2><ul><li><a href="#community">Community</a></li><li><a href="#proponi">Proponi il tuo programma</a></li><li><a href="#lavora">Lavora con noi</a></li><li><a href="#pubblicita">Pubblicità su JH TV</a></li></ul></div><div><h2>JH TV</h2><ul><li><a href="#chisiamo">Chi siamo</a></li><li><a href="#contatti">Contatti</a></li><li><a href="https://t.me/jh_television" target=_blank rel=noopener>Telegram</a></li><li><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target=_blank rel=noopener>WhatsApp</a></li></ul></div><div><h2>Diritti</h2><ul><li><a href="#legale">Note legali</a></li><li><a href="./privacy.html">Privacy</a></li><li><a href="#rimozione">Chiedi la rimozione di un video</a></li></ul></div></nav><p class="rights">I video appartengono ai rispettivi canali e titolari. JH TV li mostra con il player ufficiale di YouTube, indicando il canale di origine: le visualizzazioni restano ai loro autori.</p><p class="fsign">Un progetto <b>JH STUDIOS</b> · JH NETWORK · Palermo</p></footer>
 
-<script src="gfx.js?v=88ae9a8f43" defer></script>
-<script src="cr.js?v=88ae9a8f43" defer></script>
-<script src="js/jhtv-colonne.js?v=88ae9a8f43"></script>
-<script src="js/jhtv-main.js?v=88ae9a8f43"></script>
+<script src="gfx.js?v=2099851f9a" defer></script>
+<script src="cr.js?v=2099851f9a" defer></script>
+<script src="js/jhtv-colonne.js?v=2099851f9a"></script>
+<script src="js/jhtv-main.js?v=2099851f9a"></script>
 
 
 
@@ -848,12 +850,12 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-capodanno.js?v=88ae9a8f43" defer></script>
-<script src="js/jhtv-extras.js?v=88ae9a8f43"></script>
-<script src="js/jhtv-firebase-config.js?v=88ae9a8f43"></script>
-<script type="module" src="js/jhtv-account.js?v=88ae9a8f43"></script>
-<script type="module" src="js/jhtv-contatti.js?v=88ae9a8f43"></script>
-<script type="module" src="js/jhtv-push.js?v=88ae9a8f43"></script>
-<script type="module" src="js/jhtv-live-list.js?v=88ae9a8f43"></script>
+<script src="js/jhtv-capodanno.js?v=2099851f9a" defer></script>
+<script src="js/jhtv-extras.js?v=2099851f9a"></script>
+<script src="js/jhtv-firebase-config.js?v=2099851f9a"></script>
+<script type="module" src="js/jhtv-account.js?v=2099851f9a"></script>
+<script type="module" src="js/jhtv-contatti.js?v=2099851f9a"></script>
+<script type="module" src="js/jhtv-push.js?v=2099851f9a"></script>
+<script type="module" src="js/jhtv-live-list.js?v=2099851f9a"></script>
 </body>
 </html>

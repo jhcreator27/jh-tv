@@ -183,7 +183,7 @@ service cloud.firestore {
           && request.resource.data.at > request.time - duration.value(10, 'm')
           && request.resource.data.at < request.time + duration.value(15, 'd')
           && str(request.resource.data.title, 1, 200)
-          && request.resource.data.ch in ['jhtv', 'azione', 'news', 'avventura', 'animazione']
+          && request.resource.data.ch in ['jhtv', 'azione', 'news', 'avventura', 'animazione', 'commedia']
           && request.resource.data.created == request.time;
       allow delete: if true;
     }

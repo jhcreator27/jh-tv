@@ -1,5 +1,5 @@
 // Testo della notifica di un promemoria (separato per poterlo provare: tests/push.test.mjs)
-export const CANALI = { jhtv: ["JH TV", "./?ch=jhtv#top"], azione: ["JH Azione", "./?ch=azione#top"], news: ["JH NEWS", "./?ch=news#top"], avventura: ["JH Avventura", "./?ch=avventura#top"], animazione: ["JH Animazione", "./?ch=animazione#top"] };
+export const CANALI = { jhtv: ["JH TV", "./?ch=jhtv#top"], azione: ["JH Azione", "./?ch=azione#top"], news: ["JH NEWS", "./?ch=news#top"], avventura: ["JH Avventura", "./?ch=avventura#top"], animazione: ["JH Animazione", "./?ch=animazione#top"], commedia: ["JH Commedia", "./?ch=commedia#top"] };
 export const ANTICIPO = 6 * 60000, SCADUTO = 15 * 60000; // l'azione gira ogni 5 minuti (GitHub può ritardare)
 // null = non ancora; "scaduto" = troppo tardi, si cancella senza inviare
 export function messaggio(p, now) {

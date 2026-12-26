@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Canale JH Animazione (5°): nel menu, nella Guida TV a 5 righe, titolo della pagina, tasto 5,
+"""Canale JH Animazione (5°): nel menu, nella Guida TV a 6 righe, titolo della pagina, tasto 5,
 e i titoli con categoria «Animazione» finiscono nel canale. Nessuna rete richiesta.
 Uso: python3 tests/canale-animazione.py  (dalla cartella del sito)"""
 import os, sys, subprocess, time, importlib.util

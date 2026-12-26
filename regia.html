@@ -35,7 +35,7 @@ h2{font:800 22px Sora,sans-serif;margin:8px 0 12px}h3{font:800 16px Sora,sans-se
 /* multiview */
 .mon{display:grid;gap:12px}
 .mhead{display:flex;align-items:center;gap:10px}.mhead b{font:800 16px Sora,sans-serif}.mhead .ch{padding:3px 8px;border-radius:6px;font:900 10px Sora,sans-serif;letter-spacing:.12em;background:var(--or);color:#0b0b0b}
-.mhead .ch.az{background:var(--red);color:#fff}.mhead .ch.av{background:#178a4b;color:#fff}.mhead a{margin-left:auto;font-weight:700;font-size:13px;text-decoration:none}
+.mhead .ch.az{background:var(--red);color:#fff}.mhead .ch.av{background:#178a4b;color:#fff}.mhead .ch.cm{background:#ff5fa2;color:#0b0b0b}.mhead a{margin-left:auto;font-weight:700;font-size:13px;text-decoration:none}
 .screen{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:3px solid var(--red);box-shadow:0 0 0 1px rgba(217,4,41,.4),0 18px 40px -20px rgba(217,4,41,.6)}
 .screen img{width:100%;height:100%;object-fit:cover;display:block}.screen img.lg{object-fit:contain;padding:22%;opacity:.5}
 .screen .pgm{position:absolute;left:10px;top:10px;background:var(--red);color:#fff;font:900 11px Sora,sans-serif;letter-spacing:.12em;padding:4px 8px;border-radius:5px}
@@ -255,7 +255,7 @@ h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.015em}h2::before{display:no
     <div class="grid4" id="libkpi"></div>
     <div class="grid2" style="margin-top:14px">
       <div class="card"><h3>Programmi per fascia (attivi, con link)</h3><div class="bars" id="fasce"></div></div>
-      <div class="card"><h3>Diritti</h3><div class="bars" id="diritti"></div><h3 style="margin-top:16px">JH Azione</h3><div class="bars" id="azione"></div><h3 style="margin-top:16px">JH Avventura</h3><div class="bars" id="avventura"></div><h3 style="margin-top:16px">JH Animazione</h3><div class="bars" id="animazione"></div></div>
+      <div class="card"><h3>Diritti</h3><div class="bars" id="diritti"></div><h3 style="margin-top:16px">JH Azione</h3><div class="bars" id="azione"></div><h3 style="margin-top:16px">JH Avventura</h3><div class="bars" id="avventura"></div><h3 style="margin-top:16px">JH Animazione</h3><div class="bars" id="animazione"></div><h3 style="margin-top:16px">JH Commedia</h3><div class="bars" id="commedia"></div></div>
     </div>
     <h2 style="margin-top:22px">Da sistemare nella Libreria</h2>
     <div class="f"><label><input type="checkbox" id="onlylink" > Solo link mancanti</label></div>
@@ -305,7 +305,7 @@ h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.015em}h2::before{display:no
     <h2>Collegamenti rapidi</h2>
     <div class="links">
       <a class="lk" href="./" target="_blank"><span><b>JH TV</b><small>Il sito in diretta</small></span></a>
-      <a class="lk" href="./?ch=azione" target="_blank"><span><b>JH Azione</b><small>Il secondo canale</small></span></a><a class="lk" href="./?ch=avventura" target="_blank"><span><b>JH Avventura</b><small>Il quarto canale</small></span></a><a class="lk" href="./?ch=animazione" target="_blank"><span><b>JH Animazione</b><small>Il quinto canale</small></span></a>
+      <a class="lk" href="./?ch=azione" target="_blank"><span><b>JH Azione</b><small>Il secondo canale</small></span></a><a class="lk" href="./?ch=avventura" target="_blank"><span><b>JH Avventura</b><small>Il quarto canale</small></span></a><a class="lk" href="./?ch=animazione" target="_blank"><span><b>JH Animazione</b><small>Il quinto canale</small></span></a><a class="lk" href="./?ch=commedia" target="_blank"><span><b>JH Commedia</b><small>Il sesto canale</small></span></a>
       <a class="lk" data-gid="5" target="_blank"><span><b>Libreria</b><small>Programmi, durate, fasce, diritti</small></span></a>
       <a class="lk" data-gid="0" target="_blank"><span><b>Palinsesto</b><small>Serate speciali con data</small></span></a>
       <a class="lk" data-gid="2" target="_blank"><span><b>Breaking News</b><small>Notizia in sovrimpressione sul sito</small></span></a>
@@ -354,7 +354,7 @@ h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.015em}h2::before{display:no
 </dialog>
 <iframe id="eng" src="index.html?regia=1" title="Motore del palinsesto" tabindex="-1" aria-hidden="true"></iframe>
 <div id="yt"></div><div class="toast" id="toast"></div>
-<script src="js/jhtv-colonne.js?v=88ae9a8f43"></script>
+<script src="js/jhtv-colonne.js?v=2099851f9a"></script>
 <script>
 {
 const SHEET="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
@@ -381,7 +381,7 @@ document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.cl
 if(location.hash){const b=document.querySelector('.tabs [data-p="'+location.hash.slice(1)+'"]');b&&b.click()}
 
 /* ===== collegamento al motore del palinsesto (stesso codice del sito) ===== */
-let R=null,ROWS=[];window.regiaRows=()=>ROWS;/* il modulo «Aggiungi» legge la Libreria da qui */const CHL=["jhtv","azione","news","avventura","animazione"];const CHN={jhtv:"JH TV",azione:"JH Azione",news:"JH NEWS",avventura:"JH Avventura",animazione:"JH Animazione"};const CHT={jhtv:["","JH TV","./"],azione:["az","AZIONE","./?ch=azione"],news:["nw","NEWS","./?ch=news"],avventura:["av","AVVENTURA","./?ch=avventura"],animazione:["an","ANIMAZIONE","./?ch=animazione"]};
+let R=null,ROWS=[];window.regiaRows=()=>ROWS;/* il modulo «Aggiungi» legge la Libreria da qui */const CHL=["jhtv","azione","news","avventura","animazione","commedia"];const CHN={jhtv:"JH TV",azione:"JH Azione",news:"JH NEWS",avventura:"JH Avventura",animazione:"JH Animazione",commedia:"JH Commedia"};const CHT={jhtv:["","JH TV","./"],azione:["az","AZIONE","./?ch=azione"],news:["nw","NEWS","./?ch=news"],avventura:["av","AVVENTURA","./?ch=avventura"],animazione:["an","ANIMAZIONE","./?ch=animazione"],commedia:["cm","COMMEDIA","./?ch=commedia"]};
 function ends(L){return L.map((p,j)=>{const nx=j+1<L.length?L[j+1][5]:null;let e=p[6]?p[5]+p[6]/60:(nx!=null?nx:p[5]+90);if(nx!=null)e=Math.min(e,nx);if(nx==null&&!p[6])e=Math.max(e,1440);return e})}
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()+n.getSeconds()/60};
 function libByVid(){const m={};(R.lib()||[]).forEach(it=>{if(it.vid)m[it.vid]=it});return m}
@@ -446,6 +446,8 @@ function renderLib(){const act=ROWS.filter(r=>r.on);const nolink=act.filter(r=>!
  $("avventura").innerHTML=`<div class="br ${avN<10?"low":""}"><span>Di giorno e prima serata</span><div class="tr"><i style="width:${Math.min(100,avN/14*100)}%"></i></div><b>${avN}</b></div><div class="br"><span>Adulti · dopo le 22:30</span><div class="tr"><i style="width:${Math.min(100,avA/8*100)}%"></i></div><b>${avA}</b></div><p class="muted" style="font-size:12px;margin:6px 0 0">Entrano in JH Avventura i film di almeno 50 minuti con la categoria «Avventura» o «Azione e avventura» (colonna I). Servono almeno 10–12 film «Normale».</p>`;
  const an=act.filter(r=>r.vid&&/animaz|cartoon/i.test(r.gen+" "+r.sub)&&(r.sheet||0)>=3000&&!/natale|pasqua/i.test(r.tipo));const anN=an.filter(r=>!/adulti/i.test(r.tipo)).length,anA=an.length-anN;
  $("animazione").innerHTML=`<div class="br ${anN<10?"low":""}"><span>Di giorno e prima serata</span><div class="tr"><i style="width:${Math.min(100,anN/14*100)}%"></i></div><b>${anN}</b></div><div class="br"><span>Adulti · dopo le 22:30</span><div class="tr"><i style="width:${Math.min(100,anA/8*100)}%"></i></div><b>${anA}</b></div><p class="muted" style="font-size:12px;margin:6px 0 0">Entrano in JH Animazione i film e le serie con la categoria «Animazione» (colonna I). Servono almeno 10–12 titoli «Normale».</p>`;
+ const co=act.filter(r=>r.vid&&/commedi/i.test(r.gen+" "+r.sub)&&(r.sheet||0)>=3000&&!/fede/i.test(r.f)&&!/natale|pasqua/i.test(r.tipo));const coN=co.filter(r=>!/adulti/i.test(r.tipo)).length,coA=co.length-coN;
+ $("commedia").innerHTML=`<div class="br ${coN<10?"low":""}"><span>Di giorno e prima serata</span><div class="tr"><i style="width:${Math.min(100,coN/14*100)}%"></i></div><b>${coN}</b></div><div class="br"><span>Adulti · dopo le 22:30</span><div class="tr"><i style="width:${Math.min(100,coA/8*100)}%"></i></div><b>${coA}</b></div><p class="muted" style="font-size:12px;margin:6px 0 0">Entrano in JH Commedia i film di almeno 50 minuti con la categoria «Commedia» (colonna I). Servono almeno 10–12 titoli «Normale».</p>`;
  renderIss()}
 function renderIss(){const only=$("onlylink").checked;const L=ROWS.filter(r=>r.on).map(r=>{const w=[];if(!r.vid&&!r.list)w.push(["bad","Manca il link"]);if(r.sheet==null&&r.vid)w.push(["bad","Durata mancante"]);if(/stimat/i.test(r.note))w.push(["warn","Durata stimata"]);
   if(/titolo da completare/i.test(r.note)||/…$/.test(r.title))w.push(["warn","Titolo da completare"]);if(/indica il canale|canale da verificare/i.test(r.note))w.push(["warn","Canale da indicare"]);if(/Film|fantasy/i.test(r.f)&&!r.gen)w.push(["warn","Genere mancante"]);
@@ -632,7 +634,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  };
  function channelText(line,confirmedSource=false){
   const c=String(line||"").trim().replace(/\s+/g," ");
-  if(!c||c.length>120||(!confirmedSource&&/^(?:JH TV|JHTV|JH Azione|JH NEWS|JH Avventura)$/i.test(c))||!/[\p{L}@]/u.test(c)||/\b(?:iscriviti|subscribe|visualizzazioni)\b/i.test(c)||/^https?:/i.test(c)||timeMatch.test(c))return "";
+  if(!c||c.length>120||(!confirmedSource&&/^(?:JH TV|JHTV|JH Azione|JH NEWS|JH Avventura|JH Animazione|JH Commedia)$/i.test(c))||!/[\p{L}@]/u.test(c)||/\b(?:iscriviti|subscribe|visualizzazioni)\b/i.test(c)||/^https?:/i.test(c)||timeMatch.test(c))return "";
   return c;
  }
 

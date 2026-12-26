@@ -287,7 +287,7 @@ html.light :is(.prc small, .pfst:not(.pfmo) b) { color: var(--jhd,#b54700); }
 #jhtv :is(.gnowh, .gsh) h3 { font-size: 21px; }
 .gn.an, .gpc.an { --cc: #7c4dff; }
 .g2 .pdch button[data-pch="animazione"] em { background: #7c4dff; }
-#jhtv .gnow { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 26px; }
+#jhtv .gnow { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 26px; }
 #jhtv .gn { border-radius: 16px; } #jhtv .gnb { aspect-ratio: 5 / 4; }
 #jhtv .gnl { display: none; }
 #jhtv .gnt { padding-right: 46px; } #jhtv .gnt .gnx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -363,7 +363,7 @@ html.light :is(.prc small, .pfst:not(.pfmo) b) { color: var(--jhd,#b54700); }
 .chiv3 .cbtns { display: flex; flex-wrap: wrap; gap: 10px; } .chiv3 .cbtns a { min-height: 50px; display: inline-flex; align-items: center; padding: 0 26px; }
 .c1n { display: grid; grid-template-columns: repeat(4, 1fr); margin: 40px 0 0; border-block: 1px solid var(--line); } .c1n div { display: flex; flex-direction: column-reverse; padding: 18px 16px 18px 0; }
 .c1n dd { margin: 0; font: 800 clamp(30px, 3.6vw, 46px)/1.1 Sora, sans-serif; color: light-dark(var(--jhd,#c24a00), var(--jh2,#ff8a3d)); } .c1n dt { color: var(--mute); font-size: 14.5px; }
-.c2s { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; } .c2 { color: var(--ink); text-decoration: none; display: grid; gap: 10px; align-content: start; }
+.c2s { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .c2 { color: var(--ink); text-decoration: none; display: grid; gap: 10px; align-content: start; }
 .c2t { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, var(--cc), #15151b); } .c2t img { width: 100%; height: 100%; object-fit: cover; }
 .c2 { --cc: var(--jh,#ff6600); } .c2.c-azione { --cc: #d90429; } .c2.c-news { --cc: #d4af37; } .c2.c-avventura { --cc: #178a4b; } .c2.c-animazione { --cc: #7c4dff; }
 .c2t em { position: absolute; left: 8px; top: 8px; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: #0b0b0b; color: #fff; font: 800 15px Inter, sans-serif; }
@@ -529,7 +529,7 @@ html.tvmode :is(#days, .pdch, .phs, .odchips, .pftabs, .phtabs, .stchips) { padd
 .crlx { background: #1d1d23; border-color: #3a3a42; padding: 10px 14px; } .crlx:hover, .crlx:focus-visible { background: #2a2a31; } .crlp { margin-top: 14px; } .crla { display: inline-flex; align-items: center; min-height: 44px; color: var(--jh2,#ff9a52); font: 700 15px Inter, sans-serif; } .crltx small { font-size: 13px; } .crlth em { font-size: 12.5px; letter-spacing: 0; }
 
 /* ===== Home, seconda passata (25/12/2026): canali con anteprima, serata, titoli da salvare ===== */
-.phn { min-width: 0; display: flex; flex-direction: column; } .phng { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; padding: 4px max(4vw, 14px); } .phn button { border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.phn { min-width: 0; display: flex; flex-direction: column; } .phng { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; padding: 4px max(4vw, 14px); } .phn button { border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; }
 .phnb { display: block; width: 100%; padding: 0; } .phnt { display: block; padding: 10px 0 8px; } .phnt .phcp { position: static; display: inline-block; padding: 5px 8px; font: 800 12.5px/1 Inter, sans-serif; letter-spacing: 0; } .phnow .phcp.c-jhtv { color: #0b0b0b; } .phnt b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 8px 0 2px; font: 700 16px/1.3 Inter, sans-serif; } .phnt small, .phnx small { font-size: 14px; color: #c3bfba; font-variant-numeric: tabular-nums; }
 .phnx { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin-top: auto; padding: 0; border-top: 1px solid #34343a !important; font-size: 14px !important; } .phnx > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .phnx:hover > span:first-child { text-decoration: underline; } .phnx[aria-pressed="true"] svg { stroke: var(--jh2,#ff8a33); }
 .phsg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 20px 44px; padding: 4px max(4vw, 14px); } .phsf { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: center; } .phso { margin: 0; font: 700 16px Inter, sans-serif; color: var(--jh2,#ff9a52); } .phsx h4 { margin: 8px 0 0; font: 800 clamp(23px, 2.5vw, 36px)/1.14 Sora, Inter, sans-serif; letter-spacing: -.02em; text-wrap: balance; } .phsp2 { margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: #d5d1cc; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .phsx .phbtns { flex-wrap: wrap; }
@@ -578,3 +578,15 @@ html:not([data-tema]) body:is([data-page="home"], [data-page="ondemand"]) { back
 @media (max-width: 600px) { .wact { grid-template-columns: repeat(4, 1fr); }
   #ondemand .osimg { width: 100%; height: 172px; aspect-ratio: auto; } #ondemand .osplot, #ondemand .osbtn .phinf[data-pa="info"] { display: none; } #ondemand .osbtn { grid-template-columns: 1.3fr 1fr; } #ondemand .osbtn .phgo { grid-column: auto; } #ondemand .osdots { margin-top: 10px; } }
 html.risp .odm.watch::before { display: none; }
+
+/* ===== JH Commedia (canale 6): rosa, sempre con testo scuro ===== */
+html.ch-commedia { --chc: #ff5fa2; --or: #ff5fa2; --on-or: #0b0b0b; } html.ch-commedia body { background: radial-gradient(1100px 520px at 70% -12%, rgba(255,95,162,.2), transparent 62%), #07070a; } html.light.ch-commedia body { background: #fff; }
+html.ch-commedia :is(.chsw a.on, .jhbar button.on, .rk.ok, .dch a.on, .pdeck button.on, .tv.yt .tnum, .kick), .pdch button[data-pch="commedia"].on { background: #ff5fa2 !important; border-color: #ff5fa2 !important; color: #0b0b0b !important; }
+.pdch button[data-pch="commedia"] em, .pdchi[data-zapto="commedia"] em, .echb[data-ch="commedia"], .jhbch.cm, .phchip.c-commedia b, .phcp.c-commedia, .sqb.c-commedia, .cch.cm .cchl, .esc.cm { background: #ff5fa2 !important; color: #0b0b0b !important; }
+.chsw a[href*="commedia"]:not(.on) { color: #ff9cc6; } html.light .chsw a[href*="commedia"]:not(.on) { color: #b0205f; }
+html.ch-commedia .tv.yt .tfas, .jhb.cm .jhbt em:first-child, .tv.yt .tvbug.cm em { color: #ff9cc6; } html.ch-commedia body[data-page="top"] .herov2 { --jhl-accent: #ff9cc6; }
+:is(.gn, .gpc, .gl > li, #jhtv .echc i).cm, :is(.c2, .oc, .phch, .pfc).c-commedia { --cc: #ff5fa2; } :is(.idn, .bmp, .evc, .int, .trl, .wkp-tv, .epgdw).cm { --ac: #ff5fa2; } :is(.pdchi[data-zapto="commedia"] .pdpb, .c-commedia .chpb) i { background: #ff5fa2; }
+:is(.phpost, .phth).noimg.c-commedia, .c-commedia .chth.noimg, html.ch-commedia .oaimg.noimg { background: linear-gradient(150deg, #ff5fa2, #3a0c22 70%); } .phbg i.c-commedia.noimg { background: #3a0c22; }
+@media (min-width: 1051px) { #jhtv .gnow .gn, #jhtv .gnow .gnb { height: 176px; min-height: 0; aspect-ratio: auto; } }
+@media (max-width: 1050px) { #jhtv .pdch { max-width: 100%; } }
+#chRows:has(.skl-row) { min-height: 624px; } /* spazio dei 6 canali mentre si caricano */
