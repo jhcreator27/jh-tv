@@ -366,6 +366,27 @@ try {
     assert.ok(await U.page.locator(".nx-share a[href*='wa.me']").first().isVisible());
   });
 
+  await step("JH Social: due persone e l'Admin, con le regole vere", async () => {
+    const X = await user("social1"), Y = await user("social2"), pausa = () => X.page.waitForTimeout(16500); // le regole vogliono 15 secondi tra una pubblicazione e l'altra
+    const leggi = (...p) => seed(async (db) => (await getDoc(doc(db, ...p))).data()), finche = async (f, che) => { for (let i = 0; i < 100; i++) { if (await f()) return; await new Promise((r) => setTimeout(r, 150)); } assert.fail(che); };
+    const entra = async (u, who) => { const uid = await login(u.page, "/social.html", who); await u.page.getByRole("button", { name: "Crea il tuo profilo" }).first().click({ timeout: 20000 }); await u.page.locator(".fin input[type=checkbox]").check(); await u.page.locator(".fin [type=submit]").click(); await finche(() => leggi("profili", uid), "profilo di " + who); return uid; };
+    const x = await entra(X, "social1"), y = await entra(Y, "social2"); await pausa();
+    await X.page.goto(BASE + "/social.html", NAV); await X.page.locator(".nuovo:visible").first().click(); await X.page.locator(".comp textarea").fill("Prima prova sul set #cinema"); await X.page.locator(".comp [type=submit]").click(); await X.page.locator(".comp").waitFor({ state: "detached", timeout: 15000 });
+    await Y.page.goto(BASE + "/social.html", NAV); const P = Y.page.locator(".post", { hasText: "Prima prova sul set" }).first(); await P.waitFor({ timeout: 20000 }); const id = await P.getAttribute("data-p");
+    await P.locator(".cu").click(); await finche(async () => (await leggi("post", id)).nl === 1, "il like conta");
+    await Y.page.goto(BASE + "/social.html#p/" + id, NAV); await Y.page.reload(NAV); await Y.page.locator(".cf textarea").fill("Ci vengo anch'io"); await Y.page.locator(".cf button").click(); await finche(async () => (await leggi("post", id)).nc === 1, "il commento conta");
+    await Y.page.goto(BASE + "/social.html#u/" + x, NAV); await Y.page.reload(NAV); await Y.page.locator(".prof button[aria-pressed]").first().click({ timeout: 20000 }); await finche(async () => (await leggi("profili", x)).nf === 1, "il follower conta");
+    await pausa(); await Y.page.goto(BASE + "/social.html#messaggi/" + x, NAV); await Y.page.reload(NAV); await Y.page.locator(".msf textarea").fill("Ciao, ti serve una mano?"); await Y.page.locator(".msf [type=submit]").click(); const ch = [x, y].sort().join("_"); await finche(async () => (await leggi("chat", ch))?.last === "Ciao, ti serve una mano?", "il messaggio parte");
+    await X.page.goto(BASE + "/social.html#messaggi/" + y, NAV); await X.page.reload(NAV); await X.page.getByRole("button", { name: "Accetta" }).click({ timeout: 20000 }); await finche(async () => (await leggi("chat", ch)).ok === true, "la richiesta si accetta");
+    await X.page.goto(BASE + "/social.html#avvisi", NAV); await X.page.reload(NAV); await X.page.locator(".avv li").nth(2).waitFor({ timeout: 20000 }); // like, commento, follower
+    await Y.page.goto(BASE + "/social.html#p/" + id, NAV); await Y.page.reload(NAV); await Y.page.locator(".ph > .bi").click({ timeout: 20000 }); await Y.page.getByRole("menuitem", { name: "Segnala" }).click(); await Y.page.locator(".fin [type=submit]").click(); await finche(async () => (await leggi("post", id)).rep === 1, "la segnalazione conta");
+    await A.page.goto(BASE + "/admin.html#social", NAV); await A.page.reload(NAV); await A.page.locator(".row.mod").getByRole("button", { name: "Togli", exact: true }).click({ timeout: 20000 }); await A.page.locator("dialog.chiedi .bt.main").click(); await A.page.locator(".row.mod").waitFor({ state: "detached", timeout: 15000 });
+    assert.equal((await leggi("post", id)).at, null, "il post è tolto"); assert.equal((await leggi("segnalazioni", y + "_post_" + id)).stato, "chiusa");
+    await Y.page.goto(BASE + "/social.html#u/" + y, NAV); await Y.page.reload(NAV); await Y.page.getByRole("button", { name: "Modifica il profilo" }).click({ timeout: 20000 }); await Y.page.locator(".fin summary", { hasText: "Privacy" }).click(); await Y.page.getByRole("button", { name: "Elimina il profilo social" }).click(); await finche(async () => !(await leggi("profili", y)), "il profilo si elimina");
+    assert.equal((await leggi("profili", x)).nf, 0, "il conto dei follower scende"); assert.equal(await leggi("chat", ch), undefined, "la conversazione è cancellata");
+    await X.ctx.close(); await Y.ctx.close();
+  });
+
   await step("pagina privacy raggiungibile dal sito", async () => {
     await U.page.goto(BASE + "/privacy.html", NAV);
     await U.page.getByRole("heading", { name: /Informativa/ }).waitFor({ timeout: 15000 });

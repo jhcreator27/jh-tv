@@ -84,6 +84,7 @@ async function render() {
   const btns = h("div", { class: "btns" });
   if (!s.suspended && (role === "creator" || role === "admin")) btns.append(h("a", { class: "bt main", href: "./jhstudio.html", text: "Apri JH STUDIO" }));
   if (role === "admin") btns.append(h("a", { class: "bt", href: "./admin.html", text: "Pannello Admin" }));
+  if (!s.suspended) btns.append(h("a", { class: "bt", href: "./social.html#u/" + s.user.uid, text: "JH Social" }));
   btns.append(h("button", { class: "bt", type: "button", text: "Esci", onclick: () => signOut() }));
   const parts = [head];
   if (s.suspended) parts.push(h("p", { class: "msg err", text: "Il tuo account è sospeso dall'amministrazione di JH TV: non puoi commentare né pubblicare. Per chiarimenti scrivi alla redazione." }));

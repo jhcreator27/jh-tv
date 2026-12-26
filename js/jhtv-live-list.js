@@ -23,4 +23,8 @@ if (box && F.enabled) {
   if (fs) fs.onSnapshot(fs.collection(db, "lives"), (snap) => { docs = snap.docs.map((x) => ({ u: x.id, d: x.data() })); paint(); }, () => { docs = []; paint(); });
   if (fs) fs.onSnapshot(fs.collection(db, "programmate"), (snap) => { prog = snap.docs.map((x) => ({ u: x.id, d: x.data() })); paint(); }, () => {});
   setInterval(paint, 30000);
+  /* Da JH Social: gli ultimi tre post, in Home. Orologio con due minuti di margine; se le regole non ci sono ancora, niente. */
+  const soc = document.getElementById("phSoc");
+  if (fs && soc) fs.getDocs(fs.query(fs.collection(db, "post"), fs.where("at", "<=", fs.Timestamp.fromMillis(Date.now() - 120000)), fs.orderBy("at", "desc"), fs.limit(3))).then((s) => { if (!s.docs.length) return; soc.hidden = false;
+    soc.innerHTML = `<div class="phrh"><h3 id="phsoch">Da JH Social</h3><a class="phall" href="./social.html">Entra</a></div><ul role="list">${s.docs.map((x) => { const p = x.data(); return `<li><a href="./social.html#p/${esc(x.id)}"><b>${esc(p.name)}</b><span>${esc((p.text || p.ref?.t || "Ha pubblicato un contenuto").slice(0, 140))}</span></a></li>`; }).join("")}</ul>`; }).catch(() => {});
 }

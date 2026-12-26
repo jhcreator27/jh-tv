@@ -168,7 +168,7 @@ function wpAir(){const box=document.getElementById("wair");let a=null,last="";tr
  box.innerHTML=(last&&!a.live?"Andato in onda "+esc(last)+" · ":"")+(a.live?'In onda adesso su JH TV · <button type="button" data-wlive="1">Guarda la diretta</button>':(last?"prossimo passaggio: ":"Prossimo passaggio in TV: ")+(a.dd===0?"oggi":a.dd===1?"domani":GGL[d.getDay()].toLowerCase()+" "+d.getDate())+" alle "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"));
  if(!a.live){const on=remHas(WP.vid,a.at);box.insertAdjacentHTML("beforeend",`<button type="button" data-wrem="${a.at}" aria-pressed="${on}">${oaSvg(on?"bellon":"bell")}${on?"Avviso attivo":"Ricordamelo"}</button>`)}}
 function wpRender(){const it=WP.it;if(!it)return;const cr=wpCreator(it),n=odItems().filter(x=>x.on&&wpCreator(x)===cr).length;
- document.getElementById("ods").textContent="";document.getElementById("wfine").textContent="";
+ document.getElementById("wsoc").href="./social.html?film="+encodeURIComponent(it.vid)+"&t="+encodeURIComponent(phT(it.title));document.getElementById("ods").textContent="";document.getElementById("wfine").textContent="";
  document.getElementById("odt").textContent=document.getElementById("wt").textContent=String(it.title).replace(/^🎄\s*(Natale su JH TV · )?/,"");
  document.getElementById("odm").style.setProperty("--wbg",risp()?"none":`url(https://i.ytimg.com/vi/${it.vid}/mqdefault.jpg)`);wpSeenPaint();
  const av=document.getElementById("wav");if(/^jh /i.test(cr)){av.className="wav jh";av.textContent=""}else{av.className="wav";av.style.background=avCol(cr);av.textContent=((cr.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase()}

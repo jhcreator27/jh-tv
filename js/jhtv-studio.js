@@ -29,8 +29,10 @@ function start(s) {
     videos = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.updated?.toMillis?.() || 0) - (a.updated?.toMillis?.() || 0));
     refresh();
   }, (e) => { console.warn(e); refresh(); });
-  pickTab = tabs(main, [["riepilogo", "Riepilogo"], ["video", "Video"], ["canale", "Canale"], ["diretta", "Diretta"], ["statistiche", "Statistiche"], ["commenti", "Commenti"]], (id, area) => { const tb = main.querySelector(`.tabs [data-tab="${id}"]`), bar = tb?.parentNode; if (bar) bar.scrollLeft = tb.offsetLeft - bar.offsetLeft - 60; if (id !== "diretta" && liveUi) { liveUi(); liveUi = null; } ({ riepilogo: tabHome, video: tabVideo, diretta: tabLive, canale: tabCanale, statistiche: tabStats, commenti: tabComments })[id](area); });
+  pickTab = tabs(main, [["riepilogo", "Riepilogo"], ["video", "Video"], ["canale", "Canale"], ["diretta", "Diretta"], ["social", "Social"], ["statistiche", "Statistiche"], ["commenti", "Commenti"]], (id, area) => { const tb = main.querySelector(`.tabs [data-tab="${id}"]`), bar = tb?.parentNode; if (bar) bar.scrollLeft = tb.offsetLeft - bar.offsetLeft - 60; if (id !== "diretta" && liveUi) { liveUi(); liveUi = null; } ({ riepilogo: tabHome, video: tabVideo, diretta: tabLive, social: tabSocial, canale: tabCanale, statistiche: tabStats, commenti: tabComments })[id](area); });
 }
+
+const tabSocial = async (area) => (await import("./jhsocial-studio.js" + new URL(import.meta.url).search)).schedaSocial(area, S);
 
 /* ---------- Riepilogo: cosa manca, cosa sistemare, numeri e link da condividere ---------- */
 async function getCh() { try { const c = await fs.getDoc(fs.doc(db, "channels", uid)); return c.exists() ? c.data() : {}; } catch (e) { return {}; } }

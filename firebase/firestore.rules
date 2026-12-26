@@ -293,7 +293,7 @@ service cloud.firestore {
         allow create: if hasProf() && me() == f && f != u && exists(prof(u)) && !blockedBy(u)
           && onlyKeys(request.resource.data, ['at']) && request.resource.data.at == request.time
           && getAfter(prof(u)).data.nf == get(prof(u)).data.nf + 1;
-        allow delete: if signedIn() && me() == f;
+        allow delete: if signedIn() && (me() == f || me() == u);
       }
       // cose private di ognuno
       match /segue/{x} { allow read, delete: if signedIn() && me() == u; allow write: if active() && me() == u && onlyKeys(request.resource.data, ['name', 'at']); }
@@ -304,7 +304,7 @@ service cloud.firestore {
       // avvisi: li scrive chi compie l'azione, li legge e li cancella chi li riceve
       match /avvisi/{x} {
         allow read: if signedIn() && me() == u;
-        allow create: if hasProf() && u != me() && !blockedBy(u)
+        allow create: if (hasProf() || isAdmin()) && u != me() && (isAdmin() || !blockedBy(u))
           && onlyKeys(request.resource.data, ['k', 'da', 'name', 'photo', 'p', 't', 'at'])
           && request.resource.data.da == me() && request.resource.data.at == request.time
           && str(request.resource.data.name, 1, 60) && optUrl(request.resource.data.get('photo', ''))

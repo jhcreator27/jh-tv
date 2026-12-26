@@ -8,7 +8,7 @@ Uso: python3 tools/sw-version.py"""
 import hashlib, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = ["index.html", "jhstudio.html", "admin.html", "canale.html", "live.html", "privacy.html", "regia.html", "news.html", "redazione.html"]  # pagine con ?v= negli indirizzi
+PAGES = ["index.html", "jhstudio.html", "admin.html", "canale.html", "live.html", "social.html", "privacy.html", "regia.html", "news.html", "redazione.html"]  # pagine con ?v= negli indirizzi
 INPUTS = PAGES + ["gfx.js", "cr.js", "offline.html"]
 DIRS = ["css", "js"]
 ASSET = re.compile(r'((?:src|href)="(?:css/[\w.-]+\.css|js/[\w.-]+\.js|gfx\.js|cr\.js))(?:\?v=[0-9a-f]+)?"')

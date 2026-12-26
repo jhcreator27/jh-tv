@@ -13,31 +13,34 @@ function start(s) {
   if (s.role !== "admin" || s.suspended) return gate(main, "Accesso negato", "Questo account non è un amministratore di JH TV.", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
   ({ fs, db } = s.m); me = s.user.uid;
   main.replaceChildren();
-  vai = tabs(main, [["fare", "Da fare"], ["contatti", "Contatti"], ["richieste", "Richieste Creator"], ["moderazione", "Moderazione"], ["canali", "Canali"], ["account", "Account"], ["errori", "Errori"]], (id, area) => {
+  vai = tabs(main, [["fare", "Da fare"], ["contatti", "Contatti"], ["richieste", "Richieste Creator"], ["moderazione", "Moderazione"], ["social", "Social"], ["canali", "Canali"], ["account", "Account"], ["errori", "Errori"]], (id, area) => {
     main.querySelector('[aria-selected="true"]').scrollIntoView({ block: "nearest", inline: "center" });
-    ({ fare: tabFare, contatti: tabLeads, richieste: tabReq, moderazione: tabMod, canali: tabCh, account: tabAcc, errori: tabErr })[id](area); });
+    ({ fare: tabFare, contatti: tabLeads, richieste: tabReq, moderazione: tabMod, social: tabSocial, canali: tabCh, account: tabAcc, errori: tabErr })[id](area); });
   if (!main.querySelector('[data-tab="fare"][aria-selected="true"]')) conta();
 }
 let vai;
 const ms = (t) => t?.toMillis?.() || 0;
 const da = (m) => { const g = Math.floor((Date.now() - m) / 864e5); return !m ? "" : g < 1 ? "di oggi" : g === 1 ? "da ieri" : "da " + g + " giorni"; };
 
+const tabSocial = async (area) => (await import("./jhsocial-mod.js" + new URL(import.meta.url).search)).scheda(area, { m: S.m, chiedi });
+
 /* ---------- code di lavoro: numeri nelle schede e pagina «Da fare» ---------- */
 async function conta() {
   const Q = (c, k, v) => fs.getDocs(fs.query(fs.collection(db, c), fs.where(k, "==", v), fs.limit(300))).then((s) => s.docs.map((d) => d.data()), () => null);
-  const [C, R, V, E] = await Promise.all([Q("contatti", "status", "nuovo"), Q("creatorRequests", "status", "pending"), Q("videos", "status", "review"),
+  const [C, R, V, G, E] = await Promise.all([Q("contatti", "status", "nuovo"), Q("creatorRequests", "status", "pending"), Q("videos", "status", "review"), Q("segnalazioni", "stato", "nuova"),
     fs.getDocs(fs.query(fs.collection(db, "errori"), fs.orderBy("at", "desc"), fs.limit(500))).then((s) => s.docs.map((d) => d.data()), () => null)]);
-  for (const [id, L] of [["contatti", C], ["richieste", R], ["moderazione", V]]) { const b = main.querySelector(`[data-tab="${id}"]`); if (!b) return null; b.querySelector("i")?.remove(); if (L?.length) b.append(h("i", { class: "n", text: L.length })); }
-  return { C, R, V, E };
+  for (const [id, L] of [["contatti", C], ["richieste", R], ["moderazione", V], ["social", G]]) { const b = main.querySelector(`[data-tab="${id}"]`); if (!b) return null; b.querySelector("i")?.remove(); if (L?.length) b.append(h("i", { class: "n", text: L.length })); }
+  return { C, R, V, G, E };
 }
 async function tabFare(area) {
   area.replaceChildren(h("p", { class: "msg", text: "Caricamento…" }));
   const x = await conta(); if (!x || !area.isConnected) return;
-  const { C, R, V, E } = x, via = (C || []).filter((r) => /^Contatti · Togliere/.test(r.tipo || "")), altri = (C || []).filter((r) => !via.includes(r));
+  const { C, R, V, G, E } = x, via = (C || []).filter((r) => /^Contatti · Togliere/.test(r.tipo || "")), altri = (C || []).filter((r) => !via.includes(r));
   const voce = (L, uno, piu, tab, spiega, campo, urgente) => !L ? h("li", { class: "todo" }, h("b", { class: "q", text: "?" }), h("div", { class: "tx" }, h("b", { text: "Non riesco a leggere: " + piu }), h("small", { text: "Controlla la connessione o le regole del database." })))
     : L.length ? h("li", { class: "todo" + (urgente ? " urg" : "") }, h("b", { class: "q", text: L.length }), h("div", { class: "tx" }, h("b", { text: L.length === 1 ? uno : piu }), h("small", { text: spiega + (campo ? " " + (L.length === 1 ? "È " : "La più vecchia è ") + da(Math.min(...L.map((r) => ms(r[campo])).filter(Boolean))) + "." : "") })),
       h("button", { class: "bt" + (urgente ? " main" : ""), type: "button", text: "Apri", onclick: () => vai(tab), "aria-label": "Apri: " + (L.length === 1 ? uno : piu) })) : null;
   const righe = [voce(C && via, "richiesta di togliere un contenuto", "richieste di togliere un contenuto", "contatti", "Vanno guardate per prime.", "created", true),
+    G ? voce(G, "segnalazione da JH Social", "segnalazioni da JH Social", "social", "Contenuti e persone segnalati da chi usa il social.", "at", true) : null,
     voce(V, "video di un creator da approvare", "video dei creator da approvare", "moderazione", "Non escono finché non li approvi.", "updated"),
     voce(R, "persona vuole diventare Creator", "persone vogliono diventare Creator", "richieste", "Aspettano una risposta.", "updated"),
     voce(C && altri, "nuovo messaggio dal sito", "nuovi messaggi dal sito", "contatti", "Pubblicità, proposte, candidature.", "created"),
