@@ -26,7 +26,7 @@ async function start(s) {
     ART = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.updated) - ms(a.updated));
     if (!pronto) { pronto = true; vai(); } else if (dipingi) dipingi();
   }, (e) => gate(main, "Articoli non raggiungibili", "Non riesco a leggere gli articoli (" + (e.code || e.message) + "). Controlla la connessione e riprova.", h("button", { class: "bt main", type: "button", text: "Riprova", onclick: () => location.reload() })));
-  fetchRegia().then((L) => { FOGLIO = L.sort((a, b) => ms(b.pubAt) - ms(a.pubAt)); if (dipingi) dipingi(); }).catch(() => {});
+  fetchRegia().then((L) => { FOGLIO = L.filter((a) => !a.scaduta).sort((a, b) => ms(b.pubAt) - ms(a.pubAt)); if (dipingi) dipingi(); }).catch(() => {});
 }
 function vai() {
   if (!pronto) return;

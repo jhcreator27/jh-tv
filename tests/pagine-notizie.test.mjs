@@ -10,9 +10,12 @@ const riga = (o) => { const x = { a: "SÌ", t: "Prova", s: "Sommario", b: "Testo
 const A = riga({ t: "Città: «prima» <b>notizia</b>", b: "Primo </script> paragrafo.\n\n- uno\n- due\n\nSquadra | Punti\nPalermo | 41\nModena | 39" });
 const gira = (R) => { writeFileSync(d + "/n.csv", [testa, ...R].map(q).join("\n")); execFileSync("node", ["tools/pagine-notizie.mjs", d + "/n.csv", d], { stdio: "pipe" }); return readdirSync(d + "/notizie").sort(); };
 const f = "citta-prima-b-notizia-b.html";
-assert.deepEqual(gira([A, riga({ t: "Spenta", a: "NO" }), riga({ t: "Da verificare", v: "Da verificare" }), riga({ t: "Scaduta", scade: "01/01/2020" }), riga({ t: "Seconda" })]), [f, "seconda.html"]);
+assert.deepEqual(gira([A, riga({ t: "Spenta", a: "NO" }), riga({ t: "Da verificare", v: "Da verificare" }), riga({ t: "Scaduta", scade: "01/01/2020" }), riga({ t: "Seconda" })]), [f, "scaduta.html", "seconda.html"]);
+const sc = readFileSync(`${d}/notizie/scaduta.html`, "utf8");
+assert(sc.includes("Notizia in archivio: è del 22 dicembre 2026") && sc.includes(">Seconda</a>"));
 const p = readFileSync(`${d}/notizie/${f}`, "utf8");
 assert(p.includes('og:image" content="https://jhtv.eu/img/news/prova.webp"') && p.includes('canonical" href="https://jhtv.eu/notizie/citta-prima-b-notizia-b.html"'));
+assert(!p.includes("Notizia in archivio") && !p.includes(">Scaduta</a>"));
 assert(!p.includes("<b>notizia") && p.includes("Primo &lt;/script&gt; paragrafo."));
 assert(p.includes("<li>uno</li><li>due</li>") && p.includes('<th scope="col">Squadra</th>') && p.includes("<td>41</td>"));
 assert.equal(JSON.parse(p.match(/ld\+json">(.*?)<\/script>/s)[1]).datePublished, "2026-12-22T09:00:00.000Z");

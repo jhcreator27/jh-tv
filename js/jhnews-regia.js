@@ -34,11 +34,11 @@ function category(r,t) {
   const k=norm(r), title=norm(t);
   if(k==="sport" || k.includes("palermo calcio"))return "sport";
   if(k.includes("tusa"))return "sicilia";
-  if(k.includes("marvel"))return "spettacolo";
+  if(/marvel|harry potter|cinema|serie tv|televisione|musica|teatro/.test(k))return "spettacolo";
   if(k.includes("fumett"))return "cultura";
   if(["palermo","sicilia","italia","europa","mondo","politica","economia","cronaca","cultura","tecnologia","spettacolo"].includes(k))return k;
   if(title.includes("palermo") || k==="mobilita")return "palermo";
-  return "sicilia";
+  return /sicilia|catania|messina|trapani|agrigento|siracusa|ragusa|enna|caltanissetta/.test(k+" "+title)?"sicilia":"italia"; // rubrica sconosciuta
 }
 const timestamp=n=>({toMillis:()=>n});
 /* Solo contenuti attivi e verificati; nessun URL immagine esterno o immagine inventata.
@@ -47,14 +47,16 @@ function cover(s) {
   const v=trim(s);
   return /^https:\/\/jhtv\.eu\/img\/news\/[a-z0-9_-]+\.(?:webp|jpg|png)$/i.test(v)?v:"";
 }
+/* Una notizia oltre la data «Scade» resta, segnata «scaduta»: esce dalla prima pagina e si ritrova in archivio.
+   Per toglierla del tutto: «Attiva» = NO. */
 export function fromCSV(csv, now=Date.now()) {
   const rows=parseCSV(csv);
   if(!rows.length || !/attiva/i.test(rows[0][0]||"") || trim(rows[0][3]).toLowerCase()!=="titolo")throw new Error("Intestazione Notizie non valida");
   return rows.slice(1).flatMap((r,i)=>{
     const titolo=trim(r[3]), scade=when(r[7],23,59), at=when(r[12])||when(r[1]);
-    if(!/^s[iì]$/i.test(trim(r[0])) || !/^verificata$/i.test(trim(r[10])) || !titolo || !at || (scade && now>scade))return [];
+    if(!/^s[iì]$/i.test(trim(r[0])) || !/^verificata$/i.test(trim(r[10])) || !titolo || !at)return [];
     const img=cover(r[15]), rub=trim(r[2]);
-    return [{ id:slug(titolo)||"regia-"+(i+2), vecchioId:"regia-"+(i+2), titolo, sommario:trim(r[4]), testo:trim(r[5]), cat:category(rub,titolo), occhiello:rub, autore:trim(r[6])||"Redazione JH NEWS", img, imgCap:img?"Grafica illustrativa JH NEWS":"", vid:"", fonti:trim(r[8])+(trim(r[9])?" | "+trim(r[9]):""), stato:"pubblicato", evidenza:false, ultimora:false, sponsor:"", pubAt:timestamp(at), updated:timestamp(at), regia:true }];
+    return [{ id:slug(titolo)||"regia-"+(i+2), vecchioId:"regia-"+(i+2), titolo, sommario:trim(r[4]), testo:trim(r[5]), cat:category(rub,titolo), occhiello:rub, autore:trim(r[6])||"Redazione JH NEWS", img, imgCap:img?"Grafica illustrativa JH NEWS":"", vid:"", fonti:trim(r[8])+(trim(r[9])?" | "+trim(r[9]):""), stato:"pubblicato", evidenza:false, ultimora:false, sponsor:"", pubAt:timestamp(at), updated:timestamp(at), regia:true, scaduta:!!scade && now>scade }];
   });
 }
 export async function fetchRegia() {
@@ -65,6 +67,8 @@ export async function fetchRegia() {
 export function mergeNews(manuali, automatici) {
   const m=new Map(manuali.map(a=>[titleKey(a.titolo),a]));
   // Una copia della stessa notizia non appare due volte: conservare contenuti della redazione.
-  for(const a of automatici){const b=m.get(titleKey(a.titolo));if(!b)m.set(titleKey(a.titolo),a);else if(!b.img&&a.img)m.set(titleKey(a.titolo),{...b,img:a.img,imgCap:a.imgCap,regiaCover:true});}
+  // con lo stesso titolo vale quella in corso, poi la più recente
+  const A=[...automatici].sort((x,y)=>!!x.scaduta-!!y.scaduta||y.pubAt.toMillis()-x.pubAt.toMillis());
+  for(const a of A){const b=m.get(titleKey(a.titolo));if(!b)m.set(titleKey(a.titolo),a);else if(!b.img&&a.img)m.set(titleKey(a.titolo),{...b,img:a.img,imgCap:a.imgCap,regiaCover:true});}
   return [...m.values()];
 }

@@ -26,7 +26,7 @@ const quando = (a) => N.ms(a.pubAt) || N.ms(a.updated);
 const L = R.mergeNews(manuali, automatici).filter((a) => /^[\w-]+$/.test(a.id) && a.titolo).sort((a, b) => quando(b) - quando(a));
 
 const v = createHash("sha256").update(readFileSync(new URL("../css/jhnews.css", import.meta.url))).update(readFileSync(new URL("../js/jhtv-pagine.js", import.meta.url))).digest("hex").slice(0, 8);
-const sezioni = N.CATS.filter(([k]) => L.some((a) => a.cat === k)), giorno = (a) => N.dataLunga(quando(a)).replace(/ \d{4}, ore.*/, "");
+const vive = L.filter((a) => !a.scaduta), sezioni = N.CATS.filter(([k]) => vive.some((a) => a.cat === k)), giorno = (a) => N.dataLunga(quando(a)).replace(/ \d{4}, ore.*/, "");
 const dir = `${out}/notizie`;
 mkdirSync(dir, { recursive: true });
 for (const a of L) {
@@ -34,7 +34,7 @@ for (const a of L) {
   const enc = encodeURIComponent, txt = a.titolo + " – JH NEWS", F = N.fonti(a.fonti), poster = a.regia || a.regiaCover;
   const ld = { "@context": "https://schema.org", "@type": "NewsArticle", headline: a.titolo.slice(0, 110), description: desc, image: [img], datePublished: new Date(quando(a)).toISOString(), dateModified: new Date(N.ms(a.updated) || quando(a)).toISOString(), articleSection: N.CATN[a.cat], inLanguage: "it", mainEntityOfPage: url,
     author: { "@type": "Organization", name: a.autore || "Redazione JH NEWS" }, publisher: { "@type": "Organization", name: "JH NEWS", logo: { "@type": "ImageObject", url: SITE + "/icon512.png" } } };
-  const altre = L.filter((x) => x !== a).sort((x, y) => (y.cat === a.cat) - (x.cat === a.cat)).slice(0, 5);
+  const altre = vive.filter((x) => x !== a).sort((x, y) => (y.cat === a.cat) - (x.cat === a.cat)).slice(0, 5);
   writeFileSync(`${dir}/${a.id}.html`, `<!doctype html>
 <html lang="it">
 <head>
@@ -67,6 +67,7 @@ for (const a of L) {
 <h1>${esc(a.titolo)}</h1>
 ${a.sommario ? h("p", { class: "nx-lede", text: a.sommario }) : ""}
 <p class="nx-by"><b>${esc(a.autore)}</b> · ${N.dataLunga(quando(a))}${N.ms(a.updated) - quando(a) > 600000 ? " · aggiornato " + N.dataLunga(N.ms(a.updated)) : ""} · ${N.minLettura(a.testo)} min di lettura</p>
+${a.scaduta ? h("p", { class: "nx-vecchia", text: N.avvisoArchivio(a) }) : ""}
 <div class="nx-share" role="group" aria-label="Ascolta e condividi"><button class="nx-listen" type="button" data-ascolta aria-pressed="false" hidden>Ascolta</button><a href="https://wa.me/?text=${enc(txt + " " + url)}" target="_blank" rel="noopener">WhatsApp</a><button type="button" data-condividi hidden>Condividi</button></div>
 <p id="pgsay" class="nx-by" role="status"></p>
 ${a.img ? h("figure", { class: "nx-fig" + (poster ? " nx-grafica-art" : "") }, `<img src="${esc(a.img)}" alt="${esc(a.imgCap || "")}">`, a.imgCap ? h("figcaption", { text: a.imgCap }) : "") : ""}
@@ -84,7 +85,7 @@ ${F.length ? h("section", { class: "nx-src" }, h("h2", { text: "Fonti" }), h("ul
 </html>
 `);
 }
-// Toglie le pagine delle notizie ritirate o scadute. Se Firestore non risponde restano quelle della redazione (id di 20 lettere e numeri)
-const vive = new Set(L.map((a) => a.id + ".html"));
-for (const f of readdirSync(dir)) if (!vive.has(f) && (completo || !/^[A-Za-z0-9]{20}\.html$/.test(f))) unlinkSync(`${dir}/${f}`);
+// Toglie le pagine delle notizie ritirate («Attiva» = NO); quelle scadute restano, con l'avviso. Se Firestore non risponde restano quelle della redazione (id di 20 lettere e numeri)
+const pagine = new Set(L.map((a) => a.id + ".html"));
+for (const f of readdirSync(dir)) if (!pagine.has(f) && (completo || !/^[A-Za-z0-9]{20}\.html$/.test(f))) unlinkSync(`${dir}/${f}`);
 console.log(`${L.length} pagine delle notizie`);
