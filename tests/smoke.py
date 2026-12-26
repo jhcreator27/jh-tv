@@ -436,7 +436,7 @@ def check_news(browser, base):
 export const enabled = true;
 const TS = m => ({ toMillis: () => m });
 const DATA = %s.map(a => ({ ...a, pubAt: TS(a.pubAt), updated: TS(a.updated) }));
-export async function fb() { return { db: {}, fs: { collection: () => ({}), where: () => ({}), limit: () => ({}), query: () => ({}), onSnapshot: (q, cb) => { setTimeout(() => cb({ docs: DATA.map(a => ({ id: a.id, data: () => a })) }), 50); return () => {}; } } }; }
+export async function fb() { return { db: {}, fs: { collection: () => ({}), where: () => ({}), limit: () => ({}), orderBy: () => ({}), query: () => ({}), Timestamp: { fromMillis: () => ({}) }, getDocs: async () => ({ docs: [] }), onSnapshot: (q, cb) => { setTimeout(() => cb({ docs: DATA.map(a => ({ id: a.id, data: () => a })) }), 50); return () => {}; } } }; }
 """ % _j.dumps(arts)
     ctx = make_ctx(browser, 390, 844)
     ctx.route("**/js/jhtv-fb.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=stub) if "news" in (r.request.frame.url if r.request.frame else "") else r.continue_())
