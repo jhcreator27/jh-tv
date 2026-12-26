@@ -367,7 +367,8 @@ try {
   });
 
   await step("JH Social: due persone e l'Admin, con le regole vere", async () => {
-    const X = await user("social1"), Y = await user("social2"), pausa = () => X.page.waitForTimeout(16500); // le regole vogliono 15 secondi tra una pubblicazione e l'altra
+    const X = await user("social1"), Y = await user("social2"); for (const u of [X, Y]) await u.ctx.addInitScript(() => localStorage.setItem("jh_lang", '"it"'));
+    const pausa = () => X.page.waitForTimeout(16500); // le regole vogliono 15 secondi tra una pubblicazione e l'altra
     const leggi = (...p) => seed(async (db) => (await getDoc(doc(db, ...p))).data()), finche = async (f, che) => { for (let i = 0; i < 100; i++) { if (await f()) return; await new Promise((r) => setTimeout(r, 150)); } assert.fail(che); };
     const entra = async (u, who) => { const uid = await login(u.page, "/social.html", who); await u.page.getByRole("button", { name: "Crea il tuo profilo" }).first().click({ timeout: 20000 }); await u.page.locator(".fin input[type=checkbox]").check(); await u.page.locator(".fin [type=submit]").click(); await finche(() => leggi("profili", uid), "profilo di " + who); return uid; };
     const x = await entra(X, "social1"), y = await entra(Y, "social2"); await pausa();
