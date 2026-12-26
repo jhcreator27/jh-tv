@@ -628,6 +628,49 @@ def check_primo_accesso(browser, base):
         check(f"installazione su {nome}: si chiude con Esc, senza errori", ok and not errs, errs[:2]); ctx.close()
 
 
+def check_film(browser, base):
+    """On Demand e pagina del film: filtri combinabili, «+» sulle schede, «Visto», ora di fine, titolo in alto."""
+    real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
+    for w, h in ((1280, 900), (390, 844)):
+        ctx = make_ctx(browser, w, h, real)
+        ctx.route("**/iframe_api", lambda r: r.fulfill(status=200, body=FAKE_YT.replace("getCurrentTime(){return 100}getDuration(){return 100}", "getCurrentTime(){return 600}getDuration(){return 6000}"), headers={"content-type": "text/javascript"}))
+        pg, errs = open_page(ctx, base, "ondemand"); pg.wait_for_timeout(1500)
+        check(f"[{w}] On Demand: le schede di Esplora sono intere, senza tagli laterali", pg.evaluate("(()=>{const e=document.querySelector('.odseg');return e.scrollWidth<=e.clientWidth+1})()"))
+        if w < 500:
+            check("[390] On Demand: le schede di Esplora sono nella prima schermata", pg.evaluate("document.querySelector('.odseg').getBoundingClientRect().bottom<document.querySelector('.tabbar').getBoundingClientRect().top"))
+        plus = pg.locator("#odexpv .phpl").first; v = plus.get_attribute("data-v"); plus.click()
+        check(f"[{w}] On Demand: «+» salva nella lista senza aprire il film", v in pg.evaluate("localStorage.jh_mylist") and plus.get_attribute("aria-pressed") == "true" and pg.locator("#odm.on").count() == 0)
+        pg.click('[data-odv="cat"]'); pg.wait_for_timeout(300)
+        if w < 500: pg.click("#odFb")
+        num = lambda: int(re.search(r"\d+", pg.inner_text("#odstat")).group())
+        tot = num(); pg.select_option("#odGen", "Commedia"); g = num()
+        pro = pg.evaluate("[...document.querySelectorAll('#odPro option')].map(o=>[o.value,o.textContent]).filter(o=>o[0])")
+        pg.select_option("#odPro", pro[0][0]); n = num()
+        check(f"[{w}] Catalogo: genere e casa di produzione insieme, con il numero giusto", 0 < n <= g < tot and f"({n})" in pro[0][1], (tot, g, n, pro[0]))
+        pg.click('#odAct [data-odx="g"]')
+        check(f"[{w}] Catalogo: togliendo il genere resta la casa di produzione", num() >= n and pg.input_value("#odPro") == pro[0][0] and pg.input_value("#odGen") == "")
+        pg.click("#odlist .odc"); pg.wait_for_timeout(900)
+        vid = pg.evaluate("location.hash.split('/')[1]")
+        check(f"[{w}] Pagina del film: dice a che ora finisce", bool(re.search(r"Finisce alle \d\d:\d\d", pg.inner_text("#wfine"))), pg.inner_text("#wfine"))
+        r = pg.evaluate("(()=>{const a=document.querySelector('#odm .odv').getBoundingClientRect(),b=document.getElementById('odctl').getBoundingClientRect(),t=document.getElementById('wt').getBoundingClientRect();return[a.width/a.height,b.top-a.bottom,t.top-b.bottom]})()")
+        check(f"[{w}] Pagina del film: video 16:9, comandi e titolo sotto e mai sopra", abs(r[0] - 16 / 9) < .02 and r[1] >= -1 and r[2] >= 0, r)
+        pg.click("#wseen"); pg.wait_for_timeout(5500)
+        od = lambda: pg.evaluate("v=>JSON.parse(localStorage.jh_od||'{}')[v]||null", vid)
+        check(f"[{w}] «Visto» resta segnato anche mentre il film gira", pg.inner_text("#wseent") == "Già visto" and od()["t"] == od()["d"], od())
+        pg.click("#wseen"); check(f"[{w}] «Visto» si toglie", od()["t"] == 0 and pg.inner_text("#wseent") == "Visto")
+        ids = pg.evaluate("[...new Set([...document.querySelectorAll('#wrel .wri')].map(x=>x.dataset.wgo))].slice(0,3)")
+        p2 = ctx.new_page(); p2.goto(base + "/index.html"); p2.evaluate("i=>localStorage.removeItem('jh_odv')||localStorage.setItem('jh_od',JSON.stringify({[i[0]]:{t:3600,d:3600,at:3},[i[1]]:{t:0,d:3600,at:2},[i[2]]:{t:900,d:3600,at:1}}))", ids)
+        for pag, sel in (("home", "#ph-cont"), ("ondemand", "#ph-odc")):
+            p2.goto(base + "/index.html?x=" + pag + "#" + pag); p2.wait_for_timeout(2500)
+            c = p2.evaluate("s=>[...document.querySelectorAll(s+' [data-pa=play]')].map(x=>x.dataset.v)", sel)
+            check(f"[{w}] «Continua a guardare» ({pag}): solo iniziati e non finiti", c == [ids[2]], (c, ids))
+        p2.close()
+        if w > 500:
+            pg.locator("#odm").evaluate("e=>{e.scrollTop=1400}"); pg.wait_for_timeout(500)
+            check("[1280] Pagina del film: scorrendo il titolo resta in alto", pg.evaluate("+getComputedStyle(document.getElementById('odt')).opacity") == 1)
+        check(f"[{w}] Pagina del film senza errori né scorrimento laterale", not errs and pg.evaluate("document.getElementById('odm').scrollWidth") <= w, errs[:2]); ctx.close()
+
+
 def check_generale(browser, base):
     """Regole valide in tutte le pagine: testi non sotto 12,5 px, niente Tab nella Diretta nascosta, un solo titolo principale, pagina che non salta, risparmio dati."""
     real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
@@ -1011,6 +1054,7 @@ def main():
             check_primo_accesso(b, base)
             check_servizio(b, base)
             check_generale(b, base)
+            check_film(b, base)
             check_temi(b, base)
             check_capodanno(b, base)
             check_avvisi(b, base)

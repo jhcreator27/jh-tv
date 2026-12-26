@@ -10,11 +10,12 @@
   const box = $("[data-video]"), vid = box && box.dataset.video;
   let pl = null;
   const salva = () => { if (!pl || !pl.getCurrentTime) return; const t = pl.getCurrentTime(), d = pl.getDuration(), p = get("jh_od", {});
-    if (t < 5) return; if (d && t / d > .95) delete p[vid]; else p[vid] = { t: Math.floor(t), d: Math.floor(d || 0), at: Date.now() }; set("jh_od", p); };
+    if (t < 5) return; if (d && t / d > .95) p[vid] = { t: Math.floor(d), d: Math.floor(d), at: Date.now() }; // finito: resta «Visto»
+    else p[vid] = { t: Math.floor(t), d: Math.floor(d || 0), at: Date.now() }; set("jh_od", p); };
   function vista() { const s = get("jh_views", {}); if (pl.getPlayerState() !== 1 || pl.getCurrentTime() < 10 || Date.now() - s[vid] < 432e5) return;
     s[vid] = Date.now(); set("jh_views", s); fetch("https://abacus.jasoncameron.dev/hit/jhtv-eu/v-" + vid, { cache: "no-store" }).catch(() => {}); }
   if (vid) {
-    const da = (get("jh_od", {})[vid] || {}).t || 0, bt = box.querySelector(".pg-play b"), foto = box.querySelector("img");
+    const pr = get("jh_od", {})[vid] || {}, da = pr.d && pr.t > pr.d - 120 ? 0 : pr.t || 0, bt = box.querySelector(".pg-play b"), foto = box.querySelector("img");
     if (da > 60) bt.textContent = "Riprendi da " + (da >= 3600 ? Math.floor(da / 3600) + " h " : "") + Math.floor(da % 3600 / 60) + " min";
     /* copertina grande, se YouTube ce l'ha */
     const g = new Image(); g.onload = () => { if (g.naturalWidth > 480) foto.src = g.src; }; g.src = "https://i.ytimg.com/vi/" + vid + "/maxresdefault.jpg";

@@ -19,19 +19,21 @@ function odSearch(q,all){const Q=odW(q).trim(),T=Q.split(" ").filter(Boolean);if
  const near=(t,w)=>{if(t.length<4)return w.startsWith(t);const k=t.length>7?2:1;return odDist(t,w)<=k||odDist(t,w.slice(0,t.length))<=k};
  return{L:X.filter(x=>{const W=(x.t+x.c).split(" ").filter(w=>w.length>2).concat(x.s.split(" ").filter(w=>w.length>5));return T.every(t=>W.some(w=>near(t,w)))}).slice(0,12).map(x=>x.it),fuzzy:true}}
 /* filtri attivi: numero sul pulsante ed etichette da togliere con un tocco */
-function odActUpd(){const D={s:"Meno di 30 min",m:"30–90 min",l:"Oltre 90 min"},A=[];if(odYearV)A.push(["y","Anno "+odYearV]);if(odDurV)A.push(["d",D[odDurV]]);if(odSeenV)A.push(["v","Solo da vedere"]);if(odSortV)A.push(["o",document.querySelector('#odSort option[value="'+odSortV+'"]').textContent]);
- const b=document.getElementById("odAct"),n=document.getElementById("odFn");n.hidden=!A.length;n.textContent=A.length;b.hidden=!A.length;b.innerHTML=A.map(a=>`<button type="button" data-odx="${a[0]}" aria-label="Togli il filtro ${esc(a[1])}">${esc(a[1])}<svg aria-hidden="true"><use href="#i-close"/></svg></button>`).join("")+(A.length>1?'<button type="button" class="odxa" data-odx="*">Togli tutti</button>':"")}
-function odFSet(k,v){if(k==="y"||k==="*")odYearV="";if(k==="o"||k==="*")odSortV="";if(k==="v"||k==="*")odSeenV=false;if(k==="d"||k==="*")odDurV="";if(v!=null){if(k==="d")odDurV=v;if(k==="o")odSortV=v}
+function odActUpd(){const D={s:"Meno di 30 min",m:"30–90 min",l:"Oltre 90 min"},A=[];if(odCat)A.push(["c",odLabel(odCat)]);if(odGenV)A.push(["g",odGenV]);if(odProV)A.push(["p",odProV]);if(odYearV)A.push(["y","Anno "+odYearV]);if(odDurV)A.push(["d",D[odDurV]]);if(odSeenV)A.push(["v","Solo da vedere"]);if(odSortV)A.push(["o",document.querySelector('#odSort option[value="'+odSortV+'"]').textContent]);
+ const b=document.getElementById("odAct"),n=document.getElementById("odFn"),nf=A.filter(a=>a[0]!=="c").length;n.hidden=!nf;n.textContent=nf;b.hidden=!A.length;b.innerHTML=A.map(a=>`<button type="button" data-odx="${a[0]}" aria-label="Togli il filtro ${esc(a[1])}">${esc(a[1])}<svg aria-hidden="true"><use href="#i-close"/></svg></button>`).join("")+(A.length>1?'<button type="button" class="odxa" data-odx="*">Togli tutti</button>':"")}
+function odFSet(k,v){if(k==="y"||k==="*")odYearV="";if(k==="o"||k==="*")odSortV="";if(k==="v"||k==="*")odSeenV=false;if(k==="d"||k==="*")odDurV="";if(k==="c"||k==="*")odCat="";if(k==="g"||k==="*")odGenV="";if(k==="p"||k==="*")odProV="";if(v!=null){if(k==="c")odCat=v;if(k==="g")odGenV=v;if(k==="p")odProV=v;if(k==="d")odDurV=v;if(k==="o")odSortV=v}
  document.getElementById("odYear").value=odYearV;document.getElementById("odSort").value=odSortV;document.getElementById("odSeen").setAttribute("aria-pressed",odSeenV);document.querySelectorAll("#odDurF button").forEach(x=>{const on=x.dataset.odd===odDurV;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});renderOD()}
+/* da una riga o da un genere: catalogo con quel solo filtro */
+function odVai(k,v){odFSet("*");odSetView("cat");odFSet(k,v)}
 function odClearQ(){const q=document.getElementById("odq");odSV=null;if(!q.value)return;q.value="";document.getElementById("odqx").hidden=true;document.getElementById("ondemand").classList.remove("odsearching");srQuick()}
 /* Esplora: righe orizzontali per categoria, genere e casa di produzione */
-function odExp(){const box=document.getElementById("odexpv");if(!box||!LIB)return;const all=phOD(),p=odProg();const card=(it,o)=>phCard({vid:it.vid,title:it.title,it},o);const R=[`<div class="odtime" role="group" aria-label="Quanto tempo hai?"><b>Quanto tempo hai?</b><button type="button" data-pa="oddur" data-k="s">Meno di 30 min</button><button type="button" data-pa="oddur" data-k="m">30–90 min</button><button type="button" data-pa="oddur" data-k="l">Oltre 90 min</button></div>`];
- const cont=Object.keys(p).map(v=>({it:odFind(v),p:p[v]})).filter(x=>x.it&&!odSeenIt(x.p)).sort((a,b)=>b.p.at-a.p.at).slice(0,15);
+function odExp(){const box=document.getElementById("odexpv");if(!box||!LIB)return;const all=phOD(),p=odProg();const card=phCardP;const R=[`<div class="odtime" role="group" aria-label="Quanto tempo hai?"><b>Quanto tempo hai?</b><button type="button" data-pa="oddur" data-k="s">Meno di 30 min</button><button type="button" data-pa="oddur" data-k="m">30–90 min</button><button type="button" data-pa="oddur" data-k="l">Oltre 90 min</button></div>`];
+ const cont=Object.keys(p).filter(v=>pfOpen(p[v])).map(v=>({it:odFind(v),p:p[v]})).filter(x=>x.it).sort((a,b)=>b.p.at-a.p.at).slice(0,15);
  R.push(phRow("odc","Continua a guardare",cont.map(x=>card(x.it,{pct:x.p.d?x.p.t/x.p.d*100:0,lab:"Riprendi · "+(x.p.d?Math.max(1,Math.round((x.p.d-x.p.t)/60))+" min rimasti":"")}))));
  const my=myList().map(v=>odFind(v)).filter(Boolean);R.push(phRow("odl","La mia lista",my.slice(0,15).map(it=>card(it)),my.length>15?["odv","my"]:null));
  R.push(phRow("odn","Novità",all.filter(it=>it.pub&&!serKey(it)).sort((a,b)=>pubDn(b)-pubDn(a)).slice(0,20).map(it=>card(it,{poster:1,chip:pubDn(it)>=dnum(new Date())-2?"NUOVO":""})),["odnew",""]));
  const n={};all.forEach(it=>(it.cats||[]).forEach(c=>{n[c]=(n[c]||0)+1}));
- R.push(phRow("odg","Esplora per genere",CATS.filter(c=>n[c]).sort((a,b)=>n[b]-n[a]).map(c=>`<button type="button" class="phgn" data-pa="odgen" data-k="${esc(c)}" style="--gh:${h32(c)%360}"><b>${esc(c)}</b><small>${n[c]} ${n[c]===1?"titolo":"titoli"}</small></button>`),null,"gen"));
+ R.push(phRow("odg","Esplora per genere",CATS.filter(c=>n[c]>2).sort((a,b)=>n[b]-n[a]).map(c=>phGenere(c,all,n[c],"odgen")),null,"gen"));
  const ar=odAiredRecent();R.push(phRow("oda","Appena andati in onda",ar.map(o=>card(o.it,{lab:o.lab})),["odv","rep"]));
  const se=phSeries();R.push(phRow("ods","Serie da seguire",Object.keys(se).filter(k=>se[k].eps.length>1).sort((a,b)=>se[b].eps.length-se[a].eps.length).map(k=>phCard({vid:se[k].eps[0].vid,title:se[k].name,ser:k,it:{}},{lab:se[k].eps.length+" episodi"}))));
  OD_CATS.filter(c=>c[0]).forEach(([k,l])=>{const L=all.filter(it=>odCatOf(it)===k);if(L.length<2&&k!=="originals")return;const sk=new Set();const out=[];
@@ -58,10 +60,11 @@ function odRefresh3(){if(curPage!=="ondemand")return;odCountUpd();odSpot();odSet
 /* azioni delle schede (stessi pulsanti della Home) */
 document.getElementById("ondemand").addEventListener("click",e=>{const b=e.target.closest("[data-pa]");if(b){const a=b.dataset.pa,v=b.dataset.v,k=b.dataset.k;e.stopPropagation();
   if(["odcat","cat","odgen","gen","odprod","odnew","oddur"].includes(a))odClearQ();
+  if(a==="my"){myToggle(v);phMyPaint(v);return}
   if(a==="odreset"){odFSet("*");return}
   if(a==="play"){odOpen(v)}else if(a==="info")location.hash="#guarda/"+v;else if(a==="ser"){phSeries();odOpenSeries(k)}else if(a==="live")phGoLive(b.dataset.ch);
-  else if(a==="odcat"||a==="cat"){odMode="cat";odCat=k;odSetView("cat")}else if(a==="odgen"||a==="gen"){odMode="gen";odCat=k;odSetView("cat")}else if(a==="odprod"){odMode="prod";odCat=k;odSetView("cat")}
-  else if(a==="odnew"){odMode="cat";odCat="";odSetView("cat");odFSet("o","new")}else if(a==="oddur"){odMode="cat";odCat="";odSetView("cat");odFSet("d",k)}
+  else if(a==="odcat"||a==="cat")odVai("c",k);else if(a==="odgen"||a==="gen")odVai("g",k);else if(a==="odprod")odVai("p",k);
+  else if(a==="odnew")odVai("o","new");else if(a==="oddur")odVai("d",k);
   else if(a==="odv")odSetView(k);else if(a==="odspot"){odSpotI=+k;odSpot()}
   else if(a==="sqguide"){palCh=k===CH?"":k;location.hash="#jhtv";return}
   else if(a==="sqepg"){const dd=+b.dataset.dd,j=+b.dataset.j;location.hash="#jhtv";setTimeout(()=>epgDetail(k,dd,j),150);return}

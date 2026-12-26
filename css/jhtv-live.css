@@ -553,6 +553,28 @@ html:not(.ch-azione):not(.ch-avventura):not(.ch-animazione) :is(.oalab, .oachl b
 /* pulsanti comodi da toccare */
 #jhtv.g2 #gview button, .ocod, #odMic, #aform summary { min-height: 44px; } .ocod, #odMic { min-width: 44px; } #aform summary { display: flex; align-items: center; } #tv .pbtn { min-width: 44px; min-height: 44px; } .hpick button { position: relative; } .hpick button::after { content: ""; position: absolute; inset: -14px -5px; }
 /* spazi già pronti: la pagina non salta mentre si carica */
-html:not([data-tema]) body[data-page="home"] { background: #050505 !important; } .phtabs { min-height: 60px; box-sizing: border-box; }
+html:not([data-tema]) body:is([data-page="home"], [data-page="ondemand"]) { background: #050505 !important; } .phtabs { min-height: 60px; box-sizing: border-box; }
 @media (max-width: 760px) and (orientation: portrait) { html:not(.still):not(.risp) body[data-page="top"] .tvbox { min-height: calc(56.25vw + 76px); } }
 .pgsw a { padding-inline: 20px; }
+
+/* ===== On Demand e pagina del film (26/12/2026) ===== */
+#ondemand .odfp .odfilt { align-items: end; gap: 14px; } #ondemand .odfp .odsort { display: grid; gap: 6px; } #ondemand .odfp .odsort select { min-height: 44px; max-width: 230px; } .odfp .oddurf { align-self: end; }
+.odb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; } [data-odsk] svg { width: 28px; height: 28px; } #odpp svg { fill: currentColor; stroke-width: 1; }
+.odm.watch::before { content: ""; position: absolute; inset: 0 0 auto; height: 860px; z-index: -1; background: var(--wbg) center/cover; opacity: .3; filter: blur(80px); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); pointer-events: none; }
+.odm.watch .odhd { background: rgba(7, 7, 10, .82); } .odm.watch .odhd b { color: #fff; font-size: 16px; opacity: 0; transition: opacity .2s; } .odm.watch.oltre .odhd b { opacity: 1; }
+.wmeta #wfine:not(:empty)::before { content: "·"; margin: 0 7px; } .wri .th .vis { position: absolute; left: 6px; top: 6px; padding: 3px 8px; border-radius: 5px; background: #f7f3ed; color: #0b0b0b; font: 700 12.5px Inter, sans-serif; } #wseen[aria-pressed="false"] svg { opacity: .65; }
+@media (min-width: 1001px) {
+  .odm.watch .odbox:not(:fullscreen) { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 56px; padding: 0 40px 60px; } .odm.watch .odbox:not(:fullscreen) .odhd { margin: 0 -40px 18px; padding-inline: 40px; }
+  .odm.watch .odbox:not(:fullscreen) :is(.wcol, .wpg:not([hidden])) { display: contents; }
+  .odm.watch .odbox:not(:fullscreen) :is(.odv, .odctl, .oeps:not([hidden])) { grid-column: 1 / -1; grid-row: auto; justify-self: center; width: min(100%, calc((100dvh - 240px) * 16 / 9)); min-width: min(100%, 640px); box-sizing: border-box; } .odm.watch .odbox:not(:fullscreen) .odv { padding-top: 0; aspect-ratio: 16 / 9; }
+  .odm.watch .wt { grid-column: 1; margin: 34px 0 10px; font-size: clamp(32px, 3.6vw, 52px); line-height: 1.08; text-wrap: balance; } .wpg > :is(.wmeta, .wshr, .wair, .wdesc) { grid-column: 1; } .wpg > .wmeta { font-size: 16px; }
+  .wpg > .wrow { display: contents; } .wrow > .wact { grid-column: 1; order: 0; } .wrow > .wch { grid-column: 2; grid-row: 5 / span 2; align-self: end; } .wdesc { font-size: 17px; }
+  .odm.watch .odbox:not(:fullscreen) .wrel { grid-column: 1 / -1; grid-row: auto; order: 2; margin-top: 48px; } .odm.watch .wcom { grid-column: 1; order: 3; margin-top: 48px; }
+  .wrelh { justify-content: flex-start; gap: 18px; } .wrelh .wauto { margin-left: auto; } .wrelh h2 { font-size: 24px; }
+  #wrel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 20px; } #wrel .wri { flex-direction: column; margin: 0; padding: 0; border-radius: 12px; } #wrel .wri:hover { background: none; } #wrel .wri:hover b { text-decoration: underline; text-underline-offset: 3px; } #wrel .wri .th { width: 100%; } #wrel .wri .tx b { font-size: 16px; }
+  #wrel:not(.all) .wri:nth-child(n+9) { display: none; } .wmore:not([hidden]) { display: block; margin: 24px auto 0; min-width: 220px; }
+}
+@media (max-width: 760px) { #ondemand.odx2 .odseg { display: flex; } #ondemand.odx2 .odseg button { flex: 1 1 auto; padding: 0 8px; font-size: 13.5px; } #ondemand .odfp .odsort select { max-width: none; } .odm.watch .odhd b { display: none; } }
+@media (max-width: 600px) { .wact { grid-template-columns: repeat(4, 1fr); }
+  #ondemand .osimg { width: 100%; height: 172px; aspect-ratio: auto; } #ondemand .osplot, #ondemand .osbtn .phinf[data-pa="info"] { display: none; } #ondemand .osbtn { grid-template-columns: 1.3fr 1fr; } #ondemand .osbtn .phgo { grid-column: auto; } #ondemand .osdots { margin-top: 10px; } }
+html.risp .odm.watch::before { display: none; }

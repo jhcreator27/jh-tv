@@ -1,10 +1,10 @@
 // ================= ON DEMAND =================
 const OD_CATS=[["","Tutti"],["originals","JH Originals"],["autori","Autori indipendenti"],["documentari e report","Documentari e report"],["film","Film"],["film fantasy","Film fantasy"],["ragazzi e giovani","Ragazzi e giovani"],["nerd","Nerd"],["fede","Fede"],["dirette","Dirette"],["tv","Dal palinsesto TV"],["natale","🎄 Natale"]];
-let odCat="",odPl=null,odCur=null,odT=null,odWasLive=false;
+let odCat="",odGenV="",odProV="",odSegnato="",odPl=null,odCur=null,odT=null,odWasLive=false;
 const odCatOf=it=>it.src==="live"?"dirette":it.src==="tv"?"tv":it.tipo==="originals"?"originals":it.tipo==="autori"?"autori":it.tipo==="natale"?"natale":it.tipo==="pasqua"?"pasqua":({mattina:"documentari e report",pomeriggio:"film","prima serata":"film","seconda serata":"film"}[it.f]||it.f||"film");
 const odLabel=c=>(OD_CATS.find(x=>x[0]===c)||[0,"JH TV"])[1].replace("🎄 ","");
 const odProg=()=>{try{return JSON.parse(localStorage.getItem("jh_od")||"{}")}catch(e){return{}}};
-const odSave=(id,t,d)=>{try{const p=odProg();if(d&&t/d>0.95)delete p[id];else p[id]={t:Math.floor(t),d:Math.floor(d||0),at:Date.now()};localStorage.setItem("jh_od",JSON.stringify(p))}catch(e){}};
+const odSave=(id,t,d)=>{try{const p=odProg();if(id===odSegnato)return;if(d&&t/d>0.95)p[id]={t:Math.floor(d),d:Math.floor(d),at:Date.now()};/* finito: resta segnato come visto */else p[id]={t:Math.floor(t),d:Math.floor(d||0),at:Date.now()};localStorage.setItem("jh_od",JSON.stringify(p))}catch(e){}};
 const odFmt=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+" h "+String(m).padStart(2,"0"):m+" min"};
 /* ===== Sincronizzazione TV ↔ On Demand: un solo catalogo con tutto quello che va in onda (Libreria + scheda Palinsesto + Dirette concluse), senza doppioni e nel rispetto dei diritti ===== */
 let ODX=null,ODXSIG="",BLOCKVID=new Set();
@@ -34,35 +34,33 @@ setInterval(()=>{if(LIB)odxRefresh()},300000);
 function odCard(it,p,lab){const pr=p[it.vid];const seen=odSeenIt(pr),pct=pr&&pr.d&&!seen?Math.min(100,pr.t/pr.d*100):0;
  return`<button class="odc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt="">${lab?`<span class="cat">${esc(lab)}</span>`:""}${seen?'<span class="vis">Visto</span>':""}<span class="du">${esc(phDur(it.dur))}</span>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</div><b>${esc(it.title.replace(/^🎄\s*/,""))}</b><small>${esc([(it.cats||[])[0]||odLabel(odCatOf(it)),phYear(it)].filter(Boolean).join(" · "))}</small></button>`}
 function odSeenIt(pr){return !!(pr&&pr.d&&pr.t>pr.d-120)}
-let odShow=12,odKeyPrev="",odMode="cat",odLast=[];
+let odShow=12,odKeyPrev="",odLast=[];
 function odAiredRecent(){const out=[],seen=new Set();for(let k=0;k<3&&out.length<14;k++){let L=[];try{L=rpItems(k)}catch(e){}const d=new Date();d.setDate(d.getDate()-k);
   for(const p of L){if(p[5]<0||seen.has(p[3])||isSpot(p))continue;const it=odFind(p[3]);if(!it)continue;seen.add(p[3]);out.push({it,lab:(k===0?"Oggi":k===1?"Ieri":GGL[d.getDay()])+" · "+p[0]})}}return out.slice(0,14)}
 function renderOD(){const box=document.getElementById("odlist");if(!LIB){return}try{odYearsFill()}catch(e){}
- const q=document.getElementById("odq").value.trim(),p=odProg(),mob=matchMedia("(max-width:760px)").matches;if(odKeyPrev!==odMode+"|"+odCat+"|"+q){odKeyPrev=odMode+"|"+odCat+"|"+q;odShow=mob?(q?6:12):24}const lim=odShow;
+ const q=document.getElementById("odq").value.trim(),p=odProg(),mob=matchMedia("(max-width:760px)").matches;const kk=[odCat,odGenV,odProV,q].join("|");if(odKeyPrev!==kk){odKeyPrev=kk;odShow=mob?(q?6:12):24}const lim=odShow;
  const xm=isXmasDay(new Date()),all=odItems().filter(it=>q||xm||odCat==="natale"||odCatOf(it)!=="natale");
  const crOf=it=>wpCreator(it);
- const inSel=it=>!odCat||(odMode==="cat"?odCatOf(it)===odCat:odMode==="gen"?(it.cats||[]).includes(odCat):crOf(it)===odCat);
+ const inSel=(it,no)=>(no==="c"||!odCat||odCatOf(it)===odCat)&&(no==="g"||!odGenV||(it.cats||[]).includes(odGenV))&&(no==="p"||!odProV||crOf(it)===odProV);
  /* la ricerca guarda in tutto il catalogo, senza il filtro di categoria */
- const S=q?odSearch(q,all):null;let L=S?S.L:all.filter(inSel);
- if(!q&&odMode==="prod"&&!odCat)L=L.slice().sort((a,b)=>crOf(a).localeCompare(crOf(b),"it"));
+ const S=q?odSearch(q,all):null;let L=S?S.L:all.filter(it=>inSel(it));
  const tot=L.length;try{L=odTools(L)}catch(e){}odLast=L;
  let html="";
- if(!q&&odMode==="prod"&&odCat){const n=L.length;const jh=/^jh /i.test(odCat);html+=`<div class="odcrh glass"><span class="wav${jh?" jh":""}" style="${jh?"":"background:"+avCol(odCat)}" aria-hidden="true">${jh?"":esc(((odCat.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase())}</span><div><small>${/studios/i.test(odCat)?"Produzione JH STUDIOS":jh?"Selezione JH TV":"Creator / casa di produzione"}</small><b>${esc(odCat)}</b><span>${n} ${n===1?"contenuto":"contenuti"} su JH TV</span></div></div>`}
- if(L.length)html+=`<div class="odgrid">${L.slice(0,lim).map(it=>odCard(it,p,!q&&odMode==="prod"&&!odCat?crOf(it):null)).join("")}</div>${L.length>lim?`<button class="odmore" type="button" data-odmore="1">Mostra altri ${Math.min(mob?12:24,L.length-lim)} di ${L.length-lim} ›</button>`:""}`;
+ if(!q&&odProV){const n=L.length;const jh=/^jh /i.test(odProV);html+=`<div class="odcrh glass"><span class="wav${jh?" jh":""}" style="${jh?"":"background:"+avCol(odProV)}" aria-hidden="true">${jh?"":esc(((odProV.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase())}</span><div><small>${/studios/i.test(odProV)?"Produzione JH STUDIOS":jh?"Selezione JH TV":"Creator / casa di produzione"}</small><b>${esc(odProV)}</b><span>${n} ${n===1?"contenuto":"contenuti"} su JH TV</span></div></div>`}
+ if(L.length)html+=`<div class="odgrid">${L.slice(0,lim).map(it=>odCard(it,p)).join("")}</div>${L.length>lim?`<button class="odmore" type="button" data-odmore="1">Mostra altri ${Math.min(mob?12:24,L.length-lim)} di ${L.length-lim} ›</button>`:""}`;
  else{const n={};all.forEach(it=>(it.cats||[]).forEach(c=>{n[c]=(n[c]||0)+1}));const G=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,6);
   html+=`<div class="odempty odbud"><img class="buddy" src="img/buddy/curioso.webp" width="204" height="300" alt=""><b>${tot?"Nessun titolo con questi filtri":q?"Non abbiamo «"+esc(q)+"»":"Qui non c'è ancora niente"}</b>${tot?`<span>Senza filtri ce ne sono ${tot}.</span><button type="button" class="phgo" data-pa="odreset">Togli i filtri</button>`:`<span>Prova con un genere, o chiedi il titolo alla redazione.</span><div class="sqchips">${G.map(g=>`<button type="button" data-pa="odgen" data-k="${esc(g)}">${esc(g)}</button>`).join("")}</div><a class="phinf" href="#community">Chiedi un titolo</a>`}</div>`}
  document.getElementById("ondemand").classList.toggle("odnone",!!q&&!tot);
  box.innerHTML=html;const mb=box.querySelector("[data-odmore]");if(mb)mb.onclick=()=>{const n=odShow;odShow+=mob?12:24;renderOD();const c=box.querySelectorAll(".odc")[n];if(c)c.focus({preventScroll:true})};
- let chips="";
- if(odMode==="cat")chips=OD_CATS.filter(c=>!c[0]||all.some(it=>odCatOf(it)===c[0])).map(c=>`<button role="tab" aria-selected="${c[0]===odCat}" class="${c[0]===odCat?"on":""}" data-odc="${c[0]}">${c[1]}</button>`).join("");
- else if(odMode==="gen"){const n={};all.forEach(it=>(it.cats||[]).forEach(c=>{n[c]=(n[c]||0)+1}));chips=`<button role="tab" aria-selected="${!odCat}" class="${!odCat?"on":""}" data-odc="">Tutti i generi</button>`+CATS.filter(c=>n[c]).map(c=>`<button role="tab" aria-selected="${c===odCat}" class="${c===odCat?"on":""}" data-odc="${esc(c)}">${CATIC[c]?CATIC[c]+" ":""}${esc(c)} <small>${n[c]}</small></button>`).join("")}
- else{const n={};all.forEach(it=>{const c=crOf(it);n[c]=(n[c]||0)+1});const C=Object.keys(n).sort((a,b)=>(n[b]-n[a])||a.localeCompare(b,"it"));chips=`<button role="tab" aria-selected="${!odCat}" class="${!odCat?"on":""}" data-odc="">Tutte (${C.length})</button>`+C.map(c=>`<button role="tab" aria-selected="${c===odCat}" class="${c===odCat?"on":""}" data-odc="${esc(c)}">${esc(c)} <small>${n[c]}</small></button>`).join("")}
- const ch=document.getElementById("odchips");ch.innerHTML=chips;ch.setAttribute("aria-label",odMode==="cat"?"Categorie":odMode==="gen"?"Generi":"Case di produzione");
- document.querySelectorAll("[data-odmode]").forEach(b=>{const on=b.dataset.odmode===odMode;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+ /* ogni filtro mostra solo le scelte che, con gli altri filtri attivi, portano a qualcosa */
+ const conta=(k,f)=>{const n={};all.filter(it=>inSel(it,k)).forEach(it=>f(it).forEach(c=>{n[c]=(n[c]||0)+1}));return n},nc=conta("c",it=>[odCatOf(it)]);
+ document.getElementById("odchips").innerHTML=OD_CATS.filter(c=>!c[0]||nc[c[0]]||c[0]===odCat).map(c=>`<button role="tab" aria-selected="${c[0]===odCat}" class="${c[0]===odCat?"on":""}" data-odc="${c[0]}">${c[1].replace("🎄 ","")}</button>`).join("");
+ const scelte=(id,val,n,L,tutti)=>{const el=document.getElementById(id),h=`<option value="">${tutti}</option>`+L.filter(c=>n[c]||c===val).map(c=>`<option value="${esc(c)}">${esc(c)} (${n[c]||0})</option>`).join("");if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}el.value=val};
+ const ng=conta("g",it=>it.cats||[]),np=conta("p",it=>[crOf(it)]);scelte("odGen",odGenV,ng,CATS,"Tutti");scelte("odPro",odProV,np,Object.keys(np).concat(odProV&&!np[odProV]?[odProV]:[]).sort((a,b)=>a.localeCompare(b,"it")),"Tutte");
  const st=document.getElementById("odstat"),n=L.length;st.textContent=q?(S.fuzzy&&n?"Nessun titolo esatto per «"+q+"». Forse cercavi:":n?(n===1?"1 titolo":n+" titoli")+" per «"+q+"»":""):n===1?"1 titolo":n+" titoli";odActUpd()}
 document.getElementById("odq").addEventListener("input",renderOD);
 document.getElementById("odchips").addEventListener("click",e=>{const b=e.target.closest("[data-odc]");if(b){odCat=b.dataset.odc;renderOD()}});
-document.getElementById("odmodes").addEventListener("click",e=>{const b=e.target.closest("[data-odmode]");if(b&&b.dataset.odmode!==odMode){odMode=b.dataset.odmode;odCat="";renderOD()}});
+document.getElementById("odGen").addEventListener("change",e=>odFSet("g",e.target.value));document.getElementById("odPro").addEventListener("change",e=>odFSet("p",e.target.value));
 document.getElementById("odlist").addEventListener("click",e=>{const b=e.target.closest("[data-od]");if(b)odOpen(b.dataset.od)});
 
 /* ===== Player JH TV per l'On Demand: comandi nostri sotto il video (il video resta nel player ufficiale di YouTube) ===== */
@@ -75,8 +73,11 @@ const odUI=(()=>{const $=id=>document.getElementById(id);let A=null,T=null,drag=
  const tf=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
  function paint(){if(!A)return;let c=0,d=0;try{c=A.cur();d=A.dur()}catch(e){}const p=d?Math.min(100,c/d*100):0;if(!drag){$("odpl").style.width=p+"%";$("odkn").style.left=p+"%";$("odtr").setAttribute("aria-valuenow",Math.round(p));$("odcur").textContent=tf(c)}
   $("oddur").textContent=tf(d);try{$("odbf").style.width=Math.min(100,A.buf()*100)+"%"}catch(e){}
-  const pl=(()=>{try{return A.playing()}catch(e){return false}})();$("odpp").textContent=pl?"❚❚":"▶";$("odpp").setAttribute("aria-label",pl?"Pausa":"Riproduci");
-  let mu=false;try{mu=A.muted()}catch(e){}$("odmu").textContent=mu?"🔇":"🔊";$("odmu").setAttribute("aria-label",mu?"Attiva audio":"Disattiva audio")}
+  const pl=(()=>{try{return A.playing()}catch(e){return false}})();ico("odpp",pl?"pause":"play");$("odpp").setAttribute("aria-label",pl?"Pausa":"Riproduci");fine(c,d);
+  let mu=false;try{mu=A.muted()}catch(e){}ico("odmu",mu?"mute":"vol");$("odmu").setAttribute("aria-label",mu?"Attiva audio":"Disattiva audio")}
+ const ico=(id,n)=>{const u=$(id).querySelector("use");if(u.getAttribute("href")!=="#i-"+n)u.setAttribute("href","#i-"+n)};
+ /* a che ora finisce, se continui da qui: tiene conto di pausa e velocità */
+ function fine(c,d){const e=$("wfine");let r=1;try{r=A.rate()||1}catch(x){}const m=d>600&&d-c>60?"Finisce alle "+hhmm(Math.floor(((Date.now()+(d-c)*1000/r)-new Date().setHours(0,0,0,0))/60000)%1440):"";if(e.textContent!==m)e.textContent=m}
  function nextBtn(){const b=document.querySelector("#oeps:not([hidden]) button.on");const n=b&&b.nextElementSibling;$("odnext").hidden=!n;return n}
  function attach(a){A=a;clearInterval(T);T=setInterval(paint,250);$("odcc").hidden=!a.yt;ccOn=!!(A11Y&&A11Y.cc);$("odcc").setAttribute("aria-pressed",ccOn);try{$("odvl").value=a.vol()}catch(e){}$("odrt").textContent="1×";
   if(!a.yt&&a._el){a._el.addEventListener("ended",()=>state(0));a._el.addEventListener("waiting",()=>state(3));a._el.addEventListener("playing",()=>state(1))}setTimeout(nextBtn,100);paint()}
@@ -112,7 +113,7 @@ function odOpen(vid,fb){document.getElementById("oeps").hidden=true;const it=odF
  document.getElementById("odt").textContent=String(it.title).replace(/^🎄\s*(Natale su JH TV · )?/,"");document.getElementById("ods").textContent=it.sub||"";
  document.getElementById("odyt").href="https://www.youtube.com/watch?v="+vid;
  const m=document.getElementById("odm");m.classList.add("on");document.body.style.overflow="hidden";
- const start=(odProg()[vid]||{}).t||0;(document.getElementById("odp")?document.getElementById("odp").outerHTML='<div id="odp"></div>':document.querySelector("#odm .odv").innerHTML='<div id="odp"></div>');
+ const pr0=odProg()[vid],start=odSeenIt(pr0)?0:(pr0||{}).t||0;odSegnato="";(document.getElementById("odp")?document.getElementById("odp").outerHTML='<div id="odp"></div>':document.querySelector("#odm .odv").innerHTML='<div id="odp"></div>');
  const mk=()=>{odUI.reset();odPl=new YT.Player("odp",{host:"https://www.youtube-nocookie.com",videoId:vid,playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,rel:0,playsinline:1,modestbranding:1,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",start:Math.max(0,start-3)},
   events:{onReady:e=>{odUI.attach(ytAdapter(e.target));try{e.target.playVideo()}catch(err){}},onStateChange:e=>odUI.state(e.data),onError:e=>odUI.error(e.data,vid)}});
   clearInterval(odT);odT=setInterval(()=>{try{if(odPl&&odPl.getCurrentTime){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(vid,t,d)}}catch(err){}},5000)};
@@ -152,13 +153,14 @@ function wpRenderRel(){const it=WP.it;if(!it)return;const L=wpRelated(it),p=odPr
  document.getElementById("wrelt").textContent=WP.relBy==="creator"?"Altri video di "+wpCreator(it):WP.relBy?"Categoria: "+WP.relBy:"Guarda anche";document.getElementById("wrelx").hidden=!WP.relBy;
  document.querySelectorAll("#wcats [data-wcat]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wcat===WP.relBy));
  const nx=WP.relBy||document.querySelector("#oeps:not([hidden]) button.on + button")?null:wpNext();if(nx)L.sort((a,b)=>(b.vid===nx.vid)-(a.vid===nx.vid));document.getElementById("wmore").hidden=L.length<=6;document.getElementById("wrel").classList.remove("all");
- document.getElementById("wrel").innerHTML=L.length?L.map(x=>{const pr=p[x.vid];const pct=pr&&pr.d?Math.min(100,pr.t/pr.d*100):0;const c=wpCats(x)[0]||odLabel(odCatOf(x));
-  return`<button type="button" class="wri" data-wgo="${esc(x.vid)}"><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt=""><em>${esc(odFmt(x.dur))}</em>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</span><span class="tx"><b>${esc(String(x.title).replace(/^🎄\s*/,""))}</b><small>${esc(wpCreator(x))}</small><i${nx&&x.vid===nx.vid?' class="nx"':""}>${esc(nx&&x.vid===nx.vid?"Il prossimo":x.tipo==="originals"?"JH Originals":c)}</i></span></button>`}).join(""):'<p class="wcempty">Nessun altro contenuto, per ora.</p>'}
+ document.getElementById("wrel").innerHTML=L.length?L.map(x=>{const pr=p[x.vid];const vis=odSeenIt(pr),pct=pr&&pr.d&&!vis?Math.min(100,pr.t/pr.d*100):0;const c=wpCats(x)[0]||odLabel(odCatOf(x));
+  return`<button type="button" class="wri" data-wgo="${esc(x.vid)}"><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt=""><em>${esc(odFmt(x.dur))}</em>${vis?'<span class="vis">Visto</span>':""}${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</span><span class="tx"><b>${esc(String(x.title).replace(/^🎄\s*/,""))}</b><small>${esc(wpCreator(x))}</small><i${nx&&x.vid===nx.vid?' class="nx"':""}>${esc(nx&&x.vid===nx.vid?"Il prossimo":x.tipo==="originals"?"JH Originals":c)}</i></span></button>`}).join(""):'<p class="wcempty">Nessun altro contenuto, per ora.</p>'}
 async function wpStats(){const v=WP.vid;const [vw,lk,ul]=await Promise.all([wpCount("get","v-"+v),wpCount("get","l-"+v),wpCount("get","u-"+v)]);if(v!==WP.vid)return;
  WP.views=vw;WP.likes=lk==null?null:Math.max(0,lk-(ul||0));wpPaintStats()}
 function wpPaintStats(){const liked=wpLS("jh_likes",[]).includes(WP.vid);const b=document.getElementById("wlike");b.setAttribute("aria-pressed",liked);b.setAttribute("aria-label",(liked?"Ti piace":"Mi piace")+(WP.likes!=null?" · "+WP.likes:""));
  document.getElementById("wlk").textContent=WP.likes?wpNum(WP.likes):"Mi piace";
  const vv=document.getElementById("wviews");vv.hidden=!WP.views;vv.textContent=WP.views==null?"":wpNum(WP.views)+(WP.views===1?" visualizzazione":" visualizzazioni")}
+function wpSeenPaint(){const on=odSeenIt(odProg()[WP.vid]),b=document.getElementById("wseen");b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Già visto: togli il segno":"Segna come già visto");document.getElementById("wseent").textContent=on?"Già visto":"Visto"}
 function wpFavPaint(){const on=myList().includes(WP.vid);const b=document.getElementById("wfav");b.setAttribute("aria-pressed",on);document.getElementById("wfavi").setAttribute("href",on?"#i-check":"#i-plus");document.getElementById("wfavt").textContent=on?"Nella lista":"La mia lista"}
 function wpLastAir(vid){for(let k=0;k<7;k++){let L=[];try{L=rpItems(k)}catch(e){}const p=L.find(q=>q[3]===vid&&q[5]>=0);if(p){const d=new Date();d.setDate(d.getDate()-k);return(k===0?"oggi":k===1?"ieri":GGL[d.getDay()].toLowerCase()+" "+d.getDate())+" alle "+p[0]}}return""}
 function wpAir(){const box=document.getElementById("wair");let a=null,last="";try{a=wpNextAir(WP.vid)}catch(e){}try{last=wpLastAir(WP.vid)}catch(e){}
@@ -166,14 +168,15 @@ function wpAir(){const box=document.getElementById("wair");let a=null,last="";tr
  box.innerHTML=(last&&!a.live?"Andato in onda "+esc(last)+" · ":"")+(a.live?'In onda adesso su JH TV · <button type="button" data-wlive="1">Guarda la diretta</button>':(last?"prossimo passaggio: ":"Prossimo passaggio in TV: ")+(a.dd===0?"oggi":a.dd===1?"domani":GGL[d.getDay()].toLowerCase()+" "+d.getDate())+" alle "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"));
  if(!a.live){const on=remHas(WP.vid,a.at);box.insertAdjacentHTML("beforeend",`<button type="button" data-wrem="${a.at}" aria-pressed="${on}">${oaSvg(on?"bellon":"bell")}${on?"Avviso attivo":"Ricordamelo"}</button>`)}}
 function wpRender(){const it=WP.it;if(!it)return;const cr=wpCreator(it),n=odItems().filter(x=>x.on&&wpCreator(x)===cr).length;
- document.getElementById("odt").textContent="JH TV · On Demand";document.getElementById("ods").textContent="";
- document.getElementById("wt").textContent=String(it.title).replace(/^🎄\s*(Natale su JH TV · )?/,"");
+ document.getElementById("ods").textContent="";document.getElementById("wfine").textContent="";
+ document.getElementById("odt").textContent=document.getElementById("wt").textContent=String(it.title).replace(/^🎄\s*(Natale su JH TV · )?/,"");
+ document.getElementById("odm").style.setProperty("--wbg",risp()?"none":`url(https://i.ytimg.com/vi/${it.vid}/mqdefault.jpg)`);wpSeenPaint();
  const av=document.getElementById("wav");if(/^jh /i.test(cr)){av.className="wav jh";av.textContent=""}else{av.className="wav";av.style.background=avCol(cr);av.textContent=((cr.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase()}
  document.getElementById("wcr").textContent=cr;document.getElementById("wcr").disabled=n<2;document.getElementById("wcr").title=n<2?"":"Altri video di "+cr;
  document.getElementById("wcrs").textContent=(/^jh /i.test(cr)?(it.tipo==="originals"?"Produzione JH STUDIOS":"Selezione JH TV"):it.tipo==="originals"?"JH Originals · creator indipendente":"Creator / casa di produzione")+" · "+n+(n===1?" video":" video")+" su JH TV";
  const d=wpDate(it);document.getElementById("wdate").textContent=d?"Pubblicato "+wpAgo(d):"";document.getElementById("wdate").title=d?d.getDate()+" "+MM[d.getMonth()]+" "+d.getFullYear():"";
  document.getElementById("wdur").textContent=[wpCats(it)[0],phYear(it),odFmt(it.dur),it.tipo==="adulti"?"VM 14":""].filter(Boolean).join(" · ");
- const cs=wpCats(it);document.getElementById("wcats").innerHTML=(it.tipo==="originals"?'<button type="button" data-wcat="" aria-pressed="false" data-orig="1">JH Originals</button>':"")+cs.map(c=>`<button type="button" data-wcat="${esc(c)}" aria-pressed="false">${esc((typeof CATIC!=="undefined"&&CATIC[c]?CATIC[c]+" ":"")+c)}</button>`).join("");
+ const cs=wpCats(it);document.getElementById("wcats").innerHTML=(it.tipo==="originals"?'<button type="button" data-wcat="" aria-pressed="false" data-orig="1">JH Originals</button>':"")+cs.map(c=>`<button type="button" data-wcat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("");
  /* trama se c'è, altrimenti il sottotitolo senza «da …»: il creator è già scritto sopra */const tx=it.plot||String(it.sub||"").replace(/(^|\s*·)\s*(dal canale|da)\s+[^·]+$/i,"");document.getElementById("wsub").textContent=tx;document.getElementById("wsub").hidden=!tx;const ca=document.getElementById("wcast");ca.hidden=!it.cast;ca.textContent=it.cast?"Con "+it.cast:"";
  WP.views=WP.likes=undefined;document.getElementById("wviews").hidden=true;document.getElementById("wlk").textContent="Mi piace";
  const rs=document.getElementById("wres"),pr=odProg()[it.vid];if(pr&&pr.t>10&&pr.d&&pr.t<pr.d-10){rs.hidden=false;rs.innerHTML=oaSvg("restart")+"Dall'inizio"}else rs.hidden=true;
@@ -209,6 +212,11 @@ document.getElementById("wlike").addEventListener("click",async()=>{const v=WP.v
  if(!on)try{toast("Ti piace questo video")}catch(e){}
  const r=await wpCount("hit",(on?"u-":"l-")+v);if(r==null&&WP.vid===v){try{toast("Il Mi piace verrà salvato appena torna la connessione")}catch(e){}}});
 document.getElementById("wfav").addEventListener("click",()=>{if(WP.vid)myToggle(WP.vid)});
+/* «Visto»: segna o toglie a mano; mentre il film gira il segno non viene riscritto */
+document.getElementById("wseen").addEventListener("click",()=>{const v=WP.vid;if(!v)return;const p=odProg(),on=!odSeenIt(p[v]),d=Math.max(1,Math.round((WP.it.dur||0)||(p[v]||{}).d||3600));p[v]={t:on?d:0,d,at:Date.now()};odSegnato=v;/* tolto = da capo: cancellandolo, l’account lo rimetterebbe */
+ try{localStorage.setItem("jh_od",JSON.stringify(p))}catch(e){}wpSeenPaint();toast(on?"Segnato come già visto":"Tolto dai già visti")});
+/* scorrendo oltre il titolo, il nome del film resta in alto */
+if("IntersectionObserver"in window)new IntersectionObserver(es=>document.getElementById("odm").classList.toggle("oltre",!es[0].isIntersecting&&es[0].boundingClientRect.top<120),{rootMargin:"-70px 0px 0px"}).observe(document.getElementById("wt"));
 document.getElementById("wshare").addEventListener("click",async()=>{if(!WP.it)return;const u=wpUrl(WP.vid),t=document.getElementById("wt").textContent,txt="Guarda «"+t+"» su JH TV On Demand";
  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title:t,text:txt,url:u});return}catch(e){if(e&&e.name==="AbortError")return}}
  const s=document.getElementById("wshr");s.hidden=!s.hidden;const E=encodeURIComponent;
@@ -260,8 +268,8 @@ async function wpPost(msg,par,note){const nome=document.getElementById("wcnome")
 const serKey=it=>{const m=String(it.title).match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?|episodio|puntata)\s*(\d+)/i);return m?{name:m[1].trim(),ep:+m[2]}:null};
 let SERIES={};
 function odOpenSeries(k,vid){const S=SERIES[k];if(!S)return;const p=odProg();
- const ep=vid?S.eps.find(e=>e.vid===vid):(S.eps.find(e=>p[e.vid])||S.eps[0]);odOpen(ep.vid);
- const box=document.getElementById("oeps");box.hidden=false;box.innerHTML=S.eps.map(e=>`<button class="${e.vid===ep.vid?"on":""}" data-sep="${esc(e.vid)}" data-sk="${esc(k)}">Ep. ${e.ep}${p[e.vid]?" · in corso":""}</button>`).join("");if(WP.vid)wpRenderRel()}
+ const ep=vid?S.eps.find(e=>e.vid===vid):(S.eps.find(e=>pfOpen(p[e.vid]))||S.eps.find(e=>!odSeenIt(p[e.vid]))||S.eps[0]);odOpen(ep.vid);
+ const box=document.getElementById("oeps");box.hidden=false;box.innerHTML=S.eps.map(e=>`<button class="${e.vid===ep.vid?"on":""}" data-sep="${esc(e.vid)}" data-sk="${esc(k)}">Ep. ${e.ep}${odSeenIt(p[e.vid])?" · visto":pfOpen(p[e.vid])?" · in corso":""}</button>`).join("");if(WP.vid)wpRenderRel()}
 document.getElementById("oeps").addEventListener("click",e=>{const b=e.target.closest("[data-sep]");if(b){odClose(1);setTimeout(()=>odOpenSeries(b.dataset.sk,b.dataset.sep),50)}});
 /* ===== Studi JH ORIGINALS con pagina dedicata (APEX FRAME, RAWFFAME): stessa pagina, identità e testi propri ===== */
 const STUDI=[
