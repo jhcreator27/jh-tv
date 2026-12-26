@@ -16,7 +16,7 @@
 <meta name="description" content="Film, serie, documentari e sei canali in diretta 24 ore su 24, gratis e senza registrazione. JH TV è la televisione di JH STUDIOS, da Palermo: su telefono, computer e Smart TV.">
 <meta name="theme-color" content="#0b0b0b">
 <script>(function(){var t="light";try{t=localStorage.getItem("jh_theme")||"light"}catch(e){}var d=t==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;if(d==="light"){document.documentElement.classList.add("light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#ffffff"}document.documentElement.dataset.jhtheme=t;/* prima visita: nessun dato di JH TV sul dispositivo → benvenuto nella Home (senza spostare la pagina dopo) */try{if(!Object.keys(localStorage).some(function(k){return/^jh_/.test(k)}))document.documentElement.classList.add("nuovo")}catch(e){}})()</script>
-<script src="js/jhtv-temi.js?v=9a55a46e8a"></script>
+<script src="js/jhtv-temi.js?v=868773d731"></script>
 <link rel="canonical" href="https://jhtv.eu/">
 <meta property="og:site_name" content="JH TV">
 <meta property="og:type" content="website">
@@ -32,8 +32,8 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=9a55a46e8a">
-<link rel="stylesheet" href="css/jhtv-account.css?v=9a55a46e8a">
+<link rel="stylesheet" href="css/jhtv.css?v=868773d731">
+<link rel="stylesheet" href="css/jhtv-account.css?v=868773d731">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -103,13 +103,13 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<script src="js/jhtv-errori.js?v=9a55a46e8a"></script>
-<link rel="stylesheet" href="css/jhtv-2.css?v=9a55a46e8a">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=9a55a46e8a">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=9a55a46e8a">
-<link rel="stylesheet" href="css/jhtv-live.css?v=9a55a46e8a">
-<link rel="stylesheet" href="css/jhtv-temi.css?v=9a55a46e8a">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=9a55a46e8a">
+<script src="js/jhtv-errori.js?v=868773d731"></script>
+<link rel="stylesheet" href="css/jhtv-2.css?v=868773d731">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=868773d731">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=868773d731">
+<link rel="stylesheet" href="css/jhtv-live.css?v=868773d731">
+<link rel="stylesheet" href="css/jhtv-temi.css?v=868773d731">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=868773d731">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -118,6 +118,7 @@ body:not([data-page=top]) #home{display:none!important}
 body:not([data-page=jhtv]) #jhtv{display:none!important}
 body:not([data-page=ondemand]) #ondemand{display:none!important}
 body:not([data-page=originals]) #originals{display:none!important}
+body:not([data-page=associazioni]) #associazioni{display:none!important}
 body:not([data-page=apexframe]) #apexframe{display:none!important}
 body:not([data-page=rawffame]) #rawffame{display:none!important}
 body:not([data-page=jhtv-ufficiale]) #jhtv-ufficiale{display:none!important}
@@ -138,8 +139,8 @@ body[data-page=ondemand] #ondemand,body[data-page=jhtv] #jhtv{min-height:100vh}
 <body>
 <script>/* Pagina corrente decisa subito, prima del primo disegno: niente salti mentre carica.
    Stessa regola di route() in js/main/07-pagine-dirette.js (le pagine nascoste sono quelle di PAGES; il test tests/smoke.py lo verifica). */
-(function(){var h=decodeURIComponent((location.hash||"#home").slice(1)),P=["home","profilo","top","jhtv","ondemand","originals","apexframe","rawffame","jhtv-ufficiale","community","proponi","chisiamo","contatti","lavora","pubblicita","legale"],A={rimozione:"contatti",film:"ondemand",replay:"ondemand",tv:"top",live:"top",diretta:"top","":"home",inizio:"home"};
-document.body.dataset.page=/^guarda\//.test(h)?"ondemand":P.indexOf(h)>=0?h:(A[h]!=null?A[h]:"home");
+(function(){var h=decodeURIComponent((location.hash||"#home").slice(1)),P=["home","profilo","top","jhtv","ondemand","originals","apexframe","rawffame","jhtv-ufficiale","associazioni","community","proponi","chisiamo","contatti","lavora","pubblicita","legale"],A={rimozione:"contatti",film:"ondemand",replay:"ondemand",tv:"top",live:"top",diretta:"top","":"home",inizio:"home"};
+document.body.dataset.page=/^guarda\//.test(h)?"ondemand":/^associazioni\/[a-z0-9-]+$/.test(h)?"associazioni":P.indexOf(h)>=0?h:(A[h]!=null?A[h]:"home");
 /* ?embed=1: solo il televisore (usato dalla Diretta di JH NEWS dentro news.html) */
 if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add("embed");document.body.dataset.page="top";
  /* dentro un altro sito: focus e scorrimenti non devono far scorrere la pagina che lo ospita */
@@ -217,6 +218,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
       <a href="#ondemand" data-pg="ondemand"><i>▶️</i><span><b>On Demand</b><small>Catalogo, film e serie, replay</small></span></a>
       <a href="#originals" data-pg="originals"><i>⭐</i><span><b>JH Originals</b><small>Le produzioni di JH STUDIOS</small></span></a>
       <h4>Partecipa</h4>
+      <a href="#associazioni" data-pg="associazioni"><i>🤝</i><span><b>JH Associazioni</b><small>Persone, progetti e territorio</small></span></a>
       <a href="./social.html"><i>🟠</i><span><b>JH Social</b><small>Post, storie e Shorts dei creator</small></span></a>
       <a href="#community" data-pg="community"><i>💬</i><span><b>Community</b><small>Saluti, proposte, commenti</small></span></a>
       <a href="#proponi" data-pg="proponi"><i>🎬</i><span><b>Proponi il tuo programma</b><small>Spazio agli autori indipendenti</small></span></a>
@@ -261,6 +263,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
   <div class="phrows" id="phRows"></div>
   <section class="phcolab" aria-labelledby="phcolabh"><div class="phcolabh"><img class="buddy bsm" src="img/buddy/saluto.webp" width="248" height="300" alt="" loading="lazy" decoding="async"><h3 id="phcolabh">Collabora con JH TV</h3></div><div class="colab">
     <a href="#pubblicita"><span><b>Hai un'attività?</b><small>Fatti vedere su JH TV con spot e sponsorizzazioni: proposta gratuita.</small></span><em>Scopri →</em></a>
+    <a href="#associazioni"><span><b>JH Associazioni</b><small>Scopri le realtà che fanno la differenza sul territorio.</small></span><em>Esplora →</em></a>
     <a href="#proponi"><span><b>Crei video?</b><small>Porta i tuoi programmi su JH TV: in palinsesto o nell'On Demand, gratis.</small></span><em>Inizia →</em></a>
   </div></section>
   <dialog class="pharticle" id="phArt" aria-labelledby="phArtT"><div class="pharti"><button type="button" class="phx" data-pa="artclose" aria-label="Chiudi"><svg aria-hidden="true"><use href="#i-close"/></svg></button><div id="phArtB"></div></div></dialog>
@@ -434,6 +437,9 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
   <section id="jhofflibrary" aria-live="polite"></section>
   <section><h3 class="apxh3">I nostri format</h3><p class="jhoffmuted">Scopri i progetti di JH STUDIOS. I promo sono disponibili; gli episodi compaiono qui quando vengono pubblicati.</p><div class="apxgrid" id="jhoffformats"></div></section>
   <div class="apxpro"><div><h3>Entra nella community di JH TV</h3><p>Condividi le tue opinioni e scopri le novità della piattaforma.</p></div><a href="#community">Vai alla Community</a></div>
+</div></section>
+<section class="band apx jha" id="associazioni" aria-labelledby="jhah"><div class="wrap">
+  <div id="jha-view"></div>
 </div></section>
 <section class="band od odx2" id="ondemand"><div class="wrap">
   <div class="odhead2">
@@ -852,12 +858,13 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
     <div class="lg"><h3>Nessuna affiliazione</h3><p>JH TV non è affiliata, sponsorizzata o approvata da YouTube, da Google o dai canali di cui mostra i video. I marchi citati appartengono ai rispettivi proprietari.</p></div>
   </div>
 </div></section>
-<footer class="ft"><nav class="fcolab" aria-label="Tutte le pagine"><div><h2>Guarda</h2><ul><li><a href="#top">Diretta TV</a></li><li><a href="#jhtv">Guida TV</a></li><li><a href="#ondemand">On Demand</a></li><li><a href="#originals">JH Originals</a></li><li><a href="./guarda/">Tutti i film e i programmi</a></li><li><a href="./news.html">JH NEWS, il quotidiano</a></li></ul></div><div><h2>Partecipa</h2><ul><li><a href="./social.html">JH Social</a></li><li><a href="#community">Community</a></li><li><a href="#proponi">Proponi il tuo programma</a></li><li><a href="#lavora">Lavora con noi</a></li><li><a href="#pubblicita">Pubblicità su JH TV</a></li></ul></div><div><h2>JH TV</h2><ul><li><a href="#chisiamo">Chi siamo</a></li><li><a href="#contatti">Contatti</a></li><li><a href="https://t.me/jh_television" target=_blank rel=noopener>Telegram</a></li><li><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target=_blank rel=noopener>WhatsApp</a></li></ul></div><div><h2>Diritti</h2><ul><li><a href="#legale">Note legali</a></li><li><a href="./privacy.html">Privacy</a></li><li><a href="#rimozione">Chiedi la rimozione di un video</a></li></ul></div></nav><p class="rights">I video appartengono ai rispettivi canali e titolari. JH TV li mostra con il player ufficiale di YouTube, indicando il canale di origine: le visualizzazioni restano ai loro autori.</p><p class="fsign">Un progetto <b>JH STUDIOS</b> · JH NETWORK · Palermo</p></footer>
+<footer class="ft"><nav class="fcolab" aria-label="Tutte le pagine"><div><h2>Guarda</h2><ul><li><a href="#top">Diretta TV</a></li><li><a href="#jhtv">Guida TV</a></li><li><a href="#ondemand">On Demand</a></li><li><a href="#originals">JH Originals</a></li><li><a href="./guarda/">Tutti i film e i programmi</a></li><li><a href="./news.html">JH NEWS, il quotidiano</a></li></ul></div><div><h2>Partecipa</h2><ul><li><a href="./social.html">JH Social</a></li><li><a href="#associazioni">JH Associazioni</a></li><li><a href="#community">Community</a></li><li><a href="#proponi">Proponi il tuo programma</a></li><li><a href="#lavora">Lavora con noi</a></li><li><a href="#pubblicita">Pubblicità su JH TV</a></li></ul></div><div><h2>JH TV</h2><ul><li><a href="#chisiamo">Chi siamo</a></li><li><a href="#contatti">Contatti</a></li><li><a href="https://t.me/jh_television" target=_blank rel=noopener>Telegram</a></li><li><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target=_blank rel=noopener>WhatsApp</a></li></ul></div><div><h2>Diritti</h2><ul><li><a href="#legale">Note legali</a></li><li><a href="./privacy.html">Privacy</a></li><li><a href="#rimozione">Chiedi la rimozione di un video</a></li></ul></div></nav><p class="rights">I video appartengono ai rispettivi canali e titolari. JH TV li mostra con il player ufficiale di YouTube, indicando il canale di origine: le visualizzazioni restano ai loro autori.</p><p class="fsign">Un progetto <b>JH STUDIOS</b> · JH NETWORK · Palermo</p></footer>
 
-<script src="gfx.js?v=9a55a46e8a" defer></script>
-<script src="cr.js?v=9a55a46e8a" defer></script>
-<script src="js/jhtv-colonne.js?v=9a55a46e8a"></script>
-<script src="js/jhtv-main.js?v=9a55a46e8a"></script>
+<script src="gfx.js?v=868773d731" defer></script>
+<script src="cr.js?v=868773d731" defer></script>
+<script src="js/jhtv-colonne.js?v=868773d731"></script>
+<script src="js/jhtv-associazioni-data.js?v=868773d731"></script>
+<script src="js/jhtv-main.js?v=868773d731"></script>
 
 
 
@@ -868,12 +875,12 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-capodanno.js?v=9a55a46e8a" defer></script>
-<script src="js/jhtv-extras.js?v=9a55a46e8a"></script>
-<script src="js/jhtv-firebase-config.js?v=9a55a46e8a"></script>
-<script type="module" src="js/jhtv-account.js?v=9a55a46e8a"></script>
-<script type="module" src="js/jhtv-contatti.js?v=9a55a46e8a"></script>
-<script type="module" src="js/jhtv-push.js?v=9a55a46e8a"></script>
-<script type="module" src="js/jhtv-live-list.js?v=9a55a46e8a"></script>
+<script src="js/jhtv-capodanno.js?v=868773d731" defer></script>
+<script src="js/jhtv-extras.js?v=868773d731"></script>
+<script src="js/jhtv-firebase-config.js?v=868773d731"></script>
+<script type="module" src="js/jhtv-account.js?v=868773d731"></script>
+<script type="module" src="js/jhtv-contatti.js?v=868773d731"></script>
+<script type="module" src="js/jhtv-push.js?v=868773d731"></script>
+<script type="module" src="js/jhtv-live-list.js?v=868773d731"></script>
 </body>
 </html>

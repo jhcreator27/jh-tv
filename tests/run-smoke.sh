@@ -10,6 +10,7 @@ python3 tests/smoke.py
 node tests/palinsesto.test.js
 python3 tests/apex-campagna.py
 python3 tests/jhtv-ufficiale.py
+python3 tests/jh-associazioni.py
 python3 tests/canale-animazione.py
 node tests/libreria-script.test.js
 node tests/apps-script-prepara.test.js

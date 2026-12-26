@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 9200 + (os.getpid() % 500)
 CSV = open(os.path.join(ROOT, "tests", "fixtures", "libreria.csv"), encoding="utf-8").read()
-PAGES = ["top", "ondemand", "originals", "jhtv", "community", "proponi", "profilo", "chisiamo", "contatti", "lavora", "legale", "apexframe", "rawffame", "jhtv-ufficiale"]
+PAGES = ["top", "ondemand", "originals", "jhtv", "community", "proponi", "profilo", "chisiamo", "contatti", "lavora", "legale", "apexframe", "rawffame", "jhtv-ufficiale", "associazioni"]
 BLOCK = ("docs.google", "googlesyndication", "ytimg", "ntfy", "youtube.com", "jasoncameron")
 
 failures = []
