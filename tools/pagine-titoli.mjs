@@ -125,7 +125,7 @@ ${cat.map(c => `<section class="pg-cat" id="c-${slug(c)}"><h2>${esc(c)} <a class
 for (const f of readdirSync(dir)) if (f !== "index.html" && !visti.has(f.replace(/\.html$/, ""))) unlinkSync(`${dir}/${f}`);
 writeFileSync(`${out}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["/", "/news.html", "/guarda/", ...notizie, ...L.filter(x => x.google).map(x => `/guarda/${x.id}.html`)].map(u => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}
+${["/", "/news.html", "/social.html", "/guarda/", ...notizie, ...L.filter(x => x.google).map(x => `/guarda/${x.id}.html`)].map(u => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}
 </urlset>
 `);
 console.log(`${L.length} pagine dei titoli (${L.filter(x => x.google).length} anche per Google), ${cat.length} categorie`);

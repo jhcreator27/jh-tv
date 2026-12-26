@@ -19,3 +19,4 @@ node tests/push.test.mjs
 node tests/errori.test.js
 node tests/pagine-titoli.test.mjs
 node tests/pagine-notizie.test.mjs
+node tests/social-lingua.test.mjs

@@ -8,6 +8,7 @@
     ["Canali e creator che segui", ["jh_follow", "jh_favch"], "canale", "canali"],
     ["Promemoria", ["jh_rems", "jh_rem"], "promemoria", "promemoria"],
     ["Notizie salvate e lette", ["jh_nw_salvate", "jh_nw_lette", "jh_nw_visita"], "notizia", "notizie"],
+    ["JH Social", ["jh_soc_storie", "jh_soc_gusti", "jh_soc_visti", "jh_soc_bozza", "jh_embed", "jh_lang"]],
     ["Ricerche recenti", ["jh_srch"], "ricerca", "ricerche"],
     ["Messaggi, proposte e bozze", ["jh_comm_draft", "jh_comm_my", "jh_comm_nick", "jh_wc_my", "jh_prop_draft", "jh_prop_my", "jhtv-regia-bozze-v1", /^jh_rx_/]],
     ["Impostazioni", null]];

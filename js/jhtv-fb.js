@@ -59,6 +59,33 @@ export async function signIn() {
 }
 export async function signOut() { const m = await fb(); if (m) await m.au.signOut(m.auth); }
 
+/* ---------- JH Social: cancellazioni complete (js/jhsocial-comune.js e «Elimina il mio account») ---------- */
+const tuttiVia = async (m, ...p) => { const s = await m.fs.getDocs(m.fs.collection(m.db, ...p)); await Promise.all(s.docs.map((d) => m.fs.deleteDoc(d.ref))); };
+export async function socialPostVia(m, p) {
+  const { fs, db } = m, b = fs.writeBatch(db);
+  for (const k of ["u:" + p.uid, ...(p.tags || []).map((x) => "t:" + x), ...(p.kind === "short" ? ["short"] : [])]) b.delete(fs.doc(db, "sidx", k, "p", p.id));
+  for (const s of ["like", "commenti"]) await tuttiVia(m, "post", p.id, s);
+  b.delete(fs.doc(db, "post", p.id)); await b.commit();
+}
+export async function socialStoriaVia(m, id) { await tuttiVia(m, "storie", id, "viste"); await m.fs.deleteDoc(m.fs.doc(m.db, "storie", id)); }
+export async function socialChatVia(m, id) { await tuttiVia(m, "chat", id, "msg"); await m.fs.deleteDoc(m.fs.doc(m.db, "chat", id)); }
+export async function deleteSocial(m, uid) {
+  const { fs, db } = m, d = (...p) => fs.doc(db, ...p), L = async (...p) => (await fs.getDocs(fs.collection(db, ...p))).docs, dove = async (c, k, op) => (await fs.getDocs(fs.query(fs.collection(db, c), fs.where(k, op, uid)))).docs;
+  const io = await fs.getDoc(d("profili", uid)); if (!io.exists()) return;
+  for (const x of await L("sidx", "u:" + uid, "p")) { const p = await fs.getDoc(d("post", x.id)).catch(() => null); if (p?.exists()) await socialPostVia(m, { id: x.id, ...p.data() }); else await fs.deleteDoc(x.ref); }
+  for (const x of await dove("storie", "uid", "==")) await socialStoriaVia(m, x.id);
+  for (const x of await dove("chat", "u", "array-contains")) await socialChatVia(m, x.id);
+  for (const k of ["a", "da"]) for (const x of await dove("proposte", k, "==")) await fs.deleteDoc(x.ref);
+  for (const x of await L("profili", uid, "traccia")) { // like e commenti lasciati sui post degli altri, con il numero che scende
+    const [, post, tipo, id] = x.data().p.split("/"), b = fs.writeBatch(db); b.delete(d("post", post, tipo, id)); b.update(d("post", post), tipo === "like" ? { nl: fs.increment(-1) } : { nc: fs.increment(-1), lc: id });
+    const p = await fs.getDoc(d("post", post)).catch(() => null); if (p?.exists()) { await b.commit().catch(() => fs.deleteDoc(d("post", post, tipo, id)).catch(() => {})); await fs.deleteDoc(d("profili", p.data().uid, "avvisi", tipo === "like" ? "l_" + post + "_" + uid : id)).catch(() => {}); } else await fs.deleteDoc(d("post", post, tipo, id)).catch(() => {});
+  }
+  for (const x of await L("profili", uid, "segue")) { const b = fs.writeBatch(db); b.delete(d("profili", x.id, "seguaci", uid)); b.update(d("profili", x.id), { nf: fs.increment(-1) }); await b.commit().catch(() => {}); await fs.deleteDoc(d("profili", x.id, "avvisi", "s_" + uid)).catch(() => {}); }
+  for (const k of ["segue", "seguaci", "salvati", "bloccati", "traccia", "avvisi"]) await tuttiVia(m, "profili", uid, k);
+  const n = io.data().handle; if (n) { const ch = await fs.getDoc(d("channels", uid)).catch(() => null); if (!ch?.exists() || ch.data().handle !== n) await fs.deleteDoc(d("handles", n)).catch(() => {}); }
+  await fs.deleteDoc(d("profili", uid));
+}
+
 /* «Elimina il mio account»: cancella tutti i dati della persona, poi l'accesso Google.
    Resta solo l'eventuale documento roles/{uid} (gestito dall'amministrazione: contiene ruolo e sospensione, nessun dato personale). */
 export async function deleteAccount(m, user, step = () => {}) {
@@ -71,6 +98,8 @@ export async function deleteAccount(m, user, step = () => {}) {
   }
   await fs.deleteDoc(fs.doc(db, "channels", uid));
   for (const c of ["lives", "programmate"]) await fs.deleteDoc(fs.doc(db, c, uid)).catch(() => {});
+  step("JH Social: post, storie, messaggi…");
+  await deleteSocial(m, uid).catch((e) => { if (e.code !== "permission-denied") throw e; }); // regole nuove non ancora pubblicate: non c'è niente da cancellare
   step("Commenti e «mi piace»…");
   for (const g of ["comments", "likes"]) { const s = await fs.getDocs(fs.query(fs.collectionGroup(db, g), fs.where("uid", "==", uid))); await Promise.all(s.docs.map(d => fs.deleteDoc(d.ref))); }
   step("Profilo, lista e cronologia…");

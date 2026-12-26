@@ -10,11 +10,11 @@ const val = (v, old) => v && v.$now ? new TS(Date.now()) : v && "$inc" in Object
 const read = (p) => { const x = D.get(p); if (!x) return undefined; const o = {}; for (const k in x) o[k] = rev(x[k]); return o; };
 const cmp = (v) => v instanceof TS ? v.ms : v;
 const snap = (p) => { const d = read(p); return { id: p.split("/").pop(), ref: { path: p }, exists: () => !!d, data: () => d }; };
-const put = (p, d, merge) => { const o = read(p) || {}, n = merge ? { ...o } : {}; for (const k in d) n[k] = val(d[k], o[k]); D.set(p, n); fire(); };
+const put = (p, d, merge) => { const o = read(p) || {}, n = merge ? { ...o } : {}; for (const k in d) { const [a, b] = k.split("."); if (b && merge) n[a] = { ...n[a], [b]: val(d[k]) }; else n[k] = val(d[k], o[k]); } D.set(p, n); fire(); };
 const fire = () => setTimeout(() => subs.forEach(f => f()), 0);
 const list = (q) => { let L = [...D.keys()].filter(p => q.group ? p.split("/").at(-2) === q.group : p.startsWith(q.path + "/") && !p.slice(q.path.length + 1).includes("/")).map(snap);
   for (const c of q.c || []) {
-    if (c.w) { const [f, op, v] = c.w; L = L.filter(s => { const x = cmp(s.data()[f]), y = cmp(v); return op === "==" ? x === y : op === "<=" ? x <= y : x >= y; }); }
+    if (c.w) { const [f, op, v] = c.w; L = L.filter(s => { const x = cmp(s.data()[f]), y = cmp(v); return op === "==" ? x === y : op === "array-contains" ? (x || []).includes(y) : x == null ? false : op === "<=" ? x <= y : op === "<" ? x < y : op === ">" ? x > y : x >= y; }); }
     if (c.o) L.sort((a, b) => (cmp(a.data()[c.o]) > cmp(b.data()[c.o]) ? 1 : -1) * (c.desc ? -1 : 1));
     if (c.l) L = c.l < 0 ? L.slice(c.l) : L.slice(0, c.l); }
   return { docs: L, size: L.length, empty: !L.length, forEach: f => L.forEach(f) }; };
@@ -23,7 +23,7 @@ export const getRedirectResult = async () => null, onAuthStateChanged = (a, f) =
 export class GoogleAuthProvider { setCustomParameters() {} }
 export const signInWithPopup = async () => {};
 const join = (b, s) => [b.path, ...s].filter(Boolean).join("/");
-export const doc = (b, ...s) => ({ path: join(b, s) }), collection = (b, ...s) => ({ path: join(b, s) }), collectionGroup = (b, g) => ({ group: g });
+let nn = 0; export const doc = (b, ...s) => { const p = join(b, s); return p.split("/").length % 2 ? { path: p + "/n" + ++nn, id: "n" + nn } : { path: p, id: p.split("/").pop() }; }, collection = (b, ...s) => ({ path: join(b, s) }), collectionGroup = (b, g) => ({ group: g });
 export const query = (q, ...c) => ({ ...q, c: [...(q.c || []), ...c] }), where = (...w) => ({ w }), orderBy = (o, d) => ({ o, desc: d === "desc" }), limit = (l) => ({ l }), limitToLast = (l) => ({ l: -l });
 export const serverTimestamp = () => ({ $now: 1 }), increment = (n) => ({ $inc: n });
 export const getDoc = async (r) => snap(r.path), getDocs = async (q) => { if (q.path === "roles" && D.get("roles/" + window.__USER?.uid)?.role !== "admin") throw { code: "permission-denied" }; return list(q); };

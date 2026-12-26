@@ -30,6 +30,7 @@ async function getChannel(u) { try { const c = await fs.getDoc(fs.doc(db, "chann
 async function showHandle(n) {
   let o = ""; try { const s = await fs.getDoc(fs.doc(db, "handles", n)); o = s.exists() ? s.data().owner : ""; } catch (e) {}
   if (!okId(o)) return gate(main, "Canale non trovato", "Nessun creator usa il link jhtv.eu/@" + n + ".", h("a", { class: "bt", href: "./", text: "Torna a JH TV" }));
+  if (!await getChannel(o)) return location.replace("/social.html#u/" + encodeURIComponent(o)); // nome di chi usa solo JH Social
   try { history.replaceState(null, "", "/@" + n); } catch (e) {}
   showChannel(o);
 }
@@ -42,6 +43,7 @@ async function showChannel(u) {
   document.title = c.name + " · JH TV";
   const grid = h("div", { class: "crgrid" }, h("p", { class: "msg", text: "Caricamento dei video…" })), top = h("div"), tools = h("div", { class: "stchips", role: "group", "aria-label": "Ordina i video" }), live = h("div"), num = h("small");
   document.body.classList.add("crpage");
+  fs.getDoc(fs.doc(db, "profili", u)).then((x) => { if (x.exists()) main.querySelector(".chhead .btns")?.append(h("a", { class: "bt", href: "/social.html#u/" + encodeURIComponent(u), text: "JH Social" })); }).catch(() => {});
   fill(main,
     h("div", { class: "cover" + (c.coverUrl ? "" : " none") }, c.coverUrl ? h("img", { src: c.coverUrl, alt: "" }) : null),
     h("div", { class: "chhead" }, h("img", { class: "logo", src: c.logoUrl || "logo-bug.png", alt: "" }), h("div", { class: "chn" }, h("h1", { text: c.name }), h("p", {}, c.handle ? h("span", { text: "@" + c.handle }) : null, num)),

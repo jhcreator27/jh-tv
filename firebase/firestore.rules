@@ -236,13 +236,231 @@ service cloud.firestore {
 
     match /handles/{n} {
       allow read: if true;
-      allow create: if isCreator()
+      // creator, oppure chi ha (o sta creando) il profilo su JH Social
+      allow create: if (isCreator() || (active() && existsAfter(/databases/$(database)/documents/profili/$(me()))))
           && n.matches('^[a-z0-9][a-z0-9._-]{2,29}$')
-          && !(n in ['admin', 'jhtv', 'jh-tv', 'jhstudios', 'jh-studios', 'regia', 'studio', 'jhstudio', 'canale', 'pubblicita', 'privacy', 'supporto', 'help', 'official', 'ufficiale'])
+          && !(n in ['admin', 'jhtv', 'jh-tv', 'jhstudios', 'jh-studios', 'regia', 'studio', 'jhstudio', 'canale', 'pubblicita', 'privacy', 'supporto', 'help', 'official', 'ufficiale', 'social', 'jhsocial', 'jh-social', 'jhnews', 'apexframe', 'rawffame'])
           && onlyKeys(request.resource.data, ['owner', 'updated'])
           && request.resource.data.owner == me()
           && request.resource.data.updated == request.time;
       allow delete: if signedIn() && (resource.data.owner == me() || isAdmin());
+    }
+
+    // ===== JH Social (social.html) =====
+    // Stesso account di JH TV. Foto e video restano su YouTube, Instagram, Facebook e TikTok: qui c'è solo il collegamento.
+    function prof(u) { return /databases/$(database)/documents/profili/$(u); }
+    function hasProf() { return active() && exists(prof(me())); }
+    function blockedBy(u) { return exists(/databases/$(database)/documents/profili/$(u)/bloccati/$(me())); }
+    function nowOk(t) { return t is timestamp && t <= request.time; }
+    // un contenuto = "yt:ID", "ig:p/CODICE", "tt:NUMERO" oppure "fb:https://www.facebook.com/…"
+    function oneMedia(m) { return m.matches('^(yt:[A-Za-z0-9_-]{11}|ig:(p|reel|tv)/[A-Za-z0-9_-]{5,40}|tt:[0-9]{8,25}|fb:https://www[.]facebook[.]com/[^ |]{3,300})$'); }
+    function manyMedia(l) { return l is list && l.size() <= 10
+      && (l.size() == 0 || l.join('|').matches('^(yt:[A-Za-z0-9_-]{11}|ig:(p|reel|tv)/[A-Za-z0-9_-]{5,40}|tt:[0-9]{8,25}|fb:https://www[.]facebook[.]com/[^ |]{3,300})([|](yt:[A-Za-z0-9_-]{11}|ig:(p|reel|tv)/[A-Za-z0-9_-]{5,40}|tt:[0-9]{8,25}|fb:https://www[.]facebook[.]com/[^ |]{3,300})){0,9}$')); }
+    // collegamento a un titolo, un canale o una notizia di JH TV
+    function refOk(r) { return r == null || (r is map && r.keys().hasOnly(['k', 'id', 't']) && r.k in ['film', 'canale', 'news'] && str(r.id, 1, 120) && str(r.t, 1, 160)); }
+    // una pubblicazione ogni 15 secondi: lo stesso invio aggiorna «last» nel profilo
+    function paced() { return getAfter(prof(me())).data.last == request.time; }
+
+    match /profili/{u} {
+      function fieldsOk(d) {
+        return onlyKeys(d, ['name', 'handle', 'bio', 'photo', 'cover', 'tipo', 'sost', 'spon', 'patto', 'nf', 'created', 'updated', 'last'])
+          && str(d.name, 1, 60) && str(d.get('bio', ''), 0, 500) && optUrl(d.get('photo', ''))
+          && (d.get('cover', '') == '' || d.cover.matches('^[A-Za-z0-9_-]{11}$'))
+          && (d.get('handle', '') == '' || getAfter(/databases/$(database)/documents/handles/$(d.handle)).data.owner == u)
+          && (d.tipo == '' || (d.tipo == 'creator' && isCreator()) || (d.tipo == 'jhtv' && isAdmin()))
+          && (d.get('sost', '') == '' || (d.sost.size() <= 200 && d.sost.matches('^https://(www[.])?(paypal[.]me|paypal[.]com|ko-fi[.]com|buymeacoffee[.]com|patreon[.]com|tipeee[.]com|satispay[.]com|web[.]satispay[.]com)/.+')))
+          && d.get('spon', false) is bool;
+      }
+      allow read: if true;
+      // «patto»: regole della community accettate e almeno 14 anni compiuti
+      allow create: if active() && me() == u && fieldsOk(request.resource.data)
+        && request.resource.data.patto == request.time && request.resource.data.created == request.time
+        && request.resource.data.updated == request.time && request.resource.data.last == timestamp.value(0) && request.resource.data.nf == 0;
+      allow update: if
+        (active() && me() == u && fieldsOk(request.resource.data) && request.resource.data.updated == request.time
+          && changed().hasOnly(['name', 'handle', 'bio', 'photo', 'cover', 'tipo', 'sost', 'spon', 'updated']))
+        || (active() && me() == u && changed().hasOnly(['last']) && request.resource.data.last == request.time
+          && resource.data.last < request.time - duration.value(15, 's'))
+        // follower in più o in meno, solo insieme al documento che lo dimostra
+        || (active() && changed().hasOnly(['nf']) && (
+          (request.resource.data.nf == resource.data.nf + 1 && !exists(/databases/$(database)/documents/profili/$(u)/seguaci/$(me())) && existsAfter(/databases/$(database)/documents/profili/$(u)/seguaci/$(me())))
+          || (request.resource.data.nf == resource.data.nf - 1 && exists(/databases/$(database)/documents/profili/$(u)/seguaci/$(me())) && !existsAfter(/databases/$(database)/documents/profili/$(u)/seguaci/$(me())))))
+        || (isAdmin() && changed().hasOnly(['name', 'bio', 'cover', 'sost', 'updated']));
+      allow delete: if signedIn() && (me() == u || isAdmin());
+
+      match /seguaci/{f} {
+        allow read: if signedIn() && (me() == u || me() == f);
+        allow create: if hasProf() && me() == f && f != u && exists(prof(u)) && !blockedBy(u)
+          && onlyKeys(request.resource.data, ['at']) && request.resource.data.at == request.time
+          && getAfter(prof(u)).data.nf == get(prof(u)).data.nf + 1;
+        allow delete: if signedIn() && (me() == f || me() == u);
+      }
+      // cose private di ognuno
+      match /segue/{x} { allow read, delete: if signedIn() && me() == u; allow write: if active() && me() == u && onlyKeys(request.resource.data, ['name', 'at']); }
+      match /salvati/{x} { allow read, delete: if signedIn() && me() == u; allow write: if active() && me() == u && onlyKeys(request.resource.data, ['at']); }
+      match /bloccati/{x} { allow read, delete: if signedIn() && me() == u; allow write: if active() && me() == u && onlyKeys(request.resource.data, ['name', 'at']); }
+      // dove ho messo like e commenti: serve a ritrovarli e a cancellarli con l'account
+      match /traccia/{x} { allow read, delete: if signedIn() && me() == u; allow write: if active() && me() == u && onlyKeys(request.resource.data, ['p', 'at']) && str(request.resource.data.p, 5, 200); }
+      // avvisi: li scrive chi compie l'azione, li legge e li cancella chi li riceve
+      match /avvisi/{x} {
+        allow read: if signedIn() && me() == u;
+        allow create: if (hasProf() || isAdmin()) && u != me() && (isAdmin() || !blockedBy(u))
+          && onlyKeys(request.resource.data, ['k', 'da', 'name', 'photo', 'p', 't', 'at'])
+          && request.resource.data.da == me() && request.resource.data.at == request.time
+          && str(request.resource.data.name, 1, 60) && optUrl(request.resource.data.get('photo', ''))
+          && str(request.resource.data.get('p', ''), 0, 120) && str(request.resource.data.get('t', ''), 0, 500)
+          && ((request.resource.data.k == 'like' && x == 'l_' + request.resource.data.p + '_' + me() && existsAfter(/databases/$(database)/documents/post/$(request.resource.data.p)/like/$(me())))
+            || (request.resource.data.k == 'segue' && x == 's_' + me() && existsAfter(/databases/$(database)/documents/profili/$(u)/seguaci/$(me())))
+            || (request.resource.data.k == 'commento' && getAfter(/databases/$(database)/documents/post/$(request.resource.data.p)/commenti/$(x)).data.uid == me())
+            || (request.resource.data.k == 'proposta' && getAfter(/databases/$(database)/documents/proposte/$(x)).data.da == me())
+            || (request.resource.data.k == 'mod' && isAdmin()));
+        allow delete: if signedIn() && (me() == u || resource.data.da == me());
+      }
+    }
+
+    match /post/{p} {
+      function textOk(d) {
+        return str(d.text, 0, 2200) && manyMedia(d.media) && refOk(d.ref)
+          && (d.text.size() > 0 || d.media.size() > 0 || d.ref != null)
+          && d.tags is list && d.tags.size() <= 10 && (d.tags.size() == 0 || d.tags.join(',').matches('^[a-z0-9_]{2,30}(,[a-z0-9_]{2,30}){0,9}$'))
+          && str(d.spons, 0, 80) && d.comm is bool;
+      }
+      allow get, list: if resource.data.at <= request.time || (signedIn() && resource.data.uid == me()) || isAdmin();
+      allow create: if hasProf() && paced() && textOk(request.resource.data)
+        && onlyKeys(request.resource.data, ['uid', 'name', 'photo', 'tipo', 'kind', 'text', 'media', 'tags', 'ref', 'spons', 'comm', 'at', 'created', 'updated', 'nl', 'nc', 'rep', 'lc'])
+        && request.resource.data.uid == me() && str(request.resource.data.name, 1, 60) && optUrl(request.resource.data.photo)
+        && request.resource.data.tipo == get(prof(me())).data.tipo
+        && (request.resource.data.kind == 'post' || (request.resource.data.kind == 'short' && request.resource.data.media.size() == 1))
+        && request.resource.data.at is timestamp && request.resource.data.at >= request.time && request.resource.data.at < request.time + duration.value(60, 'd')
+        && request.resource.data.created == request.time && request.resource.data.updated == request.time
+        && request.resource.data.nl == 0 && request.resource.data.nc == 0 && request.resource.data.rep == 0 && request.resource.data.lc == '';
+      allow update: if
+        // l'autore corregge testo ed etichette; la data solo finché il post è programmato
+        (active() && resource.data.uid == me() && textOk(request.resource.data) && request.resource.data.updated == request.time
+          && (changed().hasOnly(['text', 'tags', 'spons', 'comm', 'updated'])
+            || (changed().hasOnly(['text', 'tags', 'spons', 'comm', 'updated', 'at']) && resource.data.at > request.time
+              && request.resource.data.at >= request.time && request.resource.data.at < request.time + duration.value(60, 'd'))))
+        || (hasProf() && changed().hasOnly(['nl']) && (
+          (request.resource.data.nl == resource.data.nl + 1 && !exists(/databases/$(database)/documents/post/$(p)/like/$(me())) && existsAfter(/databases/$(database)/documents/post/$(p)/like/$(me())))
+          || (request.resource.data.nl == resource.data.nl - 1 && exists(/databases/$(database)/documents/post/$(p)/like/$(me())) && !existsAfter(/databases/$(database)/documents/post/$(p)/like/$(me())))))
+        || (hasProf() && changed().hasOnly(['nc', 'lc']) && (
+          (request.resource.data.nc == resource.data.nc + 1 && !exists(/databases/$(database)/documents/post/$(p)/commenti/$(request.resource.data.lc)) && existsAfter(/databases/$(database)/documents/post/$(p)/commenti/$(request.resource.data.lc)))
+          || (request.resource.data.nc == resource.data.nc - 1 && exists(/databases/$(database)/documents/post/$(p)/commenti/$(request.resource.data.lc)) && !existsAfter(/databases/$(database)/documents/post/$(p)/commenti/$(request.resource.data.lc)))))
+        // dalla quinta segnalazione il post si nasconde da solo, finché l'amministrazione non lo guarda
+        || (hasProf() && resource.data.at != null && request.resource.data.rep == resource.data.rep + 1
+          && !exists(/databases/$(database)/documents/segnalazioni/$(me() + '_post_' + p)) && existsAfter(/databases/$(database)/documents/segnalazioni/$(me() + '_post_' + p))
+          && ((request.resource.data.rep < 5 && changed().hasOnly(['rep']))
+            || (request.resource.data.rep >= 5 && changed().hasOnly(['rep', 'at', 'was']) && request.resource.data.at == null && request.resource.data.was == resource.data.at)))
+        || (isAdmin() && changed().hasOnly(['at', 'was', 'rep', 'mod']) && str(request.resource.data.get('mod', ''), 0, 500));
+      allow delete: if signedIn() && (resource.data.uid == me() || isAdmin());
+
+      function postNow() { return get(/databases/$(database)/documents/post/$(p)).data; }
+      match /like/{u} {
+        allow get: if signedIn() && me() == u;
+        allow list: if signedIn() && (!exists(/databases/$(database)/documents/post/$(p)) || postNow().uid == me() || isAdmin());
+        allow create: if hasProf() && me() == u && postNow().at <= request.time && !blockedBy(postNow().uid)
+          && onlyKeys(request.resource.data, ['at']) && request.resource.data.at == request.time
+          && getAfter(/databases/$(database)/documents/post/$(p)).data.nl == postNow().nl + 1;
+        allow delete: if signedIn() && (me() == u || isAdmin() || postNow().uid == me());
+      }
+      match /commenti/{c} {
+        allow read: if true;
+        allow create: if hasProf() && postNow().at <= request.time && postNow().comm == true && !blockedBy(postNow().uid)
+          && onlyKeys(request.resource.data, ['uid', 'name', 'photo', 'text', 'at'])
+          && request.resource.data.uid == me() && str(request.resource.data.name, 1, 60) && optUrl(request.resource.data.photo)
+          && str(request.resource.data.text, 1, 600) && request.resource.data.at == request.time
+          && getAfter(/databases/$(database)/documents/post/$(p)).data.lc == c;
+        allow delete: if signedIn() && (resource.data.uid == me() || isAdmin() || postNow().uid == me());
+      }
+    }
+
+    // Elenchi per profilo («u:uid»), hashtag («t:nome») e Shorts («short»): una riga per post, in ordine di data
+    match /sidx/{k}/p/{p} {
+      function thePost() { return getAfter(/databases/$(database)/documents/post/$(p)).data; }
+      allow read: if resource.data.at <= request.time || (signedIn() && k == 'u:' + me()) || isAdmin();
+      allow create, update: if active() && onlyKeys(request.resource.data, ['at', 'uid']) && request.resource.data.uid == me()
+        && thePost().uid == me() && thePost().at == request.resource.data.at
+        && (k == 'u:' + me() || (k == 'short' && thePost().kind == 'short') || (k.matches('^t:[a-z0-9_]{2,30}$') && k.split(':')[1] in thePost().tags));
+      allow delete: if signedIn() && (resource.data.uid == me() || isAdmin());
+    }
+
+    // Stories: 24 ore, poi non le legge più nessuno tranne chi le ha scritte (che le cancella alla prima visita)
+    match /storie/{s} {
+      allow read: if resource.data.exp > request.time || (signedIn() && resource.data.uid == me()) || isAdmin();
+      allow create: if hasProf() && paced()
+        && onlyKeys(request.resource.data, ['uid', 'name', 'photo', 'text', 'bg', 'm', 'ref', 'at', 'exp'])
+        && request.resource.data.uid == me() && str(request.resource.data.name, 1, 60) && optUrl(request.resource.data.photo)
+        && str(request.resource.data.text, 0, 280) && request.resource.data.bg is int && request.resource.data.bg >= 0 && request.resource.data.bg < 8
+        && (request.resource.data.m == '' || oneMedia(request.resource.data.m)) && refOk(request.resource.data.ref)
+        && (request.resource.data.text.size() > 0 || request.resource.data.m != '' || request.resource.data.ref != null)
+        && request.resource.data.at == request.time
+        && request.resource.data.exp > request.time + duration.value(23, 'h') && request.resource.data.exp <= request.time + duration.value(24, 'h') + duration.value(1, 'm');
+      allow delete: if signedIn() && (resource.data.uid == me() || isAdmin());
+      match /viste/{u} {
+        allow read: if signedIn() && (me() == u || get(/databases/$(database)/documents/storie/$(s)).data.uid == me());
+        allow create: if hasProf() && me() == u && onlyKeys(request.resource.data, ['at']) && request.resource.data.at == request.time;
+        allow delete: if signedIn() && (me() == u || get(/databases/$(database)/documents/storie/$(s)).data.uid == me() || isAdmin());
+      }
+    }
+
+    // Messaggi privati fra due persone. Chi non ti segue può mandare un solo messaggio finché non accetti.
+    match /chat/{c} {
+      function inside(d) { return signedIn() && me() in d.u; }
+      function other(d) { return d.u[0] == me() ? d.u[1] : d.u[0]; }
+      allow read: if inside(resource.data);
+      allow get: if signedIn() && resource == null;
+      allow create: if hasProf() && inside(request.resource.data)
+        && onlyKeys(request.resource.data, ['u', 'n', 'f', 'da', 'ok', 'last', 'at', 'by', 'l', 'bl'])
+        && request.resource.data.u is list && request.resource.data.u.size() == 2 && request.resource.data.u[0] < request.resource.data.u[1]
+        && c == request.resource.data.u[0] + '_' + request.resource.data.u[1]
+        && exists(prof(other(request.resource.data))) && !blockedBy(other(request.resource.data))
+        && request.resource.data.da == me() && request.resource.data.by == me() && request.resource.data.bl == ''
+        && request.resource.data.ok == exists(/databases/$(database)/documents/profili/$(other(request.resource.data))/segue/$(me()))
+        && request.resource.data.n is map && request.resource.data.n.size() == 2 && request.resource.data.f is map && request.resource.data.f.size() <= 2
+        && str(request.resource.data.last, 1, 200) && request.resource.data.at == request.time && request.resource.data.l is map && request.resource.data.l.size() <= 2;
+      allow update: if active() && inside(resource.data)
+        && ((changed().hasOnly(['l']) && request.resource.data.l.diff(resource.data.l).affectedKeys().hasOnly([me()]))
+          || (changed().hasOnly(['last', 'at', 'by', 'l']) && resource.data.bl == '' && resource.data.ok == true
+            && request.resource.data.by == me() && request.resource.data.at == request.time && str(request.resource.data.last, 1, 200) && request.resource.data.l.size() <= 2)
+          || (changed().hasOnly(['ok']) && request.resource.data.ok == true && resource.data.da != me())
+          || (changed().hasOnly(['bl']) && ((resource.data.bl == '' && request.resource.data.bl == me()) || (resource.data.bl == me() && request.resource.data.bl == ''))));
+      allow delete: if inside(resource.data);
+      match /msg/{m} {
+        function theChat() { return get(/databases/$(database)/documents/chat/$(c)).data; }
+        allow read: if inside(theChat());
+        allow create: if hasProf() && onlyKeys(request.resource.data, ['uid', 'text', 'at'])
+          && request.resource.data.uid == me() && str(request.resource.data.text, 1, 2000) && request.resource.data.at == request.time
+          && (exists(/databases/$(database)/documents/chat/$(c))
+            ? (inside(theChat()) && theChat().bl == '' && theChat().ok == true && !blockedBy(other(theChat())))
+            : inside(getAfter(/databases/$(database)/documents/chat/$(c)).data));
+        allow delete: if inside(theChat());
+      }
+    }
+
+    // Proposte di collaborazione dagli sponsor al creator che le ha attivate
+    match /proposte/{x} {
+      allow read: if signedIn() && (resource.data.a == me() || resource.data.da == me() || isAdmin());
+      allow create: if hasProf() && onlyKeys(request.resource.data, ['a', 'da', 'nome', 'azienda', 'mail', 'budget', 'msg', 'stato', 'at'])
+        && request.resource.data.da == me() && request.resource.data.a != me() && get(prof(request.resource.data.a)).data.spon == true && !blockedBy(request.resource.data.a)
+        && str(request.resource.data.nome, 2, 80) && str(request.resource.data.azienda, 2, 80)
+        && str(request.resource.data.mail, 6, 120) && request.resource.data.mail.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
+        && str(request.resource.data.budget, 0, 60) && str(request.resource.data.msg, 10, 2000)
+        && request.resource.data.stato == 'nuova' && request.resource.data.at == request.time;
+      allow update: if active() && resource.data.a == me() && changed().hasOnly(['stato']) && request.resource.data.stato in ['nuova', 'vista', 'chiusa'];
+      allow delete: if signedIn() && (resource.data.a == me() || resource.data.da == me() || isAdmin());
+    }
+
+    // Segnalazioni: una per persona e per contenuto, le legge solo l'amministrazione
+    match /segnalazioni/{x} {
+      allow read, delete: if isAdmin();
+      allow create: if hasProf() && onlyKeys(request.resource.data, ['da', 'k', 'id', 'p', 'uid', 'motivo', 'nota', 'testo', 'stato', 'at'])
+        && request.resource.data.da == me() && request.resource.data.k in ['post', 'storia', 'commento', 'profilo', 'messaggio']
+        && str(request.resource.data.id, 1, 120) && x == me() + '_' + request.resource.data.k + '_' + request.resource.data.id
+        && str(request.resource.data.p, 1, 200) && str(request.resource.data.uid, 1, 128)
+        && request.resource.data.motivo in ['spam', 'odio', 'nudita', 'violenza', 'minori', 'truffa', 'diritti', 'autolesionismo', 'altro']
+        && str(request.resource.data.nota, 0, 500) && str(request.resource.data.testo, 0, 600)
+        && request.resource.data.stato == 'nuova' && request.resource.data.at == request.time;
+      allow update: if isAdmin() && changed().hasOnly(['stato', 'esito']) && request.resource.data.stato in ['nuova', 'chiusa'] && str(request.resource.data.get('esito', ''), 0, 500);
     }
 
     // «Elimina il mio account»: ritrovare i propri like e commenti su tutti i video

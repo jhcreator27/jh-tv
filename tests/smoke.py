@@ -436,7 +436,7 @@ def check_news(browser, base):
 export const enabled = true;
 const TS = m => ({ toMillis: () => m });
 const DATA = %s.map(a => ({ ...a, pubAt: TS(a.pubAt), updated: TS(a.updated) }));
-export async function fb() { return { db: {}, fs: { collection: () => ({}), where: () => ({}), limit: () => ({}), query: () => ({}), onSnapshot: (q, cb) => { setTimeout(() => cb({ docs: DATA.map(a => ({ id: a.id, data: () => a })) }), 50); return () => {}; } } }; }
+export async function fb() { return { db: {}, fs: { collection: () => ({}), where: () => ({}), limit: () => ({}), orderBy: () => ({}), query: () => ({}), Timestamp: { fromMillis: () => ({}) }, getDocs: async () => ({ docs: [] }), onSnapshot: (q, cb) => { setTimeout(() => cb({ docs: DATA.map(a => ({ id: a.id, data: () => a })) }), 50); return () => {}; } } }; }
 """ % _j.dumps(arts)
     ctx = make_ctx(browser, 390, 844)
     ctx.route("**/js/jhtv-fb.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=stub) if "news" in (r.request.frame.url if r.request.frame else "") else r.continue_())
@@ -864,6 +864,98 @@ def check_home(browser, base):
         check(f"[{w}] Home: generi dal più ricco, nessuno con uno o due titoli", n == sorted(n, reverse=True) and min(n) > 2, n[:5]); ctx.close()
 
 
+def social_db():
+    """Dati finti di JH Social: nomi e testi di prova."""
+    t = lambda sec: {"$t": int(sec * 1000)}
+    pr = lambda n, h, **x: {"name": n, "handle": h, "bio": "", "photo": "", "cover": "", "tipo": "", "sost": "", "spon": False, "patto": t(-9e6), "nf": 0, "created": t(-9e6), "updated": t(-9e6), "last": t(-9e6), **x}
+    db = {"profili/io": pr("Persona di Prova", "persona.prova", nf=3), "profili/c1": pr("Creator Uno", "creator.uno", tipo="creator", nf=1240, bio="Corti e dietro le quinte da Palermo. #cinema https://jhtv.eu", cover="dQw4w9WgXcQ", sost="https://ko-fi.com/prova", spon=True),
+          "profili/c2": pr("Bottega Video", "bottega.video", nf=310), "profili/jh": pr("JH TV", "jhtv.social", tipo="jhtv", nf=5400), "handles/creator.uno": {"owner": "c1"}, "handles/bottega.video": {"owner": "c2"}, "handles/persona.prova": {"owner": "io"}, "roles/c1": {"role": "creator"},
+          "profili/io/segue/c1": {"name": "Creator Uno", "at": t(-9000)}, "profili/c1/seguaci/io": {"at": t(-9000)}}
+    N = {"c1": ("Creator Uno", "creator"), "c2": ("Bottega Video", ""), "jh": ("JH TV", "jhtv"), "io": ("Persona di Prova", "")}
+    def post(i, u, testo, ore, **x):
+        tags = re.findall(r"#(\w+)", testo); p = {"uid": u, "name": N[u][0], "photo": "", "tipo": N[u][1], "kind": "post", "text": testo, "media": [], "tags": tags, "ref": None, "spons": "", "comm": True, "at": t(-ore * 3600), "created": t(-ore * 3600), "updated": t(-ore * 3600), "nl": 0, "nc": 0, "rep": 0, "lc": "", **x}
+        db["post/" + i] = p
+        for k in ["u:" + u] + ["t:" + y for y in tags] + (["short"] if p["kind"] == "short" else []): db[f"sidx/{k}/p/{i}"] = {"at": p["at"], "uid": u}
+    post("p1", "c1", "Domani giriamo la scena sul tetto. Se piove, la giriamo lo stesso. #cinema", 1, nl=48, nc=2)
+    post("p2", "jh", "Stasera in prima serata. Chi la guarda con noi? #jhtv", 3, ref={"k": "film", "id": "NpGA12UJF-I", "t": "Bud Spencer e Terence Hill – Pari e dispari"}, nl=130)
+    post("p3", "c2", "Il montaggio finito: tre versioni, ditemi quale tenete. #montaggio #cinema", 6, media=["yt:M7lc1UVf-VE", "ig:p/Cabc123xyz", "tt:7123456789012345678"], spons="Azienda di prova", nl=12)
+    post("s1", "c1", "Come si fa un ciak in dieci secondi #cinema", 20, kind="short", media=["yt:aqz-KE-bpKQ"], nl=77)
+    post("s2", "c2", "Luci da tre euro #tutorial", 30, kind="short", media=["tt:7123456789012345678"], nl=5)
+    post("p9", "io", "Il mio primo post, con un po' di testo in più per vedere come sta sulla pagina quando le righe diventano due o tre. #prova", 50, nl=1)
+    post("f1", "io", "Questo esce domani", -26)
+    for i, (u, x) in enumerate([("c2", "Portate le tute da pioggia."), ("io", "Verrà benissimo.")]): db[f"post/p1/commenti/k{i}"] = {"uid": u, "name": N[u][0], "photo": "", "text": x, "at": t(-1800 + i * 60)}
+    st = lambda u, x, bg, m="": {"uid": u, "name": N[u][0], "photo": "", "text": x, "bg": bg, "m": m, "ref": None, "at": t(-3600), "exp": t(80000)}
+    db.update({"storie/st1": st("c1", "Si comincia alle sei del mattino", 0), "storie/st2": st("c1", "Pausa caffè sul set", 6), "storie/st3": st("c2", "Nuovo video", 2, "yt:M7lc1UVf-VE")})
+    db["lives/c2"] = {"name": "Bottega Video", "title": "Montaggio in diretta", "vid": "M7lc1UVf-VE", "logoUrl": "", "started": t(-600), "beat": t(5)}
+    db["chat/c1_io"] = {"u": ["c1", "io"], "n": {"c1": "Creator Uno", "io": "Persona di Prova"}, "f": {}, "da": "io", "ok": True, "last": "Ti aspetto sul set!", "at": t(-300), "by": "c1", "l": {}, "bl": ""}
+    db["chat/c2_io"] = {"u": ["c2", "io"], "n": {"c2": "Bottega Video", "io": "Persona di Prova"}, "f": {}, "da": "c2", "ok": False, "last": "Ciao, posso farti una domanda?", "at": t(-900), "by": "c2", "l": {}, "bl": ""}
+    for i, (u, x) in enumerate([("io", "Posso venire a vedere le riprese?"), ("c1", "Certo."), ("c1", "Ti aspetto sul set!")]): db[f"chat/c1_io/msg/m{i}"] = {"uid": u, "text": x, "at": t(-600 + i * 100)}
+    db["chat/c2_io/msg/m0"] = {"uid": "c2", "text": "Ciao, posso farti una domanda?", "at": t(-900)}
+    av = lambda k, u, p="", x="", s=-400: {"k": k, "da": u, "name": N[u][0], "photo": "", "p": p, "t": x, "at": t(s)}
+    db.update({"profili/io/avvisi/a1": av("like", "c1", "p9", "Il mio primo post"), "profili/io/avvisi/a2": av("commento", "c2", "p9", "Bello!", -900), "profili/io/avvisi/a3": av("segue", "c1", s=-9000)})
+    db["proposte/q1"] = {"a": "io", "da": "c2", "nome": "Persona Due", "azienda": "Bar di prova", "mail": "bar@example.com", "budget": "200 euro", "msg": "Vorremmo un video insieme per l'apertura.", "stato": "nuova", "at": t(-4000)}
+    return db
+
+
+def check_social(browser, base):
+    """JH Social con un Firebase finto: feed, like, commenti, seguire, storie, Shorts, compositore, messaggi, avvisi, ricerca, Studio, inglese, blocchi e cancellazione."""
+    fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); fuori = []
+    def apri(w, h, pag, uid="io", lang="it", db=None, url="/social.html"):
+        ctx = make_ctx(browser, w, h); errs = []
+        ctx.route("**/firebasejs/**", lambda r: r.fulfill(status=200, body=fake, content_type="text/javascript", headers={"Access-Control-Allow-Origin": "*"}))
+        ctx.route("**/js/jhtv-firebase-config.js*", lambda r: r.fulfill(status=200, content_type="text/javascript", body='window.JHTV_FIREBASE={apiKey:"x",authDomain:"x",projectId:"x"};'))
+        ctx.on("request", lambda r: fuori.append(r.url) if re.search(r"instagram\.|tiktok\.|facebook\.", r.url) else None)
+        ctx.add_init_script("window.__DB=%s;window.__USER=%s;if(!localStorage.jh_lang)localStorage.setItem('jh_lang','\"%s\"')" % (json.dumps(db or social_db()), json.dumps({"uid": uid, "displayName": "Persona Nuova", "email": "p@example.com"} if uid else None), lang))
+        pg = ctx.new_page(); pg.set_default_timeout(8000); pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("dialog", lambda d: d.accept()); pg.goto(base + url + pag); return ctx, pg, errs
+    has = lambda pg, k: pg.evaluate("k => window.__STORE.has(k)", k); get = lambda pg, k, f: pg.evaluate("([k, f]) => window.__STORE.get(k)?.[f]", [k, f]); largo = lambda pg, w: pg.evaluate("document.documentElement.scrollWidth") > w
+    def vai(pg, r): pg.evaluate("r => { location.hash = r }", r); pg.wait_for_timeout(500)
+    for w, h in ((1360, 900), (390, 844)):
+        ctx, pg, errs = apri(w, h, ""); pg.wait_for_selector(".post"); pg.wait_for_timeout(500)
+        L = pg.locator(".post").evaluate_all("a => a.map(x => x.dataset.p)")
+        check(f"[{w}] social: il feed mostra i post usciti, non quelli programmati", "p1" in L and "f1" not in L and not largo(pg, w), L)
+        check(f"[{w}] social: storie e dirette dei creator", pg.locator(".ts.nuova").count() == 2 and pg.locator(".ts.live").count() == 1)
+        c = pg.locator('[data-p="p1"] .cu'); c.click(); pg.wait_for_function("window.__STORE.has('post/p1/like/io')")
+        check(f"[{w}] social: il like conta e avvisa l'autore", get(pg, "post/p1", "nl") == 49 and has(pg, "profili/c1/avvisi/l_p1_io") and c.get_attribute("aria-pressed") == "true")
+        c.click(); pg.wait_for_function("!window.__STORE.has('post/p1/like/io')"); check(f"[{w}] social: togliendo il like torna tutto come prima", get(pg, "post/p1", "nl") == 48 and not has(pg, "profili/c1/avvisi/l_p1_io"))
+        pg.locator('[data-p="p1"] .sa').click(); pg.wait_for_function("window.__STORE.has('profili/io/salvati/p1')")
+        vai(pg, "p/p3"); pg.wait_for_selector(".car")
+        check(f"[{w}] social: carosello e collaborazione pagata dichiarata", "Azienda di prova" in pg.inner_text(".spons") and pg.inner_text(".carn") == "1 di 3")
+        check(f"[{w}] social: Instagram e TikTok non ricevono niente prima del tocco", not fuori, fuori[:2])
+        vai(pg, "p/p1"); pg.fill(".cf textarea", "Ci sono anch'io"); pg.click(".cf button"); pg.wait_for_selector(".comm li:has-text('Ci sono anch')")
+        check(f"[{w}] social: commento pubblicato e contato", get(pg, "post/p1", "nc") == 3)
+        pg.locator(".comm li:has-text('Ci sono anch') >> text=Elimina").click(); pg.wait_for_function("window.__STORE.get('post/p1').nc === 2"); check(f"[{w}] social: commento eliminato", not errs, errs[:2]); ctx.close()
+        ctx, pg, errs = apri(w, h, "?film=NpGA12UJF-I&t=Un%20film"); pg.wait_for_selector(".comp"); pg.fill(".comp textarea", "Da rivedere #Commedia #città"); pg.fill(".agr input", "https://www.tiktok.com/@prova/video/7123456789012345678?x=1"); pg.click(".agr .bt"); pg.click(".comp [type=submit]"); pg.wait_for_selector(".comp", state="detached")
+        n = pg.evaluate("[...window.__STORE].filter(([k, v]) => k.split('/').length === 2 && k.startsWith('post/') && v.text.startsWith('Da rivedere')).map(([k, v]) => [k.slice(5), v])")
+        check(f"[{w}] social: post con link ripulito, hashtag senza accenti e titolo collegato", len(n) == 1 and n[0][1]["media"] == ["tt:7123456789012345678"] and n[0][1]["tags"] == ["commedia", "citta"] and n[0][1]["ref"]["id"] == "NpGA12UJF-I" and has(pg, "sidx/t:citta/p/" + n[0][0]) and has(pg, "sidx/u:io/p/" + n[0][0]), n)
+        pg.locator(".nuovo:visible").first.click(); pg.wait_for_selector(".comp"); pg.get_by_role("button", name="Storia", exact=True).click(); pg.fill(".comp textarea", "Prova storia"); pg.click(".comp [type=submit]"); pg.wait_for_selector(".comp", state="detached")
+        check(f"[{w}] social: storia di 24 ore", pg.evaluate("(() => { const s = [...window.__STORE].find(([k, v]) => k.startsWith('storie/') && v.text === 'Prova storia')[1]; const d = s.exp.ms - Date.now(); return d > 80e6 && d <= 864e5 })()") and not errs, errs[:2]); ctx.close()
+        ctx, pg, errs = apri(w, h, "#shorts"); pg.wait_for_selector(".sh"); pg.wait_for_timeout(900)
+        q = pg.evaluate("(() => { const m = document.querySelector('.shv').getBoundingClientRect(), i = document.querySelector('.shi').getBoundingClientRect(); return m.right <= i.left + 1 || m.bottom <= i.top + 1 })()"); f1 = pg.locator(".sh iframe").count()
+        check(f"[{w}] Shorts: un solo video acceso, e niente copre il video", f1 == 1 and q and not largo(pg, w), (f1, q)); ctx.close()
+        ctx, pg, errs = apri(w, h, "#messaggi/c2"); pg.wait_for_selector(".msf .btns"); pg.get_by_role("button", name="Accetta").click(); pg.wait_for_selector(".msf textarea"); pg.fill(".msf textarea", "Dimmi pure"); pg.click(".msf [type=submit]"); pg.wait_for_selector(".ms .io:has-text('Dimmi pure')")
+        check(f"[{w}] messaggi: richiesta accettata, risposta inviata", get(pg, "chat/c2_io", "ok") and get(pg, "chat/c2_io", "last") == "Dimmi pure" and not largo(pg, w)); ctx.close()
+        ctx, pg, errs = apri(w, h, "#avvisi"); pg.wait_for_selector(".avv li"); pg.wait_for_timeout(500); x = pg.inner_text(".avv"); check(f"[{w}] avvisi: attività e nuovi post, anche aprendo il link diretto", "piace" in x and "Bello!" in x and "pubblicato" in x, x[:200])
+        vai(pg, "u/c1"); pg.wait_for_selector(".pnm h1"); check(f"[{w}] profilo: sostegno, proposta e follower", pg.locator(".prof a[href='https://ko-fi.com/prova']").count() == 1 and pg.get_by_role("button", name="Proponi una collaborazione").count() == 1 and "1.240" in pg.inner_text(".nums") and not largo(pg, w))
+        pg.locator(".prof button[aria-pressed]").first.click(); pg.wait_for_function("!window.__STORE.has('profili/c1/seguaci/io')"); check(f"[{w}] profilo: smettere di seguire", get(pg, "profili/c1", "nf") == 1239)
+        vai(pg, "esplora"); pg.wait_for_selector(".tgs li"); pg.fill(".cer input", "bott"); pg.wait_for_selector(".pers li:has-text('Bottega')"); check(f"[{w}] esplora: tendenze e ricerca di persone", pg.locator("main .tgs a[href='#tag/cinema'], .lato .tgs a[href='#tag/cinema']").count() >= 1 and not errs, errs[:2])
+        vai(pg, "studio/guadagni"); pg.wait_for_selector(".prop"); x = pg.inner_text(".stu"); vai(pg, "studio/programmati"); pg.wait_for_selector(".srs li"); check(f"[{w}] Studio: proposta dello sponsor e post programmato", "Bar di prova" in x and "Questo esce domani" in pg.inner_text(".srs") and not largo(pg, w)); ctx.close()
+    ctx, pg, errs = apri(390, 844, "", "nuova"); pg.wait_for_selector(".invito .bt.main"); pg.click(".invito .bt.main"); pg.wait_for_selector(".fin form"); pg.check(".fin input[type=checkbox]"); pg.click(".fin [type=submit]"); pg.wait_for_function("window.__STORE.has('profili/nuova')")
+    check("social: primo accesso con l'account JH TV, età e regole confermate", get(pg, "profili/nuova", "handle") == "persona.nuova" and has(pg, "handles/persona.nuova") and not errs, errs[:2]); ctx.close()
+    ctx, pg, errs = apri(1360, 900, "#p/p3"); pg.wait_for_selector(".ph"); pg.click(".ph > .bi"); pg.get_by_role("menuitem", name="Segnala").click(); pg.click(".fin [type=submit]"); pg.wait_for_function("window.__STORE.has('segnalazioni/io_post_p3')"); check("social: segnalazione registrata e contata", get(pg, "post/p3", "rep") == 1); ctx.close()
+    ctx, pg, errs = apri(1360, 900, "#u/c2"); pg.wait_for_selector(".pnm h1"); pg.click(".prof .btns .bi[aria-label='Altre azioni']"); pg.get_by_role("menuitem", name="Blocca").click(); pg.wait_for_function("window.__STORE.has('profili/io/bloccati/c2')"); vai(pg, ""); pg.wait_for_selector(".post"); pg.wait_for_timeout(400); check("social: chi blocchi sparisce dal feed", pg.locator('main [data-u="c2"]').count() == 0 and pg.locator('[data-p="p3"]').count() == 0)
+    vai(pg, "u/io"); pg.get_by_role("button", name="Modifica il profilo").click(); pg.locator(".fin summary:has-text('Privacy')").click(); pg.get_by_role("button", name="Elimina il profilo social").click(); pg.wait_for_function("!window.__STORE.has('profili/io')", timeout=15000)
+    r = pg.evaluate("[...window.__STORE].filter(([k, v]) => /^(profili\\/io(\\/|$)|post\\/(p9|f1)$|sidx\\/u:io|chat\\/[^/]*io$)/.test(k)).map(x => x[0])"); check("social: eliminando il profilo spariscono i suoi dati", not r and get(pg, "profili/c1", "nf") == 1239 and not errs, r or errs[:2]); ctx.close()
+    ctx, pg, errs = apri(390, 844, "#regole", None, "en"); pg.wait_for_selector(".reg"); check("social in inglese, anche senza accesso", "Respect people" in pg.inner_text(".reg") and pg.evaluate("document.documentElement.lang") == "en" and "Explore" in pg.inner_text(".nav") and not errs, errs[:2]); ctx.close()
+    ctx, pg, errs = apri(1360, 900, "#social", "c1", url="/jhstudio.html"); pg.wait_for_selector(".stu .srs li"); check("JH STUDIO: scheda Social con numeri e post più riusciti leggibili", pg.locator(".stu .srs li").first.bounding_box()["height"] > 40 and "1.240" in pg.inner_text(".kps") and not errs, errs[:2]); ctx.close()
+    ctx, pg, errs = apri(390, 844, "", None, url="/canale.html?h=bottega.video"); pg.wait_for_url("**/social.html#u/c2"); check("social: jhtv.eu/@nome porta al profilo social di chi non ha un canale", True); ctx.close()
+    ctx, pg, errs = apri(390, 844, "", None, url="/index.html"); pg.wait_for_selector("#phSoc li", state="attached"); check("Home: ultimi post di JH Social", pg.locator("#phSoc li").count() == 3 and "Questo esce domani" not in pg.inner_text("#phSoc")); ctx.close()
+    db = social_db(); db["roles/capo"] = {"role": "admin"}
+    for i in range(5): db[f"segnalazioni/x{i}_post_p3"] = {"da": f"x{i}", "k": "post", "id": "p3", "p": "post/p3", "uid": "c2", "motivo": "spam", "nota": "", "testo": "Il montaggio finito", "stato": "nuova", "at": {"$t": -5000}}
+    db["post/p3"].update({"at": None, "was": {"$t": -9000000}, "rep": 5})
+    ctx, pg, errs = apri(1360, 900, "#social", "capo", "it", db, "/admin.html"); pg.wait_for_selector(".row.mod"); x = pg.inner_text(".row.mod"); pg.get_by_role("button", name="Togli", exact=True).click(); pg.wait_for_selector("dialog.chiedi"); pg.locator("dialog.chiedi .motivi button").nth(2).click(); pg.locator("dialog.chiedi .bt.main").click(); pg.wait_for_selector(".row.mod", state="detached")
+    check("Admin: segnalazioni raggruppate, contenuto tolto, motivo inviato", "5 segnalazioni" in x and pg.evaluate("[...window.__STORE].some(([k, v]) => k.startsWith('profili/c2/avvisi/mod_'))") and get(pg, "segnalazioni/x0_post_p3", "stato") == "chiusa" and not errs, x + str(errs[:2])); ctx.close()
+
+
 def check_dirette(browser, base):
     """Dirette dei creator con un Firebase finto: elenco, attesa, diretta, chat, fine; annuncio e avvio da JH STUDIO."""
     fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); t = lambda s: {"$t": s * 1000}
@@ -1106,6 +1198,7 @@ def main():
             check_generale(b, base)
             check_film(b, base)
             check_commedia(b, base)
+            check_social(b, base)
             check_temi(b, base)
             check_capodanno(b, base)
             check_avvisi(b, base)
