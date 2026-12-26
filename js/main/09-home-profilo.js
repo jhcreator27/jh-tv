@@ -7,7 +7,7 @@ const phDur=s=>{const m=Math.round((s||0)/60);return!m?"":m>=60?Math.floor(m/60)
 /* locandine: si parte dalla qualità più alta disponibile e si scende se YouTube non la ha (caricamento progressivo, solo copertine ufficiali dei video) */
 const PHQ=["maxresdefault","sddefault","hqdefault"];
 function phFix(img,err){const q=+(img.dataset.q||0);if(!err&&img.naturalWidth>120){img.classList.add("phok");return}if(q+1<PHQ.length){img.dataset.q=q+1;img.src=`https://i.ytimg.com/vi/${img.dataset.v}/${PHQ[q+1]}.jpg`}else img.classList.add("phok")}
-const phImg=(v,hi,cls)=>v?`<img class="${cls||""}" alt="" loading="lazy" decoding="async" data-v="${esc(v)}" data-q="${hi?0:2}" src="https://i.ytimg.com/vi/${esc(v)}/${hi?PHQ[0]:PHQ[2]}.jpg" onload="phFix(this)" onerror="phFix(this,1)">`:"";
+const phImg=(v,hi,cls)=>v?risp()?`<img class="${cls||""}" alt="" loading="lazy" decoding="async" data-v="${esc(v)}" data-q="2" src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg" onload="phFix(this)" onerror="phFix(this,1)">`:`<img class="${cls||""}" alt="" loading="lazy" decoding="async" data-v="${esc(v)}" data-q="${hi?0:2}" src="https://i.ytimg.com/vi/${esc(v)}/${hi?PHQ[0]:PHQ[2]}.jpg" onload="phFix(this)" onerror="phFix(this,1)">`:"";
 const phOD=()=>{const xm=isXmasDay(new Date());return odItems().filter(it=>it.vid&&!(odCatOf(it)==="natale"&&!xm)&&!(it.tipo==="pasqua"&&!isEasterDay(new Date())))};
 /* quello che va in onda adesso su ogni canale */
 function phLive(){const n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;return[CH].concat(CHORD.filter(c=>c!==CH)).map(c=>{const r=oaChNow(c);if(!r)return null;const q=r.q;const it=q[3]?(odFind(q[3])||(LIB||[]).find(x=>x.vid===q[3])||{}):{};
@@ -198,6 +198,7 @@ function renderProfile(){const b=document.getElementById("profBody");if(!b)retur
   body=`<section class="pfsec"><h3>Preferenze</h3><div class="profset">
   <div class="psr2"><span><b>Tema</b><small>${jhTemi.attuale()?"Scegline uno per tornare ai colori di JH TV":"Home, Dirette TV e On Demand restano in stile cinema"}</small></span><span class="seg2">${[["light","Chiaro"],["dark","Scuro"],["auto","Auto"]].map(([v,l])=>`<button type="button" data-pf="theme:${v}" aria-pressed="${!jhTemi.attuale()&&th===v}" class="${!jhTemi.attuale()&&th===v?"on":""}">${l}</button>`).join("")}</span></div>
   <div class="psr2"><span><b>Sottotitoli</b><small>Quando il video li ha</small></span><button type="button" class="tg2${A11Y&&A11Y.cc?" on":""}" data-pf="cc" role="switch" aria-checked="${!!(A11Y&&A11Y.cc)}" aria-label="Sottotitoli"><i></i></button></div>
+  <div class="psr2"><span><b>Risparmio dati</b><small>La diretta parte solo se la tocchi, copertine più leggere, niente animazioni di sfondo</small></span><button type="button" class="tg2${risp()?" on":""}" data-pf="risp" role="switch" aria-checked="${risp()}" aria-label="Risparmio dati"><i></i></button></div>
   <div class="psr2"><span><b>Accessibilità</b><small>Testo più grande, alto contrasto, movimento ridotto</small></span><button type="button" class="pfb" data-pf="a11y">Apri</button></div>
   </div></section>
   ${pfTemi()}<section class="pfsec"><h3>Backup dei tuoi dati</h3><p class="bkn">Senza accesso Google, lista, preferiti, progressi e promemoria restano su questo dispositivo. Con un file li porti su un altro.</p><div class="bkb"><button type="button" class="pfb" data-bk="exp">Esporta</button><button type="button" class="pfb" data-bk="imp">Importa</button><input type="file" id="bkFile" accept="application/json,.json" hidden aria-label="File di backup da importare"></div><p class="bkn" id="bkmsg" role="status"></p></section>
@@ -229,7 +230,7 @@ document.getElementById("profilo").addEventListener("keydown",e=>{const t=e.targ
 document.getElementById("profilo").addEventListener("click",e=>{
  const tb=e.target.closest("[data-pt]");if(tb){pfTab(tb.dataset.pt);return}
  const pf=e.target.closest("[data-pf]");if(pf){const v=pf.dataset.pf;
-  if(v.startsWith("theme:"))themeSet(v.slice(6));else if(v==="cc")setA11y("cc",!A11Y.cc);else if(v==="a11y"){try{a11yP.classList.add("on")}catch(e){}}
+  if(v.startsWith("theme:"))themeSet(v.slice(6));else if(v==="cc")setA11y("cc",!A11Y.cc);else if(v==="risp"){const on=!risp();try{localStorage.setItem("jh_risp",on?"1":"0")}catch(e){}document.documentElement.classList.toggle("risp",on);PH.rows="";toast(on?"Risparmio dati attivo":"Risparmio dati spento")}else if(v==="a11y"){try{a11yP.classList.add("on")}catch(e){}}
   else if(v==="clear"){if(confirm("Cancellare tutta la cronologia? Se hai fatto l'accesso, sparisce anche dagli altri dispositivi.")){try{localStorage.removeItem("jh_od")}catch(e){}if(window.jhHistClear)window.jhHistClear();toast("Cronologia cancellata")}}
   else if(v==="clearlist"){if(confirm("Svuotare «La mia lista»?")){mySave([]);toast("Lista svuotata")}}
   else if(v==="inst"){document.getElementById("inst").click();return}else if(v==="share"){document.getElementById("share").click();return}

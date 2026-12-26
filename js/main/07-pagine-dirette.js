@@ -8,6 +8,8 @@ function toLive(){tvUser=true;if(curPage!=="top")location.hash="#top";setTimeout
 function route(){const h=decodeURIComponent((location.hash||"#home").slice(1));if(h==="messaggio")return;const gm=h.match(/^guarda\/([\w-]{11})/);if(gm)setTimeout(()=>wpWant(gm[1]),0);const pg=gm?"ondemand":PAGES[h]?h:(PALIAS[h]!=null?PALIAS[h]:"home");
  const changed=pg!==curPage;curPage=pg;document.body.dataset.page=pg;
  for(const k in PAGES)PAGES[k].els.forEach(sel=>{const el=document.querySelector(sel);if(el)el.classList.toggle("pgoff",k!==pg)});
+ /* il titolo della pagina è il primo livello per chi usa un lettore di schermo */
+ document.querySelectorAll("[data-h1]").forEach(e=>{e.removeAttribute("aria-level");delete e.dataset.h1});const pe=document.querySelector(PAGES[pg].els[0]),h1=pe&&!pe.querySelector("h1")&&pe.querySelector("h2");if(h1){h1.setAttribute("aria-level","1");h1.dataset.h1=1}
  document.querySelectorAll("header#top .menu > a").forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+pg));
  document.querySelectorAll(".dnav a").forEach(a=>{const on=a.dataset.pg===pg;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  document.querySelectorAll(".tabbar [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===pg));

@@ -6,6 +6,9 @@ const A11Y=(()=>{let a={};try{a=JSON.parse(localStorage.getItem("jh_a11y")||"{}"
  if(a.still==null&&window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)a.still=true;
  if(a.hc==null&&window.matchMedia&&matchMedia("(prefers-contrast: more)").matches)a.hc=true;return a})();
 function a11yApply(){const h=document.documentElement;["hc","simple","big","still"].forEach(k=>h.classList.toggle(k,!!A11Y[k]))}a11yApply();
+/* Risparmio dati: scelta nel Profilo; se non hai scelto, segue quella del telefono. La diretta parte solo toccandola, copertine leggere, niente animazioni di sfondo */
+function risp(){let v="";try{v=localStorage.getItem("jh_risp")||""}catch(e){}return v?v==="1":!!(navigator.connection&&navigator.connection.saveData)}
+document.documentElement.classList.toggle("risp",risp());
 
 {
 // ---- js/main/01-palinsesto.js ----
@@ -1853,6 +1856,8 @@ function toLive(){tvUser=true;if(curPage!=="top")location.hash="#top";setTimeout
 function route(){const h=decodeURIComponent((location.hash||"#home").slice(1));if(h==="messaggio")return;const gm=h.match(/^guarda\/([\w-]{11})/);if(gm)setTimeout(()=>wpWant(gm[1]),0);const pg=gm?"ondemand":PAGES[h]?h:(PALIAS[h]!=null?PALIAS[h]:"home");
  const changed=pg!==curPage;curPage=pg;document.body.dataset.page=pg;
  for(const k in PAGES)PAGES[k].els.forEach(sel=>{const el=document.querySelector(sel);if(el)el.classList.toggle("pgoff",k!==pg)});
+ /* il titolo della pagina è il primo livello per chi usa un lettore di schermo */
+ document.querySelectorAll("[data-h1]").forEach(e=>{e.removeAttribute("aria-level");delete e.dataset.h1});const pe=document.querySelector(PAGES[pg].els[0]),h1=pe&&!pe.querySelector("h1")&&pe.querySelector("h2");if(h1){h1.setAttribute("aria-level","1");h1.dataset.h1=1}
  document.querySelectorAll("header#top .menu > a").forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+pg));
  document.querySelectorAll(".dnav a").forEach(a=>{const on=a.dataset.pg===pg;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  document.querySelectorAll(".tabbar [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===pg));
@@ -2063,7 +2068,7 @@ const phDur=s=>{const m=Math.round((s||0)/60);return!m?"":m>=60?Math.floor(m/60)
 /* locandine: si parte dalla qualità più alta disponibile e si scende se YouTube non la ha (caricamento progressivo, solo copertine ufficiali dei video) */
 const PHQ=["maxresdefault","sddefault","hqdefault"];
 function phFix(img,err){const q=+(img.dataset.q||0);if(!err&&img.naturalWidth>120){img.classList.add("phok");return}if(q+1<PHQ.length){img.dataset.q=q+1;img.src=`https://i.ytimg.com/vi/${img.dataset.v}/${PHQ[q+1]}.jpg`}else img.classList.add("phok")}
-const phImg=(v,hi,cls)=>v?`<img class="${cls||""}" alt="" loading="lazy" decoding="async" data-v="${esc(v)}" data-q="${hi?0:2}" src="https://i.ytimg.com/vi/${esc(v)}/${hi?PHQ[0]:PHQ[2]}.jpg" onload="phFix(this)" onerror="phFix(this,1)">`:"";
+const phImg=(v,hi,cls)=>v?risp()?`<img class="${cls||""}" alt="" loading="lazy" decoding="async" data-v="${esc(v)}" data-q="2" src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg" onload="phFix(this)" onerror="phFix(this,1)">`:`<img class="${cls||""}" alt="" loading="lazy" decoding="async" data-v="${esc(v)}" data-q="${hi?0:2}" src="https://i.ytimg.com/vi/${esc(v)}/${hi?PHQ[0]:PHQ[2]}.jpg" onload="phFix(this)" onerror="phFix(this,1)">`:"";
 const phOD=()=>{const xm=isXmasDay(new Date());return odItems().filter(it=>it.vid&&!(odCatOf(it)==="natale"&&!xm)&&!(it.tipo==="pasqua"&&!isEasterDay(new Date())))};
 /* quello che va in onda adesso su ogni canale */
 function phLive(){const n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;return[CH].concat(CHORD.filter(c=>c!==CH)).map(c=>{const r=oaChNow(c);if(!r)return null;const q=r.q;const it=q[3]?(odFind(q[3])||(LIB||[]).find(x=>x.vid===q[3])||{}):{};
@@ -2254,6 +2259,7 @@ function renderProfile(){const b=document.getElementById("profBody");if(!b)retur
   body=`<section class="pfsec"><h3>Preferenze</h3><div class="profset">
   <div class="psr2"><span><b>Tema</b><small>${jhTemi.attuale()?"Scegline uno per tornare ai colori di JH TV":"Home, Dirette TV e On Demand restano in stile cinema"}</small></span><span class="seg2">${[["light","Chiaro"],["dark","Scuro"],["auto","Auto"]].map(([v,l])=>`<button type="button" data-pf="theme:${v}" aria-pressed="${!jhTemi.attuale()&&th===v}" class="${!jhTemi.attuale()&&th===v?"on":""}">${l}</button>`).join("")}</span></div>
   <div class="psr2"><span><b>Sottotitoli</b><small>Quando il video li ha</small></span><button type="button" class="tg2${A11Y&&A11Y.cc?" on":""}" data-pf="cc" role="switch" aria-checked="${!!(A11Y&&A11Y.cc)}" aria-label="Sottotitoli"><i></i></button></div>
+  <div class="psr2"><span><b>Risparmio dati</b><small>La diretta parte solo se la tocchi, copertine più leggere, niente animazioni di sfondo</small></span><button type="button" class="tg2${risp()?" on":""}" data-pf="risp" role="switch" aria-checked="${risp()}" aria-label="Risparmio dati"><i></i></button></div>
   <div class="psr2"><span><b>Accessibilità</b><small>Testo più grande, alto contrasto, movimento ridotto</small></span><button type="button" class="pfb" data-pf="a11y">Apri</button></div>
   </div></section>
   ${pfTemi()}<section class="pfsec"><h3>Backup dei tuoi dati</h3><p class="bkn">Senza accesso Google, lista, preferiti, progressi e promemoria restano su questo dispositivo. Con un file li porti su un altro.</p><div class="bkb"><button type="button" class="pfb" data-bk="exp">Esporta</button><button type="button" class="pfb" data-bk="imp">Importa</button><input type="file" id="bkFile" accept="application/json,.json" hidden aria-label="File di backup da importare"></div><p class="bkn" id="bkmsg" role="status"></p></section>
@@ -2285,7 +2291,7 @@ document.getElementById("profilo").addEventListener("keydown",e=>{const t=e.targ
 document.getElementById("profilo").addEventListener("click",e=>{
  const tb=e.target.closest("[data-pt]");if(tb){pfTab(tb.dataset.pt);return}
  const pf=e.target.closest("[data-pf]");if(pf){const v=pf.dataset.pf;
-  if(v.startsWith("theme:"))themeSet(v.slice(6));else if(v==="cc")setA11y("cc",!A11Y.cc);else if(v==="a11y"){try{a11yP.classList.add("on")}catch(e){}}
+  if(v.startsWith("theme:"))themeSet(v.slice(6));else if(v==="cc")setA11y("cc",!A11Y.cc);else if(v==="risp"){const on=!risp();try{localStorage.setItem("jh_risp",on?"1":"0")}catch(e){}document.documentElement.classList.toggle("risp",on);PH.rows="";toast(on?"Risparmio dati attivo":"Risparmio dati spento")}else if(v==="a11y"){try{a11yP.classList.add("on")}catch(e){}}
   else if(v==="clear"){if(confirm("Cancellare tutta la cronologia? Se hai fatto l'accesso, sparisce anche dagli altri dispositivi.")){try{localStorage.removeItem("jh_od")}catch(e){}if(window.jhHistClear)window.jhHistClear();toast("Cronologia cancellata")}}
   else if(v==="clearlist"){if(confirm("Svuotare «La mia lista»?")){mySave([]);toast("Lista svuotata")}}
   else if(v==="inst"){document.getElementById("inst").click();return}else if(v==="share"){document.getElementById("share").click();return}
@@ -2786,7 +2792,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.documentEl
 tv.addEventListener("dblclick",e=>{if(e.target.closest(".tstrip"))fsb.click()});
 const scr=document.querySelector(".screen");let slimPaused=false;/* tvUser: la persona ha toccato il televisore o scelto un canale. Senza, il mini televisore non la segue sulle altre pagine */
 let tvUser=false;document.addEventListener("click",e=>{if(e.target.closest(".screen,#chl,#onair")&&!e.target.closest("[data-x]"))tvUser=true},true);
-function tvAuto(){if(curPage==="top"&&!playing&&!matchMedia("(prefers-reduced-motion:reduce)").matches){autoTry=true;start()}}
+function tvAuto(){if(curPage==="top"&&!playing&&!risp()&&!matchMedia("(prefers-reduced-motion:reduce)").matches){autoTry=true;start()}}
 function tvLeave(){if(playing&&!tvUser)poster()}
 function setMini(on){on=!!on&&tvUser&&!!tv.querySelector("iframe,video");tv.classList.toggle("mini",on);scr.classList.toggle("hasmini",on);if(!on&&tv.classList.contains("slim"))unSlim()}
 function goSlim(){if(!tv.classList.contains("mini"))return;try{if(player&&player.pauseVideo){player.pauseVideo();slimPaused=true}const v=tv.querySelector("video");if(v){v.pause();slimPaused=true}}catch(e){}

@@ -628,6 +628,34 @@ def check_primo_accesso(browser, base):
         check(f"installazione su {nome}: si chiude con Esc, senza errori", ok and not errs, errs[:2]); ctx.close()
 
 
+def check_generale(browser, base):
+    """Regole valide in tutte le pagine: testi non sotto 12,5 px, niente Tab nella Diretta nascosta, un solo titolo principale, pagina che non salta, risparmio dati."""
+    real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
+    for w, h in ((1280, 900), (390, 844)):
+        ctx = make_ctx(browser, w, h, real); pg, errs = open_page(ctx, base, "home"); pg.wait_for_timeout(1500); bad, h1, tab = {}, {}, {}
+        for p in ("home", "jhtv", "ondemand", "originals", "community", "profilo", "chisiamo", "contatti", "proponi", "pubblicita", "lavora"):
+            pg.evaluate("p => { location.hash = '#' + p }", p); pg.wait_for_timeout(350)
+            r = pg.evaluate("""() => { const v = e => e.offsetWidth > 1 && getComputedStyle(e).visibility !== 'hidden'; return [
+              [...new Set([...document.querySelectorAll('body *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && v(e) && !e.closest('#tv,[aria-hidden=true]') && (f => f > 1 && f < 12.4)(parseFloat(getComputedStyle(e).fontSize))).map(e => e.tagName + '.' + e.className))],
+              [...document.querySelectorAll('h1,[aria-level="1"]')].filter(e => e.offsetParent && getComputedStyle(e).visibility !== 'hidden').length,
+              [...document.querySelectorAll('.herov2 button,.herov2 a,.herov2 input')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').length] }""")
+            if r[0]: bad[p] = r[0]
+            if r[1] != 1: h1[p] = r[1]
+            if r[2]: tab[p] = r[2]
+        check(f"[{w}] tutte le pagine: nessun testo sotto i 12,5 px", not bad, bad)
+        check(f"[{w}] tutte le pagine: un solo titolo principale", not h1, h1)
+        check(f"[{w}] tutte le pagine: la Diretta nascosta non riceve il tasto Tab", not tab and not errs, [tab, errs]); ctx.close()
+        ctx = make_ctx(browser, w, h, real); ctx.add_init_script("localStorage.jh_pftab = 'imp'"); pg, errs = open_page(ctx, base, "profilo"); pg.wait_for_selector("[data-pf=risp]"); pg.click("[data-pf=risp]"); on = pg.get_attribute("[data-pf=risp]", "aria-checked")
+        pg.evaluate("location.hash = '#home'"); pg.wait_for_timeout(700); q = pg.evaluate("[...document.querySelectorAll('#phRows .phth img')].every(i => i.src.includes('mqdefault'))")
+        pg.evaluate("location.hash = '#top'"); pg.wait_for_timeout(900); fermo = pg.locator("#ytp").count() == 0
+        pg.evaluate("localStorage.jh_risp = '0'"); pg.reload(); pg.wait_for_timeout(1500) # senza risparmio parte da sola
+        check(f"[{w}] risparmio dati: copertine leggere e diretta solo se la tocchi", on == "true" and q and fermo and pg.locator("#ytp").count() == 1 and not errs, [on, q, fermo, errs]); ctx.close()
+        ctx = make_ctx(browser, w, h, real); ctx.add_init_script("window.__c = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) __c += e.value })).observe({ type: 'layout-shift', buffered: true })")
+        c = []
+        for p in ("home", "top"): pg = ctx.new_page(); pg.goto(f"{base}/index.html#{p}"); pg.wait_for_timeout(2500); c.append(round(pg.evaluate("__c"), 3)); pg.close()
+        check(f"[{w}] Home e Diretta: la pagina non salta mentre si carica (sotto 0,1)", max(c) < .1, c); ctx.close()
+
+
 def check_temi(browser, base):
     """Temi speciali: solo registrati, scelta dal Profilo, ricordati, leggibili, spenti all'uscita e a scadenza (anche dal foglio)."""
     fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
@@ -982,6 +1010,7 @@ def main():
             check_admin(b, base)
             check_primo_accesso(b, base)
             check_servizio(b, base)
+            check_generale(b, base)
             check_temi(b, base)
             check_capodanno(b, base)
             check_avvisi(b, base)

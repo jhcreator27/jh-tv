@@ -6,7 +6,7 @@
 .pftabs button[aria-selected=true]{background:#0b0b0b;border-color:#0b0b0b;color:#fff}
 html:not(.light) .pftabs button[aria-selected=true]{background:#fff;border-color:#fff;color:#0b0b0b}
 .pftabs button:focus-visible{outline:3px solid rgba(var(--jhr,255,102,0),.6);outline-offset:2px}
-.pftabs em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--jh,#ff6600);color:#000;font-size:11.5px;display:inline-grid;place-items:center}
+.pftabs em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--jh,#ff6600);color:#000;font-size:12.5px;display:inline-grid;place-items:center}
 .pflink{border:0;background:none;padding:0;color:var(--jhd,#b34100);font:700 inherit Inter,sans-serif;font-size:inherit;text-decoration:underline;cursor:pointer}
 html:not(.light) .pflink{color:var(--jh2,#ff8a33)}
 /* griglia dei titoli */

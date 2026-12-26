@@ -6,7 +6,7 @@
 .acch{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .accav{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#222;flex:none}
 .accn{flex:1 1 200px;min-width:0}.accn b{display:block;font:800 17px Sora,Inter,sans-serif}.accn small{color:var(--jhc-mut);word-break:break-all}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:800 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.1);color:#fff}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:800 12.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.1);color:#fff}
 .badge.cr{background:var(--or,var(--jh,#ff6600));color:#0b0b0b}.badge.ad{background:#fff;color:#0b0b0b}.badge.ok{background:rgba(34,197,94,.18);color:#86efac}.badge.warn{background:rgba(245,158,11,.18);color:#fcd34d}.badge.bad{background:rgba(239,68,68,.18);color:#fca5a5}.badge.mut{background:rgba(255,255,255,.08);color:var(--jhc-mut)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--jhc-line);background:rgba(255,255,255,.06);color:#fff;font:700 14px Inter,sans-serif;text-decoration:none;cursor:pointer}

@@ -10,7 +10,7 @@
   if (ora() >= FINE) return;
 
   var R = document.documentElement, home = document.getElementById("phome"), tvm = function () { return R.classList.contains("tvmode"); };
-  var calmo = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches || R.classList.contains("still"); };
+  var calmo = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches || R.classList.contains("still") || R.classList.contains("risp"); };
   var el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   var due = function (n) { return (n < 10 ? "0" : "") + n; };
   var tolti = [], io = null, timer = 0, festa = null, fatta = false, fuochiP = null;

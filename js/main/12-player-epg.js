@@ -140,7 +140,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.documentEl
 tv.addEventListener("dblclick",e=>{if(e.target.closest(".tstrip"))fsb.click()});
 const scr=document.querySelector(".screen");let slimPaused=false;/* tvUser: la persona ha toccato il televisore o scelto un canale. Senza, il mini televisore non la segue sulle altre pagine */
 let tvUser=false;document.addEventListener("click",e=>{if(e.target.closest(".screen,#chl,#onair")&&!e.target.closest("[data-x]"))tvUser=true},true);
-function tvAuto(){if(curPage==="top"&&!playing&&!matchMedia("(prefers-reduced-motion:reduce)").matches){autoTry=true;start()}}
+function tvAuto(){if(curPage==="top"&&!playing&&!risp()&&!matchMedia("(prefers-reduced-motion:reduce)").matches){autoTry=true;start()}}
 function tvLeave(){if(playing&&!tvUser)poster()}
 function setMini(on){on=!!on&&tvUser&&!!tv.querySelector("iframe,video");tv.classList.toggle("mini",on);scr.classList.toggle("hasmini",on);if(!on&&tv.classList.contains("slim"))unSlim()}
 function goSlim(){if(!tv.classList.contains("mini"))return;try{if(player&&player.pauseVideo){player.pauseVideo();slimPaused=true}const v=tv.querySelector("video");if(v){v.pause();slimPaused=true}}catch(e){}

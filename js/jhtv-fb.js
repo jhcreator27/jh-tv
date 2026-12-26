@@ -18,7 +18,7 @@ export async function fb() {
       window.__jhtvTestLogin = (uid, name) => au.signInWithCredential(auth, au.GoogleAuthProvider.credential(JSON.stringify({ sub: uid, email: uid + "@example.com", email_verified: true, name: name || uid })));
     }
     return { app, au, fs, auth, db };
-  })();
+  })().catch((e) => { core = null; const g = document.getElementById("gate"); if (g && /^Caricamento/.test(g.textContent)) g.replaceChildren("Non riesco a collegarmi. Controlla la connessione e riprova.", h("br"), h("button", { class: "bt main", type: "button", style: "margin-top:18px", text: "Riprova", onclick: () => location.reload() })); throw e; });
   return core;
 }
 
