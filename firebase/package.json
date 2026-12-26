@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-jhtv \"node --test tests/rules.test.mjs tests/programmate.test.mjs\"",
+    "test": "firebase emulators:exec --only firestore --project demo-jhtv \"node --test tests/rules.test.mjs tests/programmate.test.mjs tests/social.test.mjs\"",
     "e2e": "firebase emulators:exec --only auth,firestore --project demo-jhtv \"node tests/e2e.mjs\""
   },
   "devDependencies": {
