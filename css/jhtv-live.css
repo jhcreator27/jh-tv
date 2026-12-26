@@ -244,11 +244,11 @@ body[data-page="top"] .herov2 #onair .oaic { grid-template-columns: repeat(auto-
 }
 
 /* ===== Pagine scure: testata, logo, ricerca e barra delle sezioni scuri anche con il tema chiaro ===== */
-html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"]) header#top { background: rgba(10, 10, 13, .92) !important; border-bottom-color: rgba(255, 255, 255, .08) !important; color: #f4f1ed; color-scheme: dark; }
-html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"]) header#top .logo img { content: url(../logo-bug.png); }
-html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"]) header#top .hsearch { background: #17171e; border-color: #3a3a44; color: #fff; }
-html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"]) header#top .hsgo { background: #22222a; border-left-color: #3a3a44; color: #fff; }
-html.light body:is([data-page="apexframe"], [data-page="rawffame"]) header#top .menu a { color: rgba(255, 255, 255, .78); }
+html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"], [data-page="jhtv-ufficiale"]) header#top { background: rgba(10, 10, 13, .92) !important; border-bottom-color: rgba(255, 255, 255, .08) !important; color: #f4f1ed; color-scheme: dark; }
+html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"], [data-page="jhtv-ufficiale"]) header#top .logo img { content: url(../logo-bug.png); }
+html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"], [data-page="jhtv-ufficiale"]) header#top .hsearch { background: #17171e; border-color: #3a3a44; color: #fff; }
+html.light body:is([data-page="home"], [data-page="top"], [data-page="jhtv"], [data-page="ondemand"], [data-page="originals"], [data-page="apexframe"], [data-page="rawffame"], [data-page="jhtv-ufficiale"]) header#top .hsgo { background: #22222a; border-left-color: #3a3a44; color: #fff; }
+html.light body:is([data-page="apexframe"], [data-page="rawffame"], [data-page="jhtv-ufficiale"]) header#top .menu a { color: rgba(255, 255, 255, .78); }
 body:is([data-page="ondemand"], [data-page="originals"]) .pgsw { background: #0c0c10; border-color: #24242d; max-width: none; top: var(--hdrh, 63px); }
 body:is([data-page="ondemand"], [data-page="originals"]) .pgsw a:not([aria-current]) { border-color: #302d34; color: #f7f3ed; background: #111116; }
 body[data-page="ondemand"] .pgsw a[data-pgsw="ondemand"], body[data-page="originals"] .pgsw a[data-pgsw="originals"] { background: var(--jh2,#ff813b); color: #14100e; border-color: transparent; }
@@ -593,3 +593,18 @@ html.ch-commedia .tv.yt .tfas, .jhb.cm .jhbt em:first-child, .tv.yt .tvbug.cm em
 /* JH Social in Home e nella pagina del film */
 .phsoc { max-width: 1500px; margin: 0 auto 28px; padding: 0 max(4vw, 14px); } .phsoc .phrh { padding: 0; } .phsoc ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 32px; } .phsoc li a { display: block; min-height: 44px; padding: 14px 0; border-top: 1px solid #2c2c33; color: #fff; text-decoration: none; } .phsoc li b { color: var(--jh2,#ff8b3d); font: 700 14.5px Inter, sans-serif; } .phsoc li span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; font: 600 17px/1.35 Inter, sans-serif; } .phsoc li a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .wsoc { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; padding: 0 18px; border: 1px solid #55555f; border-radius: 999px; color: #fff; font: 700 14px Inter, sans-serif; text-decoration: none; } .wsoc:hover { border-color: #fff; }
+
+/* Pagina ufficiale JH TV: stesso impianto dei profili JH Originals. */
+.jhoff { --ax:#ff6600; --ab:#0b0b0d; --aw:#fff; }
+.jhoffid { display:flex; align-items:center; gap:24px; }
+.jhofflogo { width:clamp(80px,11vw,136px); height:auto; flex:none; }
+.jhoffid h2 { font:800 clamp(44px,7vw,80px)/1 Sora,sans-serif; margin:5px 0 10px; }
+.jhoffbadge { font:800 12px Inter,sans-serif; letter-spacing:.09em; color:#ff8a33; }
+.jhoffact { margin:22px 0 32px; }
+.jhoff .apxcta a { text-decoration:none; }
+.jhoff .apxshot { background:#151515; object-fit:contain; }
+.jhoff .apxc .th img { filter:none; }
+.jhoffmuted { color:var(--mu); margin:-4px 0 20px; font-size:15px; }
+.ogcasa.jhoffcasa img { width:64px; height:64px; object-fit:contain; }
+.ogcasa.jhoffcasa { gap:8px; }
+@media(max-width:760px){.jhoffid {gap:14px;align-items:flex-start}.jhofflogo {width:72px}.jhoffid h2 {font-size:42px}.jhoff .apxshot {width:100%;margin-inline:0;border-radius:4px}.ogcasa.jhoffcasa img {width:43px;height:43px}}

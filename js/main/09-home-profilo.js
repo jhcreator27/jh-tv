@@ -134,7 +134,7 @@ const PFTABS=[["lista","La mia lista"],["cont","Continua"],["rem","Avvisi"],["se
 let PFSHARE=(()=>{try{return[...new Set((new URLSearchParams(location.search).get("lista")||"").split(",").filter(x=>/^[\w-]{11}$/.test(x)))].slice(0,30)}catch(e){return[]}})();if(PFSHARE.length)PFTAB="lista";
 function pfShareEnd(){PFSHARE=[];try{const u=new URL(location.href);u.searchParams.delete("lista");history.replaceState(null,"",u.href)}catch(e){}}
 /* chi segui tra creator (uid) e case di produzione («studio:apexframe»): nome di chi firma il titolo, o vuoto */
-function pfBy(it,fo){if(it.owner&&fo[it.owner])return it.cr||fo[it.owner];const S=STUDI.find(x=>fo["studio:"+x.id]&&x.re.test(it.title));return S?S.name:""}
+function pfBy(it,fo){if(fo["studio:jhtv-ufficiale"]&&officialOwn(it))return "JH TV";if(it.owner&&fo[it.owner])return it.cr||fo[it.owner];const S=STUDI.find(x=>fo["studio:"+x.id]&&x.re.test(it.title));return S?S.name:""}
 const pfFollow=()=>{try{return JSON.parse(localStorage.getItem("jh_follow")||"{}")||{}}catch(e){return{}}};
 /* titoli della lista con i filtri scelti (usati anche da «Scegli tu per me») */
 const pfFil=L=>L.filter(it=>(!PFCAT||(it.cats||[])[0]===PFCAT)&&(!PFDUR||(PFDUR==="s"?it.dur<3600:PFDUR==="m"?it.dur>=3600&&it.dur<=7200:it.dur>7200)));

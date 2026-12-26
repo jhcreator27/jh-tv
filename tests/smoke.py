@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 9200 + (os.getpid() % 500)
 CSV = open(os.path.join(ROOT, "tests", "fixtures", "libreria.csv"), encoding="utf-8").read()
-PAGES = ["top", "ondemand", "originals", "jhtv", "community", "proponi", "profilo", "chisiamo", "contatti", "lavora", "legale", "apexframe", "rawffame"]
+PAGES = ["top", "ondemand", "originals", "jhtv", "community", "proponi", "profilo", "chisiamo", "contatti", "lavora", "legale", "apexframe", "rawffame", "jhtv-ufficiale"]
 BLOCK = ("docs.google", "googlesyndication", "ytimg", "ntfy", "youtube.com", "jasoncameron")
 
 failures = []
@@ -94,8 +94,8 @@ def check_boot_pages():
     import re
     html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     js = open(os.path.join(ROOT, "js", "jhtv-main.js"), encoding="utf-8").read()
-    router = re.findall(r'(\w+):\{t:"', re.search(r"const PAGES=\{(.*?)\};", js).group(1))
-    boot = re.findall(r'"(\w+)"', re.search(r"P=\[(.*?)\]", html).group(1))
+    router = re.findall(r'"?([\w-]+)"?:\{t:"', re.search(r"const PAGES=\{(.*?)\};", js).group(1))
+    boot = re.findall(r'"([\w-]+)"', re.search(r"P=\[(.*?)\]", html).group(1))
     check("avvio: stesse pagine del router", boot == router, f"{boot} != {router}")
     for k in router:
         check(f"avvio: regola che nasconde '{k}' fin dal primo disegno", f"body:not([data-page={k}])" in html)
