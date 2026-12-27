@@ -125,7 +125,7 @@ export function h(tag, props, ...kids) {
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c));
   return e;
 }
-export const CATS = ["Animazione","Azione","Avventura","Commedia","Cortometraggi","Documentari","Drammatico","Famiglia","Fantasy","Fantascienza","Film cristiani","Horror","Kids","Musica","Mistero","Romantico","Sport","Storia","Thriller","Vlog","Tutorial","Approfondimento"];
+export const CATS = ["Animazione","Azione","Avventura","Commedia","Cortometraggi","Documentari","Drammatico","Famiglia","Fantasy","Fantascienza","Film cristiani","Horror","Kids","Musica","Mistero","Romantico","Sport","Storia","Thriller","Vlog","Tutorial","Approfondimento","Dirette"];
 export const STATUS = { draft: "Bozza", review: "In revisione", approved: "Pubblicato", scheduled: "Programmato", rejected: "Rifiutato", removed: "Rimosso", suspended: "Sospeso" };
 export function videoState(v) { const t = v.publishAt?.toMillis?.() || 0; return v.status === "approved" && t > Date.now() ? "scheduled" : v.status; }
 export const fmtDate = (ts) => { const d = ts?.toDate?.() || (ts instanceof Date ? ts : null); return d ? d.toLocaleString("it-IT", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""; };

@@ -62,6 +62,7 @@ async function tabHome(area) {
 
 /* ---------- Diretta: il creator trasmette su YouTube Live, JH TV aggiunge il canale temporaneo e la chat ---------- */
 let beatT = null, liveUi = null;
+let appena = null; // la diretta appena terminata
 const liveRef = () => fs.doc(db, "lives", uid);
 const stopBeat = () => { clearInterval(beatT); beatT = null; window.onbeforeunload = null; };
 /* se la conferma non passa, il creator lo deve sapere: dopo 3 minuti il canale sparisce */
@@ -113,7 +114,10 @@ async function liveForm(area, ok) {
     catch (x) { go.disabled = false; say(msg, "Non riesco ad avviare la diretta (" + (x.code || x.message) + ").", "err"); }
   });
   const pm = h("p", { class: "msg", role: "status" });
+  const fatta = appena; appena = null;
   fill(area, h("h2", { text: "Vai in diretta su JH TV" }),
+    fatta ? h("section", { class: "lvnext" }, h("small", { text: "Diretta terminata" }), h("b", { text: "Falla rivedere a chi l'ha persa" }), h("p", { text: "Se la lasci su YouTube, puoi pubblicarla tra i tuoi video: compare in «Dirette da rivedere». YouTube può metterci qualche minuto a prepararla." }),
+      h("div", { class: "btns" }, h("button", { class: "bt main", type: "button", text: "Pubblica la registrazione", onclick: () => { pickTab("video"); editor(panel(), null, fatta); } }))) : null,
     p ? h("section", { class: "lvnext" }, h("small", { text: "La tua prossima diretta" }), h("b", { text: p.title }), h("p", { text: L.progWhen(p) }),
       h("div", { class: "btns" }, h("button", { class: "bt main", type: "button", text: "Condividi l'annuncio", onclick: () => shareLink(p.title + " · in diretta su JH TV", L.liveUrl(uid), pm) }), h("a", { class: "bt", href: L.liveHref(uid), target: "_blank", rel: "noopener", text: "Vedi la pagina" }),
         h("button", { class: "bt danger", type: "button", text: "Annulla l'annuncio", onclick: async () => { if (!confirm("Togliere l'annuncio della diretta?")) return; try { await fs.deleteDoc(progRef()); liveForm(area, "Annuncio tolto."); } catch (x) { say(pm, "Non riesco a toglierlo (" + (x.code || x.message) + ").", "err"); } } })), pm) : null,
@@ -142,7 +146,7 @@ function liveRunning(area, d) {
   end.addEventListener("click", async () => {
     if (!confirm("Terminare la diretta? Il canale sparisce subito da JH TV. Ricordati di chiudere anche la diretta su YouTube.")) return;
     end.disabled = true;
-    try { await fs.deleteDoc(liveRef()); stopBeat(); chat.stop(); clearInterval(tick); liveUi = null; liveForm(area, "Diretta terminata: il canale è stato tolto da JH TV."); }
+    try { await fs.deleteDoc(liveRef()); stopBeat(); chat.stop(); clearInterval(tick); liveUi = null; appena = { vid: d.vid, title: d.title }; liveForm(area, "Diretta terminata: il canale è stato tolto da JH TV."); }
     catch (x) { end.disabled = false; say(msg, "Non riesco a terminare (" + (x.code || x.message) + ").", "err"); }
   });
 }
@@ -193,7 +197,8 @@ async function del(v) {
   catch (e) { alert("Eliminazione non riuscita: " + (e.code || e.message)); }
 }
 
-function editor(area, v) {
+/* pre: la diretta appena finita, da pubblicare come video */
+function editor(area, v, pre) {
   const isNew = !v;
   const link = h("input", { type: "url", inputmode: "url", maxlength: "400", placeholder: "https://youtu.be/…", value: v ? "https://youtu.be/" + v.yt : "", readonly: !isNew });
   const title = h("input", { maxlength: "120", required: true, value: v?.title || "" });
@@ -220,6 +225,7 @@ function editor(area, v) {
       if (x.title && (!title.value.trim() || title.value === auto)) { auto = title.value = x.title.slice(0, 120); pvUpd(); }
       if (x.d && !dur.value.trim()) dur.value = mmss(Math.round(x.d));
       say(chk, "Il video si può pubblicare su JH TV.", "ok"); }); });
+  if (pre) { title.value = pre.title; pvUpd(); const k = cats.querySelector('input[value="Dirette"]'); if (k) k.checked = true; catUpd(); link.value = "https://youtu.be/" + pre.vid; link.dispatchEvent(new Event("input")); }
   area.addEventListener("input", (e) => e.target.removeAttribute?.("aria-invalid"));
   const bad = (el, t) => { el.setAttribute("aria-invalid", "true"); el.focus(); say(msg, t, "err"); };
   const save = async (status) => {

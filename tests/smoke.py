@@ -1099,7 +1099,7 @@ def check_dirette(browser, base):
     live = {"name": "Prova uno", "title": "Prova in diretta", "vid": "abcdefghijk", "logoUrl": "", "started": t(-600), "beat": t(-5)}
     pr = lambda tit, h: {"name": "Prova due", "title": tit, "logoUrl": "", "at": t(h * 3600 + 30)}
     ms = lambda i, uid, txt: {"uid": uid, "name": "Prova " + str(i), "photo": "", "text": txt, "at": t(-500 + i)}
-    db = {"roles/c1": {"role": "creator"}, "channels/c1": {"name": "Prova uno"}, "lives/c1": live, "programmate/c2": pr("Diretta di domani", 26), "programmate/c3": pr("Diretta passata", -3), "programmate/c4": pr("Diretta vicina", 3), **{f"lives/c1/chat/m{i:02d}": ms(i, "c1" if i == 39 else "u1", "👏" if i == 38 else "Messaggio numero " + str(i)) for i in range(40)}}
+    db = {"roles/c1": {"role": "creator"}, "channels/c1": {"name": "Prova uno"}, "lives/c1": live, "programmate/c2": pr("Diretta di domani", 26), "programmate/c3": pr("Diretta passata", -3), "programmate/c4": pr("Diretta vicina", 3), "channels/c2": {"name": "Prova due"}, "channels/c6": {"name": "Nascosto", "hidden": True}, **{f"videos/{y}": {"owner": o, "yt": y, "title": tt, "status": "approved", "publishAt": t(-9000), "duration": 3700, "categories": [k]} for y, o, tt, k in (("aaaaaaaaaaa", "c2", "Diretta registrata", "Dirette"), ("bbbbbbbbbbb", "c2", "Un video", "Vlog"), ("ccccccccccc", "c6", "Video nascosto", "Vlog"))}, **{f"lives/c1/chat/m{i:02d}": ms(i, "c1" if i == 39 else "u1", "👏" if i == 38 else "Messaggio numero " + str(i)) for i in range(40)}}
     def apri(w, h, url, uid):
         ctx = make_ctx(browser, w, h); errs = []
         ctx.route("**/firebasejs/**", lambda r: r.fulfill(status=200, body=fake, content_type="text/javascript", headers={"Access-Control-Allow-Origin": "*"}))
@@ -1109,7 +1109,8 @@ def check_dirette(browser, base):
     for w, h in ((1280, 900), (390, 844)):
         largo = lambda: pg.evaluate("document.documentElement.scrollWidth") > w
         ctx, pg, errs = apri(w, h, "/live.html", None); pg.wait_for_selector(".lvgrid li", timeout=10000); x = pg.locator(".lvprog li").all_inner_texts()
-        check(f"[{w}] dirette: in onda e in arrivo, in ordine e senza quelle passate", pg.locator(".lvgrid li").count() == 1 and len(x) == 2 and "vicina" in x[0] and "domani" in x[1] and not largo() and not errs, x or errs); ctx.close()
+        check(f"[{w}] dirette: in onda e in arrivo, in ordine e senza quelle passate", pg.locator(".lvora li").count() == 1 and len(x) == 2 and "vicina" in x[0] and "domani" in x[1] and not largo() and not errs, x or errs)
+        pg.wait_for_selector(".lvcre li"); x = pg.inner_text(".lvhub"); check(f"[{w}] dirette: registrazioni e creator da seguire, senza i canali nascosti", "Dirette da rivedere" in x and "Diretta registrata" in x and "Un video" in x and "ascosto" not in x and pg.locator(".lvcre li").count() == 1 and not largo(), x[-400:]); ctx.close()
         ctx, pg, errs = apri(w, h, "/live.html?c=c2", None); pg.wait_for_selector(".lvwait", timeout=10000)
         ok = "alle" in pg.inner_text(".lvwhen"); sx = pg.inner_text(".lvleft")
         with pg.expect_download() as dl: pg.get_by_role("button", name="Aggiungi al calendario").click()
@@ -1125,10 +1126,18 @@ def check_dirette(browser, base):
         check(f"[{w}] diretta: chi rilegge non viene spostato", pg.evaluate("document.querySelector('.lvmsgs').scrollTop < 60 && window.__riga.isConnected")); pg.click(".lvgiu")
         pg.fill(".lvform input", "Ciao a tutti"); pg.keyboard.press("Enter"); pg.wait_for_selector(".lvm:has-text('Ciao a tutti')"); pg.click(".lvre button >> nth=0")
         check(f"[{w}] diretta: messaggio inviato, poi si aspetta un attimo", pg.input_value(".lvform input") == "" and "Aspetta" in pg.inner_text(".lvchat .msg"))
+        n = pg.locator(".lvre [data-r='👏'] small").inner_text(); pg.wait_for_timeout(3100); pg.click(".lvq"); pg.fill(".lvform input", "Come si fa?"); pg.keyboard.press("Enter"); pg.wait_for_selector(".lvm.dom")
+        pg.click(".lvtabs button >> nth=1"); vis = pg.locator(".lvm:visible").all_inner_texts()
+        check(f"[{w}] diretta: le domande si filtrano, le reazioni si contano", n == "1" and len(vis) == 1 and "Come si fa?" in vis[0] and "❓" not in vis[0] and pg.get_attribute(".lvq", "aria-pressed") == "false" and not largo(), [n, vis])
+        pg.click(".lvtabs button >> nth=0"); pg.click(".lvm.host .lvnome"); check(f"[{w}] diretta: toccando un nome si risponde", pg.input_value(".lvform input").startswith("@Prova 39 "))
+        pg.evaluate("d => { window.__STORE.set('lives/c5', { ...d, title: 'Altra diretta', started: { $t: 0 }, beat: { $t: 0 } }); window.__SUBS.forEach(f => f()) }", live)
         pg.evaluate("window.__STORE.delete('lives/c1'); window.__SUBS.forEach(f => f())"); pg.wait_for_selector(".lvend:visible")
+        check(f"[{w}] diretta: alla fine propone gli altri creator in onda", "Altra diretta" in pg.inner_text(".lvaltre"))
         check(f"[{w}] diretta: alla fine il video resta e la chat si chiude", pg.locator(".lvplayer iframe").count() == 1 and "chiusa" in pg.inner_text(".lvfoot") and not largo() and not errs, errs); ctx.close()
         ctx, pg, errs = apri(w, h, "/live.html?c=nessuno", None); pg.wait_for_selector("text=Questa diretta non è in onda", timeout=8000); check(f"[{w}] diretta inesistente: spiegata", pg.locator("a[href='./live.html']").count() >= 1 and not errs, errs); ctx.close()
         ctx, pg, errs = apri(w, h, "/jhstudio.html#diretta", "c1"); pg.wait_for_selector(".lvkeep", timeout=10000); pg.get_by_role("button", name="Termina la diretta").click(); pg.wait_for_selector(".lvnew")
+        pg.get_by_role("button", name="Pubblica la registrazione").click(); pg.wait_for_selector(".cats"); check(f"[{w}] studio: a fine diretta la registrazione è pronta da pubblicare", pg.locator("input[value='https://youtu.be/abcdefghijk']").count() == 0 and pg.evaluate("[...document.querySelectorAll('input')].some(i => i.value === 'https://youtu.be/abcdefghijk') && [...document.querySelectorAll('input')].some(i => i.value === 'Prova in diretta')") and pg.is_checked(".cats input[value=Dirette]"))
+        pg.click("[data-tab=diretta]"); pg.wait_for_selector(".lvnew")
         pg.evaluate("window.YT = { Player: function (d, o) { this.getDuration = () => 90; this.getVideoData = () => ({ title: 'Titolo da YouTube', author: 'x' }); this.pauseVideo = this.mute = this.playVideo = () => {} } }")
         pg.get_by_role("button", name="Annuncio una data").click(); pg.get_by_label("Titolo della diretta").fill("Diretta annunciata"); pg.get_by_role("button", name="Annuncia la diretta").click()
         e1 = "nel futuro" in pg.inner_text(".lvnew > .msg"); pg.evaluate("(() => { const d = new Date(Date.now() + 5 * 3600e3), p = n => String(n).padStart(2, '0'); const i = document.querySelector('.lvnew input[type=datetime-local]'); i.value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; i.dispatchEvent(new Event('input', { bubbles: true })) })()")
@@ -1200,7 +1209,7 @@ def check_creator_pages(browser, base):
         check(f"[{w}] STUDIO: link mancante segnalato e a fuoco", pg.evaluate("document.activeElement.getAttribute('aria-invalid')") == "true")
         pg.get_by_label("Link del video YouTube").fill("https://youtu.be/BBBBBBBBBB1"); pg.locator("#vedit").get_by_label("Titolo").fill("Nuovo video")
         for c in ("Animazione", "Azione", "Avventura", "Commedia", "Storia"): pg.locator("#vedit .cats label", has_text=re.compile("^" + c + "$")).click()
-        check(f"[{w}] STUDIO: dopo 5 categorie le altre si bloccano", pg.locator("#vedit .cats input:disabled").count() == 17 and not largo())
+        check(f"[{w}] STUDIO: dopo 5 categorie le altre si bloccano", pg.locator("#vedit .cats input:disabled").count() == pg.locator("#vedit .cats input").count() - 5 and not largo())
         pg.locator("#vedit label", has_text="Il video è mio").click(); pg.click("text=Invia per la pubblicazione"); pg.wait_for_selector("#vedit", state="detached", timeout=5000)
         check(f"[{w}] STUDIO: video inviato in revisione", pg.evaluate("window.__STORE.get('videos/BBBBBBBBBB1').status") == "review")
         pg.goto(base + "/jhstudio.html?x=1#statistiche"); pg.wait_for_selector(".kpis", timeout=10000); pg.wait_for_timeout(300)
