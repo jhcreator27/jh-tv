@@ -269,7 +269,7 @@ const serKey=it=>{const m=String(it.title).match(/^(.+?)\s*[·\-–:]\s*(?:ep\.?
 let SERIES={};
 function odOpenSeries(k,vid){const S=SERIES[k];if(!S)return;const p=odProg();
  const ep=vid?S.eps.find(e=>e.vid===vid):(S.eps.find(e=>pfOpen(p[e.vid]))||S.eps.find(e=>!odSeenIt(p[e.vid]))||S.eps[0]);odOpen(ep.vid);
- const box=document.getElementById("oeps");box.hidden=false;box.innerHTML=S.eps.map(e=>`<button class="${e.vid===ep.vid?"on":""}" data-sep="${esc(e.vid)}" data-sk="${esc(k)}">Ep. ${e.ep}${odSeenIt(p[e.vid])?" · visto":pfOpen(p[e.vid])?" · in corso":""}</button>`).join("");if(WP.vid)wpRenderRel()}
+ const box=document.getElementById("oeps");box.hidden=false;box.innerHTML=S.eps.map(e=>`<button class="${e.vid===ep.vid?"on":""}" data-sep="${esc(e.vid)}" data-sk="${esc(k)}">${S.lab||"Ep."} ${e.ep}${odSeenIt(p[e.vid])?" · visto":pfOpen(p[e.vid])?" · in corso":""}</button>`).join("");if(WP.vid)wpRenderRel()}
 document.getElementById("oeps").addEventListener("click",e=>{const b=e.target.closest("[data-sep]");if(b){odClose(1);setTimeout(()=>odOpenSeries(b.dataset.sk,b.dataset.sep),50)}});
 /* ===== Studi JH ORIGINALS con pagina dedicata (APEX FRAME, RAWFFAME): stessa pagina, identità e testi propri ===== */
 const STUDI=[

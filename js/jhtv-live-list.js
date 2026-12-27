@@ -23,8 +23,8 @@ if (box && F.enabled) {
   if (fs) fs.onSnapshot(fs.collection(db, "lives"), (snap) => { docs = snap.docs.map((x) => ({ u: x.id, d: x.data() })); paint(); }, () => { docs = []; paint(); });
   if (fs) fs.onSnapshot(fs.collection(db, "programmate"), (snap) => { prog = snap.docs.map((x) => ({ u: x.id, d: x.data() })); paint(); }, () => {});
   setInterval(paint, 30000);
-  /* Community: la conversazione di JH Social, letta solo quando si apre la pagina */
-  const comm = () => { if (location.hash !== "#community" || !fs) return; fs.getDocs(fs.query(fs.collection(db, "post"), fs.where("at", "<=", fs.Timestamp.fromMillis(Date.now() - 5000)), fs.orderBy("at", "desc"), fs.limit(24))).then((s) => {
+  /* Community e Originals: la conversazione di JH Social, letta solo quando si apre la pagina */
+  const comm = () => { if (!["#community", "#originals"].includes(location.hash) || !fs) return; fs.getDocs(fs.query(fs.collection(db, "post"), fs.where("at", "<=", fs.Timestamp.fromMillis(Date.now() - 5000)), fs.orderBy("at", "desc"), fs.limit(24))).then((s) => {
     dispatchEvent(new CustomEvent("jh-soc", { detail: s.docs.map((x) => { const p = x.data(); return { soc: x.id, d: new Date(p.at.toMillis()), nome: p.name || "Persona", tipo: "JH Social", msg: p.text || p.ref?.t || "Ha pubblicato un contenuto", nc: p.nc || 0, tags: p.tags || [] }; }) })); }).catch(() => {}); };
   comm(); addEventListener("hashchange", comm);
   /* Da JH Social: gli ultimi tre post, in Home. Orologio con due minuti di margine; se le regole non ci sono ancora, niente. */

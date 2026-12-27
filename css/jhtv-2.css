@@ -2253,10 +2253,6 @@ body[data-page=originals] header#top .menu a{color:rgba(255,255,255,.78)!importa
 .oghero .hm{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}.oghero .hm span{padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);font:700 13px Inter,sans-serif}
 .oghero .hm .tvn{border-color:var(--jh,#ff6600);background:rgba(var(--jhr,255,102,0),.28)}
 .oghero .hb{display:flex;gap:10px;flex-wrap:wrap}
-.hpick{position:relative;z-index:1;display:grid;gap:10px;padding:clamp(18px,3.4vw,40px);width:264px}
-.hpick button{display:grid;grid-template-columns:80px 1fr;gap:10px;align-items:center;padding:6px;border-radius:14px;border:1px solid transparent;background:rgba(0,0,0,.5);color:#fff;text-align:left;cursor:pointer;font:700 13px/1.25 Inter,sans-serif}
-.hpick img{width:80px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;display:block}.hpick span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;grid-column:2}
-.hpick button:hover{background:rgba(255,255,255,.14)}.hpick button[aria-pressed=true]{border-color:var(--jh2,#ff8a33);background:rgba(var(--jhr,255,102,0),.28)}
 .ogtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:18px;position:sticky;top:var(--hh,0px);z-index:30;padding:8px 0;background:linear-gradient(var(--jh0,#050505) 70%,transparent)}.ogtabs[hidden]{display:none}
 .og2 .ogtabs button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff!important;font:700 14px Inter,sans-serif;cursor:pointer}
 .og2 .ogtabs button[aria-pressed=true]{background:#fff!important;color:#0b0b0b!important;border-color:#fff}
@@ -2282,14 +2278,12 @@ body[data-page=originals] header#top .menu a{color:rgba(255,255,255,.78)!importa
 .ogsc .th{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border-radius:16px;overflow:hidden;background:#17171d;border:1px solid rgba(255,255,255,.1);cursor:pointer}.ogsc .th img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
 .ogsc .th .pl{position:absolute;inset:auto 10px 10px auto;width:auto;height:auto;white-space:nowrap;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.78);color:#fff;font:700 13px Inter,sans-serif}
 .ogsc>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:start}.ogsc b{font:800 17px/1.25 Sora,sans-serif}.ogsc small{grid-column:1;color:rgba(255,255,255,.7);font-size:14px;line-height:1.4}
-.ogw{grid-column:2;grid-row:1/3;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#fff;font:700 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
-.ogw[aria-pressed=true]{background:rgba(var(--jhr,255,102,0),.25);border-color:var(--jh2,#ff8a33)}
 .ogcase{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .ogcasa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:132px;padding:18px;border-radius:18px;background:#0f0f11;border:1px solid rgba(255,255,255,.12);color:#fff;text-decoration:none;cursor:pointer;font:inherit;transition:border-color .2s}
 .ogcasa:hover{border-color:var(--jh2,#ff8a33)}.ogcasa img{width:min(100%,190px);height:auto}.ogcasa strong{font:800 26px/1 Sora,sans-serif}.ogcasa small{color:rgba(255,255,255,.7);font-size:14px}
 .ogoutc{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px 14px 12px 18px;border-radius:18px;background:rgba(var(--jhr,255,102,0),.18);border:1px solid var(--jh,#ff6600)}.ogoutc span{flex:1}.ogoutc small{display:block;color:rgba(255,255,255,.75);font-size:13px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.ogc:hover .th img,.ogsc .th:hover img{transform:scale(1.04)}}
-@media(max-width:900px){.oghero{grid-template-columns:1fr}.hpick{width:auto;display:flex;overflow-x:auto;scrollbar-width:none;padding-top:0}.hpick button{flex:none;display:block;padding:3px;border-radius:12px}.hpick span{display:none}.hpick img{width:92px}}
+@media(max-width:900px){.oghero{grid-template-columns:1fr}}
 @media(max-width:760px){.oghero{min-height:0;border-radius:22px;padding-top:34vw}.ogacts .ogb{width:46px;padding:0;font-size:0;gap:0}.oghero .hb .ogb{flex:1 1 auto}.ogsoong{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:3px}.ogsc{flex:none;width:min(80vw,320px);scroll-snap-align:start}.ogcase{gap:8px}.ogcasa{min-height:104px;padding:12px 8px;gap:10px}.ogcasa strong{font-size:15px}.ogcasa small{font-size:12.5px;text-align:center}}
 /* Riprogetto piattaforma: tocco più comodo e ritorno in cima */
 @media (pointer:coarse){.odchips button,.odseg button,.odmodes button,#odm .odb,.tabbar button{min-height:44px}}
