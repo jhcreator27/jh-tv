@@ -54,10 +54,10 @@ let uiT=null;function showUI(){tv.classList.add("ui");clearTimeout(uiT);if(A11Y.
 const isPlaying=()=>{try{const st=player&&player.getPlayerState&&player.getPlayerState();return st===1||st===3}catch(e){return false}};
 function syncPP(){const b=tv.querySelector("[data-pp]");if(!b)return;const p=isPlaying();tv.classList.toggle("pp-paused",!p);b.textContent=p?"❚❚":"▶";b.setAttribute("aria-label",p?"Pausa":"Riprendi");if(!p)tv.classList.add("ui");else showUI();liveCheck()}
 function liveCheck(){const lb=tv.querySelector("[data-live]");if(!lb||!player||!player.getCurrentTime)return;const s=slot();let behind=false;
- try{if(s.p[3]&&!s.p[7]&&s.key===curKey)behind=Math.abs(player.getCurrentTime()-s.off)>12;if(player.getPlayerState()===2)behind=true}catch(e){}
+ try{if(s.p[3]&&!s.p[7]&&s.key===curKey)behind=Math.abs(player.getCurrentTime()-s.mediaOff)>12;if(player.getPlayerState()===2)behind=true}catch(e){}
  lb.classList.toggle("behind",behind);lb.innerHTML=behind?'↻ <span class="lbx">TORNA </span>LIVE':"● LIVE"}
 setInterval(()=>{if(mode==="prog")liveCheck()},5000);
-function goLive(){if(!player)return;const s=slot();try{if(s.p[3]&&s.p[7]){const d=player.getDuration();if(d)player.seekTo(d,true)}else if(s.p[3]&&s.key===curKey)player.seekTo(s.off,true);player.playVideo()}catch(e){}setTimeout(liveCheck,800)}
+function goLive(){if(!player)return;const s=slot();try{if(s.p[3]&&s.p[7]){const d=player.getDuration();if(d)player.seekTo(d,true)}else if(s.p[3]&&s.key===curKey)player.seekTo(s.mediaOff,true);player.playVideo()}catch(e){}setTimeout(liveCheck,800)}
 tv.addEventListener("pointermove",()=>{if(mode==="prog")showUI()});
 tv.addEventListener("input",e=>{if(e.target.matches("[data-vol]")){const v=+e.target.value;e.target.style.setProperty("--v",v+"%");if(v>0){VOL=v;try{localStorage.setItem("jh_vol",String(v))}catch(err){}}}if(e.target.matches("[data-vol]")&&player){const v=+e.target.value;try{player.setVolume(v);if(v>0&&muted)setMute(false);if(v===0)setMute(true)}catch(err){}}});
 function xmasSlate(s){const d=new Date(),faith=isFaithSpecial(d,CH),holiday=holidaySpecial(d,CH),title=holiday?specialName(d,CH):faith?"Speciale Film cristiani":"Buon Natale da JH TV",dates=holiday==="famiglia"?"31 DICEMBRE E 1 GENNAIO":holiday==="magia"?"6 GENNAIO":faith?"24 E 27 DICEMBRE":"25 E 26 DICEMBRE";killPlayer();mode="filler";curKey=s.key;tv.classList.remove("yt","hasbrk");

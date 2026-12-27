@@ -34,11 +34,18 @@ function category(r,t) {
   const k=norm(r), title=norm(t);
   if(k==="sport" || k.includes("palermo calcio"))return "sport";
   if(k.includes("tusa"))return "sicilia";
-  if(/marvel|harry potter|cinema|serie tv|televisione|musica|teatro/.test(k))return "spettacolo";
+  if(/marvel|harry potter|serie tv|televisione|musica|teatro/.test(k))return "spettacolo";
+  if(k==="cinema")return "cinema";
   if(k.includes("fumett"))return "cultura";
-  if(["palermo","sicilia","italia","europa","mondo","politica","economia","cronaca","cultura","tecnologia","spettacolo"].includes(k))return k;
+  if(["palermo","sicilia","italia","europa","mondo","politica","economia","cronaca","cultura","tecnologia","spettacolo","attualita","cinema","scienza","salute","ambiente"].includes(k))return k;
   if(title.includes("palermo") || k==="mobilita")return "palermo";
   return /sicilia|catania|messina|trapani|agrigento|siracusa|ragusa|enna|caltanissetta/.test(k+" "+title)?"sicilia":"italia"; // rubrica sconosciuta
+}
+const sectionKeys=["palermo","sicilia","italia","europa","mondo","politica","economia","cronaca","sport","cultura","tecnologia","spettacolo","attualita","cinema","scienza","salute","ambiente"];
+function tagsFor(r,t) {
+ const parts=trim(r).split(/[·|/;,]/).map(norm).filter(Boolean);
+ const tags=parts.filter(k=>sectionKeys.includes(k));if(tags.length)return [...new Set(tags)];
+ return [category(r,t)];
 }
 const timestamp=n=>({toMillis:()=>n});
 /* Solo contenuti attivi e verificati; nessun URL immagine esterno o immagine inventata.
@@ -56,7 +63,7 @@ export function fromCSV(csv, now=Date.now()) {
     const titolo=trim(r[3]), scade=when(r[7],23,59), at=when(r[12])||when(r[1]);
     if(!/^s[iì]$/i.test(trim(r[0])) || !/^verificata$/i.test(trim(r[10])) || !titolo || !at)return [];
     const img=cover(r[15]), rub=trim(r[2]);
-    return [{ id:slug(titolo)||"regia-"+(i+2), vecchioId:"regia-"+(i+2), titolo, sommario:trim(r[4]), testo:trim(r[5]), cat:category(rub,titolo), occhiello:rub, autore:trim(r[6])||"Redazione JH NEWS", img, imgCap:img?"Grafica illustrativa JH NEWS":"", vid:"", fonti:trim(r[8])+(trim(r[9])?" | "+trim(r[9]):""), stato:"pubblicato", evidenza:false, ultimora:false, sponsor:"", pubAt:timestamp(at), updated:timestamp(at), regia:true, scaduta:!!scade && now>scade }];
+    return [{ id:slug(titolo)||"regia-"+(i+2), vecchioId:"regia-"+(i+2), titolo, sommario:trim(r[4]), testo:trim(r[5]), cat:tagsFor(rub,titolo).find(k=>!["palermo","sicilia","italia","europa","mondo"].includes(k))||tagsFor(rub,titolo)[0], tags:tagsFor(rub,titolo), occhiello:rub, autore:trim(r[6])||"Redazione JH NEWS", img, imgCap:img?"Grafica illustrativa JH NEWS":"", vid:"", fonti:trim(r[8])+(trim(r[9])?" | "+trim(r[9]):""), stato:"pubblicato", evidenza:false, ultimora:/edizione straordinaria|ultim.ora/i.test(rub), sponsor:"", pubAt:timestamp(at), updated:timestamp(at), regia:true, scaduta:!!scade && now>scade }];
   });
 }
 export async function fetchRegia() {

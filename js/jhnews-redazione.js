@@ -107,7 +107,7 @@ function scrivi(a) {
   if (salvato) base = salvato.base;
   const campo = (name, label, o = {}) => { const id = "rx-" + name, el = h(o.area ? "textarea" : "input", { id, name, maxlength: o.max, rows: o.rows, placeholder: o.ph, "aria-describedby": o.help ? id + "-h" : null }); el.value = v[name] || "";
     return h("div", { class: "fld" }, h("label", { for: id, text: label }), o.help ? h("small", { id: id + "-h", text: o.help }) : null, o.sopra || null, el); };
-  const cat = h("select", { id: "rx-cat", name: "cat" }, ...CATS.map(([k, t]) => h("option", { value: k, text: t, selected: k === v.cat })));
+  const cat = h("select", { id: "rx-cat", name: "cat" }, ...CATS.filter(([k])=>!["attualita","cinema","scienza","salute","ambiente"].includes(k)).map(([k, t]) => h("option", { value: k, text: t, selected: k === v.cat })));
   const chk = (name, label, help) => h("label", { class: "rx-chk" }, h("input", { type: "checkbox", name, checked: !!v[name] }), h("span", {}, h("b", { text: label }), h("small", { text: help })));
   const strumenti = h("div", { class: "rx-fmt", role: "group", "aria-label": "Formattazione" }, ...[["Sottotitolo", "## "], ["Citazione", "> "], ["Elenco", "- "], ["Tabella", ""]].map(([t, p]) => h("button", { type: "button", text: t, onclick: () => formatta(p) })));
   const msg = h("p", { class: "msg", role: "status" }), stato = h("small", { class: "rx-auto" }), azioni = h("div", { class: "rx-azioni" }), punti = h("ul", { class: "rx-check" }), carta = h("article", { class: "nx-art" });

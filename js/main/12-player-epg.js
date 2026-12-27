@@ -32,7 +32,7 @@ const xmasDayKey=d=>isEditorialSpecial(d,"jhtv")?dkey(d):"";
 let xmasBoundary=xmasDayKey(new Date());
 setInterval(()=>{const special=xmasDayKey(new Date());if(special!==xmasBoundary){xmasBoundary=special;if(CH==="jhtv")refreshPal()}
  if(!playing||(mode!=="prog"&&mode!=="filler"))return;const s=slot();if(!isPromo(s.p)||s.gap||s.key===curKey||promoDone===s.key)return;if(typeof holdOn==="function"&&holdOn())return;transition()},1000);
-function transition(){const s=slot();if(isEditorialSpecial(new Date(),CH)){brkPending=false;prog();return}
+function transition(){const s=slot();if(tgIs(s.p)||tgOffset(s.p)>0){prog();return}if(isEditorialSpecial(new Date(),CH)){brkPending=false;prog();return}
  if(!brkPending&&!s.gap&&!isSpot(s.p)){const sq=svcSeq();if(sq){svcChain(sq,transition);return}}
  if(brkPending){brkPending=false;if(BRK&&BRK.ty.video)chain([["breaking_news_apertura.mp4","Salta ›"]],()=>brkCard(prog));else brkCard(prog);return}
  if(isPromo(s.p)){promoPlay(s);return}
@@ -85,7 +85,7 @@ function svcSeq(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),k=d.toDate
 function finishing(){try{if(mode!=="prog"||!player||!player.getDuration||String(curKey).includes(SPOT.vid))return false;const p=String(curKey).split("|");if(!p[3]||p[7]==="1")return false;const d=player.getDuration(),c=player.getCurrentTime();const st=player.getPlayerState();return d>0&&(st===1||st===3)&&d-c<=150&&d-c>0}catch(e){return false}}
 setInterval(()=>{refreshPal();renderPal();if(!playing){if(mode==="off")poster();return}if((mode==="prog"||mode==="filler")&&slot().key!==curKey&&!(finishing()&&!slot().p[7])&&!holdOn())transition()},15000);
 /* aggiornamenti della Libreria: il programma in onda finisce sempre, il nuovo palinsesto parte dal programma dopo (dirette ed eventi escluse) */
-let HOLD=null;function holdOn(){try{if(!HOLD||mode!=="prog"||HOLD.key!==curKey)return false;const sl=slot();if(sl.p&&(sl.p[7]||isEvent(sl.p)))return false;return Date.now()<HOLD.end-3000}catch(e){return false}}
+let HOLD=null;function holdOn(){try{if(!HOLD||mode!=="prog"||HOLD.key!==curKey)return false;const sl=slot();if(sl.p&&(tgIs(sl.p)||sl.p[7]||isEvent(sl.p)))return false;return Date.now()<HOLD.end-3000}catch(e){return false}}
 
 tv.addEventListener("click",e=>{
  if(e.target.closest("[data-retry]")){svcShow("restate",()=>{mode="prog";prog()});return}
@@ -94,8 +94,8 @@ tv.addEventListener("click",e=>{
  if(e.target.closest("[data-pp]")){try{isPlaying()?player.pauseVideo():player.playVideo()}catch(err){}showUI();return}
  if(e.target.closest("[data-live]")){goLive();showUI();return}
  const rs=e.target.closest("[data-rs]");if(rs){try{player.seekTo(0,true);player.playVideo()}catch(err){}setTimeout(liveCheck,800);showUI();return}
- const sk=e.target.closest("[data-sk]");if(sk){try{const s=slot();let t=player.getCurrentTime()+(+sk.dataset.sk);t=Math.max(0,Math.min(t,s.key===curKey?s.off:t));player.seekTo(t,true);player.playVideo()}catch(err){}setTimeout(()=>{liveCheck();tlTick()},500);showUI();return}
- const tl=e.target.closest("[data-tl]:not(.nos) .tr");if(tl){try{const s=slot(),D=s.p[6]||player.getDuration();const R=tl.getBoundingClientRect();const f=Math.max(0,Math.min(1,(e.clientX-R.left)/R.width));let t=f*D;if(s.key===curKey)t=Math.min(t,s.off);player.seekTo(t,true);player.playVideo()}catch(err){}setTimeout(()=>{liveCheck();tlTick()},500);showUI();return}
+ const sk=e.target.closest("[data-sk]");if(sk){try{const s=slot();let t=player.getCurrentTime()+(+sk.dataset.sk);t=Math.max(0,Math.min(t,s.key===curKey?s.mediaOff:t));player.seekTo(t,true);player.playVideo()}catch(err){}setTimeout(()=>{liveCheck();tlTick()},500);showUI();return}
+ const tl=e.target.closest("[data-tl]:not(.nos) .tr");if(tl){try{const s=slot(),D=s.p[6]||player.getDuration();const R=tl.getBoundingClientRect();const f=Math.max(0,Math.min(1,(e.clientX-R.left)/R.width));let t=tgOffset(s.p)+f*D;if(s.key===curKey)t=Math.min(t,s.mediaOff);player.seekTo(t,true);player.playVideo()}catch(err){}setTimeout(()=>{liveCheck();tlTick()},500);showUI();return}
  if(e.target.closest("[data-vm]")){setMute(!muted);showUI();return}
  if(e.target.closest("[data-pfs]")){fsb.click();showUI();return}
  if(e.target.closest("[data-zapb]")){zap();return}

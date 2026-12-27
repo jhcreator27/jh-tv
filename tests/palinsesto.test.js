@@ -106,7 +106,7 @@ const christmasCtx = vm.createContext({ Date, LIB: [], PAL0: [], CH: "jhtv",
 });
 vm.runInContext("let ONLYAUTH=false;"+grab("function dirOk(", "const dkey=")+grab("const isXmasSpecial=", "const isEasterDay=")
   + grab("function specialTail(", "/* Palinsesto continuo:")
-  + ";this.build = buildToday;", christmasCtx);
+  + ";this.build = buildTodayBase;", christmasCtx);
 const xmasBuild = (dd, ch = "jhtv", year = 2026) => christmasCtx.build(day(year, 12, dd), ch);
 const film = (vid, opts = {}) => ({vid, title: vid, dur: 4 * 3600, tipo: "natale", on: true, dir: "Proprio", ...opts});
 t("Natale: due giornate contigue, include i titoli da verificare, repliche etichettate", () => {

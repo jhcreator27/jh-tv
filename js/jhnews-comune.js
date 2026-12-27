@@ -1,7 +1,7 @@
 /* JH NEWS · cose in comune fra il portale (news.html) e la redazione (redazione.html) */
 export const CATS = [
   ["palermo", "Palermo"], ["sicilia", "Sicilia"], ["italia", "Italia"], ["europa", "Europa"], ["mondo", "Mondo"], ["politica", "Politica"],
-  ["economia", "Economia"], ["cronaca", "Cronaca"], ["sport", "Sport"], ["cultura", "Cultura"], ["tecnologia", "Tecnologia"], ["spettacolo", "Spettacolo"]];
+  ["economia", "Economia"], ["cronaca", "Cronaca"], ["sport", "Sport"], ["cultura", "Cultura"], ["tecnologia", "Tecnologia"], ["spettacolo", "Spettacolo"], ["attualita", "Attualità"], ["cinema", "Cinema"], ["scienza", "Scienza"], ["salute", "Salute"], ["ambiente", "Ambiente"]];
 export const CATN = Object.fromEntries(CATS);
 const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
 export const ms = (t) => (t && t.toMillis ? t.toMillis() : 0);

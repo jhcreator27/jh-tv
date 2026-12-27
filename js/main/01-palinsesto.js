@@ -505,7 +505,7 @@ function holidaySpecialItems(d,kind){
 }
 /* giornata speciale di JH TV, se c'è: la guarda anche JH Commedia per non dare lo stesso film insieme */
 function specialItems(d,ch){return isXmasSpecial(d,ch)?xmasSpecialItems(d):isFaithSpecial(d,ch)?faithSpecialItems(d):holidaySpecial(d,ch)?holidaySpecialItems(d,holidaySpecial(d,ch)):null}
-function buildToday(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);
+function buildTodayBase(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);
  const sp=specialItems(d,ch);if(sp)return sp.map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
  const yi=itemsFor(y,ch);const carry=yi.filter((x,k)=>x.t>=1440||x.t*60+x.dur>(ch==='jhtv'?86400:86400-900)||k===yi.length-1).map(x=>Object.assign({},x,{t:x.t-1440}));
  const today=itemsFor(d,ch).filter(x=>x.t<1440);let all=carry.concat(today).sort((p,q)=>p.t-q.t);
@@ -580,11 +580,11 @@ const ANGELUS={t:720,dur:20*60,title:"✝ Angelus · in diretta",sub:"Da Piazza 
 function withAngelus(all){const A=ANGELUS,end=A.t+A.dur/60;const out=[];
  all.forEach(x=>{if(x.t>=A.t&&x.t<end){const y=Object.assign({},x,{t:end});const prev=out[out.length-1];if(prev&&prev.t===end)out.pop();out.push(y)}else out.push(x)});
  out.push(Object.assign({},A));return out.sort((p,q)=>p.t-q.t)}
-function slot(){const d=new Date(),n=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;let i=-1;PAL.forEach((p,j)=>{if(p[5]<=n)i=j});
+function slot(){const d=(CH==="jhtv"||CH==="news")?tgRomeDate():new Date(),n=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;let i=-1;PAL.forEach((p,j)=>{if(p[5]<=n)i=j});
  if(i<0)i=0;const p=PAL[i],st=p[5];const nx=i+1<PAL.length?PAL[i+1]:PAL[0];const nextStart=i+1<PAL.length?nx[5]:PAL[0][5]+1440;
  const end=p[6]?Math.min(st+p[6]/60,nextStart):nextStart;const gap=n>=end&&n<nextStart;
  let uj=i+1;while(uj<PAL.length&&isSpot(PAL[uj]))uj++;const up=uj<PAL.length?PAL[uj]:nx,upAt=uj<PAL.length?hhmm(((PAL[uj][5]%1440)+1440)%1440):hhmm(((nextStart%1440)+1440)%1440);
- const base={i,p,off:Math.max(0,Math.floor((n-st)*60)),next:nx,nextAt:hhmm(((nextStart%1440)+1440)%1440),gapMin:nextStart-n,up,upAt};
+ const base={i,p,off:Math.max(0,Math.floor((n-st)*60)),mediaOff:tgOffset(p)+Math.max(0,Math.floor((n-st)*60)),next:nx,nextAt:hhmm(((nextStart%1440)+1440)%1440),gapMin:nextStart-n,up,upAt};
  if(gap)return Object.assign(base,{gap:true,key:"gap|"+nx.join("|"),pct:100});
  return Object.assign(base,{gap:false,rem:end-n,key:p.join("|"),pct:Math.min(100,Math.max(0,(n-st)/(end-st)*100))})}
 let selDay=0;const GGL=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"],MM=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
@@ -594,7 +594,7 @@ const EPX=4;let epgDayShown=-1,epgTouched=false;let palCh="";/* "" = canale scel
 function epgFas(t){t=((t%1440)+1440)%1440;return t<360?"n0":t<720?"m":t<1080?"p":t<1410?"s":"n1"}
 const EFN={n0:["Dalla notte","00–06"],m:["Mattina","06–12"],p:["Pomeriggio","12–18"],s:["Sera","18–23:30"],n1:["Notte","dalle 23:30"]};
 function epgEnds(L){return L.map((p,j)=>{const nx=j+1<L.length?L[j+1][5]:null;let e=p[6]?p[5]+p[6]/60:(nx!=null?nx:p[5]+90);if(nx!=null)e=Math.min(e,nx);if(nx==null&&!p[6])e=Math.max(e,1440);return e})}
-function catsOf(p){if(!p)return[];if(p[7])return["Live e dirette"];const it=p[3]&&(LIB||[]).find(x=>x.vid===p[3]);return it&&it.cats?it.cats:[]}
+function catsOf(p){if(!p)return[];if(tgIs(p))return["Notizie"];if(p[7])return["Live e dirette"];const it=p[3]&&(LIB||[]).find(x=>x.vid===p[3]);return it&&it.cats?it.cats:[]}
 function gMatch(p){return !GSEL.size||catsOf(p).some(c=>GSEL.has(c))}
 function renderPal(){const sl=document.getElementById("sl");const d0=new Date();d0.setDate(d0.getDate()+selDay);d0.setHours(12,0,0,0);
  const L=selDay>0?buildToday(d0):PAL;if(!L||!L.length){sl.innerHTML=`<li><div><b>Palinsesto non ancora disponibile</b></div></li>`;return}
@@ -623,8 +623,8 @@ function renderPal(){const sl=document.getElementById("sl");const d0=new Date();
  {const g=document.getElementById("gfb");g.textContent="Generi"+(GSEL.size?" · "+GSEL.size:"");g.classList.toggle("on",!!GSEL.size)}
  document.querySelectorAll("[data-pch]").forEach(b=>{const on=b.dataset.pch===lch;b.setAttribute("aria-selected",on);b.classList.toggle("on",on);const c=b.parentElement;if(on&&b.offsetParent&&c.dataset.v!==lch){c.dataset.v=lch;c.scrollLeft+=b.getBoundingClientRect().left-c.getBoundingClientRect().left-60}});
  const S=R.filter(r=>!GSEL.size||gMatch(r.p));
- {const dn=d0.getDay(),th=all?"Tutti i canali":lch==="jhtv"?(specialName(d0,lch)||(dn===0?"Domenica: fede, ragazzi al mattino e il film della sera":(THEMES[dn]||["Sabato nerd e fantasy"])[0])):{azione:"Film d'azione a rotazione",news:"Documentari e approfondimenti",avventura:"Film d'avventura a rotazione",animazione:"Film d'animazione a rotazione",commedia:"Commedie a rotazione"}[lch];
-  const nF=S.filter(r=>r.p[6]>=3600).length;document.getElementById("pdsum").innerHTML=`<b>${esc(th)}</b> <span>${S.length} ${S.length===1?"programma":"programmi"}${nF?" · "+nF+" film":""}</span>`}
+ {const dn=d0.getDay(),th=all?"Tutti i canali":lch==="jhtv"?(specialName(d0,lch)||(dn===0?"Domenica: fede, ragazzi al mattino e il film della sera":(THEMES[dn]||["Sabato nerd e fantasy"])[0])):{azione:"Film d'azione a rotazione",news:"Informazione 24 ore su 24",avventura:"Film d'avventura a rotazione",animazione:"Film d'animazione a rotazione",commedia:"Commedie a rotazione"}[lch];
+  const nF=S.filter(r=>!tgIs(r.p)&&r.p[6]>=3600).length;document.getElementById("pdsum").innerHTML=`<b>${esc(th)}</b> <span>${S.length} ${S.length===1?"programma":"programmi"}${nF?" · "+nF+" film":""}</span>`}
  const dayStart=new Date(d0);dayStart.setHours(0,0,0,0);
  let h="",lastF="";S.forEach(r=>{const p=r.p,c=r.st,fk=p[5]<0?"n0":epgFas(p[5]);
   if(fk!==lastF){lastF=fk;h+=`<li class="egh${S.every(q=>(q.p[5]<0?"n0":epgFas(q.p[5]))!==fk||q.st==="past")?" past":""}" id="eg-${fk}"><b>${EFN[fk][0]}</b></li>`}

@@ -128,7 +128,7 @@ function elenco(titolo, L, vuoto) {
     h("div", { class: "nx-giornale" }, h("section", { class: "nx-feed" }, ...(L.length ? L : [h("h2", { class: "nx-gg", text: "Le ultime notizie" }), ...ART.filter(viva).slice(0, 6)]).map((a) => a.id && a.titolo ? riga(a) : a)), h("div", { class: "nx-rail" }, ad("side"), invitoDiretta()))];
 }
 function sezione(k) {
-  const V = elenco(CATN[k], ART.filter((a) => viva(a) && a.cat === k), "Nessuna notizia in corso in questa sezione."), n = ART.filter((a) => !viva(a) && a.cat === k).length;
+  const V = elenco(CATN[k], ART.filter((a) => viva(a) && (a.cat === k || a.tags?.includes(k))), "Nessuna notizia in corso in questa sezione."), n = ART.filter((a) => !viva(a) && (a.cat === k || a.tags?.includes(k))).length;
   if (n) V[1].querySelector(".nx-feed").append(h("p", { class: "nx-tutte" }, h("a", { class: "nx-btn", href: "#archivio/" + k, text: n === 1 ? "Una notizia passata in archivio" : n + " notizie passate in archivio" })));
   return V;
 }
@@ -174,7 +174,7 @@ function cerca(q) {
 const AR = { q: "", g: 0, n: 40, mese: 0 }, giorno0 = (m) => new Date(m).setHours(0, 0, 0, 0);
 function archivio(cat) {
   document.title = (cat ? CATN[cat] + " · " : "") + "Archivio · JH NEWS";
-  const base = cat ? ART.filter((a) => a.cat === cat) : ART, lista = h("div", { class: "nx-arch" }), cal = h("div", { class: "nx-cal" }), stato = h("p", { class: "nx-arst", role: "status" });
+  const base = cat ? ART.filter((a) => (a.cat === cat || a.tags?.includes(cat))) : ART, lista = h("div", { class: "nx-arch" }), cal = h("div", { class: "nx-cal" }), stato = h("p", { class: "nx-arst", role: "status" });
   const q = h("input", { type: "search", value: AR.q, placeholder: "Cerca in archivio", "aria-label": "Cerca in archivio", autocomplete: "off" });
   q.value = AR.q; q.addEventListener("input", () => { AR.q = q.value; AR.g = 0; AR.mese = 0; AR.n = 40; disegna(); });
   function calendario(L) {
@@ -197,7 +197,7 @@ function archivio(cat) {
       L.length > AR.n ? h("button", { type: "button", class: "nx-btn", text: "Mostra altre " + Math.min(40, L.length - AR.n), onclick: () => { const n = AR.n; AR.n += 40; disegna(); const a = lista.querySelectorAll(".nx-riga h3 a")[n]; if (a) a.focus(); } }) : "");
     calendario(T);
   }
-  const n = (k) => ART.filter((a) => a.cat === k).length, chip = (t, k, c) => h("a", { href: "#archivio" + (k ? "/" + k : ""), "aria-current": k === cat ? "true" : null }, t + " ", h("small", { text: c }));
+  const n = (k) => ART.filter((a) => (a.cat === k || a.tags?.includes(k))).length, chip = (t, k, c) => h("a", { href: "#archivio" + (k ? "/" + k : ""), "aria-current": k === cat ? "true" : null }, t + " ", h("small", { text: c }));
   disegna();
   return [h("header", { class: "nx-ph" }, h("h1", { text: "Archivio" }), h("p", { text: "Tutte le notizie di JH NEWS, anche quelle passate." })),
     h("div", { class: "nx-giornale nx-aro" }, h("div", { class: "nx-arf" }, q, h("nav", { class: "nx-chips", "aria-label": "Sezioni dell'archivio" }, chip("Tutte", "", ART.length), ...CATS.filter(([k]) => n(k)).map(([k, t]) => chip(t, k, n(k)))), stato),
@@ -251,8 +251,8 @@ function combine() {
   loaded = manualOk || regiaOk;
   failed = !loaded && manualDone && regiaDone;
   /* nel menu e nel piè di pagina solo le sezioni che hanno notizie */
-  document.querySelectorAll("#nxNav a[data-nav^='sezione/'], #nxNav a[data-nav='video']").forEach((n) => { const k = n.dataset.nav.split("/")[1]; n.parentElement.hidden = loaded && !ART.some((a) => k ? viva(a) && a.cat === k : a.vid); });
-  document.querySelectorAll("[data-piede]").forEach((n) => { n.parentElement.hidden = loaded && !ART.some((a) => viva(a) && a.cat === n.dataset.piede); });
+  document.querySelectorAll("#nxNav a[data-nav^='sezione/'], #nxNav a[data-nav='video']").forEach((n) => { const k = n.dataset.nav.split("/")[1]; n.parentElement.hidden = loaded && !ART.some((a) => k ? viva(a) && (a.cat === k || a.tags?.includes(k)) : a.vid); });
+  document.querySelectorAll("[data-piede]").forEach((n) => { n.parentElement.hidden = loaded && !ART.some((a) => viva(a) && (a.cat === n.dataset.piede || a.tags?.includes(n.dataset.piede))); });
   ticker(); contaSalvate(); route(true);
 }
 async function syncRegia() {

@@ -1,0 +1,55 @@
+/* Redazione JH NEWS. Gli orari sono i minuti del giorno italiano; la durata
+   riservata è stabile, indipendente dalla rete e dalla durata dei file. */
+const TG_WINDOWS=[{id:"mattina",start:420,min:120,title:"TG Mattina"},{id:"giorno",start:750,min:3,title:"TG Giorno"},{id:"sera",start:1200,min:3,title:"TG Sera"},{id:"riepilogo",start:1380,min:5,title:"TG Riepilogo"}];
+function tgRomeDate(now=new Date()){
+ const a=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(now);
+ const p=Object.fromEntries(a.map(x=>[x.type,x.value]));return new Date(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);
+}
+const tgDateKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const tgClock=m=>String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,"0")+":"+String(Math.floor(((m%60)+60)%60)).padStart(2,"0");
+const tgIs=p=>!!p&&String(p[4]||"").startsWith("tg:");
+const tgOffset=p=>Math.max(0,Number(p&&p[8])||0);
+const tgSegment=(p,t,dur,off)=>{const a=p.slice();a[0]=tgClock(t);a[5]=t;a[6]=dur;a[8]=off;if(off>0&&p[3]&&!String(a[2]).includes("Ripresa"))a[2]="Ripresa · "+(p[2]||"JH TV");return a};
+const tgEntry=(id,start,min,title)=>[tgClock(start),title,"JH NEWS · Informazione", "", "tg:"+id,start,min*60,0,0];
+/* Il tempo dei programmi è virtuale: una finestra di informazione congela
+   il tempo dei film. Gli stessi input danno gli stessi punti di ripresa.
+   Il resto della scaletta slitta; non iniziamo programmi dopo mezzanotte.
+   Un film già iniziato può terminare nella giornata successiva. */
+function tgInsertWindows(base,windows=TG_WINDOWS){
+ const ranges=[];let delay=0,lo=-1440;
+ for(const w of windows){const hi=w.start-delay;ranges.push({lo,hi,delay});lo=hi;delay+=w.min}
+ ranges.push({lo,hi:2880,delay});
+ const out=windows.map(w=>tgEntry(w.id,w.start,w.min,w.title));
+ for(let i=0;i<base.length;i++){
+  const p=base[i],st=Number(p[5]);if(!Number.isFinite(st)||p[7])continue;
+  const next=base[i+1]?.[5];const en=Math.min(p[6]>0?st+p[6]/60:(Number.isFinite(next)?next:1440),Number.isFinite(next)?next:2880);
+  if(en<=st)continue;
+  for(const r of ranges){const a=Math.max(st,r.lo),b=Math.min(en,r.hi);if(b<=a||a+r.delay>=1440||b+r.delay<=0)continue;
+   const start=a+r.delay,dur=Math.round((b-a)*60),off=tgOffset(p)+Math.round((a-st)*60);if(dur<1)continue;
+   // Una diretta esterna non si può mettere in pausa: al rientro si torna live.
+   out.push(tgSegment(p,start,dur,p[7]?0:off));
+  }
+ }
+ // Le dirette reali restano all'orario originale; solo il TG ha priorità.
+ const live=[];
+ for(const p of base.filter(x=>x[7])){let parts=[[p[5],p[5]+p[6]/60]];for(const w of windows)parts=parts.flatMap(([a,b])=>b<=w.start||a>=w.start+w.min?[[a,b]]:[[a,Math.min(b,w.start)],[Math.max(a,w.start+w.min),b]].filter(([x,y])=>y>x));for(const[a,b]of parts)if(b>0&&a<1440)live.push(tgSegment(p,a,Math.round((b-a)*60),0))}
+ const rest=out.flatMap(p=>{if(tgIs(p))return[p];let parts=[[p[5],p[5]+p[6]/60]];for(const l of live){const a=l[5],b=a+l[6]/60;parts=parts.flatMap(([x,y])=>y<=a||x>=b?[[x,y]]:[[x,Math.min(y,a)],[Math.max(x,b),y]].filter(([m,n])=>n>m))}
+ return parts.map(([a,b])=>tgSegment(p,a,Math.round((b-a)*60),tgOffset(p)+Math.round((a-p[5])*60)))});
+ return rest.concat(live).sort((a,b)=>a[5]-b[5]);
+}
+function tgNewsSchedule(){return Array.from({length:96},(_,i)=>tgEntry("news",i*15,15,"JH NEWS · Notizie 24 ore su 24"))}
+function buildToday(dd,ch){
+ ch=ch||CH;const d=dd?new Date(dd):((ch==="jhtv"||ch==="news")?tgRomeDate():new Date());
+ if(ch==="news")return tgNewsSchedule();
+ const base=buildTodayBase(d,ch);if(ch!=="jhtv"||tgDateKey(d)<"2026-12-27")return base;
+ const main=tgInsertWindows(base);const prev=new Date(d);prev.setDate(d.getDate()-1);
+ if(tgDateKey(prev)<"2026-12-27")return main;
+ const past=tgInsertWindows(buildTodayBase(prev,ch));
+ const spill=past.filter(p=>!tgIs(p)&&p[5]<1440&&p[5]+p[6]/60>1440).at(-1);
+ if(!spill)return main;
+ // Riportiamo solo il programma davvero iniziato prima di mezzanotte.
+ const rem=spill[5]+spill[6]/60-1440,cap=Math.min(rem,TG_WINDOWS[0].start);
+ if(cap<=0)return main;
+ const carried=tgSegment(spill,0,Math.round(cap*60),tgOffset(spill)+Math.round((1440-spill[5])*60));
+ return [carried,...main.filter(p=>p[5]>=cap)].sort((a,b)=>a[5]-b[5]);
+}
