@@ -1,0 +1,33 @@
+name: Meteo JH NEWS
+on:
+  schedule:
+    - cron: "12,42 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/meteo-aggiorna.py", ".github/workflows/meteo.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: jhmeteo-aggiorna
+  cancel-in-progress: false
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dipendenza GRIB open source
+        run: python -m pip install --disable-pip-version-check "eccodes>=2.40,<3"
+      - name: Recupera fonti meteo pubbliche
+        run: python tools/meteo-aggiorna.py
+      - name: Pubblica solo lo snapshot meteo
+        run: |
+          git add media/meteo/latest.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Aggiornamento dati JH NEWS meteo"
+          git pull -q --rebase
+          git push -q

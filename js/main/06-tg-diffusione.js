@@ -6,7 +6,7 @@ function tgValidateManifest(m,day=tgDateKey(tgRomeDate())){
  const allowed=new Set(["mattina","giorno","sera","riepilogo","news","straordinaria"]),seen=new Set(),out=[];
  for(const a of m.editions){if(!a||a.date!==day||!allowed.has(a.slot)||!Number.isFinite(a.duration)||a.duration<5||a.duration>300)continue;
   if(!/^[a-zA-Z0-9_-]+\.mp4$/.test(a.file)||!a.file.startsWith(day+"-")||!a.verifiedAt||!Number.isFinite(Date.parse(a.verifiedAt)))continue;
-  const k=a.slot+"|"+a.file;if(seen.has(k))continue;seen.add(k);out.push({date:a.date,slot:a.slot,file:a.file,duration:a.duration,verifiedAt:a.verifiedAt,title:String(a.title||"JH NEWS").slice(0,120)})}
+  const k=a.slot+"|"+a.file;if(seen.has(k))continue;seen.add(k);out.push({date:a.date,slot:a.slot,file:a.file,duration:a.duration,verifiedAt:a.verifiedAt,includesWeather:a.includesWeather===true,title:String(a.title||"JH NEWS").slice(0,120)})}
  return out.sort((a,b)=>Date.parse(b.verifiedAt)-Date.parse(a.verifiedAt));
 }
 async function tgLoadManifest(){try{const r=await fetch("./media/tg/editions.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=await r.json();TG_MEDIA=tgValidateManifest(m);TG_FETCH=Date.now()}catch(e){}}
@@ -43,6 +43,7 @@ function tgCard(s,index){
 }
 function tgPlay(s){
  killPlayer();clearTimeout(TG_TIMER);HOLD=null;mode="tg";curKey=s.key;tv.classList.remove("yt","hasbrk","idle");
+ if(window.JHWeather)JHWeather.start();
  const id=String(s.p[4]).slice(3),rolling=id==="news"||(id==="mattina"&&s.p[6]>1800),cycle=rolling?900:s.p[6];let failed="";
  const valid=()=>playing&&mode==="tg"&&curKey===s.key&&slot().key===s.key;
  const update=()=>{
@@ -60,7 +61,16 @@ function tgPlay(s){
    clearTimeout(TG_TIMER);TG_TIMER=setTimeout(()=>{if(valid()){failed=media.file;update()}},Math.max(300,(d-pos)*1000));return;
   }
   const elapsed=Math.max(0,pos-d),n=Math.floor(elapsed/20)+block*7;
-  tgCard(live,n);const left=Math.min(20-elapsed%20,cycle-pos,live.p[6]-off);
+  const weatherAllowed=!!window.JHWeather&&!media?.includesWeather&&cycle-d>=20;
+  const startWeather=weatherAllowed?(id==="news"&&media?d:Math.max(d,cycle-(id==="news"?60:30))):cycle;
+  const endWeather=Math.min(cycle,startWeather+(id==="news"?60:30));
+  if(weatherAllowed&&pos>=startWeather&&pos<endWeather){
+   const slice=Math.floor((pos-startWeather)/15);
+   const area=id==="news"?JHWeather.groups[(slice+Math.floor(live.p[5]/15))%4]:JHWeather.groups[slice%4];
+   JHWeather.renderBroadcast(tv,area,slice*3);tv.insertAdjacentHTML("beforeend",sndBtn());label(live);
+   clearTimeout(TG_TIMER);TG_TIMER=setTimeout(()=>{if(valid()){if(rolling&&Math.floor(slot().off/cycle)!==block)failed="";update()}},Math.max(300,Math.min(15-(pos-startWeather)%15,endWeather-pos,cycle-pos,live.p[6]-off)*1000));return;
+  }
+  tgCard(live,n);const left=Math.min(20-elapsed%20,cycle-pos,live.p[6]-off,pos<startWeather?startWeather-pos:cycle-pos);
   clearTimeout(TG_TIMER);TG_TIMER=setTimeout(()=>{if(valid()){if(rolling&&Math.floor(slot().off/cycle)!==block)failed="";update()}},Math.max(300,left*1000));
  };
  update();if(Date.now()-TG_FETCH>60000)tgLoadManifest();

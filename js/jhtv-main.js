@@ -1863,24 +1863,16 @@ function liveVerify(){try{const s=slot();if(!s.p||!s.p[7]||!player||!player.getV
  const b=document.querySelector(".pctl .jhb");if(b)b.outerHTML=bugHTML(s.p)}catch(e){}}
 setInterval(liveVerify,3000);
 
-/* ===== JH NEWS: Weather Ticker, meteo in scorrimento (dati Open-Meteo, CC BY 4.0) ===== */
-const WX_DEF="Palermo, Catania, Messina, Agrigento, Trapani, Siracusa, Roma, Milano";
-const WX_GEO={palermo:[38.1157,13.3615],catania:[37.5079,15.083],messina:[38.1938,15.554],agrigento:[37.3111,13.5765],trapani:[38.0176,12.5365],siracusa:[37.0755,15.2866],roma:[41.8919,12.5113],milano:[45.4643,9.1895],ragusa:[36.9282,14.7306],enna:[37.5677,14.2794],caltanissetta:[37.4901,14.0629],napoli:[40.8518,14.2681]};
+/* ===== JH NEWS: meteo editoriale da DWD / METAR / NOAA ===== */
+const WX_DEF="Palermo, Trapani, Agrigento, Ragusa, Siracusa, Catania, Messina, Roma, Milano";
 let WXC=WX_DEF,WX=null;try{const v=localStorage.getItem("jh_wxc");if(v)WXC=v}catch(e){}
 const WMO=c=>c===0?["☀️","sereno"]:c<=2?["🌤️","poco nuvoloso"]:c===3?["☁️","nuvoloso"]:c<=48?["🌫️","nebbia"]:c<=57?["🌦️","pioviggine"]:c<=67?["🌧️","pioggia"]:c<=77?["🌨️","neve"]:c<=82?["🌦️","rovesci"]:c<=86?["🌨️","rovesci di neve"]:["⛈️","temporali"];
-async function wxGeo(n){const k=n.toLowerCase().trim();if(WX_GEO[k])return WX_GEO[k];try{const c=JSON.parse(localStorage.getItem("jh_wxg")||"{}");if(c[k])return c[k];
- const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name="+encodeURIComponent(n));const j=await r.json();const g=j.results&&j.results[0];if(!g)return null;c[k]=[g.latitude,g.longitude];localStorage.setItem("jh_wxg",JSON.stringify(c));return c[k]}catch(e){return null}}
-async function loadWeather(){if(CH!=="news")return;try{const names=WXC.split(/[,;]+/).map(x=>x.trim()).filter(Boolean).slice(0,12);const P=[];for(const n of names){const g=await wxGeo(n);if(g)P.push({n,g})}if(!P.length)return;
- const u="https://api.open-meteo.com/v1/forecast?latitude="+P.map(p=>p.g[0]).join(",")+"&longitude="+P.map(p=>p.g[1]).join(",")+"&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&forecast_days=2";
- const r=await fetch(u);if(!r.ok)return;let j=await r.json();if(!Array.isArray(j))j=[j];const R=Math.round;
- WX=P.map((p,i)=>{const d=j[i];if(!d||!d.current||!d.daily)return null;const D=d.daily;return{n:p.n.replace(/^\p{L}/u,c=>c.toUpperCase()),t:R(d.current.temperature_2m),c:d.current.weather_code,w:R(d.current.wind_speed_10m),mx:R(D.temperature_2m_max[0]),mn:R(D.temperature_2m_min[0]),tc:D.weather_code[1],tmx:R(D.temperature_2m_max[1]),tmn:R(D.temperature_2m_min[1]),tp:D.precipitation_probability_max[1]}}).filter(Boolean);
- TKSIG="";tickMount()}catch(e){}}
-setInterval(loadWeather,20*60000);setTimeout(loadWeather,1200);
-function wxItems(){if(!WX||!WX.length)return[];const I=[];
- I.push({k:"Meteo ora",c:"wx",t:WX.map(x=>`${x.n} ${x.t}°, ${WMO(x.c)[1]}`).join("; "),h:WX.map(x=>`<span class="wxc"><b>${esc(x.n)}</b><i aria-hidden="true">${WMO(x.c)[0]}</i><strong>${x.t}°</strong><small>${x.mn}° / ${x.mx}°</small></span>`).join("")});
- const a=WX[0];const tm=WMO(a.tc);I.push({k:"Domani a "+a.n,c:"wx",t:`${tm[1]}, minime ${a.tmn}°, massime ${a.tmx}°${a.tp!=null?", probabilità di pioggia "+a.tp+"%":""}`,h:`<i aria-hidden="true">${tm[0]}</i> ${esc(tm[1].replace(/^./,c=>c.toUpperCase()))} · <strong>${a.tmn}° / ${a.tmx}°</strong>${a.tp!=null&&a.tp>=20?` · 💧 ${a.tp}%`:""}`});
- const ws=WX.filter(x=>x.w>=45);if(ws.length)I.push({k:"Vento forte",c:"wx wn",t:ws.map(x=>`${x.n} ${x.w} km/h`).join(", ")});
- I.push({k:"",c:"wxsrc",t:"Dati meteo: Open-Meteo.com"});return I}
+function loadWeather(){if(CH!=="news"||!window.JHWeather)return;JHWeather.start();applyWeather()}
+function applyWeather(){if(CH!=="news"||!window.JHWeather)return;const data=JHWeather.snapshot();if(!data)return;
+ const list=data.stations||[],ordered=WXC.split(/[,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean).map(n=>list.find(p=>p.region.toLowerCase()===n||p.place.toLowerCase()===n)).filter(Boolean);
+ WX=[...new Set(ordered.concat(list.filter(p=>p.group==="sicilia"),list.filter(p=>["roma","milano","napoli"].includes(p.id))))].slice(0,12).map(p=>{const v=JHWeather.state(p);return v&&Number.isFinite(v.temp)?{n:p.region,t:Math.round(v.temp),c:null,label:v.label,at:v.at,obs:v.observed,w:v.wind}:null}).filter(Boolean);TKSIG="";tickMount()}
+document.addEventListener("jh-weather-update",applyWeather);setInterval(loadWeather,300000);setTimeout(loadWeather,1200);
+function wxItems(){if(!WX||!WX.length)return[];return[{k:"Meteo",c:"wx",t:WX.map(x=>`${x.n} ${x.t}°, ${x.label}, ${x.obs?"osservazione":"stima"} ${JHWeather.time(x.at)}`).join("; ")},{k:"",c:"wxsrc",t:"DWD · METAR/AWC · Previsioni complete su jhtv.eu/meteo.html"}]}
 
 /* ===== JH NEWS: News Ticker, notizie in scorrimento sotto il video (mai sopra l'immagine) ===== */
 let TKSIG="",tkPaused=false;try{tkPaused=localStorage.getItem("jh_tkp")==="1"||(matchMedia("(prefers-reduced-motion: reduce)").matches&&localStorage.getItem("jh_tkp")!=="0")}catch(e){}
@@ -1891,7 +1883,7 @@ function tickItems(){const I=[];if(BRK)I.push({k:BRK.ty.lab,t:BRK.title+(BRK.tex
  try{const s=slot();for(let j=(s.i|0)+1;j<PAL.length;j++){const q=PAL[j];if(q&&q[1]&&!isSpot(q)){I.push({k:"A seguire",t:q[0]+" · "+String(q[1]).replace(/^🎄\s*/,""),c:"nx"});break}}}catch(e){}
  if(I.length<2)I.push({k:"JH NEWS",t:"L'informazione di JH STUDIOS, 24 ore su 24"});return I}
 function tickClock(){const el=tv.querySelector(".ntk time");if(!el)return;const d=new Date();el.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
- const w=tv.querySelector(".ntkw");if(w)w.textContent=WX&&WX[0]?`${WMO(WX[0].c)[0]} ${WX[0].t}° ${WX[0].n}`:""}
+ const w=tv.querySelector(".ntkw");if(w)w.textContent=WX&&WX[0]?`${WX[0].t}° ${WX[0].n}`:""}
 setInterval(()=>{const h=tv.querySelector(".ntkh");if(h&&WX&&WX.length)h.classList.toggle("sw")},7000);
 function tickMount(){try{if(CH!=="news"||!tv.classList.contains("yt")||tv.classList.contains("mini")){tv.classList.remove("tk");return}
  let el=tv.querySelector(".ntk");const I=tickItems();const sig=JSON.stringify(I);
@@ -2046,7 +2038,7 @@ function tgValidateManifest(m,day=tgDateKey(tgRomeDate())){
  const allowed=new Set(["mattina","giorno","sera","riepilogo","news","straordinaria"]),seen=new Set(),out=[];
  for(const a of m.editions){if(!a||a.date!==day||!allowed.has(a.slot)||!Number.isFinite(a.duration)||a.duration<5||a.duration>300)continue;
   if(!/^[a-zA-Z0-9_-]+\.mp4$/.test(a.file)||!a.file.startsWith(day+"-")||!a.verifiedAt||!Number.isFinite(Date.parse(a.verifiedAt)))continue;
-  const k=a.slot+"|"+a.file;if(seen.has(k))continue;seen.add(k);out.push({date:a.date,slot:a.slot,file:a.file,duration:a.duration,verifiedAt:a.verifiedAt,title:String(a.title||"JH NEWS").slice(0,120)})}
+  const k=a.slot+"|"+a.file;if(seen.has(k))continue;seen.add(k);out.push({date:a.date,slot:a.slot,file:a.file,duration:a.duration,verifiedAt:a.verifiedAt,includesWeather:a.includesWeather===true,title:String(a.title||"JH NEWS").slice(0,120)})}
  return out.sort((a,b)=>Date.parse(b.verifiedAt)-Date.parse(a.verifiedAt));
 }
 async function tgLoadManifest(){try{const r=await fetch("./media/tg/editions.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=await r.json();TG_MEDIA=tgValidateManifest(m);TG_FETCH=Date.now()}catch(e){}}
@@ -2083,6 +2075,7 @@ function tgCard(s,index){
 }
 function tgPlay(s){
  killPlayer();clearTimeout(TG_TIMER);HOLD=null;mode="tg";curKey=s.key;tv.classList.remove("yt","hasbrk","idle");
+ if(window.JHWeather)JHWeather.start();
  const id=String(s.p[4]).slice(3),rolling=id==="news"||(id==="mattina"&&s.p[6]>1800),cycle=rolling?900:s.p[6];let failed="";
  const valid=()=>playing&&mode==="tg"&&curKey===s.key&&slot().key===s.key;
  const update=()=>{
@@ -2100,7 +2093,16 @@ function tgPlay(s){
    clearTimeout(TG_TIMER);TG_TIMER=setTimeout(()=>{if(valid()){failed=media.file;update()}},Math.max(300,(d-pos)*1000));return;
   }
   const elapsed=Math.max(0,pos-d),n=Math.floor(elapsed/20)+block*7;
-  tgCard(live,n);const left=Math.min(20-elapsed%20,cycle-pos,live.p[6]-off);
+  const weatherAllowed=!!window.JHWeather&&!media?.includesWeather&&cycle-d>=20;
+  const startWeather=weatherAllowed?(id==="news"&&media?d:Math.max(d,cycle-(id==="news"?60:30))):cycle;
+  const endWeather=Math.min(cycle,startWeather+(id==="news"?60:30));
+  if(weatherAllowed&&pos>=startWeather&&pos<endWeather){
+   const slice=Math.floor((pos-startWeather)/15);
+   const area=id==="news"?JHWeather.groups[(slice+Math.floor(live.p[5]/15))%4]:JHWeather.groups[slice%4];
+   JHWeather.renderBroadcast(tv,area,slice*3);tv.insertAdjacentHTML("beforeend",sndBtn());label(live);
+   clearTimeout(TG_TIMER);TG_TIMER=setTimeout(()=>{if(valid()){if(rolling&&Math.floor(slot().off/cycle)!==block)failed="";update()}},Math.max(300,Math.min(15-(pos-startWeather)%15,endWeather-pos,cycle-pos,live.p[6]-off)*1000));return;
+  }
+  tgCard(live,n);const left=Math.min(20-elapsed%20,cycle-pos,live.p[6]-off,pos<startWeather?startWeather-pos:cycle-pos);
   clearTimeout(TG_TIMER);TG_TIMER=setTimeout(()=>{if(valid()){if(rolling&&Math.floor(slot().off/cycle)!==block)failed="";update()}},Math.max(300,left*1000));
  };
  update();if(Date.now()-TG_FETCH>60000)tgLoadManifest();
@@ -3081,12 +3083,12 @@ const SVC={
  ripresa:{c:"go",lab:"RIPRESA DELLE TRASMISSIONI",ms:3600}};
 const svT=q=>String(q[1]||"").replace(/^(🎄|✝)\s*/,"").replace(/^Replica · /,"");
 const svNext=(from,to,max)=>(PAL||[]).filter(q=>q&&q[1]&&!isSpot(q)&&q[5]>=from&&q[5]<to).slice(0,max);
-let SVWX=null;function svWeather(){if(SVWX)return Promise.resolve(SVWX);return Promise.race([fetch("https://api.open-meteo.com/v1/forecast?latitude=38.1157&longitude=13.3615&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FRome&forecast_days=1").then(r=>r.json()).then(j=>{const d=j.daily;SVWX={c:d.weather_code[0],mx:Math.round(d.temperature_2m_max[0]),mn:Math.round(d.temperature_2m_min[0])};return SVWX}),new Promise(r=>setTimeout(()=>r(null),1500))]).catch(()=>null)}
+let SVWX=null;function svWeather(){if(!window.JHWeather)return Promise.resolve(null);JHWeather.start();const p=JHWeather.group("sicilia").find(p=>p.id==="palermo"),v=JHWeather.state(p),d=v?.days?.find(x=>x.hours>=20&&x.date===new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()));return Promise.resolve(d?{label:v.label,mx:Math.round(d.max),mn:Math.round(d.min)}:null)}
 function svcHTML(k,o){o=o||{};const S=SVC[k],n=CHS[CH].name,d=new Date(),nm=d.getHours()*60+d.getMinutes();const date=DAYS[d.getDay()]+" "+d.getDate()+" "+MESI[d.getMonth()];let h="",sub="",x="";
  const li=L=>`<ol class="svl">${L.map(q=>`<li><time>${hhmm(((q[5]%1440)+1440)%1440)}</time><span>${esc(svT(q))}</span></li>`).join("")}</ol>`;
  if(k==="inizio"){h="Inizio trasmissioni";sub=`${date} · la programmazione di oggi comincia ora`}
  else if(k==="buongiorno"){h=`Buongiorno da ${esc(n)}`;sub=date;let F=[];try{F=todayPlan().filter(f=>f.state!=="past"&&/Mattina|Pomeriggio|Prima serata/.test(f.name))}catch(e){}
-  x=(o.wx?`<div class="svwx"><i aria-hidden="true">${WMO(o.wx.c)[0]}</i><b>Palermo</b><span>${esc(WMO(o.wx.c)[1])} · ${o.wx.mn}° / ${o.wx.mx}°</span></div>`:"")+(F.length?`<div class="svtoday"><small>OGGI IN ONDA</small>${F.map(f=>`<div><em>${esc(f.name)}</em><time>${hhmm(f.main[5])}</time><b>${esc(svT(f.main))}</b></div>`).join("")}</div>`:"")}
+  x=(o.wx?`<div class="svwx"><i aria-hidden="true">☀</i><b>Palermo</b><span>${esc(o.wx.label||"Previsione DWD")} · ${o.wx.mn}° / ${o.wx.mx}°</span></div>`:"")+(F.length?`<div class="svtoday"><small>OGGI IN ONDA</small>${F.map(f=>`<div><em>${esc(f.name)}</em><time>${hhmm(f.main[5])}</time><b>${esc(svT(f.main))}</b></div>`).join("")}</div>`:"")}
  else if(k==="grazie"){h="Grazie per averci seguito";sub=`La serata di ${esc(n)} finisce qui`}
  else if(k==="buonanotte"){h=`Buonanotte da ${esc(n)}`;const m=svNext(420,600,1)[0];sub=m?`Alle ${hhmm(m[5])} la nuova giornata comincia con «${esc(svT(m))}»`:"Ci rivediamo domattina alle 07:00"}
  else if(k==="fine"){h="Fine trasmissioni";sub="Termina la programmazione della giornata. La notte continua con le repliche"}

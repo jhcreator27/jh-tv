@@ -57,12 +57,12 @@ const SVC={
  ripresa:{c:"go",lab:"RIPRESA DELLE TRASMISSIONI",ms:3600}};
 const svT=q=>String(q[1]||"").replace(/^(🎄|✝)\s*/,"").replace(/^Replica · /,"");
 const svNext=(from,to,max)=>(PAL||[]).filter(q=>q&&q[1]&&!isSpot(q)&&q[5]>=from&&q[5]<to).slice(0,max);
-let SVWX=null;function svWeather(){if(SVWX)return Promise.resolve(SVWX);return Promise.race([fetch("https://api.open-meteo.com/v1/forecast?latitude=38.1157&longitude=13.3615&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FRome&forecast_days=1").then(r=>r.json()).then(j=>{const d=j.daily;SVWX={c:d.weather_code[0],mx:Math.round(d.temperature_2m_max[0]),mn:Math.round(d.temperature_2m_min[0])};return SVWX}),new Promise(r=>setTimeout(()=>r(null),1500))]).catch(()=>null)}
+let SVWX=null;function svWeather(){if(!window.JHWeather)return Promise.resolve(null);JHWeather.start();const p=JHWeather.group("sicilia").find(p=>p.id==="palermo"),v=JHWeather.state(p),d=v?.days?.find(x=>x.hours>=20&&x.date===new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()));return Promise.resolve(d?{label:v.label,mx:Math.round(d.max),mn:Math.round(d.min)}:null)}
 function svcHTML(k,o){o=o||{};const S=SVC[k],n=CHS[CH].name,d=new Date(),nm=d.getHours()*60+d.getMinutes();const date=DAYS[d.getDay()]+" "+d.getDate()+" "+MESI[d.getMonth()];let h="",sub="",x="";
  const li=L=>`<ol class="svl">${L.map(q=>`<li><time>${hhmm(((q[5]%1440)+1440)%1440)}</time><span>${esc(svT(q))}</span></li>`).join("")}</ol>`;
  if(k==="inizio"){h="Inizio trasmissioni";sub=`${date} · la programmazione di oggi comincia ora`}
  else if(k==="buongiorno"){h=`Buongiorno da ${esc(n)}`;sub=date;let F=[];try{F=todayPlan().filter(f=>f.state!=="past"&&/Mattina|Pomeriggio|Prima serata/.test(f.name))}catch(e){}
-  x=(o.wx?`<div class="svwx"><i aria-hidden="true">${WMO(o.wx.c)[0]}</i><b>Palermo</b><span>${esc(WMO(o.wx.c)[1])} · ${o.wx.mn}° / ${o.wx.mx}°</span></div>`:"")+(F.length?`<div class="svtoday"><small>OGGI IN ONDA</small>${F.map(f=>`<div><em>${esc(f.name)}</em><time>${hhmm(f.main[5])}</time><b>${esc(svT(f.main))}</b></div>`).join("")}</div>`:"")}
+  x=(o.wx?`<div class="svwx"><i aria-hidden="true">☀</i><b>Palermo</b><span>${esc(o.wx.label||"Previsione DWD")} · ${o.wx.mn}° / ${o.wx.mx}°</span></div>`:"")+(F.length?`<div class="svtoday"><small>OGGI IN ONDA</small>${F.map(f=>`<div><em>${esc(f.name)}</em><time>${hhmm(f.main[5])}</time><b>${esc(svT(f.main))}</b></div>`).join("")}</div>`:"")}
  else if(k==="grazie"){h="Grazie per averci seguito";sub=`La serata di ${esc(n)} finisce qui`}
  else if(k==="buonanotte"){h=`Buonanotte da ${esc(n)}`;const m=svNext(420,600,1)[0];sub=m?`Alle ${hhmm(m[5])} la nuova giornata comincia con «${esc(svT(m))}»`:"Ci rivediamo domattina alle 07:00"}
  else if(k==="fine"){h="Fine trasmissioni";sub="Termina la programmazione della giornata. La notte continua con le repliche"}
