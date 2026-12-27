@@ -1,6 +1,7 @@
 """Verifica pagina meteo e player con snapshot reale e orari controllati."""
 import functools,http.server,os,threading,json
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
@@ -11,7 +12,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(ROOT)));threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f"http://127.0.0.1:{server.server_port}"
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or "/usr/bin/chromium",args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"])
+ b=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or None,args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"])
  for w,h in [(1280,900),(390,844)]:
   ctx=b.new_context(viewport={"width":w,"height":h},timezone_id="Europe/Rome")
   def route(r):
@@ -26,7 +27,8 @@ with sync_playwright() as p:
   page.clock.set_fixed_time(T)
   page.goto(base+"/meteo.html",wait_until="domcontentloaded")
   page.wait_for_function("document.querySelectorAll('.mw-station').length>=9")
-  assert page.locator("#mw-grid").inner_text().find("Palermo")!=-1
+  assert "Palermo" in page.locator("#mw-grid").inner_text()
+  assert "Enna" in page.locator("#mw-grid").inner_text() and "Dato puntuale non disponibile" in page.locator("#mw-grid").inner_text()
   assert page.locator("#mw-map svg").count()==1
   assert page.locator("#mw-mare").inner_text().find("Tirreno")!=-1
   assert page.locator("#mw-alert").inner_text().find("Protezione Civile")!=-1
@@ -37,7 +39,7 @@ with sync_playwright() as p:
   page.locator("[data-mw-group=sud]").click();assert "Sardegna" in page.locator("#mw-grid").inner_text()
   assert not errs,errs
   page.screenshot(path=f"/tmp/jhweather-meteo-{w}.png",full_page=False)
-  page.clock.set_fixed_time(datetime.fromisoformat("2026-12-27T22:02:45+01:00"))
+  page.clock.set_fixed_time(T.astimezone(ZoneInfo("Europe/Rome")).replace(hour=22,minute=2,second=45,microsecond=0))
   page.goto(base+"/index.html?ch=jhtv&regia=1#top",wait_until="domcontentloaded")
   page.wait_for_function("typeof window.JHWeather!== 'undefined'")
   page.wait_for_function("window.__regia.lib()?.length>15")

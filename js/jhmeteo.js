@@ -85,7 +85,7 @@ function mountPage(){
   const now=Date.now(),items=group(scope),a=alerts(now),w=sea(now);
   root.querySelector("#mw-time").textContent=data?"Ultimo recupero "+time(data.retrieved)+(age(data.retrieved,now)>1.5?" · aggiornamento in ritardo":""):"Dati in caricamento / non disponibili";
   root.querySelector("#mw-map").innerHTML=map(scope,items,now,ahead);
-  root.querySelector("#mw-grid").innerHTML=items.map(p=>conditionCard(p,now,ahead)).join("")||"<p>Dati delle stazioni non disponibili.</p>";
+  root.querySelector("#mw-grid").innerHTML=(items.map(p=>conditionCard(p,now,ahead)).join("")||"<p>Dati delle stazioni non disponibili.</p>")+(scope==="sicilia"?`<article class="mw-station"><header><div><h3>Enna</h3><span>Provincia di Enna</span></div><b>—</b></header><p>Dato puntuale non disponibile dalla fonte DWD.</p><small><a href="https://www.meteoam.it/it" target="_blank" rel="noopener">Consulta il servizio meteorologico ufficiale ↗</a></small></article>`:"");
   root.querySelector("#mw-map-heading").textContent=names[scope]+" · "+(ahead?"tra "+ahead+" ore":"adesso");
   root.querySelector("#mw-mare").innerHTML=w.length?`<p>Altezza significativa dell'onda al largo, previsione valida ${time(data.sea.at)}. Non è un dato osservato sulla costa.</p><div class="mw-seagrid">${w.map(x=>`<article><b>${esc(x.name)}</b><strong>${dec(x.height," m")}</strong></article>`).join("")}</div>`:"<p>Previsioni marine non disponibili o non recenti.</p>";
   root.querySelector("#mw-alert").innerHTML=`<h3>${esc(a.summary)}</h3><p>${esc(a.title||"")}</p>${a.body?`<p>${esc(a.body)}</p>`:""}${a.next?`<p><b>Domani</b> · ${esc(a.next)}</p>`:""}<p>Non sostituisce le comunicazioni ufficiali locali. <a href="${DPC}" target="_blank" rel="noopener">Bollettino Protezione Civile ↗</a></p>`;
