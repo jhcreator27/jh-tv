@@ -191,6 +191,44 @@ t("Film cristiani: 24 e 27, esclusivi e completi; filtri diritti e canale rispet
   assert.equal(xmasBuild(24)[0][4],"slate:fede");
   assert.equal(xmasBuild(27)[0][6],86400);
 });
+t("Capodanno: Famiglia il 31 dicembre e il 1 gennaio, senza repliche se la Libreria basta", () => {
+  const family=(vid,opts={})=>film(vid,{tipo:"normale",f:"ragazzi e giovani",cats:["Famiglia"],dur:7200,...opts});
+  christmasCtx.LIB=Array.from({length:24},(_,i)=>family("family"+i)).concat(
+    family("natale",{tipo:"natale"}),family("bloccato",{dir:"Non autorizzato"}),family("off",{on:false}),
+    family("adulto",{tipo:"adulti"}),family("documentario",{cats:["Famiglia","Documentari"]}),
+    family("puntata",{title:"Episodio 1"}),family("creator",{src:"creator"}),
+    family("futuro",{pub:"2027-01-02"}),family("altro",{cats:["Azione"]}));
+  const seen=new Set();
+  for(const date of [day(2026,12,31),day(2027,1,1)]){
+    let end=0;
+    for(const row of christmasCtx.build(date,"jhtv")){
+      assert.equal(row[5]*60,end);end+=row[6];
+      assert.match(row[3],/^family/);assert.match(row[2],/Speciale Capodanno · Famiglia/);
+      assert.ok(!seen.has(row[3]));seen.add(row[3]);
+    }
+    assert.equal(end,86400);
+  }
+  assert.equal(seen.size,24);
+});
+t("Befana: Fantasy e non fantascienza generica; solo JH TV il 6/1/2027",()=>{
+  const fantasy=(vid,opts={})=>film(vid,{tipo:"normale",f:"film fantasy",cats:["Fantasy"],dur:4*3600,...opts});
+  christmasCtx.LIB=[fantasy("magiaA"),fantasy("magiaB",{dir:"Da verificare"}),fantasy("magiaC"),
+    fantasy("space",{cats:["Sci-Fi & Fantasy","Fantascienza"]}),fantasy("horror",{cats:["Fantasy","Horror"]}),
+    fantasy("nerd",{f:"nerd"}),fantasy("off",{on:false}),fantasy("bloccato",{dir:"Non autorizzato"})];
+  const d=day(2027,1,6),plan=christmasCtx.build(d,"jhtv");
+  assert.ok(plan.every(r=>/^magia[ABC]$/.test(r[3])&&r[2].includes("Speciale Befana · Magia")));
+  assert.equal(plan.reduce((n,r)=>n+r[6],0),86400);
+  vm.runInContext("ONLYAUTH=true",christmasCtx);
+  assert.ok(christmasCtx.build(d,"jhtv").every(r=>r[3]!=="magiaB"));
+  vm.runInContext("ONLYAUTH=false",christmasCtx);
+  for(const date of [day(2026,12,31),day(2027,1,1),d])for(const ch of ["azione","news","avventura","animazione","commedia"])
+    assert.ok(christmasCtx.build(date,ch).every(r=>r[3]==="normal"));
+  for(const date of [day(2026,12,30),day(2027,1,2),day(2027,1,5),day(2027,1,7),day(2028,1,6)])
+    assert.ok(christmasCtx.build(date,"jhtv").every(r=>r[3]==="normal"));
+  christmasCtx.LIB=[];
+  assert.equal(christmasCtx.build(d,"jhtv")[0][4],"slate:festivita");
+  assert.equal(christmasCtx.build(d,"jhtv")[0][6],86400);
+});
 // Rotazione spot promozionali: i programmi non si spostano e le pause corte usano il clip breve.
 const promoCtx=vm.createContext({Date,Math,LIB:[],localStorage:{getItem:()=>null}});
 vm.runInContext(grab("const SPOT=", "/* Domenica: Angelus")+ ";this.withPromos=withPromos;this.promoFor=promoFor;this.isPromo=isPromo;",promoCtx);

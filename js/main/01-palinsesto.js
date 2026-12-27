@@ -51,7 +51,11 @@ const isXmasDay=d=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
 const isXmasSpecial=(d,ch)=>ch==="jhtv"&&d.getFullYear()===2026&&d.getMonth()===11&&(d.getDate()===25||d.getDate()===26);
 const XMAS_SLATE="slate:natale";
 const isFaithSpecial=(d,ch)=>ch==="jhtv"&&d.getFullYear()===2026&&d.getMonth()===11&&(d.getDate()===24||d.getDate()===27);
-const isEditorialSpecial=(d,ch)=>isXmasSpecial(d,ch)||isFaithSpecial(d,ch);
+// Festività 2026/27: solo il canale generalista, senza toccare la rotazione ordinaria.
+const holidaySpecial=(d,ch)=>ch!=="jhtv"?"":(d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()===31)||(d.getFullYear()===2027&&d.getMonth()===0&&d.getDate()===1)?"famiglia":d.getFullYear()===2027&&d.getMonth()===0&&d.getDate()===6?"magia":"";
+const HOLIDAY_SLATE="slate:festivita";
+const specialName=(d,ch)=>isXmasSpecial(d,ch)?"Speciale Natale":isFaithSpecial(d,ch)?"Speciale Film cristiani":holidaySpecial(d,ch)==="famiglia"?"Speciale Capodanno · Famiglia":holidaySpecial(d,ch)==="magia"?"Speciale Befana · Magia":"";
+const isEditorialSpecial=(d,ch)=>!!specialName(d,ch);
 const FAITH_SLATE="slate:fede";
 const isEasterDay=d=>{const e=easter(d.getFullYear());const x=(new Date(d.getFullYear(),d.getMonth(),d.getDate())-e)/864e5;return x>=-7&&x<=2};
 /* Colonne della Libreria lette per NOME intestazione (riga 1), con la regola comune di js/jhtv-colonne.js. */
@@ -456,9 +460,53 @@ function faithSpecialItems(d){
  }
  return out;
 }
+/* Capodanno: Famiglia; Epifania: Fantasy (magia, fiabe e avventure fantastiche).
+   Solo titoli interi della Libreria, con filtro diritti invariato. Si preferiscono
+   film non ancora trasmessi e non natalizi a Capodanno; intervallo tematico se
+   nessun titolo entra intero. Le date del Capodanno condividono il conteggio. */
+function holidaySpecialItems(d,kind){
+ const dates=kind==="famiglia"?(d.getFullYear()===2026?[new Date(2026,11,31)]:[new Date(2026,11,31),new Date(2027,0,1)]):[new Date(2027,0,6)];
+ const counts=new Map();let out=[],last="";
+ for(const date of dates){
+  const dn=dnum(date),pool=new Map(),category=kind==="famiglia"?"Famiglia":"Fantasy",label=specialName(date,"jhtv");
+  for(const it of LIB||[]){
+   if(!it.on||!it.vid||it.src==="creator"||!dirOk(it.dir)||!(it.cats||[]).includes(category)||it.tipo==="adulti"||
+      !Number.isInteger(it.dur)||it.dur<2700||it.dur>86400||pubDn(it)>=dn||
+      !/^(film(?: fantasy)?|ragazzi e giovani|fede)$/i.test(it.f||"")||
+      /\b(?:ep\.|episodio|puntata)\s*\d*/i.test(it.title)||
+      (it.cats||[]).some(c=>/^(documentari|serie|reality|horror|live e dirette|crime|soap opera)/i.test(c)))continue;
+   if(!pool.has(it.vid))pool.set(it.vid,it);
+  }
+  out=[];let sec=0,tail=null;const today=new Set();
+  while(sec<86400){
+   const left=86400-sec,uses=it=>counts.get(it.vid)||0;
+   const fitting=[...pool.values()].filter(it=>it.dur<=left);
+   const fresh=fitting.filter(it=>!today.has(it.vid)&&!uses(it));
+   const unused=fitting.filter(it=>!today.has(it.vid));
+   const eligible=fresh.length?fresh:unused.length?unused:fitting;
+   const nonChristmas=eligible.filter(it=>it.tipo!=="natale");
+   const preferred=kind==="famiglia"&&nonChristmas.length?nonChristmas:eligible;
+   preferred.sort((a,b)=>uses(a)-uses(b)||Number(a.vid===last)-Number(b.vid===last)||b.dur-a.dur);
+   if(!tail&&left<=25200){
+    tail=specialTail(preferred,left,uses);
+    const gap=pick=>left-pick.reduce((n,it)=>n+it.dur,0);
+    // Prima i titoli nuovi; per i buchi lunghi, un altro film dello stesso genere
+    // è preferibile a un cartello di quasi un'ora. Le repliche restano etichettate.
+    if(gap(tail)>900){const more=specialTail(eligible,left,uses);if(gap(more)<gap(tail))tail=more;}
+    if(gap(tail)>900){const more=specialTail(fitting,left,uses);if(gap(more)<gap(tail))tail=more;}
+   }
+   const it=(tail&&tail.shift())||preferred[0];
+   if(!it){out.push({t:sec/60,title:label,sub:"Intervallo",vid:"",list:HOLIDAY_SLATE,dur:left});break;}
+   out.push({t:sec/60,title:(uses(it)?"Replica · ":"")+it.title.replace(/^🎄\s*/,""),sub:label+(it.sub?" · "+it.sub:""),vid:it.vid,list:"",dur:it.dur});
+   counts.set(it.vid,uses(it)+1);today.add(it.vid);last=it.vid;sec+=it.dur;
+  }
+ }
+ return out;
+}
 function buildToday(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);
  if(isXmasSpecial(d,ch))return xmasSpecialItems(d).map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
  if(isFaithSpecial(d,ch))return faithSpecialItems(d).map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
+ const holiday=holidaySpecial(d,ch);if(holiday)return holidaySpecialItems(d,holiday).map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
  const yi=itemsFor(y,ch);const carry=yi.filter((x,k)=>x.t>=1440||x.t*60+x.dur>(ch==='jhtv'?86400:86400-900)||k===yi.length-1).map(x=>Object.assign({},x,{t:x.t-1440}));
  const today=itemsFor(d,ch).filter(x=>x.t<1440);let all=carry.concat(today).sort((p,q)=>p.t-q.t);
  all=mergeLive(all,d,ch);
@@ -575,7 +623,7 @@ function renderPal(){const sl=document.getElementById("sl");const d0=new Date();
  {const g=document.getElementById("gfb");g.textContent="Generi"+(GSEL.size?" · "+GSEL.size:"");g.classList.toggle("on",!!GSEL.size)}
  document.querySelectorAll("[data-pch]").forEach(b=>{const on=b.dataset.pch===lch;b.setAttribute("aria-selected",on);b.classList.toggle("on",on);const c=b.parentElement;if(on&&b.offsetParent&&c.dataset.v!==lch){c.dataset.v=lch;c.scrollLeft+=b.getBoundingClientRect().left-c.getBoundingClientRect().left-60}});
  const S=R.filter(r=>!GSEL.size||gMatch(r.p));
- {const dn=d0.getDay(),th=all?"Tutti i canali":lch==="jhtv"?(dn===0?"Domenica: fede, ragazzi al mattino e il film della sera":(THEMES[dn]||["Sabato nerd e fantasy"])[0]):{azione:"Film d'azione a rotazione",news:"Documentari e approfondimenti",avventura:"Film d'avventura a rotazione",animazione:"Film d'animazione a rotazione",commedia:"Commedie a rotazione"}[lch];
+ {const dn=d0.getDay(),th=all?"Tutti i canali":lch==="jhtv"?(specialName(d0,lch)||(dn===0?"Domenica: fede, ragazzi al mattino e il film della sera":(THEMES[dn]||["Sabato nerd e fantasy"])[0])):{azione:"Film d'azione a rotazione",news:"Documentari e approfondimenti",avventura:"Film d'avventura a rotazione",animazione:"Film d'animazione a rotazione",commedia:"Commedie a rotazione"}[lch];
   const nF=S.filter(r=>r.p[6]>=3600).length;document.getElementById("pdsum").innerHTML=`<b>${esc(th)}</b> <span>${S.length} ${S.length===1?"programma":"programmi"}${nF?" · "+nF+" film":""}</span>`}
  const dayStart=new Date(d0);dayStart.setHours(0,0,0,0);
  let h="",lastF="";S.forEach(r=>{const p=r.p,c=r.st,fk=p[5]<0?"n0":epgFas(p[5]);
