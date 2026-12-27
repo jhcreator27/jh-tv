@@ -163,11 +163,11 @@ function visore(G, g) {
 const serveForm = (f) => (e) => { e.preventDefault(); serve(f)(); };
 
 /* ---------- nuovo post, Short o storia; correzione di un post ---------- */
-function compositore({ kind = "post", ref = null, post = null, fatto } = {}) {
+function compositore({ kind = "post", ref = null, post = null, testo = "", fatto } = {}) {
   let tipo = post?.kind || kind, M = [...(post?.media || [])], R = post?.ref || ref, bg = 0; const prog = post && ms(post.at) > Date.now();
   const tx = h("textarea", { rows: "5", placeholder: t("A cosa stai lavorando?"), "aria-label": t("Testo") }), n = h("small", { class: "picc" }), msg = h("p", { class: "msg", role: "status" }), li = h("input", { inputmode: "url", placeholder: "https://…", "aria-label": t("Link da YouTube, Instagram, Facebook o TikTok") }), LM = h("ul", { class: "cmm" }), refB = h("div"), sf = h("div", { class: "bgs", role: "group", "aria-label": t("Sfondo") }), ant = h("div");
   const sp = h("input", { type: "checkbox", checked: !!post?.spons }), spn = h("input", { maxlength: "80", placeholder: t("Nome dell'azienda"), value: post?.spons || "" }), cm = h("input", { type: "checkbox", checked: post ? post.comm : true }), locale = (m) => { const d = new Date(m - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); }, qu = h("input", { type: "datetime-local", min: locale(Date.now()), value: prog ? locale(ms(post.at)) : "" });
-  tx.value = post?.text || ""; const max = () => tipo === "storia" ? 280 : 2200, go = h("button", { class: "bt main", type: "submit" });
+  tx.value = post?.text || testo; const max = () => tipo === "storia" ? 280 : 2200, go = h("button", { class: "bt main", type: "submit" });
   const spF = campo("Con chi collabori?", spn, "Chi legge deve sapere che il post è pagato: lo scriviamo in testa."), op = h("details", { class: "opz", open: !!(prog || post?.spons) }, h("summary", { text: t("Altre opzioni") }), h("label", { class: "spunta" }, sp, h("span", { text: t("È un post sponsorizzato") })), spF, h("label", { class: "spunta" }, cm, h("span", { text: t("Permetti i commenti") })), post && !prog ? null : campo("Pubblica più tardi", qu, "Fino a 60 giorni. Lascia vuoto per pubblicare adesso."));
   const aggM = () => { const r = C.daLink(li.value); if (r.err) return F.say(msg, t(r.err), "err"); if (tipo !== "post") M = [r.m]; else if (M.includes(r.m)) return F.say(msg, t("Questo contenuto c'è già."), "err"); else if (M.length >= 10) return F.say(msg, t("Puoi mettere al massimo 10 contenuti."), "err"); else M.push(r.m); li.value = ""; F.say(msg, r.alto && tipo === "post" && M.length === 1 ? t("È un video verticale: puoi pubblicarlo anche come Short.") : ""); dis(); };
   const tipi = post ? null : h("div", { class: "seg", role: "group", "aria-label": t("Tipo") }, ...[["post", "Post"], ["short", "Short"], ["storia", "Storia"]].map(([k, x]) => h("button", { type: "button", "data-k": k, text: t(x), onclick: () => { tipo = k; if (k !== "post") M = M.slice(0, 1); dis(); } })));
@@ -187,7 +187,7 @@ function compositore({ kind = "post", ref = null, post = null, fatto } = {}) {
   li.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); aggM(); } }); li.addEventListener("paste", () => setTimeout(() => { if (!C.daLink(li.value).err) aggM(); })); for (const x of [tx, sp, qu]) x.addEventListener("input", dis);
   const d = finestra(post ? "Modifica il post" : "Pubblica su JH Social", f); dis(); tx.focus();
   /* chiudere per sbaglio non deve far perdere quello che hai scritto */
-  const boz = "jh_soc_bozza"; if (!post && !ref && leggi(boz, "")) { tx.value = leggi(boz, ""); dis(); } d.addEventListener("close", () => { if (!post) scrivi(boz, ok ? "" : tx.value.slice(0, 2200)); }); let ok = false;
+  const boz = "jh_soc_bozza"; if (!post && !ref && !testo && leggi(boz, "")) { tx.value = leggi(boz, ""); dis(); } d.addEventListener("close", () => { if (!post) scrivi(boz, ok ? "" : tx.value.slice(0, 2200)); }); let ok = false;
   f.addEventListener("submit", async (e) => { e.preventDefault(); if (li.value.trim()) { aggM(); if (li.value.trim()) return; } const text = tx.value.trim(), q = qu.value ? +new Date(qu.value) : 0;
     if (!text && !M.length && !R) return F.say(msg, t("Scrivi qualcosa o aggiungi un contenuto."), "err"); if (tipo === "short" && !M.length) return F.say(msg, t("Per uno Short serve il link di un video verticale."), "err"); if (tipo !== "storia" && sp.checked && !spn.value.trim()) { op.open = true; spn.focus(); return F.say(msg, t("Scrivi con quale azienda collabori."), "err"); } if (q && (!post || prog) && (q < Date.now() + 60000 || q > Date.now() + 59 * 864e5)) return F.say(msg, t("Scegli un orario futuro, entro 60 giorni."), "err");
     go.disabled = true; F.say(msg, t("Pubblico…")); try { let r; const spons = sp.checked ? spn.value.trim() : "";
@@ -344,5 +344,6 @@ else {
     accedi.d?.close(); S.user = s.user; S.role = s.role || "user"; if (s.m) C.usa(s.m); if (s.suspended) { document.body.dataset.p = "stop"; return fill(main, vuoto("Account sospeso", "Il tuo account è sospeso. Per chiarimenti scrivi alla redazione.", h("a", { class: "bt main", href: "./#contatti", text: t("Contatti") }))); }
     try { await C.caricaIo(); } catch (e) { S.io = null; } pronto = true; ascolta(); await vai("primo"); caricaLive().then(colonna); if (S.io) C.pulisciStorie().catch(() => {});
     const q = new URLSearchParams(location.search), f = q.get("film"); if (f && F.ytId(f)) { history.replaceState(null, "", location.pathname + location.hash); serve(() => compositore({ ref: { k: "film", id: F.ytId(f), t: (q.get("t") || "JH TV").slice(0, 160) } }))(); }
+    const te = q.get("testo"); if (te) { history.replaceState(null, "", location.pathname + location.hash); serve(() => compositore({ testo: te.slice(0, 2200) }))(); }
   });
 }

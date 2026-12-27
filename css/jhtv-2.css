@@ -2446,8 +2446,6 @@ html.embed .brkbar{display:none!important}
 .commv2 :is(.cq,.cchips,.cform,.cdone,.cair,.cded,.cprev,.ctypes label)[hidden]{display:none!important}
 .cmh{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:20px}
 .cmh h2{font-size:clamp(28px,4vw,48px);line-height:1.08;margin:6px 0 8px}.cmh p{margin:0;color:var(--mute);font-size:17px;max-width:52ch}
-.commv2 img.cmbud{width:auto;height:clamp(110px,14vw,170px);max-width:none;flex:none}
-.csteps{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0 0;padding:0;font-weight:700;font-size:14px}.csteps li{display:flex;align-items:center;gap:8px}.csteps b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--or);color:#0b0b0b;font-size:13px}
 .commv2 .cq{gap:14px 18px}.commv2 .cq h3{font-size:clamp(20px,2.4vw,30px);line-height:1.2}.commv2 .cq .ea{min-height:48px;padding:0 24px;background:var(--or);color:#0b0b0b;border-color:var(--or)}
 .ctypes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .ctypes label{position:relative;display:block;margin:0;cursor:pointer}#cqopt{grid-column:1/-1}
@@ -2472,7 +2470,7 @@ html.embed .brkbar{display:none!important}
 html.light .dedto{color:#a3265f}html.light .pinl{color:#7a5b00}
 .cinv{width:100%;break-inside:avoid;display:grid;gap:4px;padding:22px 18px;margin:0 0 12px;border-radius:18px;border:2px dashed color-mix(in srgb,var(--or) 55%,transparent);background:transparent;color:var(--ink);font:inherit;cursor:pointer}.cinv b{font-size:16px}.cinv span{color:light-dark(var(--jhd,#b54700),var(--jh2,#ffb070));font-weight:800;font-size:14px}
 .commv2 .cfans{margin-top:18px}
-@media(max-width:760px){.cmh{align-items:flex-end;gap:6px}.cmh p{font-size:16px}.commv2 img.cmbud{height:112px;margin-left:-18px}.csteps{gap:8px 14px;font-size:13px}
+@media(max-width:760px){.cmh p{font-size:16px}
  .cairt{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:62%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -5vw;padding:0 5vw 4px}.cairt button{scroll-snap-align:center}}
 
 /* ===== Riprogetto pagina del film (23/12/2026): sempre scura, come il resto delle pagine da guardare ===== */

@@ -632,3 +632,27 @@ body[data-page="top"] .homev2 :is(.tdf header > span:not(.tdi), .wkd header span
 html body[data-page="top"] .homev2 :is(.wkth, .tdf li time, .ekick, .rmore) { color: #ff8b3d !important; }
 body[data-page="top"] .homev2 :is(.tdgo.ghost, .wkd footer button, .wkshare) { background: #24242d; border: 1px solid #45414b; color: #f7f3ed; }
 body[data-page="top"] .homev2 :is(.tdgo, .wkd footer button, .wkrem, .wkshare) { min-height: 44px; } body[data-page="top"] .homev2 .wkrem { width: 44px; }
+
+/* ===== Riprogetto Community (27/12/2026): scrivi e ti vedi in TV, risposte alla domanda, conversazione con JH Social ===== */
+.commv2 .cmh { display: block; margin-bottom: 24px; }
+.commv2 .comm { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(20px, 4vw, 56px); }
+.commv2 .cform { padding: 0; border: 0; background: none; border-radius: 0; gap: 14px; }
+.ctypes { display: flex; flex-wrap: wrap; gap: 8px; } .ctypes span { min-height: 44px; padding: 0 16px; border-width: 1px; border-radius: 12px; font-size: 14px; flex-direction: row; } #cqopt { grid-column: auto; }
+.ctypes input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--bg, #fff); }
+.commv2 .cform textarea { font-size: 19px; line-height: 1.45; min-height: 120px; border-radius: 16px; padding: 14px 16px; }
+.cfirma { display: grid; gap: 14px; } .cfirma[hidden] { display: none; }
+.commv2 #csend { justify-self: start; padding: 0 28px; }
+.commv2 .rules { padding: 4px 0; border: 0; background: none; }
+.ctv { margin: 0 0 32px; } .ctvs { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #0b0b0d linear-gradient(135deg, #3a1a05, #0b0b0d 70%); }
+.ctvs > img:first-child { width: 100%; height: 100%; object-fit: cover; display: block; } .ctvs > img:not([src]) { visibility: hidden; } .ctvs .ctvb { position: absolute; right: 16px; top: 14px; width: 44px; height: auto; filter: brightness(0) invert(1); }
+.ctv .cprev { position: absolute; inset: auto 0 0; padding: 12px 18px; border-radius: 0; background: #0d0d11; border-top: 3px solid var(--or); } .ctv .cprev p { margin: 0; font-size: 16px; line-height: 1.4; color: #e8e3de; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ctv.nota .cprev { inset: auto 16px 16px; border: 0; border-radius: 14px; padding: 14px 18px; } .ctv figcaption { margin-top: 10px; color: var(--mute); font-size: 14px; }
+.commv2 .cq { display: block; padding: 24px 0 0; margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none !important; } .commv2 .cq h3 { min-width: 0; margin: 0 0 14px; font-size: clamp(21px, 2vw, 28px); text-wrap: balance; }
+.cqa { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 14px; } .cqa:empty { display: none; } .cqa p { margin: 0; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; } .cqa small { color: var(--mute); font-size: 13.5px; }
+.cqb { display: flex; flex-wrap: wrap; gap: 10px; } .commv2 .cqb .ea { min-height: 48px; padding: 0 20px; display: inline-flex; align-items: center; text-decoration: none; } .commv2 .cqb .ea:not(.main) { background: none; color: var(--ink); border: 1px solid var(--line); }
+.cconv { margin-top: clamp(36px, 5vw, 64px); } .cwh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 14px; } .cwh h3 { margin: 0; } .cwh a, .csoc { display: inline-flex; align-items: center; min-height: 44px; color: light-dark(var(--jhd, #b54700), var(--jh2, #ffb070)); font-weight: 700; font-size: 14.5px; }
+.commv2 .wall { columns: 3 300px; column-gap: 14px; } .commv2 .post.soc .tp { background: rgba(var(--jhr, 255, 102, 0), .16); } .csoc { margin-bottom: -10px; }
+@media (max-width: 900px) { .commv2 .comm { grid-template-columns: minmax(0, 1fr); } .wallcol { display: contents; } .commv2 .comm > .ccol { order: 1; } .commv2 .ctv { order: 0; margin: 0; } .commv2 .cq { order: 2; } }
+@media (max-width: 760px) { .commv2 #csend { justify-self: stretch; } .commv2 .cqb .ea { flex: 1 1 100%; justify-content: center; } .ctv .cprev p { font-size: 15px; } .ctv .cprev { padding: 10px 14px; } }
+.chelp:empty { display: none; } .cchips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg, #fff); }
+.commv2 #cmore { margin-top: 18px; min-height: 48px; padding: 0 22px; } .commv2 .rules summary { text-decoration: underline; text-underline-offset: 4px; }
