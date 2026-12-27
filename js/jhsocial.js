@@ -113,30 +113,56 @@ function perTe(L) {
   const R = L.map((p) => [voto(p), p]).sort((a, b) => b[0] - a[0]).map((x) => x[1]), o = []; // mai due post di fila della stessa persona, se si può
   while (R.length) { const k = R.findIndex((p) => p.uid !== o.at(-1)?.uid); o.push(R.splice(k < 0 ? 0 : k, 1)[0]); } return o;
 }
-function daJhtv() {
+function daJhtv(quanti = 4) {
   const box = h("section", { class: "jhtv", hidden: true, "aria-label": t("Da JH TV") });
-  C.catalogo().then((A) => { if (!A.length) return; const g = new Date().getDate(), L = A.slice(-24), M = [0, 1, 2, 3].map((i) => L[(g * 5 + i * 7) % L.length]).filter((x, i, a) => a.indexOf(x) === i); box.hidden = false;
+  C.catalogo().then((A) => { if (!A.length) return; const g = new Date().getDate(), L = A.slice(-24), M = [0, 1, 2, 3, 4, 5, 6, 7].slice(0, quanti).map((i) => L[(g * 5 + i * 7) % L.length]).filter((x, i, a) => a.indexOf(x) === i); box.hidden = false;
     fill(box, h("div", { class: "jhh" }, h("h2", { text: t("Da vedere su JH TV") }), h("a", { href: "./#ondemand", text: t("Tutto il catalogo") })), h("ul", {}, ...M.map((x) => h("li", {}, h("a", { href: "./#guarda/" + x.id }, h("img", { src: F.ytThumb(x.id), alt: "", loading: "lazy" }), h("b", { text: x.t })), h("button", { type: "button", class: "lk", text: t("Parlane"), onclick: serve(() => compositore({ ref: { k: "film", id: x.id, t: x.t.slice(0, 160) } })) }))))); });
   return box;
 }
 function invito() { return h("section", { class: "invito" }, h("h1", { text: t("Il posto dove i creator parlano con chi li guarda.") }), h("p", { text: t("Post, storie, Shorts e dirette insieme ai film e ai canali di JH TV. Con lo stesso account.") }), h("div", { class: "btns" }, h("button", { class: "bt main", type: "button", text: t(S.user ? "Crea il tuo profilo" : "Entra con Google"), onclick: conProfilo }), h("a", { class: "bt", href: "#esplora", text: t("Dai un'occhiata") }))); }
+/* ---------- da dove si comincia: riga per scrivere, spunto del giorno, interessi, primi passi ---------- */
+const INTERESSI = ["cinema", "musica", "palermo", "sicilia", "animazione", "videogiochi", "cucina", "viaggi", "sport", "fotografia", "teatro", "tecnologia"];
+const SPUNTI = [["Quale film su JH TV consigli a tutti?", "consigliato"], ["A cosa stai lavorando in questi giorni?", "dietrolequinte"], ["In quale posto della tua città gireresti una scena?", "locationperfetta"], ["Quale canzone hai in testa oggi?", "musica"], ["Com'era il tuo primo video?", "imieiinizi"], ["Quale creator merita di essere scoperto?", "dascoprire"], ["Che cosa guardi stasera su JH TV?", "staserasujhtv"]];
+const spunto = (i = 0) => SPUNTI[(Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) + i) % SPUNTI.length], conSpunto = ([x, g]) => t(x) + "\n\n\n#" + g;
+const apri = (o) => serve(() => compositore(o));
+function spuntoBox() { const s = spunto(); return h("section", { class: "spu", "aria-label": t("Lo spunto di oggi") }, h("p", {}, h("small", { text: t("Lo spunto di oggi") }), h("b", { text: t(s[0]) })), h("button", { class: "bt sm", type: "button", text: t("Rispondi"), onclick: apri({ testo: conSpunto(s) }) }), h("a", { class: "lk", href: "#tag/" + s[1], text: t("Leggi le risposte") })); }
+function scriviBox() {
+  return h("section", { class: "scr", "aria-label": t("Pubblica") }, h("div", { class: "scr1" }, S.io ? foto(S.io) : h("span", { class: "fo", "aria-hidden": "true" }, ic("io")), h("button", { class: "scrb", type: "button", text: t("A cosa stai lavorando?"), onclick: apri() })),
+    h("div", { class: "scr2" }, h("button", { type: "button", onclick: apri({ film: true }) }, ic("tv"), t("Parla di un film")), h("button", { type: "button", onclick: apri({ kind: "short" }) }, ic("short"), t("Short")), h("button", { type: "button", onclick: apri({ kind: "storia" }) }, ic("piu"), t("Storia"))));
+}
+/* gli interessi restano su questo dispositivo: servono solo a ordinare «Per te» */
+function interessi(fatto) {
+  const G = leggi("jh_soc_gusti", {}), d = finestra("Che cosa ti interessa?", h("div", {}, h("p", { text: t("Scegli quello che vuoi: «Per te» parte da qui. Resta su questo dispositivo.") }), h("div", { class: "chips" }, ...INTERESSI.map((x) => h("button", { type: "button", "aria-pressed": String((G[x] || 0) >= 3), text: "#" + x, onclick: (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); if (on) G[x] = Math.max(3, G[x] || 0); else delete G[x]; scrivi("jh_soc_gusti", G); } }))), h("div", { class: "btns" }, bt("Fatto", () => d.close(), "main"))), "stretta");
+  d.addEventListener("close", () => fatto?.());
+}
+const invita = async () => { await condividi(t("Sono su JH Social, il social di JH TV. Vieni a trovarmi!"), "https://jhtv.eu/" + (S.io?.handle ? "@" + S.io.handle : "social.html")); const P = leggi("jh_soc_passi", {}); P.inv = 1; scrivi("jh_soc_passi", P); };
+function primiPassi() {
+  const box = h("section", { class: "passi", hidden: true, "aria-labelledby": "passih" }); if (!S.io || leggi("jh_soc_passi", {}).no) return box;
+  const dis = (post) => {
+    const V4 = [["Scegli i tuoi interessi", Object.values(leggi("jh_soc_gusti", {})).some((x) => x >= 3), () => interessi(() => dis(post))], ["Segui qualcuno", S.seguo.size > 0, () => { location.hash = "#esplora"; }], ["Presentati con un post", post, () => compositore({ testo: t("Ciao, sono {n}. Nella vita mi occupo di…", { n: S.io.name }) + "\n\n#mipresento", fatto: (r) => { dis(true); main.querySelector(".vuotop")?.remove(); main.querySelector(".col")?.prepend(postEl(r)); } })], ["Invita una persona", !!leggi("jh_soc_passi", {}).inv, async () => { await invita(); dis(post); }]], n = V4.filter((x) => x[1]).length;
+    box.hidden = n === V4.length; fill(box, h("div", { class: "pah" }, h("h2", { id: "passih", text: t("I tuoi primi passi") }), h("small", { text: t("{a} di {b}", { a: n, b: V4.length }) }), bi("via", "Nascondi i primi passi", () => { scrivi("jh_soc_passi", { ...leggi("jh_soc_passi", {}), no: 1 }); box.remove(); })),
+      h("ol", {}, ...V4.map(([x, ok, f]) => h("li", { class: ok ? "ok" : "" }, h("button", { type: "button", disabled: ok, onclick: f }, h("i", { "aria-hidden": "true", text: ok ? "✓" : "" }), h("span", { text: t(x) }), ok ? h("span", { class: "vh", text: t("fatto") }) : null)))));
+  };
+  C.elenco("u:" + S.user.uid, null, 1).then((L) => dis(L.length > 0)).catch(() => {}); return box;
+}
 function vCasa(su) {
-  const box = h("div", { class: "col" }); fill(main, S.io ? null : invito(), barraStorie(), schede(su), box);
+  const box = h("div", { class: "col" }); fill(main, S.io ? null : invito(), barraStorie(), scriviBox(), primiPassi(), schede(su), box);
   if (su === "seguiti") {
     if (!S.io) return box.append(vuoto("Segui qualcuno", "Entra e scegli chi seguire: i suoi post arrivano qui, in ordine di tempo."));
     let tutti = null; return flusso(box, async () => { tutti ||= await C.dagliAmici(); const L = tutti.slice(0, 60); L.ultimo = null; return L; }, { vuoto: () => vuoto("Qui arrivano i post di chi segui", S.seguo.size ? "Per ora non c'è niente di nuovo." : "Trova i primi creator da seguire.", h("a", { class: "bt main", href: "#esplora", text: t("Esplora") })) });
   }
-  flusso(box, (p) => C.recenti(p), { ordina: perTe, dopo: (n) => n === 3 ? daJhtv() : null, vuoto: () => h("div", {}, vuoto("Il primo post può essere il tuo", "Racconta a cosa stai lavorando o collega un video.", bt("Scrivi un post", serve(() => compositore()), "main")), daJhtv()) });
+  flusso(box, (p) => C.recenti(p), { ordina: perTe, dopo: (n) => n === 1 ? spuntoBox() : n === 3 ? daJhtv() : null, vuoto: () => h("div", {}, spuntoBox(), h("p", { class: "vuotop", text: t("Qui non ha ancora scritto nessuno. Rispondi allo spunto di oggi, oppure parla di uno di questi film.") }), daJhtv(8)) });
 }
 
 /* ---------- storie e dirette ---------- */
 let lives = [];
 function barraStorie() {
-  const ul = h("ul", { class: "sto" }), box = h("section", { class: "stos", "aria-label": t("Storie e dirette") }, ul);
+  const ul = h("ul", { class: "sto" }), box = h("section", { class: "stos", "aria-label": t("Storie e dirette"), hidden: !storieViste().length }, ul);
   const crea = () => h("li", {}, h("button", { class: "ts crea", type: "button", onclick: serve(() => compositore({ kind: "storia" })) }, ic("piu"), h("b", { text: t("La tua storia") })));
   ul.append(crea());
   (async () => { const [L] = await Promise.all([C.storie().catch(() => []), caricaLive()]); if (!box.isConnected) return; const V2 = storieViste(), G = new Map(); L.sort((a, b) => ms(a.at) - ms(b.at)).forEach((s) => { if (!G.has(s.uid)) G.set(s.uid, []); G.get(s.uid).push(s); });
     const P = [...G.values()].map((A) => ({ A, nuova: A.some((s) => !V2.includes(s.id)), io: A[0].uid === S.user?.uid, am: S.seguo.has(A[0].uid) })).sort((a, b) => b.io - a.io || b.nuova - a.nuova || b.am - a.am || ms(b.A.at(-1).at) - ms(a.A.at(-1).at));
+    box.hidden = !P.length && !lives.length; // senza storie la barra non serve: «Storia» è già nella riga per scrivere
     fill(ul, crea(), ...lives.map((x) => h("li", {}, h("a", { class: "ts live", href: "./live.html?c=" + encodeURIComponent(x.id) }, h("img", { src: F.ytThumb(x.vid), alt: "" }), h("em", { text: t("In diretta") }), h("b", { text: x.name })))),
       ...P.map(({ A, nuova, io }, i) => h("li", {}, h("button", { class: "ts bg" + A.at(-1).bg + (nuova ? " nuova" : ""), type: "button", "aria-label": t(nuova ? "Storia nuova di {n}" : "Storia di {n}", { n: A[0].name }), onclick: () => visore(P.map((x) => x.A), i) }, A.at(-1).m.startsWith("yt:") ? h("img", { src: F.ytThumb(A.at(-1).m.slice(3)), alt: "", loading: "lazy" }) : h("span", { class: "tst", text: A.at(-1).text.slice(0, 50) }), foto(A[0]), h("b", { text: io ? t("Tu") : A[0].name })))));
   })(); return box;
@@ -163,7 +189,7 @@ function visore(G, g) {
 const serveForm = (f) => (e) => { e.preventDefault(); serve(f)(); };
 
 /* ---------- nuovo post, Short o storia; correzione di un post ---------- */
-function compositore({ kind = "post", ref = null, post = null, testo = "", fatto } = {}) {
+function compositore({ kind = "post", ref = null, post = null, testo = "", film = false, fatto } = {}) {
   let tipo = post?.kind || kind, M = [...(post?.media || [])], R = post?.ref || ref, bg = 0; const prog = post && ms(post.at) > Date.now();
   const tx = h("textarea", { rows: "5", placeholder: t("A cosa stai lavorando?"), "aria-label": t("Testo") }), n = h("small", { class: "picc" }), msg = h("p", { class: "msg", role: "status" }), li = h("input", { inputmode: "url", placeholder: "https://…", "aria-label": t("Link da YouTube, Instagram, Facebook o TikTok") }), LM = h("ul", { class: "cmm" }), refB = h("div"), sf = h("div", { class: "bgs", role: "group", "aria-label": t("Sfondo") }), ant = h("div");
   const sp = h("input", { type: "checkbox", checked: !!post?.spons }), spn = h("input", { maxlength: "80", placeholder: t("Nome dell'azienda"), value: post?.spons || "" }), cm = h("input", { type: "checkbox", checked: post ? post.comm : true }), locale = (m) => { const d = new Date(m - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); }, qu = h("input", { type: "datetime-local", min: locale(Date.now()), value: prog ? locale(ms(post.at)) : "" });
@@ -172,7 +198,7 @@ function compositore({ kind = "post", ref = null, post = null, testo = "", fatto
   const aggM = () => { const r = C.daLink(li.value); if (r.err) return F.say(msg, t(r.err), "err"); if (tipo !== "post") M = [r.m]; else if (M.includes(r.m)) return F.say(msg, t("Questo contenuto c'è già."), "err"); else if (M.length >= 10) return F.say(msg, t("Puoi mettere al massimo 10 contenuti."), "err"); else M.push(r.m); li.value = ""; F.say(msg, r.alto && tipo === "post" && M.length === 1 ? t("È un video verticale: puoi pubblicarlo anche come Short.") : ""); dis(); };
   const tipi = post ? null : h("div", { class: "seg", role: "group", "aria-label": t("Tipo") }, ...[["post", "Post"], ["short", "Short"], ["storia", "Storia"]].map(([k, x]) => h("button", { type: "button", "data-k": k, text: t(x), onclick: () => { tipo = k; if (k !== "post") M = M.slice(0, 1); dis(); } })));
   function dis() {
-    tipi?.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === tipo)); tx.maxLength = max(); n.textContent = tx.value.length + " / " + max(); op.hidden = tipo === "storia"; spF.hidden = !sp.checked; sf.hidden = tipo !== "storia"; liB.hidden = !!post; reB.hidden = !!post;
+    tipi?.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === tipo)); tx.maxLength = max(); n.textContent = tx.value.length + " / " + max(); op.hidden = tipo === "storia"; spF.hidden = !sp.checked; sf.hidden = tipo !== "storia"; if (spB) spB.hidden = !!tx.value.trim() || tipo === "short"; liB.hidden = !!post; reB.hidden = !!post;
     fill(LM, ...M.map((m, i) => h("li", {}, m.startsWith("yt:") ? h("img", { src: F.ytThumb(m.slice(3)), alt: "" }) : h("span", { text: C.SERV[m.slice(0, 2)] }), post ? null : bi("via", "Togli", () => { M.splice(i, 1); dis(); }), !post && i ? bi("sx", "Sposta prima", () => { [M[i - 1], M[i]] = [M[i], M[i - 1]]; dis(); }) : null)));
     fill(refB, R ? h("div", { class: "cref" }, refCard(R), post ? null : bi("via", "Togli il collegamento", () => { R = null; dis(); })) : null);
     fill(sf, ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => h("button", { type: "button", class: "bg" + i, "aria-pressed": String(bg === i), "aria-label": t("Sfondo {n}", { n: i + 1 }), onclick: () => { bg = i; dis(); } })));
@@ -182,17 +208,18 @@ function compositore({ kind = "post", ref = null, post = null, testo = "", fatto
   /* collega un film, un canale di JH TV */
   const cq = h("input", { type: "search", placeholder: t("Cerca un film, una serie o un canale"), "aria-label": t("Cerca su JH TV") }), cr = h("ul", { class: "crr" }); let CT = null;
   cq.addEventListener("input", async () => { CT ||= await C.catalogo(); const q = C.tagNorm(cq.value.trim()); const L = q.length < 2 ? [] : [...C.CANALI.filter((x) => C.tagNorm(x[1]).includes(q)).map((x) => ({ k: "canale", id: x[0], t: x[1] })), ...CT.filter((x) => C.tagNorm(x.t).includes(q)).map((x) => ({ k: "film", id: x.id, t: x.t.slice(0, 160) }))].slice(0, 6); fill(cr, ...L.map((r) => h("li", {}, h("button", { type: "button", text: r.t, onclick: () => { R = r; cq.value = ""; cr.replaceChildren(); dis(); } }))), q.length > 1 && !L.length ? h("li", { class: "picc", text: t("Nessun titolo con questo nome.") }) : null); });
-  const liB = h("div", { class: "agg" }, campo("Foto o video", h("div", { class: "agr" }, li, h("button", { class: "bt", type: "button", text: t("Aggiungi"), onclick: aggM })), "Incolla il link da YouTube, Instagram, Facebook o TikTok. Per un carosello aggiungine più di uno.")), reB = h("details", { class: "opz", open: !!ref }, h("summary", { text: t("Collega a JH TV") }), cq, cr);
-  const f = h("form", { class: "comp", novalidate: true }, tipi, tx, n, sf, ant, LM, liB, refB, reB, op, h("div", { class: "btns" }, go), msg);
+  const liB = h("div", { class: "agg" }, campo("Foto o video", h("div", { class: "agr" }, li, h("button", { class: "bt", type: "button", text: t("Aggiungi"), onclick: aggM })), "Incolla il link da YouTube, Instagram, Facebook o TikTok. Per un carosello aggiungine più di uno.")), reB = h("details", { class: "opz", open: !!ref || film }, h("summary", { text: t("Collega a JH TV") }), cq, cr);
+  const spB = post || ref || testo ? null : h("div", { class: "chips" }, ...[0, 1, 2].map((i) => spunto(i)).map((x) => h("button", { type: "button", text: t(x[0]), onclick: () => { tx.value = conSpunto(x); dis(); tx.focus(); tx.setSelectionRange(tx.value.lastIndexOf("\n\n") + 1, tx.value.lastIndexOf("\n\n") + 1); } })));
+  const f = h("form", { class: "comp", novalidate: true }, tipi, tx, n, spB, sf, ant, LM, liB, refB, reB, op, h("div", { class: "btns" }, go), msg);
   li.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); aggM(); } }); li.addEventListener("paste", () => setTimeout(() => { if (!C.daLink(li.value).err) aggM(); })); for (const x of [tx, sp, qu]) x.addEventListener("input", dis);
-  const d = finestra(post ? "Modifica il post" : "Pubblica su JH Social", f); dis(); tx.focus();
+  const d = finestra(post ? "Modifica il post" : "Pubblica su JH Social", f); dis(); (film ? cq : tx).focus(); if (testo) { const k = testo.lastIndexOf("\n#"); if (k > 0) tx.setSelectionRange(k, k); }
   /* chiudere per sbaglio non deve far perdere quello che hai scritto */
   const boz = "jh_soc_bozza"; if (!post && !ref && !testo && leggi(boz, "")) { tx.value = leggi(boz, ""); dis(); } d.addEventListener("close", () => { if (!post) scrivi(boz, ok ? "" : tx.value.slice(0, 2200)); }); let ok = false;
   f.addEventListener("submit", async (e) => { e.preventDefault(); if (li.value.trim()) { aggM(); if (li.value.trim()) return; } const text = tx.value.trim(), q = qu.value ? +new Date(qu.value) : 0;
     if (!text && !M.length && !R) return F.say(msg, t("Scrivi qualcosa o aggiungi un contenuto."), "err"); if (tipo === "short" && !M.length) return F.say(msg, t("Per uno Short serve il link di un video verticale."), "err"); if (tipo !== "storia" && sp.checked && !spn.value.trim()) { op.open = true; spn.focus(); return F.say(msg, t("Scrivi con quale azienda collabori."), "err"); } if (q && (!post || prog) && (q < Date.now() + 60000 || q > Date.now() + 59 * 864e5)) return F.say(msg, t("Scegli un orario futuro, entro 60 giorni."), "err");
     go.disabled = true; F.say(msg, t("Pubblico…")); try { let r; const spons = sp.checked ? spn.value.trim() : "";
       if (post) r = await C.correggi(post, { text, spons, comm: cm.checked, quando: prog && q ? q : 0 }); else if (tipo === "storia") await C.nuovaStoria({ text, bg, m: M[0], ref: R }); else r = await C.pubblica({ kind: tipo, text, media: M, ref: R, spons, comm: cm.checked, quando: q });
-      ok = true; d.close(); toast(t(post ? "Modifiche salvate." : q ? "Programmato: lo trovi nel tuo Studio." : tipo === "storia" ? "Storia pubblicata: resta 24 ore." : "Pubblicato!")); if (fatto) fatto(r); else if (tipo === "storia" || !r || q) vai(true); else { const c = main.querySelector(".col"); if (c && (!rotta || rotta === "seguiti")) { c.querySelector(".vuoto")?.remove(); c.prepend(postEl(r)); } else location.hash = "#p/" + r.id; } }
+      ok = true; d.close(); toast(t(post ? "Modifiche salvate." : q ? "Programmato: lo trovi nel tuo Studio." : tipo === "storia" ? "Storia pubblicata: resta 24 ore." : "Pubblicato!")); if (fatto) fatto(r); else if (tipo === "storia" || !r || q) vai(true); else { const c = main.querySelector(".col"); if (c && (!rotta || rotta === "seguiti")) { c.querySelector(".vuoto, .vuotop")?.remove(); c.prepend(postEl(r)); } else location.hash = "#p/" + r.id; } }
     catch (x) { go.disabled = false; F.say(msg, errore(x), "err"); } });
 }
 
@@ -231,9 +258,9 @@ async function vEsplora() {
   q.addEventListener("input", () => { clearTimeout(T); T = setTimeout(async () => { const x = q.value.trim(); corpo.hidden = x.length > 1; if (x.length < 2) return ris.replaceChildren(); if (x[0] === "#") return fill(ris, h("p", {}, h("a", { class: "bt", href: "#tag/" + C.tagNorm(x.slice(1)), text: t("Apri {t}", { t: x }) }))); const L = await C.cercaPersone(x).catch(() => []); if (q.value.trim() !== x) return; const tg = C.tagNorm(x).replace(/\W/g, ""); fill(ris, h("ul", { class: "pers" }, ...L.map(persona)), L.length ? null : h("p", { class: "picc", text: t("Nessuna persona con questo nome.") }), tg.length > 1 ? h("p", {}, h("a", { class: "bt", href: "#tag/" + tg, text: t("Cerca l'hashtag {t}", { t: "#" + tg }) })) : null); }, 300); });
   fill(main, h("h1", { class: "tit", text: t("Esplora") }), h("div", { class: "cer" }, ic("lente"), q), ris, corpo); const g = giro, [L, P] = await Promise.all([base(), C.consigliati(12).catch(() => [])]); if (g !== giro) return;
   const Te = tendenze(L), M = L.filter((p) => p.media.length || p.ref).sort((a, b) => b.nl + 2 * b.nc - a.nl - 2 * a.nc || ms(b.at) - ms(a.at));
-  fill(corpo, Te.length ? h("section", {}, h("h2", { text: t("Di cosa si parla") }), tagLista(Te)) : null, P.length ? h("section", {}, h("h2", { text: t("Persone da seguire") }), h("ul", { class: "pers" }, ...P.slice(0, 6).map(persona))) : null, M.length ? h("section", {}, h("h2", { text: t("I più apprezzati") }), h("ul", { class: "griglia" }, ...M.slice(0, 30).map(riquadro))) : null, !L.length ? vuoto("Qui troverai nuovi creator", "I primi post stanno per arrivare. Vuoi iniziare tu?", bt("Scrivi un post", serve(() => compositore()), "main")) : null);
+  fill(corpo, Te.length ? h("section", {}, h("h2", { text: t("Di cosa si parla") }), tagLista(Te)) : null, h("section", {}, h("h2", { text: t("Parti da un tema") }), h("div", { class: "chips" }, ...INTERESSI.map((x) => h("a", { href: "#tag/" + x, text: "#" + x })))), P.length ? h("section", {}, h("h2", { text: t("Persone da seguire") }), h("ul", { class: "pers" }, ...P.slice(0, 6).map(persona))) : null, M.length ? h("section", {}, h("h2", { text: t("I più apprezzati") }), h("ul", { class: "griglia" }, ...M.slice(0, 30).map(riquadro))) : null, !L.length ? vuoto("Qui troverai nuovi creator", "I primi post stanno per arrivare. Vuoi iniziare tu?", bt("Scrivi un post", serve(() => compositore()), "main")) : null);
 }
-function vTag(x) { const box = h("div", { class: "col" }); fill(main, h("h1", { class: "tit", text: "#" + x }), box); flusso(box, (p) => C.elenco("t:" + x, p), { vuoto: () => vuoto("Nessun post con questo hashtag", "Usalo tu per primo.", bt("Scrivi un post", serve(() => compositore()), "main")) }); }
+function vTag(x) { const box = h("div", { class: "col" }); fill(main, h("h1", { class: "tit", text: "#" + x }), box); flusso(box, (p) => C.elenco("t:" + x, p), { vuoto: () => vuoto("Nessun post con questo hashtag", "Usalo tu per primo.", bt("Scrivi un post", serve(() => compositore({ testo: "\n\n#" + x })), "main")) }); }
 
 /* ---------- profilo ---------- */
 async function vProfilo(u) {
@@ -252,8 +279,8 @@ async function vProfilo(u) {
     fill(corpo, L.length ? ul : vuoto(k === "salvati" ? "Non hai salvato niente" : "Ancora nessun contenuto", k === "salvati" ? "Tocca il segnalibro sotto un post: lo ritrovi qui, e lo vedi solo tu." : ""), alt); };
   fill(sch, ...V3.map(([k, x]) => h("button", { type: "button", role: "tab", "data-k": k, text: t(x), onclick: () => mostra(k) })));
   fill(main, h("div", { class: "cop" + (p.cover ? "" : " no") }, p.cover ? h("img", { src: "https://i.ytimg.com/vi/" + p.cover + "/maxresdefault.jpg", alt: "" }) : null), h("section", { class: "prof" }, foto(p, "g"), h("div", { class: "pnm" }, h("h1", { text: p.name }), h("p", {}, p.handle ? h("span", { text: "@" + p.handle }) : null, grado(p.tipo))),
-    h("p", { class: "nums" }, nf, " " + t("follower")), p.bio ? h("p", { class: "bio" }, ...testo(p.bio)) : null,
-    h("div", { class: "btns" }, ...(mio ? [bt("Modifica il profilo", () => modificaProfilo(p), "main"), h("a", { class: "bt", href: "#studio", text: t("Il tuo Studio") })] : blocc ? [bt("Sblocca", async () => { if (await prova(() => C.blocca(u, p.name, false), "Sbloccato.")) vai(true); }, "main")] : [seg, h("a", { class: "bt", href: "#messaggi/" + u, text: t("Messaggio") })]),
+    h("p", { class: "nums" }, nf, " " + t("follower")), p.bio ? h("p", { class: "bio" }, ...testo(p.bio)) : mio ? h("p", { class: "bio" }, h("button", { class: "lk", type: "button", text: t("Aggiungi una bio: aiuta gli altri a decidere se seguirti"), onclick: () => modificaProfilo(p) })) : null,
+    h("div", { class: "btns" }, ...(mio ? [bt("Modifica il profilo", () => modificaProfilo(p), "main"), h("a", { class: "bt", href: "#studio", text: t("Il tuo Studio") }), bt("Invita una persona", invita)] : blocc ? [bt("Sblocca", async () => { if (await prova(() => C.blocca(u, p.name, false), "Sbloccato.")) vai(true); }, "main")] : [seg, h("a", { class: "bt", href: "#messaggi/" + u, text: t("Messaggio") })]),
       p.sost && !blocc ? h("a", { class: "bt", href: p.sost, target: "_blank", rel: "noopener nofollow", text: t("Sostieni") }) : null, !mio && p.spon && !blocc ? bt("Proponi una collaborazione", serve(() => propostaF(p))) : null, bi("condividi", "Condividi il profilo", () => condividi(p.name + " · JH Social", url)), mio ? null : bi("altro", "Altre azioni", (e) => apriMenu(e.currentTarget, [["Segnala", serve(() => segnalaF({ k: "profilo", id: u, p: "profili/" + u, uid: u, testo: p.name + " – " + p.bio })), 1], blocc ? null : ["Blocca", serve(async () => { await bloccaF(u, p.name); vai(true); }), 1]])))), sch, corpo);
   document.title = p.name + " · JH Social"; if (blocc) return fill(corpo, vuoto("Hai bloccato questa persona", "Non vedi i suoi contenuti.")); mostra(V3.some((x) => x[0] === rotta?.split("?")[1]) ? rotta.split("?")[1] : "griglia");
 }
