@@ -987,6 +987,26 @@ def check_social(browser, base):
     check("Admin: segnalazioni raggruppate, contenuto tolto, motivo inviato", "5 segnalazioni" in x and pg.evaluate("[...window.__STORE].some(([k, v]) => k.startsWith('profili/c2/avvisi/mod_'))") and get(pg, "segnalazioni/x0_post_p3", "stato") == "chiusa" and not errs, x + str(errs[:2])); ctx.close()
 
 
+def check_rosanero(browser, base):
+    """Diretta Rosanero con risposte finte: prima (pronostico, classifica), gol dal vivo, dopo (risultato), servizio giù, richiamo in Home."""
+    import rosanero_dati as D
+    for w, h in ((1360, 900), (390, 844)):
+        st = {"fase": "prima"}; ctx = make_ctx(browser, w, h); D.instrada(ctx, st); errs = []
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(base + "/rosanero.html"); pg.wait_for_selector(".rn-tab .pa"); pg.wait_for_selector("#h2hL li")
+        largo = lambda: pg.evaluate("document.documentElement.scrollWidth") > w
+        check(f"[{w}] Rosanero prima: conto alla rovescia, classifica e precedenti, niente cronaca vuota", "3 h" in pg.inner_text("#score") and "5 vittorie Palermo" in pg.inner_text("#h2h") and pg.locator("#res li").count() == 4 and pg.locator("#cronaca").is_hidden() and pg.locator("a[href='https://sportscore.com/']").is_visible() and not largo())
+        for _ in range(2): pg.get_by_role("button", name="Un gol in più per Palermo").click()
+        pg.get_by_role("button", name="Un gol in più per Modena").click(); x = pg.locator("#prono a").get_attribute("href"); check(f"[{w}] Rosanero: pronostico salvato e pronto per JH Social", pg.evaluate("JSON.parse(localStorage.jh_rn_prono).a") == 2 and "%23modenapalermo" in x, x)
+        # il gol arriva mentre la pagina è aperta
+        d = D.risposte("live"); m = d["match"]["match"]; ult = m["incidents"].pop(); m["away_score"] = 1; st["dati"] = d; pg.reload(); pg.wait_for_selector(".rn-chronicle .goal"); check(f"[{w}] Rosanero in diretta: punteggio, minuto, marcatori e linea del tempo", pg.inner_text("#score") == "1 – 1" and "67" in pg.inner_text("#minute") and "Terzo 38′ rig." in pg.inner_text("#awayGoals") and pg.locator("#line i.goal").count() == 2 and "In attesa" not in pg.inner_text("#prono") and not largo())
+        m["incidents"].append(ult); m["away_score"] = 2; pg.evaluate("Date.now = (f => () => f() + 120000)(Date.now); document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_selector(".rn-hero.gol")
+        check(f"[{w}] Rosanero: il gol si annuncia e aggiorna titolo e tabellone", "Palermo, Ivo Quarto" in pg.inner_text("#flash") and pg.inner_text("#score") == "1 – 2" and pg.title().startswith("1–2"), pg.title())
+        st.update(fase="giu"); pg.evaluate("Date.now = (f => () => f() + 120000)(Date.now); document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_selector("#status.rn-warning"); check(f"[{w}] Rosanero: se il servizio cade restano i dati, con l'ora", "Non riesco ad aggiornare" in pg.inner_text("#status") and pg.inner_text("#score") == "1 – 2")
+        st.pop("dati"); st.update(fase="fine"); pg.reload(); pg.wait_for_selector(".rn-chronicle li"); check(f"[{w}] Rosanero dopo: risultato finale e verdetto del pronostico", pg.inner_text("#minute") == "Finale" and "Risultato esatto" in pg.inner_text("#prono") and pg.locator("#bell").is_hidden() and not errs, errs[:2]); ctx.close()
+    ctx = make_ctx(browser, 390, 844); D.instrada(ctx, {"fase": "live"}); pg = ctx.new_page(); pg.goto(base + "/index.html#home"); pg.wait_for_selector("#rnHome:not([hidden])", state="attached"); x = pg.inner_text("#rnHome"); check("Home: il giorno della partita c'è il risultato del Palermo", "Modena 1–2 Palermo" in x and "Powered by SportScore" in x and pg.evaluate("document.documentElement.scrollWidth") <= 390, x)
+    pg.evaluate("location.hash = '#top'"); pg.wait_for_timeout(500); check("Diretta TV: il canale temporaneo compare durante la partita", pg.locator("#rnChannel").is_visible()); ctx.close()
+
+
 def check_dirette(browser, base):
     """Dirette dei creator con un Firebase finto: elenco, attesa, diretta, chat, fine; annuncio e avvio da JH STUDIO."""
     fake = open(os.path.join(ROOT, "tests/fake-firebase.js"), encoding="utf-8").read(); t = lambda s: {"$t": s * 1000}
@@ -1230,6 +1250,7 @@ def main():
             check_film(b, base)
             check_commedia(b, base)
             check_social(b, base)
+            check_rosanero(b, base)
             check_temi(b, base)
             check_capodanno(b, base)
             check_avvisi(b, base)

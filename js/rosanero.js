@@ -21,12 +21,26 @@
     else if(e.is_sub||type==="substitution"){label="Cambio";icon="↔";return{label,icon,cls,text:min+label+(team?" per "+team:"")+(e.player_in?". Entra "+e.player_in:"")+(e.player_out?", esce "+e.player_out:"")+".",minute:e.time}}
     else if(type.includes("yellow")||type.includes("red")){label=type.includes("red")?"Cartellino rosso":"Ammonizione";icon=type.includes("red")?"🟥":"🟨"}
     else if(type==="var"){label="Controllo VAR";icon="▣"}
+    else if(/penalty/.test(type)&&/miss|saved/.test(type)){label="Rigore sbagliato";icon="✕"}
     else return null;
     return {label,icon,cls,text:min+label+(p?" di "+p:"")+(team?" ("+team+")":"")+".",minute:e.time};
   }
   const score=m=>m&&m.home_score!=null&&m.away_score!=null?String(m.home_score)+" – "+String(m.away_score):"— : —";
   const tag=m=>!m?"FUORI ONDA":ended(m)?m.status==="finished"?"FINALE":"PARTITA NON IN CORSO":live(m)?/^(half[ -]?time|interval|intervallo|ht)$/i.test(String(m.status_text||""))||/^(halftime|half_time)$/i.test(String(m.status))?"INTERVALLO":"IN DIRETTA":active(m)?"PRE-PARTITA":"FUORI ONDA";
   const when=m=>new Intl.DateTimeFormat("it-IT",{timeZone:"Europe/Rome",weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}).format(new Date(m.time));
-  const lib={day,own,live,ended,active,select,eventText,score,tag,id,matches,detail,next,when};
+  /* classifica e precedenti: contorno, se mancano la pagina vive lo stesso */
+  const table=async()=>{const x=await get("standings/",{sport:"football",slug:"italian-serie-b"});const rows=x.tables&&x.tables[0]&&x.tables[0].rows;if(!Array.isArray(rows))throw Error("Classifica non valida");return rows};
+  const h2h=async m=>get("h2h/",{sport:"football",team1:m.home_slug,team2:m.away_slug});
+  const recent=async()=>{const x=await get("team/",{sport:"football",slug:"palermo",limit:10});return(Array.isArray(x.matches)?x.matches:[]).filter(m=>own(m)&&m.status==="finished"&&m.home_score!=null).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time)).slice(0,5)};
+  const NAMES={"ACD Virtus Entella":"Virtus Entella","SudTirol":"Südtirol"},name=t=>NAMES[t]||String(t||"");
+  /* prima, live o fine: decide che cosa mostra la pagina */
+  const phase=m=>ended(m)?"fine":live(m)?"live":"prima";
+  /* la partita di oggi resta in pagina anche finita, fino a mezzanotte */
+  const today=(L,now=Date.now())=>select(L,now)||L.filter(own).find(m=>m.status==="finished")||null;
+  function countdown(t,now=Date.now()){const s=Math.max(0,Math.round((Date.parse(t)-now)/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return s<60?"Si comincia":d?d+(d===1?" giorno e ":" giorni e ")+h+" h":h?h+" h "+String(m).padStart(2,"0")+" min":m+" min"}
+  function scorers(m,side){const G=new Map();for(const e of Array.isArray(m.incidents)?m.incidents:[]){const x=eventText(e,m);if(!x||x.cls!=="goal"||e.side!==side)continue;const n=(e.player||"Gol").split(" ").pop();if(!G.has(n))G.set(n,[]);G.get(n).push((Number.isFinite(e.time)?e.time+"′":"")+(x.label.includes("rigore")?" rig.":x.label==="Autogol"?" aut.":""))}return[...G].map(([n,t])=>n+" "+t.join(", "))}
+  /* esito del pronostico salvato sul dispositivo */
+  function verdict(p,m){if(!p||m.home_score==null)return"";const s=x=>Math.sign(x);return p.h===m.home_score&&p.a===m.away_score?"esatto":s(p.h-p.a)===s(m.home_score-m.away_score)?"esito":"no"}
+  const lib={table,h2h,recent,name,phase,today,countdown,scorers,verdict,day,own,live,ended,active,select,eventText,score,tag,id,matches,detail,next,when};
   if(typeof module==="object")module.exports=lib;else root.Rosanero=lib;
 })(typeof window==="undefined"?globalThis:window);

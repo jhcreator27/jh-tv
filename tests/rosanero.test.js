@@ -11,4 +11,10 @@ assert.equal(R.score({...base,home_score:0,away_score:2}),"0 – 2");
 assert.match(R.eventText({time:30,type:"Goal",side:"away",player:"Test"},base).text,/30° minuto: Gol di Test \(Palermo\)/);
 assert.equal(R.eventText({time:12,type:"Unknown"},base),null);
 assert.equal(R.day(new Date("2026-12-26T23:15:00Z")),"2026-12-27");
+const fin={...base,status:"finished",home_score:1,away_score:2,incidents:[{time:38,type:"Penalty goal",side:"away",player:"Aldo Terzo",is_goal:true},{time:61,type:"Goal",side:"away",player:"Aldo Terzo",is_goal:true},{time:12,type:"Own goal",side:"home",player:"Ugo Uno",is_goal:true}]};
+// a partita finita la pagina mostra il risultato di oggi, non la partita successiva
+assert.equal(R.today([fin],kick+3*36e5),fin);assert.equal(R.phase(fin),"fine");assert.equal(R.today([{...base,status:"postponed"}],kick),null);
+assert.deepEqual(R.scorers(fin,"away"),["Terzo 38′ rig., 61′"]);assert.deepEqual(R.scorers(fin,"home"),["Uno 12′ aut."]);
+assert.equal(R.countdown(base.time,kick-(26*60+5)*60000),"1 giorno e 2 h");assert.equal(R.countdown(base.time,kick-(3*60+5)*60000),"3 h 05 min");assert.equal(R.countdown(base.time,kick+5000),"Si comincia");
+assert.equal(R.verdict({h:1,a:2},fin),"esatto");assert.equal(R.verdict({h:0,a:3},fin),"esito");assert.equal(R.verdict({h:1,a:1},fin),"no");assert.equal(R.verdict({h:0,a:0},base),"");
 console.log("Diretta Rosanero: finestre, stato, punteggio, eventi e fuso orario OK");

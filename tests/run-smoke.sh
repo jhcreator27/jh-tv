@@ -8,6 +8,7 @@ node tools/build-main.js
 python3 tools/sw-version.py
 python3 tests/smoke.py
 node tests/palinsesto.test.js
+node tests/rosanero.test.js
 node tests/tg-sistema.test.js
 python3 tests/tg-browser.py
 python3 tests/apex-campagna.py

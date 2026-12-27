@@ -5,6 +5,8 @@ Il feed pubblico documentato SportScore viene interrogato dal browser, senza chi
 
 Fonti: https://sportscore.com/developers/football-api/ e https://sportscore.com/developers/terms/. Il livello gratuito non garantisce continuità del servizio; l'attribuzione resta obbligatoria. La pagina è indipendente e non affiliata al club.
 
-L'audio usa sintesi vocale del dispositivo e richiede una voce italiana maschile riconosciuta e attivazione volontaria dall'utente. Se non presente, resta la cronaca scritta; non si sceglie in automatico una voce femminile. Nessuna trasmissione di immagini della partita.
+La pagina segue la partita (`data-fase` sul body): **prima** conto alla rovescia, calendario, pronostico, classifica, precedenti, ultime cinque; **live** cronaca, linea del tempo, numeri, formazioni, avviso ai gol; **fine** risultato fino a mezzanotte, poi la partita successiva. In Home (`#rnHome`) il richiamo compare solo il giorno della partita. Il pronostico resta in `localStorage` (`jh_rn_prono`) e non è una scommessa: le quote del feed non si leggono e non si mostrano.
 
-Test: `node tests/rosanero.test.js`. Prima pubblicazione: API verificata sul calendario Modena–Palermo del 27/12/2026, ore 12:30 italiane; rendering desktop e smartphone testato con dati simulati, collegamento temporaneo e scomparsa alla fine verificati in browser. Verifica effettiva in gara ancora da svolgere.
+L'audio usa sintesi vocale del dispositivo e richiede una voce italiana maschile riconosciuta e attivazione volontaria dall'utente. Se non presente, resta la cronaca scritta; non si sceglie in automatico una voce femminile, ma la persona può scegliere di usare la voce disponibile. Nessuna trasmissione di immagini della partita.
+
+Test: `node tests/rosanero.test.js` e `check_rosanero` in `tests/smoke.py` (risposte finte in `tests/rosanero_dati.py`). Prima pubblicazione: API verificata sul calendario Modena–Palermo del 27/12/2026, ore 12:30 italiane; rendering desktop e smartphone testato con dati simulati, collegamento temporaneo e scomparsa alla fine verificati in browser. Verifica effettiva in gara ancora da svolgere.

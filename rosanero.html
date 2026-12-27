@@ -1,9 +1,48 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100c11"><title>Diretta Rosanero | JH TV</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="css/rosanero.css"><meta name="robots" content="noindex"></head>
-<body class="rosanero"><main class="rn-wrap" id="rnMain"><header class="rn-top"><a class="rn-back" href="./#top">← Torna a JH TV</a><span class="rn-brand">JH TV / SPORT</span><span id="badge" class="rn-badge">CARICAMENTO</span></header>
-<section class="rn-hero" aria-label="Tabellone partita"><button type="button" class="rn-full" id="full">⛶ Schermo intero</button><div class="rn-kicker">Il calcio, la nostra città</div><h1>Diretta <span>Rosanero</span></h1><p class="rn-sub" id="title">Il canale temporaneo dedicato al Palermo</p>
-<div class="rn-board"><div class="rn-team" id="home"><div class="rn-shirt" aria-hidden="true"></div><h2 id="homeName">—</h2></div><div class="rn-score"><b id="score">— : —</b><span id="minute" class="rn-minute">In attesa</span></div><div class="rn-team" id="away"><div class="rn-shirt" aria-hidden="true"></div><h2 id="awayName">Palermo</h2></div></div>
-<div class="rn-meta"><span id="where">Dati partita in caricamento</span><a href="https://sportscore.com/" target="_blank" rel="noopener nofollow" title="Sports data by SportScore">Powered by SportScore</a></div></section>
-<p id="status" class="rn-status" role="status">Connessione al servizio dati…</p>
-<div class="rn-grid"><section class="rn-box"><h2>Cronaca della partita</h2><ul class="rn-chronicle" id="events" aria-live="polite"><li>In attesa di eventi verificati.</li></ul></section><section class="rn-box"><h2>Ascolta la cronaca</h2><button class="rn-btn" id="speak" type="button">🔊 Attiva voce maschile</button><p class="rn-small" id="voiceInfo">La voce sintetica italiana del dispositivo racconta solo gli eventi disponibili. Nessuna immagine o audio della partita.</p><div id="stats" class="rn-stats"></div></section></div>
-<footer class="rn-footer">Diretta grafica indipendente di JH STUDIOS. Non è una trasmissione ufficiale del Palermo FC. Gli aggiornamenti del feed possono arrivare con ritardo, indicativamente ogni 60 secondi. <a href="./#top">Guarda gli altri canali</a>.</footer></main>
-<script src="js/rosanero.js"></script><script src="js/rosanero-player.js"></script></body></html>
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7a6c8">
+<title>Diretta Rosanero | JH TV</title><meta name="description" content="Il Palermo minuto per minuto su JH TV: risultato, cronaca, formazioni e classifica."><meta name="robots" content="noindex">
+<link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/rosanero.css?v=8d58553cf3">
+</head>
+<body class="rosanero" data-fase="attesa">
+<main id="rnMain">
+<section class="rn-hero" id="hero" aria-label="Tabellone">
+  <header class="rn-top"><a class="rn-back" href="./#top">‹ JH TV</a><h1>Diretta Rosanero</h1><button type="button" class="rn-full" id="full">Schermo intero</button></header>
+  <p class="rn-info"><b id="badge">Caricamento</b> <span id="title"></span></p>
+  <div class="rn-board">
+    <div class="rn-team" id="home"><h2 id="homeName">&nbsp;</h2><p class="rn-gol" id="homeGoals"></p></div>
+    <div class="rn-score"><strong id="score">–</strong><span id="minute"></span></div>
+    <div class="rn-team" id="away"><h2 id="awayName">Palermo</h2><p class="rn-gol" id="awayGoals"></p></div>
+  </div>
+  <div class="rn-line" id="line" aria-hidden="true" hidden></div>
+  <p class="rn-where" id="where"></p>
+  <p class="rn-flash" id="flash" role="status"></p>
+</section>
+<div class="rn-wrap">
+  <div class="rn-act" id="act" hidden>
+    <button class="rn-btn main" id="ics" type="button">Metti in calendario</button><button class="rn-btn main" id="bell" type="button" aria-pressed="false">Avvisami ai gol</button><button class="rn-btn" id="speak" type="button" aria-pressed="false">Ascolta la cronaca</button><a class="rn-btn" id="social" href="./social.html">Commenta la partita</a><button class="rn-btn" id="share" type="button">Condividi</button>
+  </div>
+  <p class="rn-small" id="voiceInfo" role="status"></p>
+  <p id="status" class="rn-status" role="status">Connessione al servizio dati…</p>
+  <div class="rn-grid">
+    <div>
+      <section class="rn-prono" id="prono" hidden aria-labelledby="pronoH"></section>
+      <section id="cronaca" hidden><h2>Minuto per minuto</h2><ul class="rn-chronicle" id="events" aria-live="polite"></ul></section>
+      <section id="numeri" hidden><h2>I numeri</h2><div id="stats" class="rn-stats"></div></section>
+      <section id="form" hidden><h2>Le formazioni</h2><div class="rn-xi" id="xi"></div></section>
+      <section id="forma" hidden><h2>Le ultime del Palermo</h2><ul class="rn-res" id="res"></ul></section>
+    </div>
+    <div>
+      <section id="classifica" hidden><h2>La classifica</h2><table class="rn-tab"><thead><tr><th scope="col"><span class="vh">Posizione</span></th><th scope="col">Squadra</th><th scope="col">Ultime 5</th><th scope="col"><abbr title="Partite giocate">G</abbr></th><th scope="col"><abbr title="Differenza reti">DR</abbr></th><th scope="col">Punti</th></tr></thead><tbody id="tab"></tbody></table><button class="rn-btn" id="tutta" type="button">Classifica completa</button></section>
+      <section id="precedenti" hidden><h2>I precedenti</h2><p class="rn-h2h" id="h2h"></p><ul class="rn-res" id="h2hL"></ul></section>
+    </div>
+  </div>
+  <footer class="rn-footer"><p>Cronaca grafica indipendente di JH STUDIOS: non è una trasmissione ufficiale del Palermo FC e non mostra immagini della partita. I dati si aggiornano circa ogni minuto e possono arrivare in ritardo.</p><p><a href="https://sportscore.com/" target="_blank" rel="noopener nofollow">Powered by SportScore</a> · <a href="./news.html#archivio/sport">Lo sport su JH NEWS</a> · <a href="./#top">Gli altri canali</a></p></footer>
+</div>
+</main>
+<script src="js/rosanero.js?v=8d58553cf3"></script><script src="js/rosanero-player.js?v=8d58553cf3"></script>
+</body>
+</html>
