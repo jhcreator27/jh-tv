@@ -31,7 +31,7 @@ try:
         pg.goto(f"http://localhost:{PORT}/index.html", wait_until="commit"); pg.wait_for_timeout(3000)
         check("Guida TV dalla home: quinto canale elencato", pg.text_content("#ech5n") == "5JH Animazione")
         pg.goto(f"http://localhost:{PORT}/index.html#jhtv", wait_until="commit"); pg.wait_for_timeout(2500)
-        check("Guida TV (Dirette): quinta riga visibile", pg.locator("#ech5n").is_visible() and (pg.locator("#ech5n").bounding_box() or {"height":0})["height"] > 20)
+        check("Guida TV (Dirette): quinta riga visibile", pg.locator("#ech5n").is_visible() and pg.evaluate("document.getElementById('ech5n').closest('button').getBoundingClientRect().height") >= 44)
         pg.goto(f"http://localhost:{PORT}/index.html", wait_until="commit"); pg.wait_for_timeout(2500)
         pg.keyboard.press("5"); pg.wait_for_timeout(1200)
         check("tasto 5 passa al canale Animazione", "ch=animazione" in pg.url or "animazione" in pg.evaluate("document.documentElement.className"))

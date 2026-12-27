@@ -215,6 +215,22 @@ def check_palinsesto(browser, base):
     check("Guida TV: JH NEWS ha la sua descrizione", "Informazione 24 ore su 24" in pg.locator("#pdsum").inner_text())
     pg.locator("#gview [data-gv=grid]").click(); pg.locator("#erow5 .eb").first.evaluate("e=>e.click()"); pg.wait_for_timeout(300)
     check("Guida TV: nella griglia si aprono anche i programmi di JH Animazione", pg.locator("#epgd[open]").count() == 1); pg.keyboard.press("Escape")
+    nw = pg.evaluate("[...document.querySelectorAll('#egrid .echc')].filter(e=>e.dataset.gnw==='news').length+':'+document.querySelectorAll('#jhtv .eb[data-dch=news]').length")
+    check("Guida TV: JH NEWS è un blocco solo, non 96 caselle, e il nome del canale si tocca", nw == "1:1", nw)
+    # La tua serata: programmi in fila senza sovrapposizioni, promemoria con cambio canale automatico
+    pg.locator("#jhtv [data-serata]").click(); pg.locator("#seD [data-se=dd][data-v='1']").click(); pg.wait_for_timeout(200)
+    se = pg.evaluate("[...document.querySelectorAll('#seD .seL time')].map(x=>x.textContent)")
+    check("La tua serata: propone almeno due programmi in fila per domani", len(se) >= 2, str(se))
+    if pg.locator("#seD [data-se=k]").count():
+        prima = pg.locator("#seD .seL").inner_text(); pg.locator("#seD [data-se=k]").first.click()
+        check("La tua serata: «Cambia» propone altro", pg.locator("#seD .seL").inner_text() != prima)
+    n = pg.locator("#seD .seL li").count(); pg.locator("#seD [data-se=ok]").click(); pg.wait_for_timeout(200)
+    rems = pg.evaluate("JSON.parse(localStorage.getItem('jh_rems')||'[]').filter(r=>r.auto).sort((a,b)=>a.at-b.at)")
+    dur = pg.evaluate("Object.fromEntries((window.jhLib?window.jhLib():[]).map(x=>[x.vid,x.dur||0]))")
+    acc = all(rems[i]["at"] + dur.get(rems[i]["vid"], 0) * 1000 <= rems[i + 1]["at"] + 120000 for i in range(len(rems) - 1))
+    check("La tua serata: salva i promemoria col cambio canale, senza sovrapposizioni", len(rems) == n and acc, str(rems))
+    check("La tua serata: dopo il salvataggio il pulsante lo dice", "salvata" in pg.locator("#seD [data-se=ok]").inner_text())
+    pg.keyboard.press("Escape"); pg.evaluate("localStorage.removeItem('jh_rems')")
     # Menu «Canali» della Diretta: i sei canali con programma in onda, fino a quando e cosa c'è dopo
     pg.goto(base + "/index.html#top", wait_until="commit"); pg.wait_for_timeout(1500)
     pg.locator("#dkzap").click(); pg.wait_for_timeout(500)
@@ -869,7 +885,7 @@ def check_home(browser, base):
     real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
     for w, h in ((1280, 900), (390, 844)):
         ctx = make_ctx(browser, w, h, real); pg, errs = open_page(ctx, base, "home"); pg.wait_for_selector(".phn", timeout=10000); pg.wait_for_timeout(600)
-        check(f"[{w}] Home: sei canali con titolo e orario di fine", pg.locator(".phn").count() == 6 and all("alle" in t for t in pg.locator(".phnt small").all_inner_texts()) and pg.evaluate("document.documentElement.scrollWidth") <= w, pg.locator(".phnt small").all_inner_texts())
+        check(f"[{w}] Home: sei canali con titolo e orario di fine", pg.locator(".phn").count() == 6 and all("alle" in t or (i == 2 and t == "Sempre in onda") for i, t in enumerate(pg.locator(".phnt small").all_inner_texts())) and pg.evaluate("document.documentElement.scrollWidth") <= w, pg.locator(".phnt small").all_inner_texts())
         b = pg.locator(".phnx").nth(1); b.focus(); b.click(); pg.wait_for_timeout(300); b = pg.locator(".phnx").nth(1)
         check(f"[{w}] Home: promemoria dai canali, il cursore resta sul pulsante", b.get_attribute("aria-pressed") == "true" and b.evaluate("e => e === document.activeElement") and pg.evaluate("JSON.parse(localStorage.jh_rems).length") == 1)
         sera = pg.locator("#ph-stasera")
