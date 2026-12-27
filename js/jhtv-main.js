@@ -39,9 +39,48 @@ function tgRomeDate(now=new Date()){
 const tgDateKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const tgClock=m=>String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,"0")+":"+String(Math.floor(((m%60)+60)%60)).padStart(2,"0");
 const tgIs=p=>!!p&&String(p[4]||"").startsWith("tg:");
+/* JH TALK SHOW. Le puntate pubblicate prima dell'orario richiesto interrompono
+   soltanto le repliche; gli orari dei quattro TG principali non slittano. */
+const talkIs=p=>!!p&&String(p[4]||"").startsWith("talk:");
+const editorialPause=p=>tgIs(p)||talkIs(p);
+const talkEpisode=(d)=>typeof JHTalk!=="undefined"?JHTalk.forDate(tgDateKey(d)):null;
+const TALK_PRINCIPAL=[{start:450},{start:753},{start:1203},{start:1385}];
+const talkCanStart=(ep,d,start)=>{
+ if(!ep||!Number.isInteger(ep.duration)||ep.duration<1800||ep.duration>3600||!Number.isFinite(Date.parse(ep.publishedAt)))return false;
+ const pub=tgRomeDate(new Date(ep.publishedAt)),day=tgDateKey(d),pday=tgDateKey(pub);
+ const m=pub.getHours()*60+pub.getMinutes()+pub.getSeconds()/60;
+ return pday<day||(pday===day&&m<=start);
+};
+const talkWindow=(ep,start,seconds=ep.duration,offset=0)=>({kind:"talk",id:ep.id,start,min:seconds/60,title:"JH TALK SHOW · "+ep.title,episode:ep,offset});
+function talkEntry(w){const e=w.episode;return[tgClock(w.start),w.title,"JH TALK SHOW · Puntata "+e.date+(w.offset?" · Ripresa":""),"","talk:"+e.id,w.start,Math.round(w.min*60),0,w.offset||0]}
+function talkPrevious(d){const prev=new Date(d);prev.setDate(prev.getDate()-1);const e=talkEpisode(prev);
+ if(tgDateKey(prev)<"2026-12-28"||!talkCanStart(e,prev,1385)||e.duration<=3300)return null;
+ return talkWindow(e,0,e.duration-3300,3300);
+}
+function editorialWindowsFor(d){
+ const regular=tgWindowsFor(d),talks=[],previous=talkPrevious(d),ep=talkEpisode(d);
+ if(previous)talks.push(previous);
+ // Le giornate passate non vengono riscritte: il nuovo servizio parte dal 28 dicembre.
+ if(tgDateKey(d)>="2026-12-28")for(const x of TALK_PRINCIPAL)if(talkCanStart(ep,d,x.start))talks.push(talkWindow(ep,x.start));
+ if(!talks.length)return regular;
+ const mainStarts=new Set([420,750,1200,1380]);
+ const remaining=[];
+ for(const w of regular){
+  if(mainStarts.has(w.start)){remaining.push(w);continue}
+  const end=w.start+w.min,overlaps=talks.filter(t=>t.start<end&&t.start+t.min>w.start);
+  if(!overlaps.length){remaining.push(w);continue}
+  // Al mattino non cambia l'ora di rientro della programmazione: l'informazione
+  // continua anche dopo una puntata che termina a metà finestra.
+  if(w.start>=420&&w.start<540){
+   const after=Math.max(...overlaps.map(t=>t.start+t.min));
+   if(after<end)remaining.push({...w,start:after,min:end-after,title:"TG Mattina · informazione continua"});
+  }
+ }
+ return remaining.concat(talks).sort((a,b)=>a.start-b.start);
+}
 const tgOffset=p=>Math.max(0,Number(p&&p[8])||0);
 const tgSegment=(p,t,dur,off)=>{const a=p.slice();a[0]=tgClock(t);a[5]=t;a[6]=dur;a[8]=off;if(off>0&&p[3]&&!String(a[2]).includes("Ripresa"))a[2]="Ripresa · "+(p[2]||"JH TV");return a};
-const tgEntry=(id,start,min,title)=>[tgClock(start),title,"JH NEWS · Informazione", "", "tg:"+id,start,min*60,0,0];
+const tgEntry=(id,start,min,title)=>[tgClock(start),title,"JH NEWS · Informazione", "", "tg:"+id,start,Math.round(min*60),0,0];
 /* Il tempo dei programmi è virtuale: una finestra di informazione congela
    il tempo dei film. Gli stessi input danno gli stessi punti di ripresa.
    Il resto della scaletta slitta; i programmi ritardati oltre mezzanotte
@@ -50,7 +89,7 @@ function tgInsertWindows(base,windows=TG_WINDOWS){
  const ranges=[];let delay=0,lo=-1440;
  for(const w of windows){const hi=w.start-delay;ranges.push({lo,hi,delay});lo=hi;delay+=w.min}
  ranges.push({lo,hi:2880,delay});
- const out=windows.map(w=>tgEntry(w.id,w.start,w.min,w.title));
+ const out=windows.map(w=>w.kind==="talk"?talkEntry(w):tgEntry(w.id,w.start,w.min,w.title));
  for(let i=0;i<base.length;i++){
   const p=base[i],st=Number(p[5]);if(!Number.isFinite(st)||p[7])continue;
   const next=base[i+1]?.[5];const en=Math.min(p[6]>0?st+p[6]/60:(Number.isFinite(next)?next:1440),Number.isFinite(next)?next:2880);
@@ -64,32 +103,38 @@ function tgInsertWindows(base,windows=TG_WINDOWS){
  // Le dirette reali restano all'orario originale; solo il TG ha priorità.
  const live=[];
  for(const p of base.filter(x=>x[7])){let parts=[[p[5],p[5]+p[6]/60]];for(const w of windows)parts=parts.flatMap(([a,b])=>b<=w.start||a>=w.start+w.min?[[a,b]]:[[a,Math.min(b,w.start)],[Math.max(a,w.start+w.min),b]].filter(([x,y])=>y>x));for(const[a,b]of parts)if(b>0&&a<1440)live.push(tgSegment(p,a,Math.round((b-a)*60),0))}
- const rest=out.flatMap(p=>{if(tgIs(p))return[p];let parts=[[p[5],p[5]+p[6]/60]];for(const l of live){const a=l[5],b=a+l[6]/60;parts=parts.flatMap(([x,y])=>y<=a||x>=b?[[x,y]]:[[x,Math.min(y,a)],[Math.max(x,b),y]].filter(([m,n])=>n>m))}
+ const rest=out.flatMap(p=>{if(editorialPause(p))return[p];let parts=[[p[5],p[5]+p[6]/60]];for(const l of live){const a=l[5],b=a+l[6]/60;parts=parts.flatMap(([x,y])=>y<=a||x>=b?[[x,y]]:[[x,Math.min(y,a)],[Math.max(x,b),y]].filter(([m,n])=>n>m))}
  return parts.map(([a,b])=>tgSegment(p,a,Math.round((b-a)*60),tgOffset(p)+Math.round((a-p[5])*60)))});
  return rest.concat(live).sort((a,b)=>a[5]-b[5]);
 }
-function tgNewsSchedule(){return Array.from({length:96},(_,i)=>tgEntry("news",i*15,15,"JH NEWS · Notizie 24 ore su 24"))}
+function tgNewsSchedule(d=tgRomeDate()){
+ const normal=()=>Array.from({length:96},(_,i)=>tgEntry("news",i*15,15,"JH NEWS · Notizie 24 ore su 24")),e=talkEpisode(d);
+ if(tgDateKey(d)<"2026-12-28"||!talkCanStart(e,d,1260))return normal();
+ const end=1260+e.duration/60,rows=normal().flatMap(p=>{const a=p[5],b=a+p[6]/60;if(a>=end||b<=1260)return[p];if(b>end)return[tgEntry("news",end,b-end,"JH NEWS · Notizie 24 ore su 24")];return[]});
+ return rows.concat([talkEntry(talkWindow(e,1260))]).sort((a,b)=>a[5]-b[5]);
+}
 /* Solo per mostrarle: le finestre di notizie consecutive con lo stesso titolo diventano un unico programma. Il player continua a usare quelle da 15 minuti. */
 function tgMerge(L){const R=[];for(const p of L||[]){const a=R[R.length-1];if(a&&a[4]==="tg:news"&&p[4]==="tg:news"&&a[1]===p[1]&&Math.abs(a[5]+a[6]/60-p[5])<.02){a[6]+=p[6];continue}R.push(tgIs(p)?p.slice():p)}return R}
 /* I TG dividono i film in parti: qui un film torna intero, dalla parte data fino all'ultima prima di un altro titolo. */
-function tgFilm(L,p){let sec=0,end=p[5];for(let i=L.indexOf(p);i<L.length;i++){const q=L[i];if(tgIs(q))continue;if(q!==p&&(!p[3]||q[3]!==p[3]||!tgOffset(q)))break;sec+=q[6];end=q[5]+q[6]/60}return{sec,end}}
+function tgFilm(L,p){let sec=0,end=p[5];for(let i=L.indexOf(p);i<L.length;i++){const q=L[i];if(editorialPause(q))continue;if(q!==p&&(!p[3]||q[3]!==p[3]||!tgOffset(q)))break;sec+=q[6];end=q[5]+q[6]/60}return{sec,end}}
 /* Il film della sera: meglio uno che comincia, altrimenti uno già iniziato. */
 const tgPrima=(L,ok)=>L.find(q=>!tgOffset(q)&&ok(q))||L.find(ok);
 /* un canale che trasmette lo stesso programma quasi tutto il giorno non ha un «fino alle» utile */
 const tgSempre=q=>tgIs(q)&&q[6]>=72000;
 function buildToday(dd,ch){
  ch=ch||CH;const d=dd?new Date(dd):((ch==="jhtv"||ch==="news")?tgRomeDate():new Date());
- if(ch==="news")return tgNewsSchedule();
+ if(ch==="news")return tgNewsSchedule(d);
  const base=buildTodayBase(d,ch);if(ch!=="jhtv"||tgDateKey(d)<"2026-12-27")return base;
- const windows=tgWindowsFor(d),main=tgInsertWindows(base,windows).filter(p=>p[5]<1440);const prev=new Date(d);prev.setDate(d.getDate()-1);
+ const windows=editorialWindowsFor(d),main=tgInsertWindows(base,windows).filter(p=>p[5]<1440);const prev=new Date(d);prev.setDate(d.getDate()-1);
  if(tgDateKey(prev)<"2026-12-27"||specialName(d,ch)!==specialName(prev,ch))return main;
- const past=tgInsertWindows(buildTodayBase(prev,ch),tgWindowsFor(prev));
+ const past=tgInsertWindows(buildTodayBase(prev,ch),editorialWindowsFor(prev));
+ const priorTail=talkPrevious(d),tailDelay=priorTail?priorTail.min:0;
  // Recupera la coda precedente nella notte, nel tempo virtuale di oggi,
  // non sopra le nuove finestre TG. La parte sostituita del giorno non
  // viene duplicata: il programma che incrocia il confine riprende all'offset.
- const carried=past.filter(p=>!tgIs(p)&&p[5]+p[6]/60>1440&&p[5]<1440+420).map(p=>{
+ const carried=past.filter(p=>!editorialPause(p)&&p[5]+p[6]/60>1440&&p[5]<1440+420).map(p=>{
    const a=Math.max(1440,p[5]),b=Math.min(1440+420,p[5]+p[6]/60);
-   return b>a?tgSegment(p,a-1440,Math.round((b-a)*60),tgOffset(p)+Math.round((a-p[5])*60)):null
+   return b>a?tgSegment(p,a-1440-tailDelay,Math.round((b-a)*60),tgOffset(p)+Math.round((a-p[5])*60)):null
  }).filter(Boolean);
  if(!carried.length)return main;
  const cap=Math.max(...carried.map(p=>p[5]+p[6]/60));
@@ -1652,7 +1697,7 @@ async function wake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigat
 let apiP=null;const ytApi=()=>apiP||(apiP=new Promise(res=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=res;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}));
 let playerEpoch=0;
 function killPlayer(){playerEpoch++;const old=player;player=null;try{old&&old.destroy()}catch(e){}}
-function credit(s){const el=document.getElementById("credit");if(tgIs(s.p)){el.textContent="Servizi originali JH NEWS · Fonti verificate dalla redazione";return}const m=String(s.p[2]||"").match(/da (.+)$/);el.textContent=m?"Video di "+m[1]+" · tutti i diritti appartengono al canale":"I diritti di video e film appartengono ai rispettivi canali."}
+function credit(s){const el=document.getElementById("credit");if(talkIs(s.p)){el.textContent="Puntata originale JH TALK SHOW · Fonti nell’archivio";return}if(tgIs(s.p)){el.textContent="Servizi originali JH NEWS · Fonti verificate dalla redazione";return}const m=String(s.p[2]||"").match(/da (.+)$/);el.textContent=m?"Video di "+m[1]+" · tutti i diritti appartengono al canale":"I diritti di video e film appartengono ai rispettivi canali."}
 function label(s){credit(s);now.textContent="● IN DIRETTA · "+s.p[1]+(s.p[2]?" — "+s.p[2]:"");updNow()}
 function updNow(){const s=slot();if(mode==="prog"||mode==="filler"||mode==="intro"){nowsub.textContent="Fino alle "+s.nextAt+" · A seguire: "+s.up[1];pbar.style.width=s.pct.toFixed(1)+"%"}else{nowsub.textContent="In onda ora: "+s.p[1]+" · fino alle "+s.nextAt;pbar.style.width=s.pct.toFixed(1)+"%"}}
 function setMute(m){muted=m;muteB.textContent=m?"🔇":"🔊";muteB.setAttribute("aria-label",m?"Attiva audio (M)":"Togli audio (M)");muteB.classList.toggle("on",!m);
@@ -1992,8 +2037,8 @@ let psCur=null;
 function psPromo(T,after){killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");psCur=T;const ms=8000;
  tv.innerHTML=psHTML(T)+`<button class="skip" data-skip="1">Salta ›</button>${sndBtn()}`;tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();
  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);psCur=null;after()};const tm=setTimeout(go,ms);skipFn=go}
-function start(){playing=true;wake(true);if(tgIs(slot().p)){intro=true;prog();return}if(isEditorialSpecial(new Date(),CH)){intro=true;prog();return}if(!intro){intro=true;const s0=slot();(isEvent(s0.p)&&s0.off<300?f=>evCount10(s0.p,()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],f)):f=>chain([[sigla(),"Salta sigla ›"]],f))(()=>ident(prog,true))}else prog()}
-async function prog(){const s0=slot();if(tgIs(s0.p)&&!s0.gap){tgPlay(s0);return}if(isPromo(s0.p)&&!s0.gap){promoPlay(s0);return}const s=s0;if(s.p[4]===XMAS_SLATE||s.p[4]===FAITH_SLATE||s.p[4]===HOLIDAY_SLATE){xmasSlate(s);return}curKey=s.key;try{const d0=new Date();d0.setHours(0,0,0,0);HOLD=s.p&&s.p[6]&&!s.p[7]?{key:s.key,end:d0.getTime()+s.p[5]*60000+s.p[6]*1000}:null}catch(e){HOLD=null}if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
+function start(){playing=true;wake(true);if(editorialPause(slot().p)){intro=true;prog();return}if(isEditorialSpecial(new Date(),CH)){intro=true;prog();return}if(!intro){intro=true;const s0=slot();(isEvent(s0.p)&&s0.off<300?f=>evCount10(s0.p,()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],f)):f=>chain([[sigla(),"Salta sigla ›"]],f))(()=>ident(prog,true))}else prog()}
+async function prog(){const s0=slot();if(talkIs(s0.p)&&!s0.gap){talkPlay(s0);return}if(tgIs(s0.p)&&!s0.gap){tgPlay(s0);return}if(isPromo(s0.p)&&!s0.gap){promoPlay(s0);return}const s=s0;if(s.p[4]===XMAS_SLATE||s.p[4]===FAITH_SLATE||s.p[4]===HOLIDAY_SLATE){xmasSlate(s);return}curKey=s.key;try{const d0=new Date();d0.setHours(0,0,0,0);HOLD=s.p&&s.p[6]&&!s.p[7]?{key:s.key,end:d0.getTime()+s.p[5]*60000+s.p[6]*1000}:null}catch(e){HOLD=null}if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
  tv.innerHTML=`<div id="ytp"><div class="svload" role="status"><div><div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div><small>PROGRAMMA IN CARICAMENTO</small><b>${esc(String(s.p[1]||"").replace(/^(🎄|✝)\s*/,""))}</b></div></div></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><div class="tvbug${chCls()}" aria-hidden="true"><img src="${BUG}" alt="">${CHBADGE[CH]?`<em>${CHBADGE[CH]}</em>`:""}</div><img class="bug" src="${BUG}" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':CH==="avventura"?'<span class="chbug av">AVVENTURA</span>':""}
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.upAt)}</small><b>${esc(s.up[1])}</b></div>
@@ -2111,12 +2156,45 @@ function tgPlay(s){
 setTimeout(tgLoadManifest,0);setInterval(tgLoadManifest,60000);
 /* Non aspetta la conclusione del film né i bumper. Al termine riparte dal
    mediaOff deterministico; funziona anche se la guida è stata aggiornata. */
+let editorialDayKey=tgDateKey(tgRomeDate());
 setInterval(()=>{
  if(!playing||(CH!=="jhtv"&&CH!=="news"))return;
+ const day=tgDateKey(tgRomeDate());if(day!==editorialDayKey){editorialDayKey=day;refreshPal()}
  const s=slot();if(tgIs(s.p)){
   if(mode!=="tg"||curKey!==s.key)prog();
  }else if(mode==="tg"){clearTimeout(TG_TIMER);prog()}
 },500);
+
+/* Puntata originale JH TALK SHOW: il player rispetta la durata effettiva
+   verificata, senza playlist di rimpiazzo o replay automatico del giorno prima. */
+let TALK_CH="",TALK_TOKEN=0;
+function talkPlay(s){
+ const id=String(s.p[4]).slice(5),ep=typeof JHTalk!=="undefined"?JHTalk.byId(id):null;
+ const existing=tv.querySelector("video[data-talk-id]");
+ // La sola coda della puntata delle 23:05 attraversa mezzanotte. Si conserva
+ // l'elemento già in riproduzione se è lo stesso episodio sullo stesso canale.
+ if(mode==="talk"&&TALK_CH===CH&&s.p[8]>0&&existing?.dataset.talkId===id){
+  curKey=s.key;label(s);if(existing.readyState>=1&&Math.abs(existing.currentTime-s.mediaOff)>3)try{existing.currentTime=s.mediaOff}catch(e){}return;
+ }
+ killPlayer();clearTimeout(TG_TIMER);HOLD=null;mode="talk";curKey=s.key;TALK_CH=CH;const token=++TALK_TOKEN;tv.classList.remove("yt","hasbrk","idle");
+ const valid=()=>playing&&mode==="talk"&&TALK_TOKEN===token&&TALK_CH===CH&&talkIs(slot().p)&&String(slot().p[4]).slice(5)===id;
+ const fail=()=>{if(!valid())return;tv.innerHTML=`<div class="talk-tv-error" role="status"><strong>JH TALK SHOW</strong><h2>Puntata temporaneamente non disponibile</h2><p>Il palinsesto resta invariato. La trasmissione riprenderà al termine della finestra riservata.</p><button type="button" class="talk-play" data-talk-retry="1">Riprova</button><a href="./talk.html">Archivio delle puntate ›</a></div>`;label(slot())};
+ if(!ep||!ep.url){fail();return}
+ tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" src="${esc(ep.url)}" playsinline autoplay preload="metadata"${muted?" muted":""}></video><span class="talk-tv-bug">JH <b>TALK SHOW</b></span>${sndBtn()}`;
+ label(s);const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
+ v.addEventListener("loadedmetadata",()=>{if(!valid())return;const off=slot().mediaOff;if(!Number.isFinite(v.duration)||Math.abs(v.duration-ep.duration)>3||off>=v.duration-.3){fail();return}try{v.currentTime=Math.max(0,off)}catch(e){fail()}},{once:true});
+ v.addEventListener("error",fail,{once:true});
+ v.addEventListener("ended",()=>{if(valid()&&slot().rem*60>2)fail()},{once:true});
+ v.play().catch(()=>{if(!valid())return;if(!v.muted){setMute(true);v.muted=true;v.play().catch(fail)}else fail()});
+}
+setInterval(()=>{
+ if(!playing||(CH!=="jhtv"&&CH!=="news"))return;
+ const s=slot();if(talkIs(s.p)&&!s.gap){if(mode!=="talk"||curKey!==s.key)talkPlay(s)}
+ else if(mode==="talk"){++TALK_TOKEN;prog()}
+},500);
+tv.addEventListener("click",e=>{if(e.target.closest("[data-talk-retry]")&&playing&&talkIs(slot().p))talkPlay(slot())});
+document.addEventListener("jh-talk-update",()=>{try{refreshPal()}catch(e){}});
+if(typeof JHTalk!=="undefined")JHTalk.start();
 // ---- js/main/07-pagine-dirette.js ----
 /* ===== Riprogetto 2026: pannello In onda + home a righe ===== */
 
@@ -3063,7 +3141,7 @@ const xmasDayKey=d=>isEditorialSpecial(d,"jhtv")?dkey(d):"";
 let xmasBoundary=xmasDayKey(new Date());
 setInterval(()=>{const special=xmasDayKey(new Date());if(special!==xmasBoundary){xmasBoundary=special;if(CH==="jhtv")refreshPal()}
  if(!playing||(mode!=="prog"&&mode!=="filler"))return;const s=slot();if(!isPromo(s.p)||s.gap||s.key===curKey||promoDone===s.key)return;if(typeof holdOn==="function"&&holdOn())return;transition()},1000);
-function transition(){const s=slot();if(tgIs(s.p)||tgOffset(s.p)>0){prog();return}if(isEditorialSpecial(new Date(),CH)){brkPending=false;prog();return}
+function transition(){const s=slot();if(editorialPause(s.p)||tgOffset(s.p)>0){prog();return}if(isEditorialSpecial(new Date(),CH)){brkPending=false;prog();return}
  if(!brkPending&&!s.gap&&!isSpot(s.p)){const sq=svcSeq();if(sq){svcChain(sq,transition);return}}
  if(brkPending){brkPending=false;if(BRK&&BRK.ty.video)chain([["breaking_news_apertura.mp4","Salta ›"]],()=>brkCard(prog));else brkCard(prog);return}
  if(isPromo(s.p)){promoPlay(s);return}
@@ -3116,7 +3194,7 @@ function svcSeq(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),k=d.toDate
 function finishing(){try{if(mode!=="prog"||!player||!player.getDuration||String(curKey).includes(SPOT.vid))return false;const p=String(curKey).split("|");if(!p[3]||p[7]==="1")return false;const d=player.getDuration(),c=player.getCurrentTime();const st=player.getPlayerState();return d>0&&(st===1||st===3)&&d-c<=150&&d-c>0}catch(e){return false}}
 setInterval(()=>{refreshPal();renderPal();if(!playing){if(mode==="off")poster();return}if((mode==="prog"||mode==="filler")&&slot().key!==curKey&&!(finishing()&&!slot().p[7])&&!holdOn())transition()},15000);
 /* aggiornamenti della Libreria: il programma in onda finisce sempre, il nuovo palinsesto parte dal programma dopo (dirette ed eventi escluse) */
-let HOLD=null;function holdOn(){try{if(!HOLD||mode!=="prog"||HOLD.key!==curKey)return false;const sl=slot();if(sl.p&&(tgIs(sl.p)||sl.p[7]||isEvent(sl.p)))return false;return Date.now()<HOLD.end-3000}catch(e){return false}}
+let HOLD=null;function holdOn(){try{if(!HOLD||mode!=="prog"||HOLD.key!==curKey)return false;const sl=slot();if(sl.p&&(editorialPause(sl.p)||sl.p[7]||isEvent(sl.p)))return false;return Date.now()<HOLD.end-3000}catch(e){return false}}
 
 tv.addEventListener("click",e=>{
  if(e.target.closest("[data-retry]")){svcShow("restate",()=>{mode="prog";prog()});return}
