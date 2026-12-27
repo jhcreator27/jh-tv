@@ -146,7 +146,7 @@ async function loadComments() {
     const mod = S.user && (S.user.uid === VID.owner || S.role === "admin");
     cList.replaceChildren(...snap.docs.map(d => { const c = d.data(), mine = S.user && c.uid === S.user.uid;
       return h("li", { class: "cmt" }, h("img", { src: c.photo || "", alt: "" }),
-        h("div", { style: "flex:1;min-width:0" }, h("b", { text: c.name }), " ", h("small", { class: "msg", text: fmtDate(c.created) }), h("p", { text: c.text }),
+        h("div", { style: "flex:1;min-width:0" }, h("b", { text: c.name }), c.uid === VID.owner ? h("em", { text: "Creator" }) : null, " ", h("small", { class: "msg", text: fmtDate(c.created) }), h("p", { text: c.text }),
           mine || mod ? h("div", { class: "btns", style: "margin-top:4px" },
             mod && !mine ? h("button", { class: "bt sm", type: "button", text: "Nascondi", onclick: async () => { await fs.updateDoc(d.ref, { hidden: true }).catch(() => {}); loadComments(); } }) : null,
             h("button", { class: "bt sm danger", type: "button", text: "Elimina", onclick: async () => { if (confirm("Eliminare il commento?")) { await fs.deleteDoc(d.ref).catch(() => {}); loadComments(); } } })) : null)); }));
