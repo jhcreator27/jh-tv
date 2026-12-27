@@ -1,46 +1,4 @@
 {
   "version": 1,
-  "editions": [
-    {
-      "date": "2026-12-27",
-      "slot": "mattina",
-      "file": "2026-12-27-mattina-093345.mp4",
-      "duration": 84.667,
-      "verifiedAt": "2026-12-27T09:33:45.851946+01:00",
-      "title": "JH NEWS · TG Mattina – 27 dicembre 2026"
-    },
-    {
-      "date": "2026-12-27",
-      "slot": "giorno",
-      "file": "2026-12-27-giorno-121725.mp4",
-      "duration": 74.458,
-      "verifiedAt": "2026-12-27T12:17:25.709011+01:00",
-      "title": "JH NEWS · TG Giorno – 27 dicembre 2026"
-    },
-    {
-      "date": "2026-12-27",
-      "slot": "news",
-      "file": "2026-12-27-news-184319.mp4",
-      "duration": 27.817,
-      "verifiedAt": "2026-12-27T18:43:19.156159+01:00",
-      "title": "JH NEWS Sport · Dall’archivio: Padova–Palermo 0–1 (21 marzo 2026)"
-    },
-    {
-      "date": "2026-12-27",
-      "slot": "sera",
-      "file": "2026-12-27-sera-190633.mp4",
-      "duration": 111.5,
-      "verifiedAt": "2026-12-27T19:06:33.202481+01:00",
-      "title": "JH NEWS · TG Sera – 27 dicembre 2026"
-    },
-    {
-      "date": "2026-12-27",
-      "slot": "riepilogo",
-      "file": "2026-12-27-riepilogo-221053.mp4",
-      "duration": 227.75,
-      "verifiedAt": "2026-12-27T22:10:53.575888+01:00",
-      "title": "JH NEWS · TG Riepilogo e Meteo – 27 dicembre 2026",
-      "includesWeather": true
-    }
-  ]
+  "editions": []
 }
