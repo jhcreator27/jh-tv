@@ -32,6 +32,15 @@
       "duration": 111.5,
       "verifiedAt": "2026-12-27T19:06:33.202481+01:00",
       "title": "JH NEWS · TG Sera – 27 dicembre 2026"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": "riepilogo",
+      "file": "2026-12-27-riepilogo-221053.mp4",
+      "duration": 227.75,
+      "verifiedAt": "2026-12-27T22:10:53.575888+01:00",
+      "title": "JH NEWS · TG Riepilogo e Meteo – 27 dicembre 2026",
+      "includesWeather": true
     }
   ]
 }
