@@ -108,6 +108,7 @@ html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 <link rel="stylesheet" href="css/jhtv-profilo.css?v=d9bf8d0a50">
 <link rel="stylesheet" href="css/jhtv-conversioni.css?v=d9bf8d0a50">
 <link rel="stylesheet" href="css/jhtv-live.css?v=d9bf8d0a50">
+<link rel="stylesheet" href="css/rosanero.css">
 <link rel="stylesheet" href="css/jhtv-temi.css?v=d9bf8d0a50">
 <link rel="stylesheet" href="css/jhtv-a11y.css?v=d9bf8d0a50">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
@@ -317,6 +318,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
     <div class="chseg" id="chSeg" role="group" aria-label="Cosa mostrare"><button type="button" data-chw="ora" aria-pressed="true">Ora</button><button type="button" data-chw="dopo" aria-pressed="false">Dopo</button><button type="button" data-chw="sera" aria-pressed="false">Stasera</button></div>
     <p class="chtip" id="chTip" hidden>Tocca la campanella: ti avviso e, se vuoi, cambio canale io.</p>
     <ul class="chrows" id="chRows" role="list"><li class="chempty">Caricamento dei canali…</li><li class="skl-row" aria-hidden="true"><span class="sks"></span><span class="sks"></span></li></ul>
+    <a id="rnChannel" class="rn-match-link" href="./rosanero.html" hidden><span><strong>Diretta Rosanero</strong><small id="rnChannelTitle">Palermo</small></span><b id="rnChannelLabel">PRE-PARTITA</b></a><p id="rnChannelSource" hidden style="font-size:12px"><a href="https://sportscore.com/" rel="noopener nofollow" target="_blank">Powered by SportScore</a></p>
     <section class="crlives" id="crLives" hidden aria-label="In diretta dai creator"></section>
     <a class="chall" href="#jhtv">Guida TV completa ›</a>
   </section>
@@ -876,6 +878,8 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <script src="js/jhtv-capodanno.js?v=d9bf8d0a50" defer></script>
 <script src="js/jhtv-extras.js?v=d9bf8d0a50"></script>
+<script src="js/rosanero.js" defer></script>
+<script src="js/rosanero-channel.js" defer></script>
 <script src="js/jhtv-firebase-config.js?v=d9bf8d0a50"></script>
 <script type="module" src="js/jhtv-account.js?v=d9bf8d0a50"></script>
 <script type="module" src="js/jhtv-contatti.js?v=d9bf8d0a50"></script>

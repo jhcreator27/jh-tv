@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict"),R=require("../js/rosanero.js");
+const kick=Date.parse("2026-12-27T11:30:00Z");
+const base={home:"Modena",away:"Palermo",home_slug:"modena",away_slug:"palermo",status:"upcoming",time:new Date(kick).toISOString()};
+assert.equal(R.active(base,kick-16*60000),false);
+assert.equal(R.active(base,kick-15*60000),true);
+assert.equal(R.active({...base,status:"live"},kick+120*60000),true);
+assert.equal(R.active({...base,status:"finished"},kick+120*60000),false);
+assert.equal(R.active({...base,away_slug:"palermo-u19"},kick),false);
+assert.equal(R.score(base),"— : —");
+assert.equal(R.score({...base,home_score:0,away_score:2}),"0 – 2");
+assert.match(R.eventText({time:30,type:"Goal",side:"away",player:"Test"},base).text,/30° minuto: Gol di Test \(Palermo\)/);
+assert.equal(R.eventText({time:12,type:"Unknown"},base),null);
+assert.equal(R.day(new Date("2026-12-26T23:15:00Z")),"2026-12-27");
+console.log("Diretta Rosanero: finestre, stato, punteggio, eventi e fuso orario OK");
