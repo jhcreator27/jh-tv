@@ -1,6 +1,23 @@
 /* Redazione JH NEWS. Gli orari sono i minuti del giorno italiano; la durata
    riservata è stabile, indipendente dalla rete e dalla durata dei file. */
-const TG_WINDOWS=[{id:"mattina",start:420,min:120,title:"TG Mattina"},{id:"giorno",start:750,min:3,title:"TG Giorno"},{id:"sera",start:1200,min:3,title:"TG Sera"},{id:"riepilogo",start:1380,min:5,title:"TG Riepilogo"}];
+const TG_LEGACY_WINDOWS=[{id:"mattina",start:420,min:120,title:"TG Mattina"},{id:"giorno",start:750,min:3,title:"TG Giorno"},{id:"sera",start:1200,min:3,title:"TG Sera"},{id:"riepilogo",start:1380,min:5,title:"TG Riepilogo"}];
+/* Nuove finestre ogni mezz'ora dal 27/12 alle 21:00. La parte della
+   giornata già trasmessa non viene riscritta retroattivamente. */
+function tgHalfHourWindows(){
+ return Array.from({length:48},(_,i)=>{
+  const start=i*30,ed=[...TG_LEGACY_WINDOWS].reverse().find(x=>x.start<=start);
+  if(!ed)return{id:"overnight",start,min:3,title:"JH NEWS · Notizie in breve"};
+  const morning=start>=420&&start<540;
+  return{id:ed.id,start,min:morning?30:ed.id==="riepilogo"?5:3,title:ed.title+(start===ed.start?"":" · replica")};
+ });
+}
+const TG_WINDOWS=tgHalfHourWindows();
+function tgWindowsFor(d){
+ const day=tgDateKey(d);
+ if(day<"2026-12-27")return TG_LEGACY_WINDOWS;
+ if(day==="2026-12-27")return TG_LEGACY_WINDOWS.filter(x=>x.start<1260).concat(TG_WINDOWS.filter(x=>x.start>=1260));
+ return TG_WINDOWS;
+}
 function tgRomeDate(now=new Date()){
  const a=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(now);
  const p=Object.fromEntries(a.map(x=>[x.type,x.value]));return new Date(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);
@@ -39,23 +56,29 @@ function tgInsertWindows(base,windows=TG_WINDOWS){
 }
 function tgNewsSchedule(){return Array.from({length:96},(_,i)=>tgEntry("news",i*15,15,"JH NEWS · Notizie 24 ore su 24"))}
 /* Solo per mostrarle: le finestre di notizie consecutive con lo stesso titolo diventano un unico programma. Il player continua a usare quelle da 15 minuti. */
-function tgMerge(L){const R=[];for(const p of L||[]){const a=R[R.length-1];if(a&&tgIs(a)&&tgIs(p)&&a[1]===p[1]&&Math.abs(a[5]+a[6]/60-p[5])<.02){a[6]+=p[6];continue}R.push(tgIs(p)?p.slice():p)}return R}
+function tgMerge(L){const R=[];for(const p of L||[]){const a=R[R.length-1];if(a&&a[4]==="tg:news"&&p[4]==="tg:news"&&a[1]===p[1]&&Math.abs(a[5]+a[6]/60-p[5])<.02){a[6]+=p[6];continue}R.push(tgIs(p)?p.slice():p)}return R}
 /* un canale che trasmette lo stesso programma quasi tutto il giorno non ha un «fino alle» utile */
 const tgSempre=q=>tgIs(q)&&q[6]>=72000;
 function buildToday(dd,ch){
  ch=ch||CH;const d=dd?new Date(dd):((ch==="jhtv"||ch==="news")?tgRomeDate():new Date());
  if(ch==="news")return tgNewsSchedule();
  const base=buildTodayBase(d,ch);if(ch!=="jhtv"||tgDateKey(d)<"2026-12-27")return base;
- const main=tgInsertWindows(base).filter(p=>p[5]<1440);const prev=new Date(d);prev.setDate(d.getDate()-1);
- if(tgDateKey(prev)<"2026-12-27"||(isEditorialSpecial(d,ch)&&specialName(d,ch)!==specialName(prev,ch)))return main;
- const past=tgInsertWindows(buildTodayBase(prev,ch));
- // I programmi slittati oltre mezzanotte (inclusi gli Originals) trovano
- // spazio nella notte successiva, senza duplicare la scaletta base.
- const carried=past.filter(p=>!tgIs(p)&&p[5]+p[6]/60>1440&&p[5]<1440+TG_WINDOWS[0].start).map(p=>{
-   const a=Math.max(1440,p[5]),b=Math.min(1440+TG_WINDOWS[0].start,p[5]+p[6]/60);
+ const windows=tgWindowsFor(d),main=tgInsertWindows(base,windows).filter(p=>p[5]<1440);const prev=new Date(d);prev.setDate(d.getDate()-1);
+ if(tgDateKey(prev)<"2026-12-27"||specialName(d,ch)!==specialName(prev,ch))return main;
+ const past=tgInsertWindows(buildTodayBase(prev,ch),tgWindowsFor(prev));
+ // Recupera la coda precedente nella notte, nel tempo virtuale di oggi,
+ // non sopra le nuove finestre TG. La parte sostituita del giorno non
+ // viene duplicata: il programma che incrocia il confine riprende all'offset.
+ const carried=past.filter(p=>!tgIs(p)&&p[5]+p[6]/60>1440&&p[5]<1440+420).map(p=>{
+   const a=Math.max(1440,p[5]),b=Math.min(1440+420,p[5]+p[6]/60);
    return b>a?tgSegment(p,a-1440,Math.round((b-a)*60),tgOffset(p)+Math.round((a-p[5])*60)):null
  }).filter(Boolean);
  if(!carried.length)return main;
- const cap=Math.max(...carried.map(p=>p[5]+p[6]/60)),seen=new Set(carried.map(p=>p[3]).filter(Boolean));
- return carried.concat(main.filter(p=>p[5]>=cap&&!(p[5]<420&&p[3]&&seen.has(p[3])))).sort((a,b)=>a[5]-b[5]);
+ const cap=Math.max(...carried.map(p=>p[5]+p[6]/60));
+ const remaining=base.flatMap(p=>{
+   if(p[7])return [p];
+   const start=Math.max(cap,p[5]),end=p[5]+p[6]/60;
+   return end>start?[tgSegment(p,start,Math.round((end-start)*60),tgOffset(p)+Math.round((start-p[5])*60))]:[];
+ });
+ return tgInsertWindows(carried.concat(remaining).sort((a,b)=>a[5]-b[5]),windows).filter(p=>p[5]<1440);
 }

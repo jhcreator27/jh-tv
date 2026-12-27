@@ -27,7 +27,10 @@ with sync_playwright() as p:
   page.wait_for_function("window.__regia.lib()?.length>15")
   plan=page.evaluate("window.__regia.build(new Date(2026,11,27,12),'jhtv')")
   windows=[(s[5],s[6]) for s in plan if str(s[4]).startswith("tg:")]
-  assert windows==[(420,7200),(750,180),(1200,180),(1380,300)],windows
+  assert windows==[(420,7200),(750,180),(1200,180),(1260,180),(1290,180),(1320,180),(1350,180),(1380,300),(1410,300)],windows
+  domani=page.evaluate("window.__regia.build(new Date(2026,11,28,12),'jhtv')")
+  assert [s[5] for s in domani if str(s[4]).startswith("tg:")] == list(range(0,1440,30))
+  assert all(a[5]+a[6]/60<=b[5]+1e-7 for a,b in zip(domani,domani[1:]))
   assert any("TG Giorno" in x[1] for x in plan)
   assert page.locator("#erow").inner_text().find("TG Giorno")!=-1
   assert not errs,errs

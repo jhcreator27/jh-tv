@@ -13,7 +13,14 @@ async function tgLoadManifest(){try{const r=await fetch("./media/tg/editions.jso
 function tgSelectMedia(id,when=Date.now()){
  const day=tgDateKey(tgRomeDate(new Date(when)));
  const valid=TG_MEDIA.filter(a=>a.date===day&&Date.parse(a.verifiedAt)<=when);
- return id==="news"||id==="mattina"?valid[0]||null:valid.find(a=>a.slot===id)||null;
+ if(id==="news")return valid[0]||null;
+ const editions=["mattina","giorno","sera","riepilogo"],idx=editions.indexOf(id);
+ // Niente anticipazioni: prima dell'orario ufficiale, anche un TG già
+ // prodotto resta fuori. Se manca l'edizione della fascia, si ripete
+ // l'ultima edizione del giorno disponibile; mai quella di ieri.
+ const eligible=valid.filter(a=>a.slot==="news"||a.slot==="straordinaria"||(idx>=0&&editions.indexOf(a.slot)>=0&&editions.indexOf(a.slot)<=idx));
+ const exact=eligible.find(a=>a.slot===id),special=eligible.find(a=>a.slot==="straordinaria");
+ return special&&(!exact||Date.parse(special.verifiedAt)>Date.parse(exact.verifiedAt))?special:exact||eligible[0]||null;
 }
 function tgArticleDate(a){
  const m=String(a.date||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]).getTime();
@@ -36,7 +43,7 @@ function tgCard(s,index){
 }
 function tgPlay(s){
  killPlayer();clearTimeout(TG_TIMER);HOLD=null;mode="tg";curKey=s.key;tv.classList.remove("yt","hasbrk","idle");
- const id=String(s.p[4]).slice(3),rolling=id==="news"||id==="mattina",cycle=rolling?900:s.p[6];let failed="";
+ const id=String(s.p[4]).slice(3),rolling=id==="news"||(id==="mattina"&&s.p[6]>1800),cycle=rolling?900:s.p[6];let failed="";
  const valid=()=>playing&&mode==="tg"&&curKey===s.key&&slot().key===s.key;
  const update=()=>{
   if(!valid())return;
@@ -45,7 +52,7 @@ function tgPlay(s){
   const media=tgSelectMedia(id),d=media?Math.min(media.duration,cycle):0;
   if(media&&media.file!==failed&&pos<d-.25){
    tv.innerHTML=`<video class="tg-news-video" src="./media/tg/${esc(media.file)}" playsinline autoplay preload="auto"${muted?" muted":""}></video><span class="tg-news-bug">JH NEWS</span>${sndBtn()}`;
-   label(live);if(media.slot==="straordinaria")now.textContent="● IN DIRETTA · EDIZIONE STRAORDINARIA — "+media.title;const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
+   label(live);if(media.slot==="straordinaria")now.textContent="● EDIZIONE STRAORDINARIA · "+media.title;else if(media.slot!==id&&id!=="news")now.textContent="● IN ONDA · "+media.title+" · replica";const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
    v.addEventListener("loadedmetadata",()=>{if(valid())try{v.currentTime=Math.max(0,Math.min(v.duration-.2,pos))}catch(e){}},{once:true});
    const next=()=>{if(valid()){failed=media.file;update()}};
    v.addEventListener("error",next,{once:true});v.addEventListener("ended",next,{once:true});
