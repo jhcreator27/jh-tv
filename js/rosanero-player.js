@@ -2,20 +2,24 @@
 (function(){
 "use strict";
 const R=window.Rosanero,$=id=>document.getElementById(id);
-let match=null,lastChecked=0,seen=new Set(),lastScore="",lastTag="",voice=null,enabled=false,loading=false,bell=false,contorno="",righe=null,tutta=false;
+let match=null,lastChecked=0,seen=new Set(),spokenEvents=new Set(),lastScore="",lastTag="",enabled=false,loading=false,bell=false,contorno="",righe=null,tutta=false,voiceBucket=-1,voiceContext="";
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(v==null||v===false)continue;if(n==="text")e.textContent=v;else if(n.startsWith("on"))e[n]=v;else e.setAttribute(n,v===true?"":v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
 const leggi=()=>{try{return JSON.parse(localStorage.getItem("jh_rn_prono"))}catch(e){return null}},ora=t=>new Date(t).toLocaleTimeString("it-IT",{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit"}),giorno=t=>new Intl.DateTimeFormat("it-IT",{timeZone:"Europe/Rome",day:"numeric",month:"short",year:"numeric"}).format(new Date(t));
 const partita=m=>R.name(m.home)+"–"+R.name(m.away),tag=m=>"#"+(R.name(m.home)+R.name(m.away)).normalize("NFD").replace(/[^a-z0-9]/gi,"").toLowerCase();
 
-/* voce del dispositivo: prima una voce maschile italiana; un'altra solo se la persona la sceglie */
-const synth=window.speechSynthesis,voci=()=>synth?synth.getVoices().filter(v=>/^it[-_]/i.test(v.lang)):[];
-const maschile=()=>voci().find(v=>/\b(male|uomo|maschile|diego|luca|marco|giuseppe|cosimo|giorgio|alessandro|andrea|antonio|paolo|enrico|fabio|matteo)\b/i.test(v.name));
-function speak(t){if(!enabled||!voice||!t)return;const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang="it-IT";u.rate=1.02;synth.speak(u)}
-function accendi(v){voice=v;enabled=true;$("speak").textContent="Ferma la voce";$("speak").setAttribute("aria-pressed","true");$("voiceInfo").textContent="La voce legge solo gli eventi confermati.";
- speak(match?R.name(match.home)+" contro "+R.name(match.away)+". "+(match.home_score!=null&&R.phase(match)!=="prima"?"Risultato: "+match.home_score+" a "+match.away_score+".":"In attesa del calcio d'inizio."):"Diretta Rosanero.")}
-$("speak").onclick=()=>{if(enabled){enabled=false;synth.cancel();$("speak").textContent="Ascolta la cronaca";$("speak").setAttribute("aria-pressed","false");$("voiceInfo").textContent="";return}
- const v=maschile();if(v)return accendi(v);const altra=voci()[0];$("voiceInfo").replaceChildren(altra?"Su questo dispositivo non trovo una voce maschile italiana. ":"Questo dispositivo non ha una voce italiana: puoi aggiungerla dalle impostazioni. La cronaca scritta resta qui sotto.",altra?h("button",{class:"rn-lk",type:"button",text:"Usa la voce disponibile",onclick:()=>accendi(altra)}):"")};
-
+/* Moren, voce registrata una volta in Google Vids. Annunci selezionati dai dati reali.
+   Il browser richiede un gesto per avviare l'audio, poi la cronaca è automatica. */
+const V=window.RosaneroVoice,narrator=V?new V.Narrator("./media/rosanero/moren-v1.mp3","./media/rosanero/moren-v1.json"):null;
+function speak(ids){if(enabled&&narrator)narrator.play(ids)}
+$("speak").onclick=async()=>{
+ if(enabled){enabled=false;narrator.stop();$("speak").textContent="Ascolta la cronaca";$("speak").setAttribute("aria-pressed","false");$("voiceInfo").textContent="";return}
+ if(!narrator){$("voiceInfo").textContent="Audio non disponibile; la cronaca scritta resta attiva.";return}
+ $("speak").disabled=true;$("voiceInfo").textContent="Caricamento voce Moren…";
+ try{if(!await narrator.enable())return;enabled=true;$("speak").textContent="Ferma la voce";$("speak").setAttribute("aria-pressed","true");$("voiceInfo").textContent="Voce Moren di Google Vids · annunci sugli eventi e sui numeri verificati. Nomi e minuti nella cronaca scritta.";
+  const fase=match?R.phase(match):"prima";speak(["welcome",...(fase==="prima"?["pre"]:fase==="fine"?["final",...V.scoreClips(match)]:[...(R.tag(match)==="INTERVALLO"?["half"]:[]),...V.scoreClips(match)])]);
+ }catch(e){enabled=false;narrator.stop();$("voiceInfo").textContent="La voce Moren al momento non è disponibile. La cronaca scritta resta attiva; puoi riprovare."}
+ finally{$("speak").disabled=false}
+};
 /* avviso ai gol: funziona con la pagina aperta, anche in un'altra scheda */
 $("bell").hidden=!("Notification"in window);
 $("bell").onclick=async()=>{if(!bell){const p=await Notification.requestPermission().catch(()=>"denied");if(p!=="granted"){$("voiceInfo").textContent="Le notifiche sono bloccate: riattivale dalle impostazioni del sito.";return}}bell=!bell;$("bell").setAttribute("aria-pressed",bell);$("bell").textContent=bell?"Avvisi gol attivi":"Avvisami ai gol";$("voiceInfo").textContent=bell?"Ti avviso ai gol finché questa pagina resta aperta, anche in un'altra scheda.":""};
@@ -45,15 +49,27 @@ function render(m,first){
  $("where").textContent=[fase==="fine"?"":R.when(m).replace(/^./,c=>c.toUpperCase()),m.venue?"Stadio "+m.venue:"",m.referee?"Arbitro "+m.referee:""].filter(Boolean).join(" · ");
  tempo();for(const s of["home","away"])$(s+"Goals").replaceChildren(...R.scorers(m,s).map(x=>h("span",{text:x})));
  document.title=(fase==="live"?R.score(m).replace(/ /g,"")+" "+$("minute").textContent+" · ":"")+partita(m)+" | JH TV";
- $("act").hidden=false;$("ics").hidden=fase!=="prima";$("bell").hidden=fase==="fine"||!("Notification"in window);$("speak").hidden=fase==="fine"||!synth;$("social").href="./social.html?testo="+encodeURIComponent("\n\n"+tag(m));prono(m);
+ $("act").hidden=false;$("ics").hidden=fase!=="prima";$("bell").hidden=fase==="fine"||!("Notification"in window);$("speak").hidden=fase==="fine"&&!enabled;$("social").href="./social.html?testo="+encodeURIComponent("\n\n"+tag(m));prono(m);
  /* cronaca, linea del tempo, annuncio dei gol */
- const L=[],nuovi=[],current=new Set(),punti=[];for(const e of Array.isArray(m.incidents)?m.incidents:[]){const x=R.eventText(e,m);if(!x)continue;const key=JSON.stringify([e.time,e.type,e.side,e.player,e.player_in,e.player_out]);if(current.has(key))continue;current.add(key);if(!seen.has(key))nuovi.push({...x,e});
+ const L=[],nuovi=[],current=new Set(),punti=[];for(const e of Array.isArray(m.incidents)?m.incidents:[]){const x=R.eventText(e,m);if(!x)continue;const key=JSON.stringify([e.time,e.type,e.side,e.player,e.player_in,e.player_out]);if(current.has(key))continue;current.add(key);if(!seen.has(key))nuovi.push({...x,e,key});if(first)spokenEvents.add(key);
   const dopo=x.text.replace(/^\d+° minuto: /,"");L.unshift(h("li",{class:x.cls+(e.side==="home"&&m.home_slug==="palermo"||e.side==="away"&&m.away_slug==="palermo"?" rosa":"")},h("b",{text:Number.isFinite(e.time)?e.time+"′":""}),h("span",{"aria-hidden":"true",text:x.icon}),h("p",{text:dopo})));
   if(Number.isFinite(e.time)&&x.label!=="Controllo VAR")punti.push(h("i",{class:e.side+" "+(x.cls||(x.label==="Cambio"?"sub":x.label.includes("rosso")?"red":"yel")),style:"left:"+Math.min(100,e.time/95*100)+"%"}))}
  $("cronaca").hidden=fase==="prima";if(!L.length)L.push(h("li",{},h("p",{text:"Ancora nessun evento."})));if(first||[...seen].join()!==[...current].join())$("events").replaceChildren(...L);
  $("line").hidden=fase==="prima";$("line").replaceChildren(h("u",{style:"width:"+(fase==="fine"?100:Math.min(100,(parseInt(m.live_minute)||0)/95*100))+"%"}),...punti);
  if(!first){const gol=nuovi.filter(x=>x.cls==="goal").pop();if(gol){const sq=R.name(gol.e.side==="home"?m.home:m.away),txt="Gol: "+sq+(gol.e.player?", "+gol.e.player:"");$("flash").textContent=txt;$("hero").classList.add("gol");setTimeout(()=>{$("hero").classList.remove("gol");$("flash").textContent=""},9000);avvisa(txt,partita(m)+" "+R.score(m))}
-  if(t!==lastTag)speak(t==="FINALE"?"Fischio finale.":t==="INTERVALLO"?"Intervallo.":t==="IN DIRETTA"?"La partita è in corso.":"");if(!R.ended(m))nuovi.forEach(x=>speak(x.text));if(R.score(m)!==lastScore&&m.home_score!=null)speak("Risultato: "+R.name(m.home)+" "+m.home_score+", "+R.name(m.away)+" "+m.away_score+".")}
+  if(V){
+   const annunci=[],phase=V.phaseClip(t,lastTag),scoreChanged=R.score(m)!==lastScore;
+   // Non ripetere gli eventi del passato al primo accesso; non dedurre azioni dal minuto.
+   if(!R.ended(m)){for(const x of nuovi){if(spokenEvents.has(x.key))continue;spokenEvents.add(x.key);const k=V.eventClip(x,m);if(k)annunci.push(k)}}
+   if(phase)annunci.push(phase);
+   if(scoreChanged||phase==="half"||phase==="final")annunci.push(...V.scoreClips(m));
+   const minute=Number(m.live_minute),bucket=Number.isFinite(minute)?Math.floor(minute/5):-1;
+   if(t==="IN DIRETTA"&&bucket>=1&&bucket!==voiceBucket){
+    voiceBucket=bucket;const k=V.contextClip(m,bucket);
+    if(!annunci.length&&k&&k!==voiceContext){voiceContext=k;annunci.push(k)}
+   }
+   speak(annunci);
+  }}
  seen=current;lastScore=R.score(m);lastTag=t;
  const S=(Array.isArray(m.stats)?m.stats:[]).filter(s=>statsNames[s.label]&&Number.isFinite(Number(s.home))&&Number.isFinite(Number(s.away)));$("numeri").hidden=!S.length||fase==="prima";
  $("stats").replaceChildren(...S.map(s=>{const a=Number(s.home),b=Number(s.away),w=a+b?a/(a+b)*100:50;return h("div",{class:"rn-stat"},h("div",{},h("b",{text:s.home+(s.suffix||"")}),h("span",{text:statsNames[s.label]}),h("b",{text:s.away+(s.suffix||"")})),h("div",{class:"rn-bar"+(m.home_slug==="palermo"?"":" inv"),"aria-hidden":"true"},h("i",{style:"width:"+w+"%"})))}));
@@ -70,7 +86,7 @@ function intorno(m){const k=R.id(m)+R.ended(m);if(contorno===k)return;contorno=k
 async function refresh(){if(loading)return;loading=true;try{
  const L=await R.matches(),current=R.today(L)||await R.next();
  if(!current){$("badge").textContent="Fuori onda";$("status").textContent="Nessuna partita in programma, per ora.";return}
- const first=!match||R.id(current)!==R.id(match);if(first){seen.clear();lastScore="";lastTag=""}
+ const first=!match||R.id(current)!==R.id(match);if(first){seen.clear();spokenEvents.clear();lastScore="";lastTag="";voiceBucket=-1;voiceContext=""}
  const data=await R.detail(current);lastChecked=Date.now();render(data,first);intorno(data);
  $("status").classList.remove("rn-warning");$("status").textContent=R.live(data)?"Aggiornato alle "+ora(lastChecked)+". Si aggiorna da solo ogni minuto.":R.phase(data)==="prima"&&Date.parse(data.time)<Date.now()?"In attesa del fischio d'inizio.":"";
  }catch(e){$("status").classList.add("rn-warning");if(!lastChecked)$("badge").textContent="Dati non disponibili";$("status").textContent=lastChecked?"Non riesco ad aggiornare: questi dati sono delle "+ora(lastChecked)+". Riprovo da solo.":"Il servizio dati non risponde. Riprovo da solo tra poco: qui non mostriamo risultati inventati."}finally{loading=false;setTimeout(refresh,match&&R.active(match)?60000:120000)}}
