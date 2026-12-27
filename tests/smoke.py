@@ -596,6 +596,21 @@ def check_ondemand(browser, base):
         check(f"[{w}] «Nascondi già visti» toglie il titolo finito", num() == n - 1)
         pg.click('#odAct [data-odx="*"]'); pg.wait_for_timeout(200)
         check(f"[{w}] «Togli tutti» azzera i filtri", num() > n and pg.locator("#odAct").is_hidden() and pg.evaluate("document.documentElement.scrollWidth") <= w)
+        # raccolte in una riga sola, «Un titolo alla volta», scelta in due
+        pg.click('[data-odv="exp"]'); pg.wait_for_timeout(200); r0 = pg.locator("#ph-odk .phk").first.get_attribute("data-v"); pg.locator("#ph-odk .odrc button[aria-pressed=false]").first.click()
+        check(f"[{w}] Esplora: le raccolte cambiano nella stessa riga", pg.locator("#ph-odk .phk").first.get_attribute("data-v") != r0 and pg.locator("#ph-odk .odrc [aria-pressed=true]").count() == 1)
+        pg.evaluate("localStorage.removeItem('jh_mylist')"); pg.click("[data-pa=uttv]"); pg.wait_for_selector("#utD[open] #utC"); t1 = pg.inner_text("#utC h4")
+        pg.click("[data-ut=no]"); pg.wait_for_timeout(400); no = pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('jh_no')||'{}')).length"); t2 = pg.inner_text("#utC h4")
+        pg.click("[data-ut=ind]"); pg.wait_for_timeout(100)
+        check(f"[{w}] Un titolo alla volta: «No» passa al prossimo, «Torna indietro» lo riporta", no == 1 and t2 != t1 and pg.inner_text("#utC h4") == t1 and pg.evaluate("localStorage.getItem('jh_no')") == "{}")
+        bx = pg.locator("#utC").bounding_box(); pg.mouse.move(bx["x"] + 100, bx["y"] + 60); pg.mouse.down(); pg.mouse.move(bx["x"] + 180, bx["y"] + 60, steps=4); pg.mouse.move(bx["x"] + 280, bx["y"] + 60, steps=4); pg.mouse.up(); pg.wait_for_timeout(400)
+        my = lambda: pg.evaluate("JSON.parse(localStorage.getItem('jh_mylist')||'[]')")
+        check(f"[{w}] Un titolo alla volta: trascinando a destra è un sì e va nella lista", len(my()) == 1 and pg.inner_text("#utC h4") == t2, my())
+        for _ in range(2): pg.click("[data-ut=si]"); pg.wait_for_timeout(400)
+        check(f"[{w}] Un titolo alla volta: dopo tre sì mostra i tre titoli", pg.locator("#utD .utx li").count() == 3 and pg.locator("[data-ut=manda]").is_visible() and pg.evaluate("document.documentElement.scrollWidth") <= w)
+        m = my(); pg.goto(f"{base}/index.html?scegli={','.join(m)},no#ondemand", wait_until="commit"); pg.wait_for_selector("#utD[open] #utC", timeout=10000); pg.click("[data-ut=no]"); pg.wait_for_timeout(400); pg.click("[data-ut=si]"); pg.wait_for_timeout(400)
+        check(f"[{w}] Scegliete insieme: al primo sì si decide", pg.locator("[data-ut=dillo]").is_visible() and pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('jh_no')||'{}')).length") == 0)
+        pg.click("[data-ut=x]"); pg.wait_for_timeout(200); check(f"[{w}] Scegliete insieme: chiudendo l'indirizzo torna pulito", "scegli=" not in pg.url and not pg.locator("#utD").is_visible())
         check(f"[{w}] On Demand senza errori", not errs, errs[:2]); ctx.close()
 
 

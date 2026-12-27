@@ -945,7 +945,8 @@ function odxRefresh(){const before=ODX?ODX.length+"|"+ODX.map(x=>x.vid).join().l
  if(before!==after){try{renderOD()}catch(e){}}}
 setInterval(()=>{if(LIB)odxRefresh()},300000);
 function odCard(it,p,lab){const pr=p[it.vid];const seen=odSeenIt(pr),pct=pr&&pr.d&&!seen?Math.min(100,pr.t/pr.d*100):0;
- return`<button class="odc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt="">${lab?`<span class="cat">${esc(lab)}</span>`:""}${seen?'<span class="vis">Visto</span>':""}<span class="du">${esc(phDur(it.dur))}</span>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</div><b>${esc(it.title.replace(/^🎄\s*/,""))}</b><small>${esc([(it.cats||[])[0]||odLabel(odCatOf(it)),phYear(it)].filter(Boolean).join(" · "))}</small></button>`}
+ return`<button class="odc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt="">${lab?`<span class="cat">${esc(lab)}</span>`:it.tipo==="adulti"?'<span class="cat vm">VM 14</span>':""}${seen?'<span class="vis">Visto</span>':""}<span class="du">${esc(phDur(it.dur))}</span>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</div><b>${esc(it.title.replace(/^🎄\s*/,""))}</b><small>${esc([(it.cats||[])[0]||odLabel(odCatOf(it)),phYear(it)].filter(Boolean).join(" · "))}</small></button>`}
+const odCardP=(it,p)=>{const on=myList().includes(it.vid);return`<div class="phkw odcw">${odCard(it,p)}<button type="button" class="phx2 phpl" data-pa="my" data-v="${esc(it.vid)}" aria-pressed="${on}" aria-label="La mia lista: ${esc(phT(it.title))}">${on?"✓":"＋"}</button></div>`};
 function odSeenIt(pr){return !!(pr&&pr.d&&pr.t>pr.d-120)}
 let odShow=12,odKeyPrev="",odLast=[];
 function odAiredRecent(){const out=[],seen=new Set();for(let k=0;k<3&&out.length<14;k++){let L=[];try{L=rpItems(k)}catch(e){}const d=new Date();d.setDate(d.getDate()-k);
@@ -960,14 +961,14 @@ function renderOD(){const box=document.getElementById("odlist");if(!LIB){return}
  const tot=L.length;try{L=odTools(L)}catch(e){}odLast=L;
  let html="";
  if(!q&&odProV){const n=L.length;const jh=/^jh /i.test(odProV);html+=`<div class="odcrh glass"><span class="wav${jh?" jh":""}" style="${jh?"":"background:"+avCol(odProV)}" aria-hidden="true">${jh?"":esc(((odProV.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase())}</span><div><small>${/studios/i.test(odProV)?"Produzione JH STUDIOS":jh?"Selezione JH TV":"Creator / casa di produzione"}</small><b>${esc(odProV)}</b><span>${n} ${n===1?"contenuto":"contenuti"} su JH TV</span></div></div>`}
- if(L.length)html+=`<div class="odgrid">${L.slice(0,lim).map(it=>odCard(it,p)).join("")}</div>${L.length>lim?`<button class="odmore" type="button" data-odmore="1">Mostra altri ${Math.min(mob?12:24,L.length-lim)} di ${L.length-lim} ›</button>`:""}`;
+ if(L.length)html+=`<div class="odgrid">${L.slice(0,lim).map(it=>odCardP(it,p)).join("")}</div>${L.length>lim?`<button class="odmore" type="button" data-odmore="1">Mostra altri ${Math.min(mob?12:24,L.length-lim)} di ${L.length-lim} ›</button>`:""}`;
  else{const n={};all.forEach(it=>(it.cats||[]).forEach(c=>{n[c]=(n[c]||0)+1}));const G=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,6);
   html+=`<div class="odempty odbud"><img class="buddy" src="img/buddy/curioso.webp" width="204" height="300" alt=""><b>${tot?"Nessun titolo con questi filtri":q?"Non abbiamo «"+esc(q)+"»":"Qui non c'è ancora niente"}</b>${tot?`<span>Senza filtri ce ne sono ${tot}.</span><button type="button" class="phgo" data-pa="odreset">Togli i filtri</button>`:`<span>Prova con un genere, o chiedi il titolo alla redazione.</span><div class="sqchips">${G.map(g=>`<button type="button" data-pa="odgen" data-k="${esc(g)}">${esc(g)}</button>`).join("")}</div><a class="phinf" href="#community">Chiedi un titolo</a>`}</div>`}
  document.getElementById("ondemand").classList.toggle("odnone",!!q&&!tot);
  box.innerHTML=html;const mb=box.querySelector("[data-odmore]");if(mb)mb.onclick=()=>{const n=odShow;odShow+=mob?12:24;renderOD();const c=box.querySelectorAll(".odc")[n];if(c)c.focus({preventScroll:true})};
  /* ogni filtro mostra solo le scelte che, con gli altri filtri attivi, portano a qualcosa */
  const conta=(k,f)=>{const n={};all.filter(it=>inSel(it,k)).forEach(it=>f(it).forEach(c=>{n[c]=(n[c]||0)+1}));return n},nc=conta("c",it=>[odCatOf(it)]);
- document.getElementById("odchips").innerHTML=OD_CATS.filter(c=>!c[0]||nc[c[0]]||c[0]===odCat).map(c=>`<button role="tab" aria-selected="${c[0]===odCat}" class="${c[0]===odCat?"on":""}" data-odc="${c[0]}">${c[1].replace("🎄 ","")}</button>`).join("");
+ document.getElementById("odchips").innerHTML=OD_CATS.filter(c=>!c[0]||nc[c[0]]||c[0]===odCat).map(c=>`<button role="tab" aria-selected="${c[0]===odCat}" class="${c[0]===odCat?"on":""}" data-odc="${c[0]}">${c[1].replace("🎄 ","")}</button>`).join("");{const c=document.getElementById("odchips"),b=c.querySelector(".on");if(b&&c.dataset.v!==odCat){c.dataset.v=odCat;c.scrollLeft=b.offsetLeft-c.offsetLeft-60}}
  const scelte=(id,val,n,L,tutti)=>{const el=document.getElementById(id),h=`<option value="">${tutti}</option>`+L.filter(c=>n[c]||c===val).map(c=>`<option value="${esc(c)}">${esc(c)} (${n[c]||0})</option>`).join("");if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}el.value=val};
  const ng=conta("g",it=>it.cats||[]),np=conta("p",it=>[crOf(it)]);scelte("odGen",odGenV,ng,CATS,"Tutti");scelte("odPro",odProV,np,Object.keys(np).concat(odProV&&!np[odProV]?[odProV]:[]).sort((a,b)=>a.localeCompare(b,"it")),"Tutte");
  const st=document.getElementById("odstat"),n=L.length;st.textContent=q?(S.fuzzy&&n?"Nessun titolo esatto per «"+q+"». Forse cercavi:":n?(n===1?"1 titolo":n+" titoli")+" per «"+q+"»":""):n===1?"1 titolo":n+" titoli";odActUpd()}
@@ -2233,7 +2234,7 @@ function renderAssociations(h){
 })();
 // ---- js/main/08-ondemand-esplora.js ----
 /* ===== On Demand v3 (14/12/2026): Esplora a righe, in evidenza, filtri per durata e ordinamento, La mia lista, Sorprendimi ===== */
-let odSortV="",odYearV="",odDurV="",odSeenV=false,odSV=null,odV=(()=>{try{return localStorage.getItem("jh_odv")||"exp"}catch(e){return"exp"}})(),odSpotI=0,odSpotT=null;
+let odSortV="",odYearV="",odDurV="",odSeenV=false,odSV=null,odV=(()=>{try{return localStorage.getItem("jh_odv")||"exp"}catch(e){return"exp"}})(),odSpotI=0,odSpotT=null,odRacc="";
 function odTools(L){if(odYearV)L=L.filter(it=>String(it.yr)===odYearV);if(odDurV)L=L.filter(it=>{const m=(it.dur||0)/60;return odDurV==="s"?m<30:odDurV==="m"?m>=30&&m<=90:m>90});
  if(odSeenV){const p=odProg();L=L.filter(it=>!odSeenIt(p[it.vid]))}
  if(odSortV==="new")L=L.slice().sort((a,b)=>pubDn(b)-pubDn(a));else if(odSortV==="az")L=L.slice().sort((a,b)=>phT(a.title).localeCompare(phT(b.title),"it"));else if(odSortV==="short")L=L.slice().sort((a,b)=>(a.dur||0)-(b.dur||0));else if(odSortV==="long")L=L.slice().sort((a,b)=>(b.dur||0)-(a.dur||0));
@@ -2253,31 +2254,32 @@ function odSearch(q,all){const Q=odW(q).trim(),T=Q.split(" ").filter(Boolean);if
  const near=(t,w)=>{if(t.length<4)return w.startsWith(t);const k=t.length>7?2:1;return odDist(t,w)<=k||odDist(t,w.slice(0,t.length))<=k};
  return{L:X.filter(x=>{const W=(x.t+x.c).split(" ").filter(w=>w.length>2).concat(x.s.split(" ").filter(w=>w.length>5));return T.every(t=>W.some(w=>near(t,w)))}).slice(0,12).map(x=>x.it),fuzzy:true}}
 /* filtri attivi: numero sul pulsante ed etichette da togliere con un tocco */
-function odActUpd(){const D={s:"Meno di 30 min",m:"30–90 min",l:"Oltre 90 min"},A=[];if(odCat)A.push(["c",odLabel(odCat)]);if(odGenV)A.push(["g",odGenV]);if(odProV)A.push(["p",odProV]);if(odYearV)A.push(["y","Anno "+odYearV]);if(odDurV)A.push(["d",D[odDurV]]);if(odSeenV)A.push(["v","Solo da vedere"]);if(odSortV)A.push(["o",document.querySelector('#odSort option[value="'+odSortV+'"]').textContent]);
- const b=document.getElementById("odAct"),n=document.getElementById("odFn"),nf=A.filter(a=>a[0]!=="c").length;n.hidden=!nf;n.textContent=nf;b.hidden=!A.length;b.innerHTML=A.map(a=>`<button type="button" data-odx="${a[0]}" aria-label="Togli il filtro ${esc(a[1])}">${esc(a[1])}<svg aria-hidden="true"><use href="#i-close"/></svg></button>`).join("")+(A.length>1?'<button type="button" class="odxa" data-odx="*">Togli tutti</button>':"")}
+function odActUpd(){const D={s:"Meno di 30 min",m:"30–90 min",l:"Oltre 90 min"},A=[];/* la categoria è già accesa tra le etichette in alto */if(odGenV)A.push(["g",odGenV]);if(odProV)A.push(["p",odProV]);if(odYearV)A.push(["y","Anno "+odYearV]);if(odDurV)A.push(["d",D[odDurV]]);if(odSeenV)A.push(["v","Solo da vedere"]);if(odSortV)A.push(["o",document.querySelector('#odSort option[value="'+odSortV+'"]').textContent]);
+ const b=document.getElementById("odAct"),n=document.getElementById("odFn"),nf=A.length;n.hidden=!nf;n.textContent=nf;b.hidden=!A.length;b.innerHTML=A.map(a=>`<button type="button" data-odx="${a[0]}" aria-label="Togli il filtro ${esc(a[1])}">${esc(a[1])}<svg aria-hidden="true"><use href="#i-close"/></svg></button>`).join("")+(A.length>1?'<button type="button" class="odxa" data-odx="*">Togli tutti</button>':"")}
 function odFSet(k,v){if(k==="y"||k==="*")odYearV="";if(k==="o"||k==="*")odSortV="";if(k==="v"||k==="*")odSeenV=false;if(k==="d"||k==="*")odDurV="";if(k==="c"||k==="*")odCat="";if(k==="g"||k==="*")odGenV="";if(k==="p"||k==="*")odProV="";if(v!=null){if(k==="c")odCat=v;if(k==="g")odGenV=v;if(k==="p")odProV=v;if(k==="d")odDurV=v;if(k==="o")odSortV=v}
  document.getElementById("odYear").value=odYearV;document.getElementById("odSort").value=odSortV;document.getElementById("odSeen").setAttribute("aria-pressed",odSeenV);document.querySelectorAll("#odDurF button").forEach(x=>{const on=x.dataset.odd===odDurV;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});renderOD()}
 /* da una riga o da un genere: catalogo con quel solo filtro */
 function odVai(k,v){odFSet("*");odSetView("cat");odFSet(k,v)}
 function odClearQ(){const q=document.getElementById("odq");odSV=null;if(!q.value)return;q.value="";document.getElementById("odqx").hidden=true;document.getElementById("ondemand").classList.remove("odsearching");srQuick()}
 /* Esplora: righe orizzontali per categoria, genere e casa di produzione */
-function odExp(){const box=document.getElementById("odexpv");if(!box||!LIB)return;const all=phOD(),p=odProg();const card=phCardP;const R=[`<div class="odtime" role="group" aria-label="Quanto tempo hai?"><b>Quanto tempo hai?</b><button type="button" data-pa="oddur" data-k="s">Meno di 30 min</button><button type="button" data-pa="oddur" data-k="m">30–90 min</button><button type="button" data-pa="oddur" data-k="l">Oltre 90 min</button></div>`];
+function odExp(){const box=document.getElementById("odexpv");if(!box||!LIB)return;const all=phOD(),p=odProg();const card=phCardP;const R=[`<div class="odnon"><div><b>Non sai cosa guardare?</b><p>Ti mostro un titolo alla volta: tu dici sì o no.</p></div><button type="button" class="phgo" data-pa="uttv">Inizia</button><div class="odtime" role="group" aria-label="Quanto tempo hai?"><span>Oppure scegli dal tempo che hai</span><button type="button" data-pa="oddur" data-k="s">Meno di 30 min</button><button type="button" data-pa="oddur" data-k="m">30–90 min</button><button type="button" data-pa="oddur" data-k="l">Oltre 90 min</button></div></div>`];
  const cont=Object.keys(p).filter(v=>pfOpen(p[v])).map(v=>({it:odFind(v),p:p[v]})).filter(x=>x.it).sort((a,b)=>b.p.at-a.p.at).slice(0,15);
  R.push(phRow("odc","Continua a guardare",cont.map(x=>card(x.it,{pct:x.p.d?x.p.t/x.p.d*100:0,lab:"Riprendi · "+(x.p.d?Math.max(1,Math.round((x.p.d-x.p.t)/60))+" min rimasti":"")}))));
  const my=myList().map(v=>odFind(v)).filter(Boolean);R.push(phRow("odl","La mia lista",my.slice(0,15).map(it=>card(it)),my.length>15?["odv","my"]:null));
  R.push(phRow("odn","Novità",all.filter(it=>it.pub&&!serKey(it)).sort((a,b)=>pubDn(b)-pubDn(a)).slice(0,20).map(it=>card(it,{poster:1,chip:pubDn(it)>=dnum(new Date())-2?"NUOVO":""})),["odnew",""]));
  const n={};all.forEach(it=>(it.cats||[]).forEach(c=>{n[c]=(n[c]||0)+1}));
- R.push(phRow("odg","Esplora per genere",CATS.filter(c=>n[c]>2).sort((a,b)=>n[b]-n[a]).map(c=>phGenere(c,all,n[c],"odgen")),null,"gen"));
+ R.push(phRow("odg","Esplora per genere",CATS.filter(c=>n[c]>2).sort((a,b)=>n[b]-n[a]).map(c=>phGenere(c,all,n[c],"odgen")),null,"gen tutti"));
+ /* le raccolte: una riga sola, si cambia con le etichette */
+ const RC=OD_CATS.filter(c=>c[0]).map(([k,l])=>[k,l.replace("🎄 ",""),all.filter(it=>odCatOf(it)===k)]).filter(([k,,L])=>L.length>1||k==="originals"&&L.length),rc=RC.find(x=>x[0]===odRacc)||RC.find(x=>x[0]==="film")||RC[0];
+ if(rc){const sk=new Set(),out=[];for(const it of rc[2]){const s=serKey(it);if(s){const key=s.name.toLowerCase();if(sk.has(key))continue;sk.add(key)}out.push(it);if(out.length>=18)break}
+  R.push(phRow("odk","Le raccolte",out.map(it=>card(it,{poster:["film","film fantasy","fede","natale"].includes(rc[0])?1:0})),["odcat",rc[0]]).replace('<div class="phs">',`<div class="odchips odrc" role="group" aria-label="Scegli la raccolta">${RC.map(([k,l,L])=>`<button type="button" data-pa="odracc" data-k="${esc(k)}" aria-pressed="${k===rc[0]}" class="${k===rc[0]?"on":""}">${esc(l)} <small>${L.length}</small></button>`).join("")}</div><div class="phs">`))}
  const ar=odAiredRecent();R.push(phRow("oda","Appena andati in onda",ar.map(o=>card(o.it,{lab:o.lab})),["odv","rep"]));
  const se=phSeries();R.push(phRow("ods","Serie da seguire",Object.keys(se).filter(k=>se[k].eps.length>1).sort((a,b)=>se[b].eps.length-se[a].eps.length).map(k=>phCard({vid:se[k].eps[0].vid,title:se[k].name,ser:k,it:{}},{lab:se[k].eps.length+" episodi"}))));
- OD_CATS.filter(c=>c[0]).forEach(([k,l])=>{const L=all.filter(it=>odCatOf(it)===k);if(L.length<2&&k!=="originals")return;const sk=new Set();const out=[];
-  for(const it of L){const s=serKey(it);if(s){const key=s.name.toLowerCase();if(sk.has(key))continue;sk.add(key)}out.push(it);if(out.length>=18)break}
-  R.push(phRow("odk-"+k,l.replace("🎄 ",""),out.map(it=>card(it,{poster:["film","film fantasy","fede","natale"].includes(k)?1:0,chip:k==="originals"?"ORIGINALS":""})),["odcat",k]))});
  const cr={};all.forEach(it=>{const c=wpCreator(it);if(c)cr[c]=(cr[c]||0)+1});const C=Object.keys(cr).filter(c=>cr[c]>=2).sort((a,b)=>cr[b]-cr[a]).slice(0,16);
  R.push(phRow("odp","Case di produzione e creator",C.map(c=>`<button type="button" class="odcr2" data-pa="odprod" data-k="${esc(c)}"><span class="wav" style="background:${avCol(c)}" aria-hidden="true">${esc(((c.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase())}</span><b>${esc(c)}</b><small>${cr[c]} titoli</small></button>`),null,"crs"));
- const h=R.join("");if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}}
+ const h=R.join("");if(box.dataset.h!==h){const sc=(box.querySelector(".odrc")||{}).scrollLeft||0;box.dataset.h=h;box.innerHTML=h;const rc2=box.querySelector(".odrc");if(rc2)rc2.scrollLeft=sc}}
 function odMy(){const box=document.getElementById("odmyv");if(!box)return;const L=myList().map(v=>odFind(v)).filter(Boolean),p=odProg();
- box.innerHTML=L.length?`<p class="odstat">${L.length} ${L.length===1?"titolo salvato":"titoli salvati"}</p><div class="odgrid">${L.map(it=>odCard(it,p)).join("")}</div>`:'<div class="odempty odbud"><img class="buddy" src="img/buddy/curioso.webp" width="204" height="300" alt=""><b>La tua lista è vuota</b><span>Apri un titolo e tocca «La mia lista»: lo ritrovi qui.</span><button type="button" class="phgo" data-pa="odnew">Guarda le novità</button></div>'}
+ box.innerHTML=L.length?`<p class="odstat">${L.length} ${L.length===1?"titolo salvato":"titoli salvati"}</p><div class="odgrid">${L.map(it=>odCardP(it,p)).join("")}</div>`:'<div class="odempty odbud"><img class="buddy" src="img/buddy/curioso.webp" width="204" height="300" alt=""><b>La tua lista è vuota</b><span>Apri un titolo e tocca «La mia lista»: lo ritrovi qui.</span><button type="button" class="phgo" data-pa="odnew">Guarda le novità</button></div>'}
 /* In evidenza: fino a 5 titoli scelti tra Originals, contenuti in evidenza e novità */
 function odSpotItems(){const all=phOD().filter(it=>!serKey(it)&&it.tipo!=="adulti"&&it.dur>=300);const out=[],seen=new Set();const add=f=>{for(const it of all){if(out.length>=5)return;if(seen.has(it.vid)||!f(it))continue;seen.add(it.vid);out.push(it)}};
  add(it=>it.ev);add(it=>it.tipo==="originals");const byNew=all.slice().sort((a,b)=>pubDn(b)-pubDn(a));for(const it of byNew){if(out.length>=5)break;if(!seen.has(it.vid)){seen.add(it.vid);out.push(it)}}return out}
@@ -2295,6 +2297,8 @@ function odRefresh3(){if(curPage!=="ondemand")return;odCountUpd();odSpot();odSet
 document.getElementById("ondemand").addEventListener("click",e=>{const b=e.target.closest("[data-pa]");if(b){const a=b.dataset.pa,v=b.dataset.v,k=b.dataset.k;e.stopPropagation();
   if(["odcat","cat","odgen","gen","odprod","odnew","oddur"].includes(a))odClearQ();
   if(a==="my"){myToggle(v);phMyPaint(v);return}
+  if(a==="uttv"){utOpen({});return}
+  if(a==="odracc"){odRacc=k;odExp();const f=document.querySelector(`#ph-odk [data-k="${k}"]`);if(f)f.focus({preventScroll:true});return}
   if(a==="odreset"){odFSet("*");return}
   if(a==="play"){odOpen(v)}else if(a==="info")location.hash="#guarda/"+v;else if(a==="ser"){phSeries();odOpenSeries(k)}else if(a==="live")phGoLive(b.dataset.ch);
   else if(a==="odcat"||a==="cat")odVai("c",k);else if(a==="odgen"||a==="gen")odVai("g",k);else if(a==="odprod")odVai("p",k);
@@ -2306,7 +2310,6 @@ document.getElementById("ondemand").addEventListener("click",e=>{const b=e.targe
   else if(a==="odmy"){myToggle(v);odSpot();if(odV==="exp")odExp()}
   if(["odcat","cat","odgen","gen","odprod","odnew","oddur"].includes(a))document.querySelector(".odseg").scrollIntoView({block:"start",behavior:"smooth"});return}
  const d=e.target.closest("#odmyv [data-od]");if(d)odOpen(d.dataset.od)});
-document.getElementById("odRand").addEventListener("click",()=>{const p=odProg();const F=odV==="cat"&&odLast.length?odLast:phOD();const L=F.filter(it=>it.tipo!=="adulti"&&(F===odLast||it.dur>=600)&&!p[it.vid]);if(!L.length)return;const it=L[Math.floor(Math.random()*L.length)];toast("Ti proponiamo: "+phT(it.title));odOpen(it.vid)});
 const odqEl=document.getElementById("odq");odqEl.addEventListener("input",()=>{document.getElementById("odqx").hidden=!odqEl.value;if(odqEl.value.trim()){if(odSV==null)odSV=odV;if(odV!=="cat")odSetView("cat",1)}else if(odSV!=null){const v=odSV;odSV=null;odSetView(v,1)}});
 document.getElementById("odqx").addEventListener("click",()=>{odqEl.value="";odqEl.dispatchEvent(new Event("input"));odqEl.focus()});
 document.getElementById("odSort").addEventListener("change",e=>{odSortV=e.target.value;renderOD()});
@@ -3457,6 +3460,57 @@ async function annoDisegna(){const c=document.getElementById("annoC");if(!c)retu
 function annoShare(){const c=document.getElementById("annoC"),A=annoDati(annoFin());c.toBlob(async b=>{const F=new File([b],"il-mio-"+A.y+"-su-jhtv.png",{type:"image/png"}),o={files:[F],text:annoTesto(A)+" https://jhtv.eu"};
  if(navigator.canShare&&navigator.canShare(o)){try{await navigator.share(o)}catch(e){}return}
  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=F.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast("Immagine salvata: ora puoi pubblicarla dove vuoi")},"image/png")}
+// ---- js/main/16-un-titolo.js ----
+/* ===== Un titolo alla volta (27/12/2026): si sceglie dicendo sì o no. I sì finiscono in «La mia lista», i no restano su questo dispositivo e non tornano per due mesi.
+   Con jhtv.eu/?scegli=ID,ID#ondemand un'altra persona sceglie tra i miei sì. ===== */
+const UTDUR=[["","Qualsiasi durata"],["s","Meno di 30 min"],["m","30–90 min"],["l","Oltre 90 min"]];
+let UT=null;
+const utNo=()=>{try{const N=JSON.parse(localStorage.getItem("jh_no")||"{}")||{},t=Date.now()-60*864e5;for(const v in N)if(N[v]<t)delete N[v];return N}catch(e){return{}}};
+const utNoSave=N=>{try{localStorage.setItem("jh_no",JSON.stringify(N))}catch(e){}};
+let utDa=(()=>{try{return[...new Set((new URLSearchParams(location.search).get("scegli")||"").split(",").filter(x=>/^[\w-]{11}$/.test(x)))].slice(0,20)}catch(e){return[]}})();
+/* prima i titoli vicini ai suoi gusti, poi gli altri in un ordine che cambia ogni giorno */
+function utMazzo(){if(UT.da)return UT.da.map(odFind).filter(Boolean);const N=utNo(),p=odProg(),my=myList(),g=dnum(new Date()),all=phOD().filter(it=>it.tipo!=="adulti"&&it.dur>=300&&!serKey(it)&&!N[it.vid]&&!p[it.vid]&&!my.includes(it.vid)),
+ P=new Map();phForYou(all).slice(0,8).forEach((it,i)=>P.set(it.vid,i));const m=it=>it.dur/60;
+ return all.filter(it=>(!UT.dur||(UT.dur==="s"?m(it)<30:UT.dur==="m"?m(it)>=30&&m(it)<=90:m(it)>90))&&(!UT.gen||(it.cats||[]).includes(UT.gen))).sort((a,b)=>(P.has(b.vid)-P.has(a.vid))||(P.has(a.vid)?P.get(a.vid)-P.get(b.vid):h32(a.vid+g)-h32(b.vid+g)))}
+function utOpen(o){UT=Object.assign({i:0,si:[],passi:[],dur:"",gen:"",da:null,fine:false},o);UT.L=utMazzo();
+ let d=document.getElementById("utD");if(!d){d=document.createElement("dialog");d.id="utD";d.className="utD";d.setAttribute("aria-labelledby","utH");document.body.append(d);d.addEventListener("click",utClick);utGesti(d);
+  d.addEventListener("close",()=>{utDa=[];try{const u=new URL(location.href);if(u.searchParams.has("scegli")){u.searchParams.delete("scegli");history.replaceState(null,"",u.href)}}catch(e){}if(curPage==="ondemand")odRefresh3()});
+  d.addEventListener("change",e=>{if(e.target.id==="utG"){UT.gen=e.target.value;UT.i=0;UT.passi=[];UT.L=utMazzo();utDraw("#utG")}});
+  d.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||!UT.carta)return;const k=e.key==="ArrowRight"?"si":e.key==="ArrowLeft"?"no":"";if(k){e.preventDefault();utVai(k)}})}
+ utDraw();if(!d.open)d.showModal();const f=d.querySelector('[data-ut="si"]')||d.querySelector("h3");if(f)f.focus({preventScroll:true})}
+function utDraw(foc){const d=document.getElementById("utD"),it=UT.L[UT.i],nx=UT.L[UT.i+1];UT.carta=!!it&&!UT.fine;let h="";
+ if(UT.carta){const n=UT.si.length;
+  h=`${UT.da?`<p class="utp">Ti hanno mandato ${UT.L.length===1?"un titolo":UT.L.length+" titoli"}: al primo sì avete deciso.</p>`:`<div class="utf"><label><span class="sr">Genere</span><select id="utG"><option value="">Tutti i generi</option>${CATS.filter(c=>c===UT.gen||phOD().some(x=>(x.cats||[]).includes(c))).map(c=>`<option${c===UT.gen?" selected":""}>${esc(c)}</option>`).join("")}</select></label><label><span class="sr">Durata</span><select data-utd>${UTDUR.map(([k,l])=>`<option value="${k}"${k===UT.dur?" selected":""}>${l}</option>`).join("")}</select></label></div>`}
+  <div class="uts">${nx?`<div class="utc sotto" aria-hidden="true">${phImg(nx.vid,1)}</div>`:""}<article class="utc" id="utC">${phImg(it.vid,1)}<div aria-live="polite"><h4>${esc(phT(it.title))}</h4><p>${esc([phGen(it),phYear(it),phDur(it.dur),it.tipo==="adulti"?"VM 14":""].filter(Boolean).join(" · "))}</p>${it.plot||it.sub?`<small>${esc(it.plot||it.sub)}</small>`:""}</div></article></div>
+  <div class="utb"><button type="button" class="no" data-ut="no"><svg aria-hidden="true"><use href="#i-close"/></svg>No</button><button type="button" data-ut="play"><svg aria-hidden="true"><use href="#i-play"/></svg>Guarda ora</button><button type="button" class="si" data-ut="si"><svg aria-hidden="true"><use href="#i-check"/></svg>Sì</button></div>
+  <p class="utn">${UT.passi.length?'<button type="button" data-ut="ind">Torna indietro</button>':"<span>Trascina la copertina, oppure usa i pulsanti</span>"}${n?`<button type="button" data-ut="fine">${n===1?"Il tuo sì":"I tuoi "+n+" sì"}</button>`:""}</p>`}
+ else{const S=UT.si.map(odFind).filter(Boolean);
+  h=UT.da&&S.length?`<div class="utx"><p class="utp">Avete deciso.</p><article class="utc">${phImg(S[0].vid,1)}<div><h4>${esc(phT(S[0].title))}</h4><p>${esc([phGen(S[0]),phDur(S[0].dur)].join(" · "))}</p></div></article><div class="utb due"><button type="button" class="si" data-ut="play" data-v="${esc(S[0].vid)}"><svg aria-hidden="true"><use href="#i-play"/></svg>Guarda ora</button><button type="button" data-ut="dillo">Dillo all'altro</button></div></div>`
+  :S.length?`<div class="utx"><p class="utp">${S.length===1?"Hai scelto un titolo":"Hai scelto "+S.length+" titoli"}. ${S.length===1?"È già":"Sono già"} nella tua lista.${S.length>1?" Se guardi con qualcuno, mandagli i tuoi sì: decide l'altra persona.":""}</p><ul>${S.map(x=>`<li><button type="button" data-ut="play" data-v="${esc(x.vid)}">${phImg(x.vid)}<span><b>${esc(phT(x.title))}</b><small>${esc([phGen(x),phDur(x.dur)].join(" · "))}</small></span><svg aria-hidden="true"><use href="#i-play"/></svg></button></li>`).join("")}</ul><div class="utb due">${S.length>1?'<button type="button" class="si" data-ut="manda"><svg aria-hidden="true"><use href="#i-share"/></svg>Scegliete insieme</button>':""}${it?'<button type="button" data-ut="ancora">Continua</button>':""}</div></div>`
+  :`<div class="utx utv"><img class="buddy" src="img/buddy/curioso.webp" width="204" height="300" alt=""><p class="utp">${UT.da?"Nessuno di questi titoli va bene?":"Per ora non ho altri titoli con queste scelte."}</p><div class="utb due"><button type="button" class="si" data-ut="${UT.da?"liberi":"tutti"}">${UT.da?"Cercane altri":"Riparti da tutto il catalogo"}</button></div></div>`}
+ d.innerHTML=`<div class="utw"><header><h3 id="utH" tabindex="-1">${UT.da?"Scegliete insieme":"Un titolo alla volta"}</h3><button type="button" class="utq" data-ut="x" aria-label="Chiudi"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>${h}</div>`;
+ const s=d.querySelector("[data-utd]");if(s)s.addEventListener("change",()=>{UT.dur=s.value;UT.i=0;UT.passi=[];UT.L=utMazzo();utDraw("[data-utd]")});
+ if(foc){const e=d.querySelector(foc)||d.querySelector(".utb .si")||d.querySelector("h3");if(e)e.focus({preventScroll:true})}}
+/* sì o no: la copertina esce, poi arriva la prossima */
+function utVai(k){const it=UT.L[UT.i],c=document.getElementById("utC");if(!it||UT.fermo||!c)return;UT.fermo=true;
+ if(k==="si"){UT.si.push(it.vid);if(!UT.da){const L=myList();if(!L.includes(it.vid))mySave([it.vid].concat(L))}}else if(!UT.da){const N=utNo();N[it.vid]=Date.now();utNoSave(N)}
+ UT.passi.push(k);UT.i++;if(UT.da&&k==="si")UT.fine=true;else if(k==="si"&&UT.si.length===3)UT.fine=true;
+ const calma=matchMedia("(prefers-reduced-motion: reduce)").matches;c.classList.add(k==="si"?"viasi":"viano");c.style.transform="";setTimeout(()=>{UT.fermo=false;utDraw('[data-ut="'+k+'"]')},calma?0:220)}
+function utIndietro(){const k=UT.passi.pop();if(!k)return;UT.i--;const v=UT.L[UT.i].vid;if(k==="si"){UT.si=UT.si.filter(x=>x!==v);if(!UT.da)mySave(myList().filter(x=>x!==v))}else{const N=utNo();delete N[v];utNoSave(N)}utDraw('[data-ut="ind"]')}
+async function utManda(testo,url){if(navigator.share){try{await navigator.share({title:"JH TV",text:testo,url})}catch(e){}return}try{await navigator.clipboard.writeText(testo+"\n"+url);toast("Copiato: incollalo in un messaggio")}catch(e){}}
+function utClick(e){const d=e.currentTarget;if(e.target===d){d.close();return}const b=e.target.closest("[data-ut]");if(!b)return;const k=b.dataset.ut;
+ if(k==="x")d.close();else if(k==="si"||k==="no")utVai(k);else if(k==="ind")utIndietro();
+ else if(k==="fine"){UT.fine=true;utDraw()}else if(k==="ancora"){UT.fine=false;utDraw('[data-ut="si"]')}
+ else if(k==="tutti"){utNoSave({});utOpen({})}else if(k==="liberi")utOpen({});
+ else if(k==="play"){const v=b.dataset.v||UT.L[UT.i].vid;d.close();odOpen(v)}
+ else if(k==="manda")utManda("Scegliamo cosa guardare su JH TV? Ti mando "+UT.si.length+" titoli: di' sì a uno.","https://jhtv.eu/?scegli="+UT.si.join(",")+"#ondemand");
+ else if(k==="dillo"){const it=odFind(UT.si[0]);utManda("Ho scelto «"+phT(it.title)+"». Lo guardiamo?","https://jhtv.eu/#guarda/"+it.vid)}}
+/* dito o mouse: oltre un quarto della larghezza vale come risposta */
+function utGesti(d){let x0=null,y0=0,c=null,dx=0;d.addEventListener("pointerdown",e=>{c=e.target.closest("#utC");if(!c||e.button||UT.fermo)return;x0=e.clientX;y0=e.clientY;dx=0});
+ d.addEventListener("pointermove",e=>{if(x0==null)return;dx=e.clientX-x0;if(Math.abs(dx)<8)return;try{c.setPointerCapture(e.pointerId)}catch(x){}c.classList.add("tira");c.dataset.v=dx>40?"si":dx<-40?"no":"";c.style.transform=`translateX(${dx}px) rotate(${dx/28}deg)`});
+ const su=()=>{if(x0==null)return;x0=null;c.classList.remove("tira");if(Math.abs(dx)>c.offsetWidth/4)utVai(dx>0?"si":"no");else{c.style.transform="";c.dataset.v=""}};d.addEventListener("pointerup",su);d.addEventListener("pointercancel",()=>{dx=0;su()});d.addEventListener("dragstart",e=>e.preventDefault())}
+document.getElementById("odRand").addEventListener("click",()=>utOpen(odV==="cat"?{dur:odDurV,gen:odGenV}:{}));
+if(utDa.length){const t=setInterval(()=>{if(!LIB||!LIB.length)return;clearInterval(t);if(curPage!=="ondemand")location.hash="#ondemand";setTimeout(()=>utOpen({da:utDa}),300)},300)}
 // ---- js/main/99-interfaccia.js ----
 /* Unica porta verso i moduli esterni (js/jhtv-account.js e gli altri moduli account).
    Le parti di js/main/ condividono i nomi dentro un solo blocco; da fuori si passa SOLO da qui.
