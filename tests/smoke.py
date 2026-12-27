@@ -1209,7 +1209,7 @@ def check_creator_pages(browser, base):
         check(f"[{w}] STUDIO: link mancante segnalato e a fuoco", pg.evaluate("document.activeElement.getAttribute('aria-invalid')") == "true")
         pg.get_by_label("Link del video YouTube").fill("https://youtu.be/BBBBBBBBBB1"); pg.locator("#vedit").get_by_label("Titolo").fill("Nuovo video")
         for c in ("Animazione", "Azione", "Avventura", "Commedia", "Storia"): pg.locator("#vedit .cats label", has_text=re.compile("^" + c + "$")).click()
-        check(f"[{w}] STUDIO: dopo 5 categorie le altre si bloccano", pg.locator("#vedit .cats input:disabled").count() == pg.locator("#vedit .cats input").count() - 5 and not largo())
+        check(f"[{w}] STUDIO: dopo 5 categorie le altre si bloccano", pg.locator("#vedit .cats input:disabled").count() == 18 and not largo())
         pg.locator("#vedit label", has_text="Il video è mio").click(); pg.click("text=Invia per la pubblicazione"); pg.wait_for_selector("#vedit", state="detached", timeout=5000)
         check(f"[{w}] STUDIO: video inviato in revisione", pg.evaluate("window.__STORE.get('videos/BBBBBBBBBB1').status") == "review")
         pg.goto(base + "/jhstudio.html?x=1#statistiche"); pg.wait_for_selector(".kpis", timeout=10000); pg.wait_for_timeout(300)

@@ -57,6 +57,10 @@ function tgInsertWindows(base,windows=TG_WINDOWS){
 function tgNewsSchedule(){return Array.from({length:96},(_,i)=>tgEntry("news",i*15,15,"JH NEWS · Notizie 24 ore su 24"))}
 /* Solo per mostrarle: le finestre di notizie consecutive con lo stesso titolo diventano un unico programma. Il player continua a usare quelle da 15 minuti. */
 function tgMerge(L){const R=[];for(const p of L||[]){const a=R[R.length-1];if(a&&a[4]==="tg:news"&&p[4]==="tg:news"&&a[1]===p[1]&&Math.abs(a[5]+a[6]/60-p[5])<.02){a[6]+=p[6];continue}R.push(tgIs(p)?p.slice():p)}return R}
+/* I TG dividono i film in parti: qui un film torna intero, dalla parte data fino all'ultima prima di un altro titolo. */
+function tgFilm(L,p){let sec=0,end=p[5];for(let i=L.indexOf(p);i<L.length;i++){const q=L[i];if(tgIs(q))continue;if(q!==p&&(!p[3]||q[3]!==p[3]||!tgOffset(q)))break;sec+=q[6];end=q[5]+q[6]/60}return{sec,end}}
+/* Il film della sera: meglio uno che comincia, altrimenti uno già iniziato. */
+const tgPrima=(L,ok)=>L.find(q=>!tgOffset(q)&&ok(q))||L.find(ok);
 /* un canale che trasmette lo stesso programma quasi tutto il giorno non ha un «fino alle» utile */
 const tgSempre=q=>tgIs(q)&&q[6]>=72000;
 function buildToday(dd,ch){

@@ -206,7 +206,7 @@ setInterval(renderProssimi,60000);setTimeout(renderProssimi,2500);
 
 /* ===== Grafiche del palinsesto: QUESTA SETTIMANA, gli appuntamenti principali ===== */
 function weekPlan(ch){ch=ch||CH;const W=[];for(let dd=0;dd<7;dd++){const d=new Date();d.setDate(d.getDate()+dd);d.setHours(0,0,0,0);let L=[];try{L=buildToday(d,ch)}catch(e){}
- const dn=d.getDay();const prime=L.find(q=>q[3]&&!q[7]&&!isSpot(q)&&q[5]>=1200&&q[5]<1380&&q[6]>=3000);const sec=L.find(q=>/^Seconda serata/.test(q[2]||"")&&(!prime||q!==prime));
+ const dn=d.getDay();const prime=tgPrima(L,q=>q[3]&&!q[7]&&!isSpot(q)&&q[5]>=1200&&q[5]<1380&&tgFilm(L,q).sec>=3000);const sec=L.find(q=>/^Seconda serata/.test(q[2]||"")&&(!prime||q!==prime));
  const ev=L.filter(q=>isEv(q));const ser=L.find(q=>/^Serie · ogni giorno feriale/.test(q[2]||""));
  const th=ch==="jhtv"?(specialName(d,ch)||(dn===0?"Domenica in famiglia":dn===6?"Sabato nerd e fantasy":(THEMES[dn]||[""])[0])):"Azione tutto il giorno";
  W.push({dd,d,dn,th,prime,sec,ev,ser,it:prime?(LIB||[]).find(x=>x.vid===prime[3])||{}:{}})}return W}

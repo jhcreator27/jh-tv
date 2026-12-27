@@ -7,7 +7,7 @@ function myToggle(vid){if(!vid)return false;const L=myList();const i=L.indexOf(v
 function mySave(L){try{localStorage.setItem("jh_mylist",JSON.stringify(L.slice(0,60)))}catch(e){}hxSync();try{wpFavPaint()}catch(e){}try{deckSync()}catch(e){}}
 const DAYS=["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"],MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 function tonight(ch){ch=ch||CH;try{const n=new Date(),m=n.getHours()*60+n.getMinutes();
- const pick=(L,from)=>L.find(q=>q[3]&&!q[7]&&q[5]>=1200&&q[5]<1380&&q[6]>=3000&&q[5]+q[6]/60>from);
+ const pick=(L,from)=>tgPrima(L,q=>{if(!q[3]||q[7]||q[5]<1200||q[5]>=1380)return false;const f=tgFilm(L,q);return f.sec>=3000&&f.end>from});
  let q=pick(buildToday(null,ch),m),day=0;if(!q){const t=new Date();t.setDate(t.getDate()+1);q=pick(buildToday(t,ch),-1);day=1}
  if(!q)return null;const d=new Date();d.setDate(d.getDate()+day);d.setHours(0,0,0,0);const at=d.getTime()+q[5]*60000;
  const it=(LIB||[]).find(x=>x.vid===q[3])||{vid:q[3],title:q[1],sub:q[2],dur:q[6]};

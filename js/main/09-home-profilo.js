@@ -303,9 +303,9 @@ function phNow(){const n=new Date(),now=n.getHours()*60+n.getMinutes()+n.getSeco
 /* La serata di JH TV: il film di prima serata in grande e gli altri orari accanto */
 function phSera(){const t=tonight("jhtv");if(!t)return"";const n=new Date(),now=n.getHours()*60+n.getMinutes(),off=t.day*1440;
  /* un film che riprende dopo il TG non è un altro programma */
- const S=phDue("jhtv").filter(([p,e])=>p[3]&&!(tgOffset(p)>0&&p[5]>now)&&p[5]>=off+1140&&p[5]<off+1500&&e>now);let q=t.q.slice();q[5]+=off;
+ const D=phDue("jhtv"),P=D.map(x=>x[0]),S=D.filter(([p,e])=>p[3]&&!(tgOffset(p)>0&&p[5]>now)&&p[5]>=off+1140&&p[5]<off+1500&&e>now);let q=t.q.slice();q[5]+=off;
  /* già cominciato: è in apertura e fra i canali, qui conviene il prossimo film */
- const dopo=t.live&&S.find(([p])=>p[5]>now&&p[6]>=3000);if(dopo){q=dopo[0];t.live=false}
+ const dopo=t.live&&S.find(([p])=>p[5]>now&&tgFilm(P,p).sec>=3000);if(dopo){q=dopo[0];t.live=false}
  const it=odFind(q[3])||(LIB||[]).find(x=>x.vid===q[3])||{dur:q[6]},L=S.filter(([p])=>p[3]!==q[3]).slice(0,4),apri=p=>odFind(p[3])?`data-pa="info" data-v="${esc(p[3])}"`:'data-pa="guide"';
  return`<section class="phrow phsera" id="ph-stasera" aria-labelledby="phh-stasera"><div class="phrh"><h3 id="phh-stasera">${t.day?"Domani sera":"Stasera"} su JH TV</h3><button type="button" class="phall" data-pa="serata">Componi la tua serata<svg aria-hidden="true"><use href="#i-chev"/></svg></button></div><div class="phsg"><article class="phsf"><span class="phth">${phImg(q[3],1)}</span><div class="phsx"><p class="phso">${t.live?"In onda adesso":(t.day?"Domani":"Stasera")+" alle "+phOra(q[5])}</p><h4>${esc(phT(oaClean(q[1])))}</h4><p class="phmeta">${phMeta({kind:"od",title:q[1],it})}</p>${it.plot?`<p class="phsp2">${esc(it.plot)}</p>`:""}
   <div class="phbtns">${t.live?'<button type="button" class="phgo" data-pa="live" data-ch="jhtv">Guarda in diretta</button>':phBell(q,"jhtv","phgo",on=>on?"Promemoria attivo":"Ricordamelo")}<button type="button" class="phinf" ${apri(q)}>Dettagli</button></div></div></article>
