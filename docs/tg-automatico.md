@@ -5,8 +5,8 @@ Orari Europe/Rome. JH TV generalista: 07:00–09:00 TG Mattina, 12:30 TG Giorno
 fisse, includono eventuali titoli/servizi grafici di completamento. Il
 palinsesto dei film usa un orologio virtuale: si congela durante il TG e il
 player riprende dalla posizione calcolata della porzione interrotta. I titoli
-successivi slittano; quelli non ancora iniziati e oltre mezzanotte non
-vengono avviati. Le dirette esterne restano all'orario reale, e un TG ha
+successivi slittano; quelli ritardati oltre mezzanotte vengono recuperati nella notte successiva
+prima del TG Mattina, senza duplicare la rotazione. Le dirette esterne restano all'orario reale, e un TG ha
 precedenza quando c'è sovrapposizione. Gli altri canali non cambiano.
 JH NEWS: 96 finestre consecutive di 15 minuti; il contenuto è la più recente
 edizione video del giorno e la rotazione dei servizi grafici verificati

@@ -119,7 +119,10 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
   // prime visioni: i film con la data di pubblicazione (colonna M) di oggi passano in testa alla rotazione
   {const dn=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);const nw=R.filter(e=>{const it=cur(e);const m=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m&&Math.floor(new Date(+m[3],+m[2]-1,+m[1],12).getTime()/864e5)===dn});nw.forEach(e=>{R.splice(R.indexOf(e),1)});R.unshift(...nw)}
   // JH Avventura non manda mai in onda lo stesso film che in quel momento è su JH Azione; JH Commedia guarda tutti gli altri canali di film
-  const OTH=({avventura:["azione"],commedia:["jhtv","azione","avventura","animazione"]}[ch]||[]).flatMap(c=>{try{return specialItems(d,c)||autoItems(d,c)}catch(e){return[]}});
+  const OTH=({avventura:["azione"],commedia:["jhtv","azione","avventura","animazione"]}[ch]||[]).flatMap(c=>{try{
+   if(c==="jhtv"&&tgDateKey(d)>="2026-12-27"){const next=new Date(d);next.setDate(d.getDate()+1);return buildToday(d,c).concat(buildToday(next,c).filter(p=>p[5]>=0&&p[5]<420).map(p=>{const x=p.slice();x[5]+=1440;return x})).map(p=>({vid:p[3],t:p[5],dur:p[6]}))}
+   return specialItems(d,c)||autoItems(d,c)
+  }catch(e){return[]}});
   const clash=it=>OTH.length&&R.length>3&&OTH.some(x=>x.vid===it.vid&&t<x.t+(x.dur||0)/60+60&&t+it.dur/60>x.t-60);
   const dnow=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);const pubOk=it=>{const m=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return!m||Math.floor(new Date(+m[3],+m[2]-1,+m[1],12).getTime()/864e5)<=dnow};
   const ok=(e,strict)=>{const it=cur(e);if(it.tipo==="adulti"&&(t<ADULT_FROM||t>=END))return false;if(!pubOk(it))return false;if(clash(it))return false;const ky=it.vid||("art:"+it.art);if(strict&&out.some(x=>(x.vid||x.list)===ky&&t-x.t<(ch==="news"?45:360)))return false;return true};

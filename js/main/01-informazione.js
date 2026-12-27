@@ -13,8 +13,8 @@ const tgSegment=(p,t,dur,off)=>{const a=p.slice();a[0]=tgClock(t);a[5]=t;a[6]=du
 const tgEntry=(id,start,min,title)=>[tgClock(start),title,"JH NEWS · Informazione", "", "tg:"+id,start,min*60,0,0];
 /* Il tempo dei programmi è virtuale: una finestra di informazione congela
    il tempo dei film. Gli stessi input danno gli stessi punti di ripresa.
-   Il resto della scaletta slitta; non iniziamo programmi dopo mezzanotte.
-   Un film già iniziato può terminare nella giornata successiva. */
+   Il resto della scaletta slitta; i programmi ritardati oltre mezzanotte
+   vengono recuperati nella notte successiva, prima del TG Mattina. */
 function tgInsertWindows(base,windows=TG_WINDOWS){
  const ranges=[];let delay=0,lo=-1440;
  for(const w of windows){const hi=w.start-delay;ranges.push({lo,hi,delay});lo=hi;delay+=w.min}
@@ -24,7 +24,7 @@ function tgInsertWindows(base,windows=TG_WINDOWS){
   const p=base[i],st=Number(p[5]);if(!Number.isFinite(st)||p[7])continue;
   const next=base[i+1]?.[5];const en=Math.min(p[6]>0?st+p[6]/60:(Number.isFinite(next)?next:1440),Number.isFinite(next)?next:2880);
   if(en<=st)continue;
-  for(const r of ranges){const a=Math.max(st,r.lo),b=Math.min(en,r.hi);if(b<=a||a+r.delay>=1440||b+r.delay<=0)continue;
+  for(const r of ranges){const a=Math.max(st,r.lo),b=Math.min(en,r.hi);if(b<=a||b+r.delay<=0)continue;
    const start=a+r.delay,dur=Math.round((b-a)*60),off=tgOffset(p)+Math.round((a-st)*60);if(dur<1)continue;
    // Una diretta esterna non si può mettere in pausa: al rientro si torna live.
    out.push(tgSegment(p,start,dur,p[7]?0:off));
@@ -42,14 +42,16 @@ function buildToday(dd,ch){
  ch=ch||CH;const d=dd?new Date(dd):((ch==="jhtv"||ch==="news")?tgRomeDate():new Date());
  if(ch==="news")return tgNewsSchedule();
  const base=buildTodayBase(d,ch);if(ch!=="jhtv"||tgDateKey(d)<"2026-12-27")return base;
- const main=tgInsertWindows(base);const prev=new Date(d);prev.setDate(d.getDate()-1);
- if(tgDateKey(prev)<"2026-12-27")return main;
+ const main=tgInsertWindows(base).filter(p=>p[5]<1440);const prev=new Date(d);prev.setDate(d.getDate()-1);
+ if(tgDateKey(prev)<"2026-12-27"||(isEditorialSpecial(d,ch)&&specialName(d,ch)!==specialName(prev,ch)))return main;
  const past=tgInsertWindows(buildTodayBase(prev,ch));
- const spill=past.filter(p=>!tgIs(p)&&p[5]<1440&&p[5]+p[6]/60>1440).at(-1);
- if(!spill)return main;
- // Riportiamo solo il programma davvero iniziato prima di mezzanotte.
- const rem=spill[5]+spill[6]/60-1440,cap=Math.min(rem,TG_WINDOWS[0].start);
- if(cap<=0)return main;
- const carried=tgSegment(spill,0,Math.round(cap*60),tgOffset(spill)+Math.round((1440-spill[5])*60));
- return [carried,...main.filter(p=>p[5]>=cap)].sort((a,b)=>a[5]-b[5]);
+ // I programmi slittati oltre mezzanotte (inclusi gli Originals) trovano
+ // spazio nella notte successiva, senza duplicare la scaletta base.
+ const carried=past.filter(p=>!tgIs(p)&&p[5]+p[6]/60>1440&&p[5]<1440+TG_WINDOWS[0].start).map(p=>{
+   const a=Math.max(1440,p[5]),b=Math.min(1440+TG_WINDOWS[0].start,p[5]+p[6]/60);
+   return b>a?tgSegment(p,a-1440,Math.round((b-a)*60),tgOffset(p)+Math.round((a-p[5])*60)):null
+ }).filter(Boolean);
+ if(!carried.length)return main;
+ const cap=Math.max(...carried.map(p=>p[5]+p[6]/60)),seen=new Set(carried.map(p=>p[3]).filter(Boolean));
+ return carried.concat(main.filter(p=>p[5]>=cap&&!(p[5]<420&&p[3]&&seen.has(p[3])))).sort((a,b)=>a[5]-b[5]);
 }

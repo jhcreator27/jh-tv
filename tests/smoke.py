@@ -212,7 +212,7 @@ def check_palinsesto(browser, base):
     pg.locator("#gfb").click(); pg.locator("#pdflt [data-flt]").nth(1).click(); pg.wait_for_timeout(300)
     check("Guida TV: filtro per genere", 0 < pg.locator("#sl li[data-ch]").count() < len(ore) and "1" in pg.locator("#gfb").inner_text())
     pg.locator("#pdflt [data-flt='']").click(); pg.locator("[data-pch=news]").click()
-    check("Guida TV: JH NEWS ha la sua descrizione", "azione" not in pg.locator("#pdsum").inner_text().lower())
+    check("Guida TV: JH NEWS ha la sua descrizione", "Informazione 24 ore su 24" in pg.locator("#pdsum").inner_text())
     pg.locator("#gview [data-gv=grid]").click(); pg.locator("#erow5 .eb").first.evaluate("e=>e.click()"); pg.wait_for_timeout(300)
     check("Guida TV: nella griglia si aprono anche i programmi di JH Animazione", pg.locator("#epgd[open]").count() == 1); pg.keyboard.press("Escape")
     # Menu «Canali» della Diretta: i sei canali con programma in onda, fino a quando e cosa c'è dopo
@@ -264,6 +264,7 @@ def check_palinsesto(browser, base):
     pg.locator("#ph-scelta [data-k=b]").click(); pg.wait_for_timeout(500)
     check("Home: quando si aggiorna, le righe restano dove le avevi fatte scorrere", x0 > 0 and abs(pg.evaluate("document.querySelector('#ph-nuovi .phs').scrollLeft") - x0) < 5)
     # JH Originals: apertura con scelta dei titoli, passaggi in TV, «Avvisami» che resta e diventa avviso quando il format esce
+    ctx.route("**/gviz/tq?*sheet=Impostazioni*", lambda r: r.fulfill(status=200, body="Impostazione,Valore\nPalinsesto automatico,SÌ", content_type="text/csv"))
     pg.goto(base + "/index.html#originals", wait_until="commit"); pg.wait_for_timeout(2000)
     h1 = pg.locator("#oghero h3").inner_text()
     pg.locator("#oghero [data-oghero][aria-pressed=false]").first.click()
@@ -471,7 +472,7 @@ export async function fb() { return { db: {}, fs: { collection: () => ({}), wher
     pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(base + "/news.html", wait_until="commit"); pg.wait_for_timeout(2500)
-    check("JH NEWS: testata e sezioni proprie (12 categorie)", pg.locator(".nx-logo").first.is_visible() and pg.locator("#nxNav a[href^='#sezione/']").count() == 12)
+    check("JH NEWS: testata e sezioni proprie (17 categorie)", pg.locator(".nx-logo").first.is_visible() and pg.locator("#nxNav a[href^='#sezione/']").count() == 17)
     check("JH NEWS: prima pagina con l'articolo in evidenza", "tram" in pg.locator(".nx-lead").inner_text())
     check("JH NEWS: ultim'ora nella striscia rossa", pg.locator("#nxTicker").is_visible() and "tram" in pg.locator("#nxTk").inner_text())
     check("JH NEWS: diretta del canale integrata", pg.locator(".nx-dirbox iframe[src*='embed=1']").count() >= 1)

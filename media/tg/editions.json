@@ -1,1 +1,13 @@
-{"version":1,"editions":[]}
+{
+  "version": 1,
+  "editions": [
+    {
+      "date": "2026-12-27",
+      "slot": "news",
+      "file": "2026-12-27-news-024702.mp4",
+      "duration": 110.417,
+      "verifiedAt": "2026-12-27T02:47:02.828777+01:00",
+      "title": "JH NEWS · Notizie in breve – 27 dicembre"
+    }
+  ]
+}

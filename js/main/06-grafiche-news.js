@@ -356,7 +356,7 @@ async function loadArticles(){try{const r=await fetch("https://docs.google.com/s
  try{const CRN=(CRV.news||[]).slice().sort((x,y)=>x.ts-y.ts);const hide=new Set(CRN.filter(x=>x.sid).map(x=>String(x.sid)));for(let k=A.length-1;k>=0;k--)if(hide.has(A[k].id))A.splice(k,1);
   CRN.filter(x=>!x.arch&&x.ver&&x.title&&!(x.exp&&now>x.exp)).forEach(x=>{const a={id:"cr-"+x.id,date:new Date(x.ts).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}),rub:x.rub||"Notizie",title:x.title,sum:x.sum||"",body:x.body||x.sum||"",firma:x.firma||"Redazione JH NEWS",src:x.src||"",ver:true,tk:x.tk!==false};a.blocks=artParse(a.body);a.pages=artPages(a);a.dur=a.pages.reduce((q,pg)=>q+pg.d,0);A.push(a)})}catch(e){}
  const sig=JSON.stringify(A.map(a=>[a.id,a.title,a.sum,a.body,a.date,a.image,a.dur,a.ver]));if(sig===ARTSIG)return;ARTSIG=sig;ARTS=A;Object.keys(AUTO_CACHE).forEach(k=>{if(k.startsWith("news|"))delete AUTO_CACHE[k]});
- try{refreshPal();renderPal()}catch(e){}renderNewsHome()}catch(e){}}
+ try{refreshPal();renderPal();if(mode==="tg"&&!tv.querySelector("video"))tgPlay(slot())}catch(e){}renderNewsHome()}catch(e){}}
 setInterval(loadArticles,60000);loadArticles();window.__jhnews={arts:()=>ARTS};
 function artPageHTML(a,pg){const h=pg.h?`<h3>${esc(pg.h)}</h3>`:"";
  if(pg.k==="title")return`<div class="anp at"><span class="arub">${esc(a.rub.toUpperCase())}</span><h2>${esc(a.title)}</h2>${a.sum?`<p class="asum">${esc(a.sum)}</p>`:""}<small>${esc(a.date)}</small></div>`;
