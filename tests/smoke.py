@@ -147,6 +147,8 @@ def check_profile(browser, base):
     check("profilo: «Annulla» lo rimette in Continua", pg.evaluate("JSON.parse(localStorage.getItem('jh_od'))")[vids[0]]["t"] == 600)
     pg.click(".pftabs [data-pt=rem]")
     check("profilo: promemoria elencati", pg.locator(".profrem li").count() == 1)
+    pg.click("[data-pf=auto]")
+    check("profilo: «Cambia canale» si accende sul singolo promemoria", pg.evaluate("JSON.parse(localStorage.getItem('jh_rems'))[0].auto") is True and pg.get_attribute("[data-pf=auto]", "aria-checked") == "true")
     pg.click("[data-pf=unrem]")
     check("profilo: un promemoria si toglie da solo", pg.locator(".profrem li").count() == 0
           and pg.evaluate("JSON.parse(localStorage.getItem('jh_rems'))") == [])
@@ -168,6 +170,21 @@ def check_profile(browser, base):
     ics = open(d.value.path(), encoding="utf-8").read()
     check("profilo: promemoria nel calendario", "BEGIN:VEVENT" in ics and "Prova\\, con virgola su JH Azione" in ics and "TRIGGER:-PT5M" in ics, ics)
     check("profilo senza errori", not errs, errs[:2])
+    ctx.close()
+    # Il tuo anno: solo a cavallo di Capodanno; conta i video dell'anno giusto; sul telefono i filtri sono raccolti
+    ctx = make_ctx(browser, 390, 844, csv_text)
+    ctx.add_init_script("""(()=>{const D=Date,q=new D(2027,0,3,21,0).getTime()-D.now();window.Date=class extends D{constructor(...a){super(...(a.length?a:[D.now()+q]))}static now(){return D.now()+q}}})()""")
+    pg, errs = open_page(ctx, base, "home"); pg.wait_for_function("window.jhLib().filter(x => x.vid).length >= 4")
+    v2 = pg.evaluate("window.jhLib().filter(x => x.vid).slice(0, 4).map(x => x.vid)")
+    pg.evaluate("""v => { const t = new Date(2026, 11, 20, 22).getTime(); localStorage.setItem('jh_mylist', JSON.stringify(v));
+      localStorage.setItem('jh_od', JSON.stringify({[v[0]]: {t: 3600, d: 3600, at: t}, [v[1]]: {t: 3600, d: 3600, at: t}, [v[2]]: {t: 1800, d: 3600, at: t}, [v[3]]: {t: 3600, d: 3600, at: new Date(2027, 0, 2).getTime()}})) }""", v2)
+    pg.goto(f"{base}/index.html#profilo", wait_until="commit"); pg.reload(wait_until="commit"); pg.wait_for_selector(".pfri")
+    check("profilo: «Riprendi» in cima alla lista e filtri raccolti sul telefono", pg.get_attribute(".pfri [data-v]", "data-v") == v2[2] and not pg.locator("[data-ps='1']").is_visible())
+    pg.click(".pftabs [data-pt=anno]"); pg.wait_for_timeout(500); an = pg.inner_text(".annot")
+    check("il tuo anno: a gennaio riassume l'anno appena finito", "2 h 30 min" in an and "2 video" in an and "di sera" in an and "2026" in pg.inner_text("[data-pt=anno]"), an)
+    check("il tuo anno: l'immagine è disegnata", pg.evaluate("(()=>{const d=document.getElementById('annoC').getContext('2d').getImageData(540,700,1,1).data;return d[3]})()") == 255)
+    with pg.expect_download() as d: pg.click("[data-pf=annosh]")
+    check("il tuo anno: si salva come immagine", d.value.suggested_filename == "il-mio-2026-su-jhtv.png" and pg.evaluate("document.documentElement.scrollWidth") <= 390 and not errs, errs[:2])
     ctx.close()
 
 def check_palinsesto(browser, base):

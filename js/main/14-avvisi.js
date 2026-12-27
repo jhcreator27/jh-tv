@@ -10,6 +10,7 @@ function avvItems(){const now=Date.now(),my=myList(),tv=my.length?pfOnTv():{},fo
  (window.JHDIR||[]).forEach(d=>R.push(d));
  ORIGINALS.filter(o=>ogW().includes(o.key)&&(ORIG[o.key]||[]).length).forEach(o=>R.push({k:"o"+o.key,v:ORIG[o.key][0].vid,t:o.name,s:"È uscito: ci avevi chiesto di avvisarti",h:"#originals",l:"Apri"}));
  phOD().filter(it=>pubDn(it)>=g-14&&pfBy(it,fo)).sort((a,b)=>pubDn(b)-pubDn(a)).slice(0,8).forEach(it=>R.push({k:"n"+it.vid,v:it.vid,t:phT(it.title),s:"Nuovo video di "+pfBy(it,fo),b:`data-pa="play" data-v="${esc(it.vid)}"`,l:"Guarda"}));
+ if(annoFin()&&annoDati(annoFin()).n>2)R.push({k:"anno"+annoFin(),v:"",t:"Il tuo "+annoFin()+" su JH TV",s:"Quanto hai guardato, cosa e quando",b:'data-pf="anno"',l:"Scopri"});
  if(jhTemi.entrato()&&jhTemi.disponibili().length&&!jhTemi.attuale())R.push({k:"temi27",v:"",t:"Nuovi temi per il tuo JH TV",s:"Sette stili a tempo, solo per chi è registrato",b:'data-pf="temi"',l:"Scegli"});
  return R}
 let avvDette=null;
@@ -34,7 +35,7 @@ function avvHtml(lista){const S=avvSeen(),I=avvItems(),N=avvHtml.nu=avvHtml.nu||
  const riga=(v,t,s,btn,nu)=>`<li>${v?phImg(v):'<img src="logo-bug.png" alt="">'}<span><b>${nu?'<em class="avnu">Nuovo</em> ':""}${esc(t)}</b><small>${esc(s)}</small></span>${btn}</li>`,sez=(t,L)=>L.length?`<section class="pfon"><h3>${t}</h3><ul>${L.join("")}</ul></section>`:"";
  const sera=CHORD.map(c=>tonight(c)&&Object.assign({c},tonight(c))).filter(x=>x&&!x.live).sort((a,b)=>a.at-b.at);
  return avvStato()+sez("Novità per te",I.map(x=>riga(x.v,x.t,x.s,x.h?`<a class="pfb" href="${esc(x.h)}">${x.l}</a>`:`<button type="button" class="pfb${x.l==="Guarda"&&x.k[0]!=="n"?" pri":""}" ${x.b}>${x.l}</button>`,N.has(x.k))))
-  +`<section class="avrem"><h3>I tuoi promemoria</h3>${lista||'<p class="bkn">Nessun promemoria: scegli un programma qui sotto o nella <a href="#jhtv">Guida TV</a>.</p>'}</section>`
+  +`<section class="avrem"><div class="avremh"><h3>I tuoi promemoria</h3><button type="button" class="pfb" data-pf="serata">Componi una serata</button></div>${lista||'<p class="bkn">Nessun promemoria: scegli un programma qui sotto o nella <a href="#jhtv">Guida TV</a>.</p>'}</section>`
   +sez("Te li sei persi?",avvPersi().map(([r,b,s])=>riga(r.vid,phT(r.t||"Programma"),s,b)))
   +sez("La prima serata dei canali",sera.map(x=>riga(x.q[3],phT(oaClean(x.q[1])),avvQuando(x.at)+" su "+CHS[x.c].name,avvRem(x.q[3],x.at,x.c,phT(oaClean(x.q[1]))))))}
 async function avvAttiva(){let p="";try{p=await Notification.requestPermission()}catch(e){}
