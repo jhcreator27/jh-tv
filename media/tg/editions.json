@@ -3,14 +3,6 @@
   "editions": [
     {
       "date": "2026-12-27",
-      "slot": "news",
-      "file": "2026-12-27-news-024702.mp4",
-      "duration": 110.417,
-      "verifiedAt": "2026-12-27T02:47:02.828777+01:00",
-      "title": "JH NEWS · Notizie in breve – 27 dicembre"
-    },
-    {
-      "date": "2026-12-27",
       "slot": "mattina",
       "file": "2026-12-27-mattina-093345.mp4",
       "duration": 84.667,
@@ -24,6 +16,14 @@
       "duration": 74.458,
       "verifiedAt": "2026-12-27T12:17:25.709011+01:00",
       "title": "JH NEWS · TG Giorno – 27 dicembre 2026"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": "news",
+      "file": "2026-12-27-news-184319.mp4",
+      "duration": 27.817,
+      "verifiedAt": "2026-12-27T18:43:19.156159+01:00",
+      "title": "JH NEWS Sport · Dall’archivio: Padova–Palermo 0–1 (21 marzo 2026)"
     }
   ]
 }
