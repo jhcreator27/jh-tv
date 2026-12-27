@@ -269,7 +269,7 @@ def check_palinsesto(browser, base):
     h1 = pg.locator("#oghero h3").inner_text()
     pg.locator("#oghero [data-oghero][aria-pressed=false]").first.click()
     check("Originals: dalle miniature si cambia il titolo in apertura", pg.locator("#oghero h3").inner_text() != h1 and pg.locator("#oghero [data-oghero][aria-pressed=true]").count() == 1)
-    check("Originals: «Quando li vedi in TV» con i prossimi passaggi", pg.locator("#ogair .oga").count() >= 1)
+    check("Originals: «Quando li vedi in TV» mostra i prossimi passaggi, oppure sparisce se non ce ne sono", pg.locator("#ogair .oga").count() >= 1 or pg.locator("#ogair").is_hidden())
     pg.locator("#ogtabs [data-ogf=soon]").click()
     check("Originals: il filtro Prossimamente mostra solo i format in arrivo", pg.locator("#ogrid .ogshelf:visible").count() == 1 and pg.locator(".ogsc").count() == 5)
     pg.locator("[data-ogw='il vespro']").click(); pg.reload(wait_until="commit"); pg.wait_for_timeout(2000)
