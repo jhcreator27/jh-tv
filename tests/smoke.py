@@ -932,8 +932,29 @@ def check_home(browser, base):
         check(f"[{w}] Home: «+» salva il titolo senza spostare la pagina", pg.evaluate("JSON.parse(localStorage.jh_mylist)[0]") == v and pg.locator(f"#phRows .phpl[data-v='{v}']").first.get_attribute("aria-pressed") == "true" and abs(pg.locator("#ph-nuovi .phpl").first.bounding_box()["y"] - y) < 3)
         pg.evaluate("location.hash = '#ondemand'"); pg.wait_for_timeout(500); pg.evaluate("location.hash = '#home'"); pg.wait_for_timeout(700)
         check(f"[{w}] Home: al ritorno c'è «La mia lista»", pg.locator(f"#ph-mia .phpl[data-v='{v}']").count() == 1 and not errs, errs)
+        r0 = pg.locator("#ph-nuovi .phk").first.get_attribute("data-v"); pg.click("#ph-nuovi [data-pa=phrac][data-k=film]"); pg.wait_for_timeout(200)
+        check(f"[{w}] Home: le raccolte cambiano nella stessa riga", pg.locator("#ph-nuovi .phk").first.get_attribute("data-v") != r0 and pg.locator("#ph-nuovi [aria-pressed=true][data-k=film]").count() == 1)
+        check(f"[{w}] Home: «Un titolo alla volta» e «Componi la tua serata» si aprono da qui", (pg.click("[data-pa=uttv]"), pg.wait_for_selector("#utD[open]"), pg.click("[data-ut=x]"), pg.click("#ph-stasera [data-pa=serata]"), pg.wait_for_selector("#seD[open]"), pg.click("#seD [data-se=x]"))[-1] is None)
         n = [int(t.split()[0]) for t in pg.locator("#ph-generi small").all_inner_texts()]
         check(f"[{w}] Home: generi dal più ricco, nessuno con uno o due titoli", n == sorted(n, reverse=True) and min(n) > 2, n[:5]); ctx.close()
+
+
+def check_home_notizie(browser, base):
+    """Home: ultime di JH NEWS con link al portale, novità dall'ultima visita."""
+    import datetime as dt
+    ora = dt.datetime.now(); g = lambda h: (ora - dt.timedelta(hours=h)).strftime("%d/%m/%Y %H:%M")
+    righe = [("SÌ", "Prima: l'ultima arrivata", "Verificata", 1), ("SÌ", "Seconda notizia", "Verificata", 3), ("SÌ", "Terza notizia", "Verificata", 30), ("SÌ", "Non controllata", "", 1), ("NO", "Spenta", "Verificata", 1)]
+    testo = "Attiva,Data,Rubrica,Titolo,Sommario,Testo,Firma,Scade,Fonte,Link,Verifica,Da,Quando,Ticker,Archivio,Immagine\n" + "".join(f'{a},27 dicembre 2026,Palermo · Sport,"{t}",S,Testo.,R,,F,,{v},JH,{g(h)},SÌ,,\n' for a, t, v, h in righe)
+    ctx = make_ctx(browser, 390, 844)
+    ctx.route("**/gviz/tq?*sheet=Notizie*", lambda r: r.fulfill(status=200, content_type="text/csv", headers={"Access-Control-Allow-Origin": "*"}, body=testo))
+    ctx.add_init_script("if(!localStorage.jh_vis)localStorage.jh_vis=JSON.stringify({l:Date.now()-6*36e5,p:0})")
+    pg, errs = open_page(ctx, base, "home"); pg.wait_for_selector("#ph-news", timeout=10000)
+    t = pg.locator("#ph-news a b").all_inner_texts()
+    check("Home: notizie verificate e attive, dalla più recente", t == ["Prima: l'ultima arrivata", "Seconda notizia", "Terza notizia"], t)
+    check("Home: la notizia si apre sul portale JH NEWS", pg.locator("#ph-news a.phk").first.get_attribute("href") == "./news.html#articolo/prima-l-ultima-arrivata")
+    check("Home: chi torna vede quante notizie sono arrivate", "2 notizie nuove" in pg.locator(".phnovi").inner_text(), pg.locator(".phnovi").inner_text())
+    pg.reload(wait_until="commit"); pg.wait_for_selector(".phnovi", timeout=10000); pg.wait_for_function("document.querySelector('.phnovi').textContent.includes('notizie nuove')", timeout=8000)
+    check("Home: ricaricando le novità restano", pg.evaluate("document.documentElement.scrollWidth") <= 390 and not errs, errs[:2]); ctx.close()
 
 
 def social_db():
@@ -1294,6 +1315,7 @@ def main():
             check_christmas_guide(b, base)
             check_profile(b, base)
             check_ondemand(b, base)
+            check_home_notizie(b, base)
             check_pagine(b, base)
             check_admin(b, base)
             check_primo_accesso(b, base)

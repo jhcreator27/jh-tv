@@ -11,7 +11,7 @@ function utMazzo(){if(UT.da)return UT.da.map(odFind).filter(Boolean);const N=utN
  return all.filter(it=>(!UT.dur||(UT.dur==="s"?m(it)<30:UT.dur==="m"?m(it)>=30&&m(it)<=90:m(it)>90))&&(!UT.gen||(it.cats||[]).includes(UT.gen))).sort((a,b)=>(P.has(b.vid)-P.has(a.vid))||(P.has(a.vid)?P.get(a.vid)-P.get(b.vid):h32(a.vid+g)-h32(b.vid+g)))}
 function utOpen(o){UT=Object.assign({i:0,si:[],passi:[],dur:"",gen:"",da:null,fine:false},o);UT.L=utMazzo();
  let d=document.getElementById("utD");if(!d){d=document.createElement("dialog");d.id="utD";d.className="utD";d.setAttribute("aria-labelledby","utH");document.body.append(d);d.addEventListener("click",utClick);utGesti(d);
-  d.addEventListener("close",()=>{utDa=[];try{const u=new URL(location.href);if(u.searchParams.has("scegli")){u.searchParams.delete("scegli");history.replaceState(null,"",u.href)}}catch(e){}if(curPage==="ondemand")odRefresh3()});
+  d.addEventListener("close",()=>{utDa=[];try{const u=new URL(location.href);if(u.searchParams.has("scegli")){u.searchParams.delete("scegli");history.replaceState(null,"",u.href)}}catch(e){}if(curPage==="ondemand")odRefresh3();else if(curPage==="home")phRows()});
   d.addEventListener("change",e=>{if(e.target.id==="utG"){UT.gen=e.target.value;UT.i=0;UT.passi=[];UT.L=utMazzo();utDraw("#utG")}});
   d.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||!UT.carta)return;const k=e.key==="ArrowRight"?"si":e.key==="ArrowLeft"?"no":"";if(k){e.preventDefault();utVai(k)}})}
  utDraw();if(!d.open)d.showModal();const f=d.querySelector('[data-ut="si"]')||d.querySelector("h3");if(f)f.focus({preventScroll:true})}

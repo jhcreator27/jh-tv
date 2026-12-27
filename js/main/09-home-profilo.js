@@ -65,13 +65,36 @@ function phScelta(all,p){const k=PH.pk||(PH.pk={m:"",t:"",n:0}),h=new Date().get
  const chip=(g,x)=>`<button type="button" class="pkc" data-pa="pk" data-g="${g}" data-k="${x[0]}" aria-pressed="${k[g]===x[0]}">${x[1]}</button>`;let r="";
  if(k.m||k.t){const {L,near}=phIdee(all,p,k),n=L.length,at=n>3?(k.n*3)%n:0,S=n>3?L.concat(L).slice(at,at+3):L;
   r=n?`<div class="pkr"><p>${near?"Di quella durata non c'è niente: ecco i più vicini.":n===1?"C'è un titolo per te:":n<=3?"Ecco le idee per te:":"3 idee su "+n+" titoli:"}</p>${n>3?'<button type="button" class="pkm" data-pa="pk" data-g="n" data-k="+">Altre idee</button>':""}</div><div class="phs">${S.map(it=>phCard({vid:it.vid,title:it.title,it},{act:`data-pa="info" data-v="${esc(it.vid)}"`})).join("")}</div>`:'<div class="pkr"><p>Qui non c\'è ancora niente: prova un altro umore.</p></div>'}
- return`<section class="phrow pk" id="ph-scelta" aria-labelledby="phh-scelta"><div class="pkh"><img class="buddy" src="img/buddy/curioso.webp" width="204" height="300" alt="" loading="lazy" decoding="async"><div><h3 id="phh-scelta">${h>=18||h<5?"Stasera cosa guardiamo?":"Cosa guardiamo?"}</h3><div class="pkg" role="group" aria-label="Di che umore sei">${PHMOOD.map(x=>chip("m",x)).join("")}</div><div class="pkg" role="group" aria-label="Quanto tempo hai">${PHTIME.map(x=>chip("t",x)).join("")}</div></div></div>${r}</section>`}
+ return`<section class="phrow pk" id="ph-scelta" aria-labelledby="phh-scelta"><div class="pkh"><img class="buddy" src="img/buddy/curioso.webp" width="204" height="300" alt="" loading="lazy" decoding="async"><div><h3 id="phh-scelta">${h>=18||h<5?"Stasera cosa guardiamo?":"Cosa guardiamo?"}</h3><div class="pkg" role="group" aria-label="Di che umore sei">${PHMOOD.map(x=>chip("m",x)).join("")}</div><div class="pkg" role="group" aria-label="Quanto tempo hai">${PHTIME.map(x=>chip("t",x)).join("")}</div><button type="button" class="pkuno" data-pa="uttv">Non lo so: mostrami un titolo alla volta</button></div></div>${r}</section>`}
 /* riconosce un pulsante anche se dopo l'aggiornamento cambiano testo o avanzamento: il cursore (TV, tastiera) non si perde */
-const phKey=b=>(b.closest(".phrow")||{}).id+["pa","v","k","ch","at","g","scr","dir"].map(k=>b.dataset[k]||"").join("|");
+const phKey=b=>(b.closest(".phrow")||{}).id+["pa","v","k","ch","at","g","scr","dir"].map(k=>b.dataset[k]||"").join("|")+(b.getAttribute("href")||"");
 /* scheda con «+» per La mia lista e tessera di un genere: le stesse in Home e On Demand */
 function phCardP(it,o){const on=myList().includes(it.vid);return`<div class="phkw">${phCard({vid:it.vid,title:it.title,it},o)}<button type="button" class="phx2 phpl" data-pa="my" data-v="${esc(it.vid)}" aria-pressed="${on}" aria-label="La mia lista: ${esc(phT(it.title))}">${on?"✓":"＋"}</button></div>`}
 function phMyPaint(v){const on=myList().includes(v);document.querySelectorAll("[data-pa=my]").forEach(x=>{if(x.dataset.v===v){x.setAttribute("aria-pressed",on);x.textContent=on?"✓":"＋"}})}
 function phGenere(c,all,n,pa){const L=all.filter(it=>(it.cats||[]).includes(c)&&it.tipo!=="adulti");return`<button type="button" class="phgn im" data-pa="${pa}" data-k="${esc(c)}">${L.length?phImg(L[h32(c+dnum(new Date()))%L.length].vid):""}<b>${esc(c)}</b><small>${n} titoli</small></button>`}
+/* Dall'ultima visita: cosa è cambiato da quando la persona è passata (almeno tre ore fa). La data resta su questo dispositivo. */
+const PHVIS=(()=>{try{const o=JSON.parse(localStorage.getItem("jh_vis")||"{}")||{},n=Date.now(),p=o.l&&n-o.l>108e5?o.l:o.p||0;localStorage.setItem("jh_vis",JSON.stringify({l:n,p}));return p}catch(e){return 0}})();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)try{localStorage.setItem("jh_vis",JSON.stringify({l:Date.now(),p:PHVIS}))}catch(e){}});
+function phNovi(all){const now=Date.now(),I=[],r=remList().filter(x=>x.at>now&&x.at<now+36*36e5).sort((a,b)=>a.at-b.at)[0];
+ if(r){const d=new Date(r.at);I.push(`<button type="button" data-pa="page" data-k="profilo"><b>${d.getDate()!==new Date().getDate()?"Domani ":""}${hhmm(d.getHours()*60+d.getMinutes())}</b> ${esc(phT(r.t||"Promemoria"))}</button>`)}
+ if(PHVIS){const a=(ARTS||[]).filter(x=>x.ver&&x.at>PHVIS&&x.at<=now).length,f=all.filter(it=>pubDn(it)>dnum(new Date(PHVIS))&&pubDn(it)<=dnum(new Date())).length;
+  if(a)I.push(`<button type="button" data-pa="tab" data-k="news"><b>${a}</b> ${a===1?"notizia nuova":"notizie nuove"}</button>`);
+  if(f)I.push(`<button type="button" data-pa="phrac" data-k="nuovi" data-go="1"><b>${f}</b> ${f===1?"titolo arrivato":"titoli arrivati"}</button>`)}
+ return I.length?`<section class="phnovi" aria-label="${PHVIS?"Novità dalla tua ultima visita":"I tuoi appuntamenti"}"><h3>${PHVIS?"Bentornato":"In programma"}</h3><div>${I.join("")}</div></section>`:""}
+/* Le ultime di JH NEWS: le locandine intere (3:4) in fila, si aprono sul portale (stesso indirizzo di js/jhnews-regia.js) */
+const phSlug=t=>String(t).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/ /g,"-").slice(0,90).replace(/-$/,"");
+function phFa(t){const m=Math.round((Date.now()-t)/6e4),d=new Date(t);return m<60?"Ultima ora":d.toDateString()===new Date().toDateString()?"Oggi alle "+hhmm(d.getHours()*60+d.getMinutes()):d.toLocaleDateString("it-IT",{day:"numeric",month:"long"})}
+function phNews(){const L=(ARTS||[]).filter(a=>a.ver&&a.at&&a.at<=Date.now()).sort((a,b)=>b.at-a.at).slice(0,10);if(L.length<3)return"";
+ const A=a=>{const ok=/^https:\/\/jhtv\.eu\/img\/news\/[\w-]+\.(webp|jpg|png)$/i.test(a.image);return`<a class="phk" href="./news.html#articolo/${esc(phSlug(a.title))}"><span class="phth${ok?"":" noimg c-news"}">${ok?`<img class="phok" src="${esc(a.image.slice(16))}" alt="" width="810" height="1080" loading="lazy" decoding="async" onerror="this.remove()">`:""}</span><small>${esc(a.rub)}<br>${phFa(a.at)}</small><b>${esc(a.title)}</b></a>`};
+ return phRow("news","Le ultime di JH NEWS",L.map(A),null,"phnews").replace('<div class="phs">','<div class="phs" role="group" aria-label="Notizie">').replace(/(<div class="phrh">.*?<\/h3>)/,'$1<a class="phall" href="./news.html">Tutte le notizie<svg aria-hidden="true"><use href="#i-chev"/></svg></a>')}
+/* On Demand in una riga sola: si cambia raccolta con le etichette */
+function phRacc(all,cardP){const oggi=dnum(new Date()),caso=L=>L.sort((a,b)=>h32(a.vid+oggi)-h32(b.vid+oggi)).slice(0,20).map(it=>cardP(it)),S=phSeries();
+ const T=[["nuovi","Ultimi arrivi",all.filter(it=>it.pub&&!serKey(it)).sort((a,b)=>pubDn(b)-pubDn(a)).slice(0,20).map(it=>cardP(it,{chip:pubDn(it)>=oggi-2?"NUOVO":""})),""],
+  ["natale","Natale",isXmasDay(new Date())?caso(all.filter(it=>odCatOf(it)==="natale")):[],"natale"],
+  ["film","Film",caso(all.filter(it=>["film","film fantasy"].includes(odCatOf(it))&&!serKey(it))),"film"],
+  ["serie","Serie TV",Object.keys(S).filter(k=>S[k].eps.length>1).map(k=>phCard({vid:S[k].eps[0].vid,title:S[k].name,ser:k,it:{}},{lab:S[k].gen+" · "+S[k].eps.length+" episodi",chip:"SERIE"})),""],
+  ["sicilia","Sicilia",all.filter(it=>(it.cats||[]).includes("Sicilia Vision")||PH_SIC.test([it.title,it.sub,it.cr,(it.cats||[]).join(" ")].join(" "))).slice(0,20).map(it=>cardP(it)),""]].filter(t=>t[2].length>2),r=T.find(t=>t[0]===PH.rac)||T[0];
+ return r?phRow("nuovi","Da vedere quando vuoi",r[2],["cat",r[3]]).replace('<div class="phs">',`<div class="odchips odrc" role="group" aria-label="Scegli la raccolta">${T.map(t=>`<button type="button" data-pa="phrac" data-k="${t[0]}" aria-pressed="${t===r}" class="${t===r?"on":""}">${t[1]}</button>`).join("")}</div><div class="phs">`):""}
 function phRows(){const box=document.getElementById("phRows");if(!box||!LIB)return;const all=phOD(),p=odProg(),out=[];const has=(it,c)=>(it.cats||[]).includes(c);
  const card=(it,o)=>phCard({vid:it.vid,title:it.title,it},o),my=myList(),R=[];
  const cardP=phCardP;
@@ -79,39 +102,32 @@ function phRows(){const box=document.getElementById("phRows");if(!box||!LIB)retu
  const cont=Object.keys(p).filter(v=>pfOpen(p[v])).map(v=>({it:odFind(v),p:p[v]})).filter(x=>x.it).sort((a,b)=>b.p.at-a.p.at).slice(0,15);
  R.push(["cont","Continua a guardare",cont.map(x=>`<div class="phkw">${card(x.it,{pct:x.p.d?x.p.t/x.p.d*100:0,lab:"Riprendi · "+(x.p.d?Math.max(1,Math.round((x.p.d-x.p.t)/60))+" min rimasti":"")}).replace('',"")}<button type="button" class="phx2" data-pa="contrm" data-v="${esc(x.it.vid)}" aria-label="Togli ${esc(phT(x.it.title))} da Continua a guardare"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>`)]);
  /* Avviso: un titolo della tua lista o che stavi guardando è in onda (o sta per iniziare) su un canale */
- R.unshift({raw:phLiveMine(p)});
+ R.unshift({raw:phNovi(all)},{raw:phLiveMine(p)});
+ R.push({raw:phNow()});
+ R.push({raw:phNews()});
+ R.push({raw:phSera()});
  /* La mia lista e «Scelti per te»: com'erano all'arrivo, così salvando un titolo la pagina non si sposta sotto il dito */
  PH.my=PH.my||my;R.push(["mia","La mia lista",PH.my.map(odFind).filter(it=>it&&my.includes(it.vid)).slice(0,15).map(it=>cardP(it)),["page","profilo"]]);
- R.push({raw:phNow()});
- R.push({raw:phSera()});
  /* Dai creator che segui (pagina del canale, «Segui») */
  let fo={};try{fo=JSON.parse(localStorage.getItem("jh_follow")||"{}")||{}}catch(e){}
  R.push(["segui","Da chi segui",all.filter(it=>pfBy(it,fo)).sort((a,b)=>pubDn(b)-pubDn(a)).slice(0,15).map(it=>cardP(it,{lab:pfBy(it,fo)}))]);
  /* Scelti per te */
  R.push(["perte","Scelti per te",(PH.fy=PH.fy||phForYou(all)).map(it=>cardP(it))]);
  R.push({raw:phScelta(all,p)});
- if(isXmasDay(new Date()))R.push(["natale","Natale su JH TV",all.filter(it=>odCatOf(it)==="natale").sort((a,b)=>h32(a.vid+dnum(new Date()))-h32(b.vid+dnum(new Date()))).slice(0,20).map(it=>cardP(it)),["cat","natale"]]);
- R.push(["originals","JH TV Originals",all.filter(it=>it.tipo==="originals"||/^apex frame\b/i.test(it.title)).map(it=>cardP(it)),["cat","originals"],"big"]);
- const nw=all.filter(it=>it.pub&&!serKey(it)).sort((a,b)=>pubDn(b)-pubDn(a)).slice(0,20);R.push(["nuovi","Ultimi arrivi",nw.map(it=>cardP(it,{chip:pubDn(it)>=dnum(new Date())-2?"NUOVO":""})),["cat",""]]);
- R.push(["film","Film",all.filter(it=>["film","film fantasy"].includes(odCatOf(it))&&!serKey(it)).sort((a,b)=>h32(a.vid+dnum(new Date()))-h32(b.vid+dnum(new Date()))).slice(0,20).map(it=>cardP(it)),["cat","film"]]);
- const S=phSeries();R.push(["serie","Serie TV",Object.keys(S).filter(k=>S[k].eps.length>1).map(k=>phCard({vid:S[k].eps[0].vid,title:S[k].name,ser:k,it:{}},{lab:S[k].gen+" · "+S[k].eps.length+" episodi",chip:"SERIE"}))]);
- R.push(["sicilia","Sicilia Vision",all.filter(it=>has(it,"Sicilia Vision")||PH_SIC.test([it.title,it.sub,it.cr,(it.cats||[]).join(" ")].join(" "))).slice(0,20).map(it=>cardP(it))]);
- R.push(["news","JH TV News",(ARTS||[]).slice().reverse().slice(0,12).map(a=>`<button type="button" class="phnw" data-pa="art" data-k="${esc(a.id)}"><em>${esc(a.rub||"JH NEWS")}</em><b>${esc(a.title)}</b><small>${esc(a.date||"")}${a.firma?" · "+esc(a.firma):""}</small></button>`),null,"news"]);
+ R.push(["originals","JH TV Originals",all.filter(it=>it.tipo==="originals"||/^apex frame\b/i.test(it.title)).map(it=>cardP(it)),["page","originals"],"big"]);
+ R.push({raw:phRacc(all,cardP)});
  const n={};all.forEach(it=>(it.cats||[]).forEach(c=>{n[c]=(n[c]||0)+1}));R.push(["generi","Esplora per genere",CATS.filter(c=>n[c]>2).sort((a,b)=>n[b]-n[a]).map(c=>phGenere(c,all,n[c],"gen")),null,"gen"]);
  /* Home corta: In arrivo, APEX FRAME, Cortometraggi, Documentari, Film cristiani e Replay restano in On Demand e nelle loro pagine (da «Esplora per genere»).
     Le file con meno di 3 titoli non compaiono; «Continua a guardare» e le JH Originals (la vetrina di JH STUDIOS) bastano con 1. */
  const html=R.filter(r=>r.raw!=null||(["cont","mia","originals"].includes(r[0])?(r[2]||[]).length>=1:(r[2]||[]).length>=3)).map(r=>r.raw!=null?r.raw:phRow(r[0],r[1],r[2],r[3],r[4])).join("");
  if(html!==PH.rows){PH.rows=html;const f=document.activeElement&&box.contains(document.activeElement)?phKey(document.activeElement):null;/* la guida cambia ogni 30 secondi: le righe restano dove le avevi fatte scorrere */
  const SC=()=>[...box.querySelectorAll(".phrow")].flatMap(r=>[...r.querySelectorAll(".phs,.pkg")].map((e,i)=>[r.id+i+e.className,e])),pos=new Map(SC().map(([k,e])=>[k,e.scrollLeft]));
- box.innerHTML=html;SC().forEach(([k,e])=>{if(pos.get(k))e.scrollLeft=pos.get(k)});phTabs();if(f){const el=[...box.querySelectorAll("button")].find(b=>phKey(b)===f);if(el)el.focus({preventScroll:true})}}}
-const PHTABS=[["top","In evidenza"],["mia","La mia lista"],["now","Canali"],["stasera","Stasera"],["scelta","Cosa guardo?"],["natale","Natale"],["originals","Originals"],["nuovi","Novità"],["perte","Per te"],["film","Film"],["serie","Serie TV"],["sicilia","Sicilia Vision"],["news","News"],["generi","Generi"]];
+ box.innerHTML=html;SC().forEach(([k,e])=>{if(pos.get(k))e.scrollLeft=pos.get(k)});phTabs();if(f){const el=[...box.querySelectorAll("button,a")].find(b=>phKey(b)===f);if(el)el.focus({preventScroll:true})}}}
+const PHTABS=[["top","In evidenza"],["now","Canali"],["news","Notizie"],["stasera","Stasera"],["mia","La mia lista"],["perte","Per te"],["scelta","Cosa guardo?"],["originals","Originals"],["nuovi","On Demand"],["generi","Generi"]];
 function phTabs(){const T=document.getElementById("phTabs");const av=PHTABS.filter(t=>t[0]==="top"||document.getElementById("ph-"+t[0]));const h=av.map(t=>`<button type="button" data-pa="tab" data-k="${t[0]}"${t[0]==="top"?' class="on" aria-current="true"':""}>${t[1]}</button>`).join("");if(T.dataset.h!==h){T.dataset.h=h;T.innerHTML=h;phSpy()}}
 let phSIO=null;function phSpy(){if(phSIO)phSIO.disconnect();phSIO=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const id=e.target.id==="phHero"?"top":e.target.id.replace(/^ph-/,"");const T=document.getElementById("phTabs");T.querySelectorAll("button").forEach(b=>{const on=b.dataset.k===id;b.classList.toggle("on",on);if(on){b.setAttribute("aria-current","true");T.scrollTo({left:b.offsetLeft-T.clientWidth/2+b.clientWidth/2,behavior:"smooth"})}else b.removeAttribute("aria-current")})})},{rootMargin:"-40% 0px -55% 0px"});
  [document.getElementById("phHero")].concat(PHTABS.map(t=>document.getElementById("ph-"+t[0]))).filter(Boolean).forEach(el=>phSIO.observe(el))}
 function phRender(){if(curPage!=="home"&&PH.sig)return;try{phHero();phRows();PH.sig=LIBSIG}catch(e){console.warn("home",e)}}
-function phArt(id){const a=(ARTS||[]).find(x=>String(x.id)===String(id));if(!a)return;const d=document.getElementById("phArt");
- document.getElementById("phArtB").innerHTML=`<small class="pharub">${esc(a.rub||"JH NEWS")}</small><h2 id="phArtT">${esc(a.title)}</h2><p class="pharm">${esc(a.date||"")}${a.firma?" · "+esc(a.firma):""}</p>`+(a.blocks||[]).map(b=>b.k==="h"?`<h4>${esc(b.t)}</h4>`:b.k==="p"?`<p>${esc(b.t)}</p>`:b.k==="ul"?`<ul>${b.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="nwtw"><table class="atab">${b.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`).join("");
- try{d.showModal()}catch(e){d.setAttribute("open","")}}
 function odGo(mode,cat){location.hash="#ondemand";setTimeout(()=>{try{odVai(mode==="gen"?"g":"c",cat)}catch(e){}},60)}
 function phGoLive(ch){tvUser=true;if(ch!==CH){try{chSwitch(ch)}catch(e){}}if(ch===CH){location.hash="#top";setTimeout(()=>{try{if(!playing)start()}catch(e){}try{box.scrollIntoView({block:"center"})}catch(e){}},150)}else{const u=new URL(CHS[ch].url,location.href);u.searchParams.set("play","1");u.hash="top";location.href=u.href}}
 document.getElementById("phome").addEventListener("click",e=>{const b=e.target.closest("[data-pa]");if(!b)return;const a=b.dataset.pa,v=b.dataset.v,k=b.dataset.k;
@@ -122,9 +138,11 @@ document.getElementById("phome").addEventListener("click",e=>{const b=e.target.c
  else if(a==="pk"){const g=b.dataset.g,K=PH.pk;if(g==="n")K.n++;else{K[g]=K[g]===k?"":k;K.n=0}phRows();const f=document.querySelector(`#ph-scelta [data-g="${g}"][data-k="${k}"]`);if(f)f.focus({preventScroll:true});return}
  else if(a==="my"){myToggle(v);phMyPaint(v);return}
  else if(a==="contrm"){try{const o=odProg();delete o[v];localStorage.setItem("jh_od",JSON.stringify(o))}catch(x){}toast("Tolto da Continua a guardare");PH.rows="";phRows();return}
- else if(a==="art")phArt(k);else if(a==="artclose")document.getElementById("phArt").close();else if(a==="menu")openDrawer();
+ else if(a==="menu")openDrawer();
+ else if(a==="serata"){seOpen(0);return}
+ else if(a==="uttv"){utOpen({});return}
+ else if(a==="phrac"){PH.rac=k;phRows();const x=document.querySelector("#ph-nuovi .phs"),f=document.querySelector(`#ph-nuovi [data-k="${k}"]`);if(x)x.scrollLeft=0;if(f)f.focus({preventScroll:!b.dataset.go});return}
  else if(a==="tab"){const el=k==="top"?document.getElementById("phome"):document.getElementById("ph-"+k);if(el){const y=el.getBoundingClientRect().top+scrollY-(k==="top"?0:document.getElementById("phTabs").offsetHeight+12);window.scrollTo({top:Math.max(0,y),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}});
-document.getElementById("phArt").addEventListener("click",e=>{if(e.target.id==="phArt")e.target.close()});
 setInterval(()=>{if(curPage==="home"&&!document.hidden){phHero();phRows()}},30000);
 addEventListener("hashchange",()=>{PH.my=PH.fy=null;if(curPage==="home")phRows()});
 /* ===== Profilo e La mia lista (riprogetto 19/12/2026): schede, lista ordinabile e filtrabile, «In TV oggi», promemoria e cronologia gestibili ===== */
@@ -284,11 +302,12 @@ function phNow(){const n=new Date(),now=n.getHours()*60+n.getMinutes()+n.getSeco
   return`<div class="phn"><button type="button" class="phnb" data-pa="live" data-ch="${c}"><span class="phth${q&&q[3]?"":" noimg c-"+c}">${phImg(q&&q[3])}${o?`<span class="phpb"><i style="width:${Math.round((now-q[5])/(o[1]-q[5])*100)}%"></i></span>`:""}</span><span class="phnt"><em class="phcp c-${c}">${CHNUM[c]} · ${esc(CHS[c].name)}</em><b>${esc(q?phT(oaClean(q[1])):"Tra poco")}</b><small>${o?tgSempre(q)?"Sempre in onda":"Fino alle "+phOra(o[1]):x?"Inizia alle "+phOra(x[0][5]):""}</small></span></button>${x?phBell(x[0],c,"phnx",on=>`<span><small>${phOra(x[0][5])}</small> ${esc(phT(oaClean(x[0][1])))}</span><svg aria-hidden="true"><use href="#i-bell${on?"on":""}"/></svg><span class="sr">, ${on?"promemoria attivo":"attiva il promemoria"}</span>`):""}</div>`}).join("")}</div></section>`}
 /* La serata di JH TV: il film di prima serata in grande e gli altri orari accanto */
 function phSera(){const t=tonight("jhtv");if(!t)return"";const n=new Date(),now=n.getHours()*60+n.getMinutes(),off=t.day*1440;
- const S=phDue("jhtv").filter(([p,e])=>p[3]&&p[5]>=off+1140&&p[5]<off+1500&&e>now);let q=t.q.slice();q[5]+=off;
+ /* un film che riprende dopo il TG non è un altro programma */
+ const S=phDue("jhtv").filter(([p,e])=>p[3]&&!(tgOffset(p)>0&&p[5]>now)&&p[5]>=off+1140&&p[5]<off+1500&&e>now);let q=t.q.slice();q[5]+=off;
  /* già cominciato: è in apertura e fra i canali, qui conviene il prossimo film */
  const dopo=t.live&&S.find(([p])=>p[5]>now&&p[6]>=3000);if(dopo){q=dopo[0];t.live=false}
  const it=odFind(q[3])||(LIB||[]).find(x=>x.vid===q[3])||{dur:q[6]},L=S.filter(([p])=>p[3]!==q[3]).slice(0,4),apri=p=>odFind(p[3])?`data-pa="info" data-v="${esc(p[3])}"`:'data-pa="guide"';
- return`<section class="phrow phsera" id="ph-stasera" aria-labelledby="phh-stasera"><div class="phrh"><h3 id="phh-stasera">${t.day?"Domani sera":"Stasera"} su JH TV</h3></div><div class="phsg"><article class="phsf"><span class="phth">${phImg(q[3],1)}</span><div class="phsx"><p class="phso">${t.live?"In onda adesso":(t.day?"Domani":"Stasera")+" alle "+phOra(q[5])}</p><h4>${esc(phT(oaClean(q[1])))}</h4><p class="phmeta">${phMeta({kind:"od",title:q[1],it})}</p>${it.plot?`<p class="phsp2">${esc(it.plot)}</p>`:""}
+ return`<section class="phrow phsera" id="ph-stasera" aria-labelledby="phh-stasera"><div class="phrh"><h3 id="phh-stasera">${t.day?"Domani sera":"Stasera"} su JH TV</h3><button type="button" class="phall" data-pa="serata">Componi la tua serata<svg aria-hidden="true"><use href="#i-chev"/></svg></button></div><div class="phsg"><article class="phsf"><span class="phth">${phImg(q[3],1)}</span><div class="phsx"><p class="phso">${t.live?"In onda adesso":(t.day?"Domani":"Stasera")+" alle "+phOra(q[5])}</p><h4>${esc(phT(oaClean(q[1])))}</h4><p class="phmeta">${phMeta({kind:"od",title:q[1],it})}</p>${it.plot?`<p class="phsp2">${esc(it.plot)}</p>`:""}
   <div class="phbtns">${t.live?'<button type="button" class="phgo" data-pa="live" data-ch="jhtv">Guarda in diretta</button>':phBell(q,"jhtv","phgo",on=>on?"Promemoria attivo":"Ricordamelo")}<button type="button" class="phinf" ${apri(q)}>Dettagli</button></div></div></article>
   ${L.length?`<ol class="phsl">${L.map(([p,e])=>`<li><button type="button" ${p[5]<=now?'data-pa="live" data-ch="jhtv"':apri(p)}><time>${phOra(p[5])}</time><b>${esc(phT(oaClean(p[1])))}</b>${p[5]<=now?"<small>In onda</small>":""}</button></li>`).join("")}</ol>`:""}</div></section>`}
 /* Scelti per te: dai generi che guardi e salvi di più, senza dati inviati */
