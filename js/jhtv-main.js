@@ -1650,7 +1650,8 @@ const sndBtn=()=>muted?`<button class="snd" data-snd="1">🔊 Attiva audio</butt
 const mini=`<button class="mbtn mup" data-up="1" aria-label="Torna al player">↑</button><button class="mbtn msl" data-slim="1" aria-label="Riduci a barra">‒</button><button class="mbtn mx" data-x="1" aria-label="Chiudi">✕</button>`;
 async function wake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
 let apiP=null;const ytApi=()=>apiP||(apiP=new Promise(res=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=res;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}));
-function killPlayer(){try{player&&player.destroy()}catch(e){}player=null}
+let playerEpoch=0;
+function killPlayer(){playerEpoch++;const old=player;player=null;try{old&&old.destroy()}catch(e){}}
 function credit(s){const el=document.getElementById("credit");if(tgIs(s.p)){el.textContent="Servizi originali JH NEWS · Fonti verificate dalla redazione";return}const m=String(s.p[2]||"").match(/da (.+)$/);el.textContent=m?"Video di "+m[1]+" · tutti i diritti appartengono al canale":"I diritti di video e film appartengono ai rispettivi canali."}
 function label(s){credit(s);now.textContent="● IN DIRETTA · "+s.p[1]+(s.p[2]?" — "+s.p[2]:"");updNow()}
 function updNow(){const s=slot();if(mode==="prog"||mode==="filler"||mode==="intro"){nowsub.textContent="Fino alle "+s.nextAt+" · A seguire: "+s.up[1];pbar.style.width=s.pct.toFixed(1)+"%"}else{nowsub.textContent="In onda ora: "+s.p[1]+" · fino alle "+s.nextAt;pbar.style.width=s.pct.toFixed(1)+"%"}}
@@ -1998,17 +1999,17 @@ async function prog(){const s0=slot();if(tgIs(s0.p)&&!s0.gap){tgPlay(s0);return}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.upAt)}</small><b>${esc(s.up[1])}</b></div>
  <button class="pbtn vmb${muted?" vmon":""}" data-vm="1" aria-label="${muted?"Attiva audio (M)":"Togli audio (M)"}">${muted?'🔇<span class="vmt">Attiva audio</span>':"🔊"}</button><input class="vol" type="range" min="0" max="100" value="${VOL}" aria-label="Volume" data-vol="1" style="--v:${VOL}%">
  <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button>${bugHTML(s.p)}<button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;bugNew(s.p);tickMount();drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}try{fsWake();cleanHint()}catch(e){}
- await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
+ const pendingEpoch=++playerEpoch;await ytApi();if(mode!=="prog"||curKey!==s.key||playerEpoch!==pendingEpoch)return;killPlayer();
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0};
  const live=!!s.p[7];const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid){if(!live)pv.start=(isSpot(s.p)&&s.off<25)?0:s.mediaOff}else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
- const myKey=s.key;let errs=0,started=false;
+ const myKey=s.key,myEpoch=playerEpoch;const active=()=>playing&&mode==="prog"&&curKey===myKey&&playerEpoch===myEpoch;let errs=0,started=false;
  player=new YT.Player("ytp",{host:vid?"https://www.youtube-nocookie.com":"https://www.youtube.com",width:"100%",height:"100%",videoId:vid||undefined,playerVars:pv,events:{
-  onReady:e=>{try{if(!muted)e.target.setVolume(VOL)}catch(err){}if(vid){const d=e.target.getDuration();if(vid===SPOT.vid&&d>5){try{if(Math.abs(d-spotDur())>1){localStorage.setItem("jh_spot_dur",String(Math.round(d)))}}catch(err){}}if(!live&&d&&s.mediaOff>=d-3){gapOrList(myKey);return}try{e.target.playVideo()}catch(err){}}
+  onReady:e=>{if(!active())return;try{if(!muted)e.target.setVolume(VOL)}catch(err){}if(vid){const d=e.target.getDuration();if(vid===SPOT.vid&&d>5){try{if(Math.abs(d-spotDur())>1){localStorage.setItem("jh_spot_dur",String(Math.round(d)))}}catch(err){}}if(!live&&d&&s.mediaOff>=d-3){gapOrList(myKey);return}try{e.target.playVideo()}catch(err){}}
    else{try{const pl0=e.target.getPlaylist();if(!pl0||!pl0.length)e.target.loadPlaylist({list:plist,listType:"playlist",index:plSlot()%JH_COUNT,startSeconds:0});else e.target.playVideo()}catch(err){}
-    let tries=0;const fix=()=>{try{const pl=e.target.getPlaylist();if(pl&&pl.length){if(plist===JH_LIST)JH_COUNT=pl.length;const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
-   watchdog(myKey,plist)},
-  onStateChange:e=>{if(e.data===1)started=true;if(e.data===0&&vid)gapOrList(myKey);syncPP();if(e.data!==1)fsWake();else if(!tv.classList.contains("idle"))fsWake()},
-  onError:()=>{if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}if(vid&&!live){stuck("");return}filler()}}})}
+    let tries=0;const fix=()=>{if(!active())return;try{const pl=e.target.getPlaylist();if(pl&&pl.length){if(plist===JH_LIST)JH_COUNT=pl.length;const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
+   watchdog(myKey,plist,myEpoch)},
+  onStateChange:e=>{if(!active())return;if(e.data===1)started=true;if(e.data===0&&vid)gapOrList(myKey);syncPP();if(e.data!==1)fsWake();else if(!tv.classList.contains("idle"))fsWake()},
+  onError:e=>{if(!active())return;if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}if(vid&&!live){stuck("",[100,101,150].includes(Number(e?.data)));return}filler()}}})}
 /* Se un video non parte o finisce prima del previsto, riparte la playlist JH TV fino al programma successivo */
 function gapOrList(key){const s=slot();if(mode==="prog"&&!String(key||"").includes(SPOT.vid)&&s.key!==key&&!s.gap){transition();return}if(mode==="prog"&&String(key||"").includes(SPOT.vid)){adBumper("close",()=>{mode="prog";const n=slot();if(n.gap||isSpot(n.p))filler();else transition()});return}filler()}
 async function listFallback(key,why){if(mode!=="prog"||curKey!==key)return;killPlayer();if(!document.getElementById("ytp"))tv.insertAdjacentHTML("afterbegin",'<div id="ytp"></div>');
@@ -2995,18 +2996,22 @@ document.getElementById("odadd").addEventListener("click",()=>{if(odCur)myToggle
 try{const links=[...document.querySelectorAll("header#top .menu > a")];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const id=e.target.id==="home"?"top":e.target.id;links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+id))}})},{rootMargin:"-45% 0px -50% 0px"});
  }catch(e){}
 
-function watchdog(key,plist){
- setTimeout(()=>{if(mode!=="prog"||curKey!==key||isPlaying())return;
+function watchdog(key,plist,epoch=playerEpoch){
+ const active=()=>playing&&mode==="prog"&&curKey===key&&playerEpoch===epoch;
+ setTimeout(()=>{if(!active()||isPlaying())return;
   if(!muted){setMute(true);const b=tv.querySelector(".snd");if(!b)tv.insertAdjacentHTML("beforeend",sndBtn())}
   try{player.mute();player.playVideo()}catch(e){}
-  setTimeout(()=>{if(mode!=="prog"||curKey!==key||isPlaying())return;
-   if(plist){try{player.nextVideo()}catch(e){}setTimeout(()=>{if(mode==="prog"&&curKey===key&&!isPlaying())stuck(plist)},5000)}else stuck("")},5000)},5000)}
+  setTimeout(()=>{if(!active()||isPlaying())return;
+   if(plist){try{player.nextVideo()}catch(e){}setTimeout(()=>{if(active()&&!isPlaying())stuck(plist)},5000)}else stuck("")},5000)},5000)}
 function fallbackList(key){if(mode!=="prog"||curKey!==key)return;try{player.loadPlaylist({list:JH_LIST,listType:"playlist",index:plSlot()%JH_COUNT})}catch(e){}}
 let stuckN=0,stuckKey="",stuckT=null;
-function stuck(plist){if(mode!=="prog")return;const s=slot();if(isEditorialSpecial(new Date(),CH)){xmasSlate(s);return}const url=plist?"https://www.youtube.com/playlist?list="+encodeURIComponent(plist):(s.p[3]?"https://www.youtube.com/watch?v="+encodeURIComponent(s.p[3]):"https://www.youtube.com/playlist?list="+JH_LIST);
+const actualSpecialSlate=s=>isEditorialSpecial(new Date(),CH)&&(s.gap||[XMAS_SLATE,FAITH_SLATE,HOLIDAY_SLATE].includes(s.p[4]));
+function stuck(plist,permanent=false){if(!playing||mode!=="prog")return;const s=slot();if(s.key!==curKey){transition();return}if(actualSpecialSlate(s)){xmasSlate(s);return}const url=plist?"https://www.youtube.com/playlist?list="+encodeURIComponent(plist):(s.p[3]?"https://www.youtube.com/watch?v="+encodeURIComponent(s.p[3]):"https://www.youtube.com/playlist?list="+JH_LIST);
  if(stuckKey!==s.key){stuckKey=s.key;stuckN=0}stuckN++;killPlayer();mode="filler";curKey=s.key;tv.classList.remove("yt","hasbrk");
- tv.innerHTML=intHTML({err:1,url,title:s.p[1],auto:stuckN<=3})+`${mini}${sndBtn()}`;drawBrk();updNow();intTick();
- clearTimeout(stuckT);if(stuckN<=3)stuckT=setTimeout(()=>{if(mode==="filler"&&slot().key===stuckKey)svcShow("ripresa",()=>{mode="prog";prog()})},60000)}
+ const key=s.key,epoch=playerEpoch,auto=!permanent&&stuckN<=3;
+ tv.innerHTML=intHTML({err:1,url,title:s.p[1],auto})+`${mini}${sndBtn()}`;drawBrk();updNow();intTick();
+ clearTimeout(stuckT);if(auto)stuckT=setTimeout(()=>{if(!playing||mode!=="filler"||curKey!==key||slot().key!==key||playerEpoch!==epoch)return;
+  const retryEpoch=playerEpoch+1;svcShow("ripresa",()=>{if(!playing||mode!=="intro"||slot().key!==key||playerEpoch!==retryEpoch)return;mode="prog";prog()})},60000)}
 let uiT=null;function showUI(){tv.classList.add("ui");clearTimeout(uiT);if(A11Y.simple)return;uiT=setTimeout(()=>{if(mode==="prog"&&isPlaying())tv.classList.remove("ui")},3200)}
 const isPlaying=()=>{try{const st=player&&player.getPlayerState&&player.getPlayerState();return st===1||st===3}catch(e){return false}};
 function syncPP(){const b=tv.querySelector("[data-pp]");if(!b)return;const p=isPlaying();tv.classList.toggle("pp-paused",!p);b.textContent=p?"❚❚":"▶";b.setAttribute("aria-label",p?"Pausa":"Riprendi");if(!p)tv.classList.add("ui");else showUI();liveCheck()}
@@ -3020,7 +3025,7 @@ tv.addEventListener("input",e=>{if(e.target.matches("[data-vol]")){const v=+e.ta
 function xmasSlate(s){const d=new Date(),faith=isFaithSpecial(d,CH),holiday=holidaySpecial(d,CH),title=holiday?specialName(d,CH):faith?"Speciale Film cristiani":"Buon Natale da JH TV",dates=holiday==="famiglia"?"31 DICEMBRE E 1 GENNAIO":holiday==="magia"?"6 GENNAIO":faith?"24 E 27 DICEMBRE":"25 E 26 DICEMBRE";killPlayer();mode="filler";curKey=s.key;tv.classList.remove("yt","hasbrk");
  tv.innerHTML=`<div class="idn" role="status"><div class="idtop"><img src="${BUG}" alt="JH TV"><span class="idlab">${dates}</span></div><div class="idsweep" aria-hidden="true"></div><div class="idmain"><div class="idtxt"><h2>${title}</h2><p>${faith||holiday?"Intervallo":"Intervallo natalizio"}</p></div></div></div>${mini}`;
  now.textContent=holiday?title:faith?"Speciale Film cristiani":"🎄 Natale su JH TV";updNow()}
-function filler(){if(mode!=="prog")return;if(isEditorialSpecial(new Date(),CH)){xmasSlate(slot());return}killPlayer();mode="filler";tv.classList.remove("yt");const s=slot();curKey=s.key;
+function filler(){if(mode!=="prog")return;const s=slot();if(actualSpecialSlate(s)){xmasSlate(s);return}killPlayer();mode="filler";tv.classList.remove("yt");curKey=s.key;
  const longGap=(()=>{try{return tpNext().left>600}catch(e){return false}})();tv.innerHTML=(longGap?intHTML():traPocoHTML())+`${mini}${sndBtn()}`;drawBrk();updNow();if(longGap)intTick();else tpTick();
  now.textContent="A seguire alle "+tpNext().at+" · "+tpNext().p[1]}
 // ---- js/main/12-player-epg.js ----

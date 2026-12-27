@@ -65,7 +65,8 @@ const sndBtn=()=>muted?`<button class="snd" data-snd="1">🔊 Attiva audio</butt
 const mini=`<button class="mbtn mup" data-up="1" aria-label="Torna al player">↑</button><button class="mbtn msl" data-slim="1" aria-label="Riduci a barra">‒</button><button class="mbtn mx" data-x="1" aria-label="Chiudi">✕</button>`;
 async function wake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
 let apiP=null;const ytApi=()=>apiP||(apiP=new Promise(res=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=res;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}));
-function killPlayer(){try{player&&player.destroy()}catch(e){}player=null}
+let playerEpoch=0;
+function killPlayer(){playerEpoch++;const old=player;player=null;try{old&&old.destroy()}catch(e){}}
 function credit(s){const el=document.getElementById("credit");if(tgIs(s.p)){el.textContent="Servizi originali JH NEWS · Fonti verificate dalla redazione";return}const m=String(s.p[2]||"").match(/da (.+)$/);el.textContent=m?"Video di "+m[1]+" · tutti i diritti appartengono al canale":"I diritti di video e film appartengono ai rispettivi canali."}
 function label(s){credit(s);now.textContent="● IN DIRETTA · "+s.p[1]+(s.p[2]?" — "+s.p[2]:"");updNow()}
 function updNow(){const s=slot();if(mode==="prog"||mode==="filler"||mode==="intro"){nowsub.textContent="Fino alle "+s.nextAt+" · A seguire: "+s.up[1];pbar.style.width=s.pct.toFixed(1)+"%"}else{nowsub.textContent="In onda ora: "+s.p[1]+" · fino alle "+s.nextAt;pbar.style.width=s.pct.toFixed(1)+"%"}}
@@ -413,17 +414,17 @@ async function prog(){const s0=slot();if(tgIs(s0.p)&&!s0.gap){tgPlay(s0);return}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.upAt)}</small><b>${esc(s.up[1])}</b></div>
  <button class="pbtn vmb${muted?" vmon":""}" data-vm="1" aria-label="${muted?"Attiva audio (M)":"Togli audio (M)"}">${muted?'🔇<span class="vmt">Attiva audio</span>':"🔊"}</button><input class="vol" type="range" min="0" max="100" value="${VOL}" aria-label="Volume" data-vol="1" style="--v:${VOL}%">
  <button class="pbtn cc${A11Y.cc?" on":""}" data-cc="1" aria-label="Sottotitoli" aria-pressed="${A11Y.cc}" title="Sottotitoli (C)">CC</button><button class="pbtn" data-guide="1" aria-label="Guida TV" title="Guida TV (G)">☰</button>${bugHTML(s.p)}<button class="pbtn fsz" data-zapb="1" aria-label="Cambia canale" title="Cambia canale (Pagina su/giù)">⇅</button><button class="pbtn fsi" data-fsinfo="1" aria-label="Info programma" title="Info (I)">ⓘ</button><button class="pbtn" data-pfs="1" aria-label="Schermo intero">⛶</button></div>${mini}${sndBtn()}`;bugNew(s.p);tickMount();drawBrk();showUI();try{fsInfo();if(isFS())fsState()}catch(e){}try{fsWake();cleanHint()}catch(e){}
- await ytApi();if(mode!=="prog"||curKey!==s.key)return;killPlayer();
+ const pendingEpoch=++playerEpoch;await ytApi();if(mode!=="prog"||curKey!==s.key||playerEpoch!==pendingEpoch)return;killPlayer();
  const vid=s.p[3];const pv={autoplay:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",mute:muted?1:0};
  const live=!!s.p[7];const plist=vid?"":(s.p[4]&&s.p[4]!==JH_DEFAULT?s.p[4]:JH_LIST);if(vid){if(!live)pv.start=(isSpot(s.p)&&s.off<25)?0:s.mediaOff}else{pv.listType="playlist";pv.list=plist;pv.index=plSlot()%JH_COUNT;pv.loop=1}
- const myKey=s.key;let errs=0,started=false;
+ const myKey=s.key,myEpoch=playerEpoch;const active=()=>playing&&mode==="prog"&&curKey===myKey&&playerEpoch===myEpoch;let errs=0,started=false;
  player=new YT.Player("ytp",{host:vid?"https://www.youtube-nocookie.com":"https://www.youtube.com",width:"100%",height:"100%",videoId:vid||undefined,playerVars:pv,events:{
-  onReady:e=>{try{if(!muted)e.target.setVolume(VOL)}catch(err){}if(vid){const d=e.target.getDuration();if(vid===SPOT.vid&&d>5){try{if(Math.abs(d-spotDur())>1){localStorage.setItem("jh_spot_dur",String(Math.round(d)))}}catch(err){}}if(!live&&d&&s.mediaOff>=d-3){gapOrList(myKey);return}try{e.target.playVideo()}catch(err){}}
+  onReady:e=>{if(!active())return;try{if(!muted)e.target.setVolume(VOL)}catch(err){}if(vid){const d=e.target.getDuration();if(vid===SPOT.vid&&d>5){try{if(Math.abs(d-spotDur())>1){localStorage.setItem("jh_spot_dur",String(Math.round(d)))}}catch(err){}}if(!live&&d&&s.mediaOff>=d-3){gapOrList(myKey);return}try{e.target.playVideo()}catch(err){}}
    else{try{const pl0=e.target.getPlaylist();if(!pl0||!pl0.length)e.target.loadPlaylist({list:plist,listType:"playlist",index:plSlot()%JH_COUNT,startSeconds:0});else e.target.playVideo()}catch(err){}
-    let tries=0;const fix=()=>{try{const pl=e.target.getPlaylist();if(pl&&pl.length){if(plist===JH_LIST)JH_COUNT=pl.length;const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
-   watchdog(myKey,plist)},
-  onStateChange:e=>{if(e.data===1)started=true;if(e.data===0&&vid)gapOrList(myKey);syncPP();if(e.data!==1)fsWake();else if(!tv.classList.contains("idle"))fsWake()},
-  onError:()=>{if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}if(vid&&!live){stuck("");return}filler()}}})}
+    let tries=0;const fix=()=>{if(!active())return;try{const pl=e.target.getPlaylist();if(pl&&pl.length){if(plist===JH_LIST)JH_COUNT=pl.length;const want=plSlot()%pl.length;if(e.target.getPlaylistIndex()!==want)e.target.playVideoAt(want);e.target.setLoop(true)}else if(++tries<12)setTimeout(fix,800)}catch(err){}};setTimeout(fix,1200)}
+   watchdog(myKey,plist,myEpoch)},
+  onStateChange:e=>{if(!active())return;if(e.data===1)started=true;if(e.data===0&&vid)gapOrList(myKey);syncPP();if(e.data!==1)fsWake();else if(!tv.classList.contains("idle"))fsWake()},
+  onError:e=>{if(!active())return;if(plist&&++errs<6){try{player.nextVideo()}catch(err){}return}if(plist&&plist!==JH_LIST){fallbackList(myKey);return}if(vid&&!live){stuck("",[100,101,150].includes(Number(e?.data)));return}filler()}}})}
 /* Se un video non parte o finisce prima del previsto, riparte la playlist JH TV fino al programma successivo */
 function gapOrList(key){const s=slot();if(mode==="prog"&&!String(key||"").includes(SPOT.vid)&&s.key!==key&&!s.gap){transition();return}if(mode==="prog"&&String(key||"").includes(SPOT.vid)){adBumper("close",()=>{mode="prog";const n=slot();if(n.gap||isSpot(n.p))filler();else transition()});return}filler()}
 async function listFallback(key,why){if(mode!=="prog"||curKey!==key)return;killPlayer();if(!document.getElementById("ytp"))tv.insertAdjacentHTML("afterbegin",'<div id="ytp"></div>');
