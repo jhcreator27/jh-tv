@@ -44,6 +44,7 @@ function oaRender(force){try{if(!PAL||!PAL.length)return;const box=document.getE
     <div class="oaic">${od&&!live?`<button type="button" data-oa="start">${oaSvg("restart")}<span>Dall'inizio</span></button>`:""}
      ${v?`<button type="button" data-oa="fav" aria-pressed="${fav}">${oaSvg(fav?"check":"plus")}<span>La mia lista</span></button>`:""}
      <button type="button" data-oa="det" aria-expanded="${OA.det}" aria-controls="oaD">${oaSvg("info")}<span>Dettagli</span></button>
+     ${v&&!live?`<a href="./social.html?film=${encodeURIComponent(v)}&t=${encodeURIComponent(t)}">${oaSvg("chat")}<span>Commenta</span></a>`:""}
      <button type="button" data-oa="share">${oaSvg("share")}<span>Condividi</span></button></div></div>
    <div class="oadet" id="oaD"${OA.det?"":" hidden"}>${oaDetails(p,it,od)}</div></div>`;
   document.getElementById("oaBg").style.backgroundImage=v?`url(https://i.ytimg.com/vi/${v}/hqdefault.jpg)`:"";oaTint(v);
@@ -105,7 +106,7 @@ function pdInfo(){const s=slot();if(!s||s.gap||!s.p)return`<p class="pdmute">In 
 /* Menu «Canali»: per ogni canale cosa va in onda ora (con miniatura e avanzamento), fino a quando e cosa c'è dopo */
 function pdCh(){const t=o=>esc(String(o[1]).replace(/^🎄\s*/,"")),hm=x=>hhmm(Math.floor(((x%1440)+1440)%1440));
  const live=[...document.querySelectorAll("#crLives a.crl")].map(a=>`<a class="pdchi pdlive" href="${esc(a.getAttribute("href"))}"><em>●</em><span><b>${esc(a.querySelector(".crltx b")?.textContent||"Diretta")}</b><small>${esc(a.querySelector(".crltx small")?.textContent||"")}</small></span><i class="pdgo">LIVE</i></a>`).join("");
- return`<div class="pdhint">Tocca un canale per cambiare, oppure premi <kbd>1</kbd>–<kbd>5</kbd> sul telecomando o sulla tastiera.</div>
+ return`<div class="pdhint">Tocca un canale per cambiare, oppure premi <kbd>1</kbd>–<kbd>6</kbd> sul telecomando o sulla tastiera.</div>
  <div class="pdch">${CHORD.map(c=>{let o=null;try{o=gOn(c)}catch(e){}const v=o&&o.q[3];
   return`<button type="button" class="pdchi${c===CH?" cur":""}" data-zapto="${c}" ${c===CH?'aria-current="true"':""} aria-label="${esc(CHNUM[c]+", "+CHS[c].name+(o?", in onda "+String(o.q[1]).replace(/^🎄\s*/,""):""))}"><em>${CHNUM[c]}</em>${v?`<span class="pdth" style="background-image:url(https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg)" aria-hidden="true"></span>`:""}<span class="pdtx"><b>${esc(CHS[c].name)}${c===CH?' <i class="pdnow">Stai guardando</i>':""}</b><strong>${o?t(o.q):esc(chNow(c)||CHS[c].sub)}</strong>${o?`<i class="pdpb" aria-hidden="true"><i style="width:${Math.round(o.pct)}%"></i></i><small>${o.soon?"Inizia alle "+hm(o.q[5]):"Fino alle "+hm(o.end)}${o.nx?" · Poi "+hm(o.nx[5])+" "+t(o.nx):""}</small>`:""}</span></button>`}).join("")}</div>
  ${live?`<p class="pdsub">In diretta dai creator</p><div class="pdch">${live}</div>`:""}
@@ -130,7 +131,7 @@ function pdMore(){return`<div class="pdmore">${[["remote","remote","Telecomando"
 function sleepLeft(){return sleepAt?Math.max(0,Math.ceil((sleepAt-Date.now())/60000)):0}
 function pdSleep(){const on=sleepAt>0;return`<div class="pdsleep"><p><b>Spegnimento programmato.</b> La TV si spegne da sola, come quella di casa.${on?` <span class="pdon">Si spegne ${sleepEnd?"alla fine del programma":"tra "+sleepLeft()+" min"}.</span>`:""}</p>
  <div class="pdopts">${[[15,"15 min"],[30,"30 min"],[60,"1 ora"],[90,"1 ora e mezza"],["end","Fine del programma"]].map(([v,l])=>`<button type="button" data-sleep="${v}">${l}</button>`).join("")}${on?'<button type="button" data-sleep="0" class="off">Annulla timer</button>':""}</div></div>`}
-function pdKeys(){const K=[["Frecce","Muoviti tra i comandi"],["OK / Invio","Conferma"],["Indietro / Esc","Chiudi il pannello"],["1 – 4","Vai al canale"],["Pagina ↑ ↓ / CH","Canale successivo o precedente"],["M","Audio sì / no"],["+ / −","Volume"],["F","Schermo intero"],["G","Guida TV"],["I","Info sul programma"],["C","Sottotitoli"],["L","Torna in diretta"]];
+function pdKeys(){const K=[["Frecce","Muoviti tra i comandi"],["OK / Invio","Conferma"],["Indietro / Esc","Chiudi il pannello"],["1 – 6","Vai al canale"],["Pagina ↑ ↓ / CH","Canale successivo o precedente"],["M","Audio sì / no"],["+ / −","Volume"],["F","Schermo intero"],["G","Guida TV"],["I","Info sul programma"],["C","Sottotitoli"],["L","Torna in diretta"]];
  return`<dl class="pdkeys">${K.map(([k,d])=>`<div><dt>${k.split(" / ").map(x=>`<kbd>${x}</kbd>`).join(" / ")}</dt><dd>${d}</dd></div>`).join("")}</dl>`}
 const PDT={info:["Ora in onda",pdInfo],ch:["Canali",pdCh],guide:["Guida TV · oggi",pdGuide],remote:["Telecomando",pdRemote],sleep:["Timer di spegnimento",pdSleep],set:["Impostazioni",pdSet],more:["Altri comandi",pdMore]};
 function pdRender(){if(!pdOpen){pdp.hidden=true;return}const P=PDT[pdOpen];pdp.hidden=false;pdp.innerHTML=`<div class="pdhd"><b>${P[0]}</b><button type="button" class="pdx" data-pdx="1" aria-label="Chiudi">${ico("close")}</button></div>`+P[1]()}

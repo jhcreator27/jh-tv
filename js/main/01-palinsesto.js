@@ -119,7 +119,7 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
   // prime visioni: i film con la data di pubblicazione (colonna M) di oggi passano in testa alla rotazione
   {const dn=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);const nw=R.filter(e=>{const it=cur(e);const m=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m&&Math.floor(new Date(+m[3],+m[2]-1,+m[1],12).getTime()/864e5)===dn});nw.forEach(e=>{R.splice(R.indexOf(e),1)});R.unshift(...nw)}
   // JH Avventura non manda mai in onda lo stesso film che in quel momento è su JH Azione; JH Commedia guarda tutti gli altri canali di film
-  const OTH=({avventura:["azione"],commedia:["jhtv","azione","avventura","animazione"]}[ch]||[]).flatMap(c=>{try{return autoItems(d,c)}catch(e){return[]}});
+  const OTH=({avventura:["azione"],commedia:["jhtv","azione","avventura","animazione"]}[ch]||[]).flatMap(c=>{try{return specialItems(d,c)||autoItems(d,c)}catch(e){return[]}});
   const clash=it=>OTH.length&&R.length>3&&OTH.some(x=>x.vid===it.vid&&t<x.t+(x.dur||0)/60+60&&t+it.dur/60>x.t-60);
   const dnow=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);const pubOk=it=>{const m=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return!m||Math.floor(new Date(+m[3],+m[2]-1,+m[1],12).getTime()/864e5)<=dnow};
   const ok=(e,strict)=>{const it=cur(e);if(it.tipo==="adulti"&&(t<ADULT_FROM||t>=END))return false;if(!pubOk(it))return false;if(clash(it))return false;const ky=it.vid||("art:"+it.art);if(strict&&out.some(x=>(x.vid||x.list)===ky&&t-x.t<(ch==="news"?45:360)))return false;return true};
@@ -503,10 +503,10 @@ function holidaySpecialItems(d,kind){
  }
  return out;
 }
+/* giornata speciale di JH TV, se c'è: la guarda anche JH Commedia per non dare lo stesso film insieme */
+function specialItems(d,ch){return isXmasSpecial(d,ch)?xmasSpecialItems(d):isFaithSpecial(d,ch)?faithSpecialItems(d):holidaySpecial(d,ch)?holidaySpecialItems(d,holidaySpecial(d,ch)):null}
 function buildToday(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);
- if(isXmasSpecial(d,ch))return xmasSpecialItems(d).map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
- if(isFaithSpecial(d,ch))return faithSpecialItems(d).map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
- const holiday=holidaySpecial(d,ch);if(holiday)return holidaySpecialItems(d,holiday).map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
+ const sp=specialItems(d,ch);if(sp)return sp.map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
  const yi=itemsFor(y,ch);const carry=yi.filter((x,k)=>x.t>=1440||x.t*60+x.dur>(ch==='jhtv'?86400:86400-900)||k===yi.length-1).map(x=>Object.assign({},x,{t:x.t-1440}));
  const today=itemsFor(d,ch).filter(x=>x.t<1440);let all=carry.concat(today).sort((p,q)=>p.t-q.t);
  all=mergeLive(all,d,ch);

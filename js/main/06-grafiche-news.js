@@ -115,7 +115,7 @@ function adBumper(kind,after){killPlayer();mode="intro";tv.classList.remove("yt"
 
 /* ===== Identità grafica: Countdown per gli eventi ===== */
 let evCdKey="";
-const isEv=p=>!!p&&!isSpot(p)&&(isEvent(p)||!!p[7]);
+const isEv=p=>!!p&&!isSpot(p)&&!/^Intervallo/.test(p[2]||"")&&(isEvent(p)||!!p[7]);/* i riempitivi dello speciale non sono un evento */
 function evLabel(p){return p[7]?"IN DIRETTA":/^\s*speciale/i.test(p[1])?"SPECIALE":"EVENTO"}
 function evClean(t){return String(t||"").replace(/^(🎄|✝)\s*/,"").replace(/^\s*(evento|speciale|diretta)\s*[:·\-–]\s*/i,"")}
 function nextEvent(ch){ch=ch||CH;const now=Date.now();try{for(let dd=0;dd<8;dd++){const d=new Date();d.setDate(d.getDate()+dd);d.setHours(0,0,0,0);const L=buildToday(d,ch);

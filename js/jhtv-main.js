@@ -133,7 +133,7 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
   // prime visioni: i film con la data di pubblicazione (colonna M) di oggi passano in testa alla rotazione
   {const dn=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);const nw=R.filter(e=>{const it=cur(e);const m=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m&&Math.floor(new Date(+m[3],+m[2]-1,+m[1],12).getTime()/864e5)===dn});nw.forEach(e=>{R.splice(R.indexOf(e),1)});R.unshift(...nw)}
   // JH Avventura non manda mai in onda lo stesso film che in quel momento è su JH Azione; JH Commedia guarda tutti gli altri canali di film
-  const OTH=({avventura:["azione"],commedia:["jhtv","azione","avventura","animazione"]}[ch]||[]).flatMap(c=>{try{return autoItems(d,c)}catch(e){return[]}});
+  const OTH=({avventura:["azione"],commedia:["jhtv","azione","avventura","animazione"]}[ch]||[]).flatMap(c=>{try{return specialItems(d,c)||autoItems(d,c)}catch(e){return[]}});
   const clash=it=>OTH.length&&R.length>3&&OTH.some(x=>x.vid===it.vid&&t<x.t+(x.dur||0)/60+60&&t+it.dur/60>x.t-60);
   const dnow=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);const pubOk=it=>{const m=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return!m||Math.floor(new Date(+m[3],+m[2]-1,+m[1],12).getTime()/864e5)<=dnow};
   const ok=(e,strict)=>{const it=cur(e);if(it.tipo==="adulti"&&(t<ADULT_FROM||t>=END))return false;if(!pubOk(it))return false;if(clash(it))return false;const ky=it.vid||("art:"+it.art);if(strict&&out.some(x=>(x.vid||x.list)===ky&&t-x.t<(ch==="news"?45:360)))return false;return true};
@@ -517,10 +517,10 @@ function holidaySpecialItems(d,kind){
  }
  return out;
 }
+/* giornata speciale di JH TV, se c'è: la guarda anche JH Commedia per non dare lo stesso film insieme */
+function specialItems(d,ch){return isXmasSpecial(d,ch)?xmasSpecialItems(d):isFaithSpecial(d,ch)?faithSpecialItems(d):holidaySpecial(d,ch)?holidaySpecialItems(d,holidaySpecial(d,ch)):null}
 function buildToday(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);
- if(isXmasSpecial(d,ch))return xmasSpecialItems(d).map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
- if(isFaithSpecial(d,ch))return faithSpecialItems(d).map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
- const holiday=holidaySpecial(d,ch);if(holiday)return holidaySpecialItems(d,holiday).map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
+ const sp=specialItems(d,ch);if(sp)return sp.map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
  const yi=itemsFor(y,ch);const carry=yi.filter((x,k)=>x.t>=1440||x.t*60+x.dur>(ch==='jhtv'?86400:86400-900)||k===yi.length-1).map(x=>Object.assign({},x,{t:x.t-1440}));
  const today=itemsFor(d,ch).filter(x=>x.t<1440);let all=carry.concat(today).sort((p,q)=>p.t-q.t);
  all=mergeLive(all,d,ch);
@@ -1591,7 +1591,7 @@ function adBumper(kind,after){killPlayer();mode="intro";tv.classList.remove("yt"
 
 /* ===== Identità grafica: Countdown per gli eventi ===== */
 let evCdKey="";
-const isEv=p=>!!p&&!isSpot(p)&&(isEvent(p)||!!p[7]);
+const isEv=p=>!!p&&!isSpot(p)&&!/^Intervallo/.test(p[2]||"")&&(isEvent(p)||!!p[7]);/* i riempitivi dello speciale non sono un evento */
 function evLabel(p){return p[7]?"IN DIRETTA":/^\s*speciale/i.test(p[1])?"SPECIALE":"EVENTO"}
 function evClean(t){return String(t||"").replace(/^(🎄|✝)\s*/,"").replace(/^\s*(evento|speciale|diretta)\s*[:·\-–]\s*/i,"")}
 function nextEvent(ch){ch=ch||CH;const now=Date.now();try{for(let dd=0;dd<8;dd++){const d=new Date();d.setDate(d.getDate()+dd);d.setHours(0,0,0,0);const L=buildToday(d,ch);
@@ -1985,13 +1985,23 @@ const chTh=(c,v,x)=>`<span class="chth${v?"":" noimg"}">${v?`<img alt="" loading
 function chLater(c,x){const q=x&&x.q;if(!q)return"";const t=oaClean(q[1]),k=q[3]||q[1],live=x.at<=Date.now(),on=remHas(k,x.at);
  return`<li class="chr c-${c}${c===CH?" cur":""}" data-ch="${c}"><button type="button" class="chmain" ${live?`data-chgo="${c}"`:`data-chdet="${c}"`}>${chTh(c,q[3])}
   <span class="chtx"><small class="chnm">${esc(CHS[c].name)}</small><b>${esc(t)}</b><small class="chrm">${live?"In onda ora":(x.day?"Domani":"Oggi")+" alle "+hhmm(oaMin(q[5]))} · ${esc(oaDur(q[6])||q[2]||"")}</small></span></button>
-  ${live?"<span></span>":`<button type="button" class="chinf" data-chrem="${c}" aria-pressed="${on}" aria-label="${on?"Togli il promemoria di ":"Ricordami "}${esc(t)}">${oaSvg(on?"bellon":"bell")}</button>`}</li>`}
+  ${live?"<span></span>":`<button type="button" class="chinf" data-chrem="${c}" aria-pressed="${on}" aria-label="${on?"Togli il promemoria di ":"Ricordami "}${esc(t)}">${oaSvg(on?"bellon":"bell")}</button>`}
+  ${on&&!live?`<button type="button" class="chauto" role="switch" data-chauto="${c}" aria-checked="${remAuto(k,x.at)}"><span>Cambia canale da solo alle ${hhmm(oaMin(q[5]))}</span><i aria-hidden="true"></i></button>`:""}</li>`}
+/* promemoria con «auto»: all'ora giusta il televisore passa da solo su quel canale, con 10 secondi per restare */
+const remAuto=(k,at)=>remList().some(r=>r.vid===k&&r.at===at&&r.auto);
+function autoZap(){const L=remList(),n=Date.now(),r=L.find(r=>r.auto&&!r.went&&n>=r.at&&n-r.at<6e5);if(!r)return;r.went=r.done=1;remSave(L);
+ if(r.ch===CH||!CHS[r.ch]||!playing||!(curPage==="top"||tv.classList.contains("mini")))return;
+ const b=document.createElement("div");b.className="hxalert";b.setAttribute("role","alert");b.innerHTML=`<span>Inizia ${esc(r.t)}. Passo a ${esc(CHS[r.ch].name)} tra 10 secondi</span><button type="button">Vai ora</button><button type="button">Resta qui</button>`;document.body.appendChild(b);
+ const [va,no]=b.querySelectorAll("button"),t=setTimeout(()=>va.click(),10000);va.onclick=()=>{clearTimeout(t);b.remove();chSwitch(r.ch,true)};no.onclick=()=>{clearTimeout(t);b.remove()}}
+setInterval(autoZap,5000);
 function chlRender(){const box=document.getElementById("chRows");if(!box||!LIB)return;const R=chlRows();
  document.querySelectorAll("[data-chw]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.chw===chWhen));
  const L=R.slice().sort((a,b)=>(b.fav-a.fav)||(CHORD.indexOf(a.c)-CHORD.indexOf(b.c)));
  const W=chWhen==="ora"?null:L.map(x=>[x.c,chWhenQ(x.c)]);
- const sig=chWhen+"|"+CH+"|"+playing+"|"+chOpen+"|"+(W?JSON.stringify(W.map(([c,x])=>x&&[c,x.q[1],x.at,x.at<=Date.now(),remHas(x.q[3]||x.q[1],x.at)])):L.map(x=>x.c+(x.q?x.q[1]+x.q[3]+x.q[5]:"")+x.fav+x.soon).join(","));
- if(sig===chSig){chlTick(R);return}chSig=sig;
+ const sig=chWhen+"|"+CH+"|"+playing+"|"+chOpen+"|"+(W?JSON.stringify(W.map(([c,x])=>x&&[c,x.q[1],x.at,x.at<=Date.now(),remHas(x.q[3]||x.q[1],x.at),remAuto(x.q[3]||x.q[1],x.at)])):L.map(x=>x.c+(x.q?x.q[1]+x.q[3]+x.q[5]:"")+x.fav+x.soon).join(","));
+ if(sig===chSig){chlTick(R);return}chSig=sig;document.getElementById("chTip").hidden=!W;
+ const cq=document.getElementById("chQ"),fq=cq.contains(document.activeElement);if(cq.dataset.c!==CH){cq.dataset.c=CH;cq.innerHTML=CHORD.map(c=>`<button type="button" class="c-${c}" data-chgo="${c}" aria-pressed="${c===CH}"><b>${CHNUM[c]}</b>${esc(c==="jhtv"?"JH TV":CHS[c].name.replace(/^JH /,""))}</button>`).join("");
+  const on=cq.querySelector("[aria-pressed=true]");cq.scrollLeft=on.offsetLeft-cq.offsetLeft-60;if(fq)on.focus({preventScroll:true})}
  const ae=document.activeElement,fe=ae&&box.contains(ae)?[(ae.closest("[data-ch]")||{dataset:{}}).dataset.ch,ae.className?"."+ae.className.split(" ")[0]:"[data-chfav]"]:null;
  box.innerHTML=W?W.map(([c,x])=>chLater(c,x)).join("")||'<li class="chempty">Palinsesto in caricamento…</li>':L.map(x=>{const c=x.c,q=x.q,cur=c===CH,v=q&&q[3],t=q?oaClean(q[1]):CHS[c].sub;
   const nx=(()=>{try{const B=buildToday(null,c);const i=B.findIndex(p=>q&&p[5]===q[5]&&p[1]===q[1]);return B.slice(i+1).filter(p=>!isSpot(p)&&p[1]).slice(0,3)}catch(e){return[]}})();
@@ -2006,17 +2016,19 @@ function chlRender(){const box=document.getElementById("chRows");if(!box||!LIB)r
    ${nx.length?`<ol>${nx.map(p=>`<li><time>${p[0]}</time><span>${esc(oaClean(p[1]))}</span></li>`).join("")}</ol>`:""}
    <div class="chxb">${od?`<a class="chxgo" href="#guarda/${esc(v)}">${oaSvg("restart")}Dall'inizio</a>`:""}<button type="button" data-chfav="${c}" aria-pressed="${x.fav}">${x.fav?"★ Tra i preferiti":"☆ Preferito"}</button><button type="button" data-chguide="${c}">Guida TV</button></div></div></li>`}).join("");
  if(fe&&fe[0]){const el=box.querySelector(`[data-ch="${fe[0]}"] ${fe[1]}`);if(el)el.focus({preventScroll:true})}}
-const chRem=x=>!x.q?"":x.soon?"Inizia alle "+hhmm(oaMin(x.q[5])):x.live?"In diretta":x.rem?"Ancora "+oaDur(x.rem*60):"Sta finendo";
+const chRem=x=>!x.q?"":x.soon?"Inizia alle "+hhmm(oaMin(x.q[5])):x.live?"In diretta":x.rem>10&&(x.end-x.q[5])*x.pct<=1000?"Appena iniziato · "+oaDur(x.rem*60):x.rem?"Ancora "+oaDur(x.rem*60):"Sta finendo";
 /* aggiornamento leggero ogni pochi secondi: barra di avanzamento e minuti rimasti */
 function chlTick(R){R=R||chlRows();R.forEach(x=>{const b=document.querySelector(`#chRows [data-pb="${x.c}"]`);if(b)b.style.width=Math.round(x.pct)+"%";const t=document.querySelector(`#chRows [data-rem="${x.c}"]`);if(t&&x.q)t.textContent=chRem(x)})}
 document.getElementById("chl").addEventListener("click",e=>{const t=e.target;
  const w=t.closest("[data-chw]");if(w){chWhen=w.dataset.chw;chlRender();return}
  const f=t.closest("[data-chfav]");if(f){const on=favChToggle(f.dataset.chfav);toast(on?CHS[f.dataset.chfav].name+" ora è in cima ai tuoi canali":"Tolto dai preferiti");chSig="";chlRender();return}
+ const au=t.closest("[data-chauto]");if(au){const x=chWhenQ(au.dataset.chauto),L=remList(),r=x&&L.find(r=>r.vid===(x.q[3]||x.q[1])&&r.at===x.at);if(r){r.auto=!r.auto;remSave(L);toast(r.auto?"Alle "+hhmm(oaMin(x.q[5]))+" passo a "+CHS[r.ch].name+", se stai guardando la diretta":"Resti sul tuo canale")}chSig="";chlRender();return}
  const r=t.closest("[data-chrem]");if(r){const c=r.dataset.chrem,x=chWhenQ(c);if(x)remToggle({vid:x.q[3]||x.q[1],at:x.at,t:oaClean(x.q[1]),ch:c});chSig="";chlRender();return}
  const de=t.closest("[data-chdet]");if(de){const c=de.dataset.chdet,x=chWhenQ(c);if(x)epgDetail(c,x.day,epgList(c,x.day).findIndex(p=>p[5]===x.q[5]&&p[1]===x.q[1]));return}
  const i=t.closest("[data-chinf]");if(i){chOpen=chOpen===i.dataset.chinf?"":i.dataset.chinf;chSig="";chlRender();return}
  const gd=t.closest("[data-chguide]");if(gd){palCh=gd.dataset.chguide===CH?"":gd.dataset.chguide;location.hash="#jhtv";return}
  const g=t.closest("[data-chgo]");if(g){const c=g.dataset.chgo;if(c===CH){if(!playing)start();else if(innerWidth<=760)window.scrollTo({top:0,behavior:"smooth"})}else chSwitch(c,true);return}});
+document.getElementById("chQ").addEventListener("click",e=>{const b=e.target.closest("[data-chgo]");if(b)chSwitch(b.dataset.chgo,true)});
 setInterval(()=>{if(curPage==="top"&&!document.hidden)chlRender()},5000);setTimeout(chlRender,800);setTimeout(chlRender,3000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)chlRender()});
 // ---- js/main/08-associazioni.js ----
@@ -2571,6 +2583,7 @@ function oaRender(force){try{if(!PAL||!PAL.length)return;const box=document.getE
     <div class="oaic">${od&&!live?`<button type="button" data-oa="start">${oaSvg("restart")}<span>Dall'inizio</span></button>`:""}
      ${v?`<button type="button" data-oa="fav" aria-pressed="${fav}">${oaSvg(fav?"check":"plus")}<span>La mia lista</span></button>`:""}
      <button type="button" data-oa="det" aria-expanded="${OA.det}" aria-controls="oaD">${oaSvg("info")}<span>Dettagli</span></button>
+     ${v&&!live?`<a href="./social.html?film=${encodeURIComponent(v)}&t=${encodeURIComponent(t)}">${oaSvg("chat")}<span>Commenta</span></a>`:""}
      <button type="button" data-oa="share">${oaSvg("share")}<span>Condividi</span></button></div></div>
    <div class="oadet" id="oaD"${OA.det?"":" hidden"}>${oaDetails(p,it,od)}</div></div>`;
   document.getElementById("oaBg").style.backgroundImage=v?`url(https://i.ytimg.com/vi/${v}/hqdefault.jpg)`:"";oaTint(v);
@@ -2632,7 +2645,7 @@ function pdInfo(){const s=slot();if(!s||s.gap||!s.p)return`<p class="pdmute">In 
 /* Menu «Canali»: per ogni canale cosa va in onda ora (con miniatura e avanzamento), fino a quando e cosa c'è dopo */
 function pdCh(){const t=o=>esc(String(o[1]).replace(/^🎄\s*/,"")),hm=x=>hhmm(Math.floor(((x%1440)+1440)%1440));
  const live=[...document.querySelectorAll("#crLives a.crl")].map(a=>`<a class="pdchi pdlive" href="${esc(a.getAttribute("href"))}"><em>●</em><span><b>${esc(a.querySelector(".crltx b")?.textContent||"Diretta")}</b><small>${esc(a.querySelector(".crltx small")?.textContent||"")}</small></span><i class="pdgo">LIVE</i></a>`).join("");
- return`<div class="pdhint">Tocca un canale per cambiare, oppure premi <kbd>1</kbd>–<kbd>5</kbd> sul telecomando o sulla tastiera.</div>
+ return`<div class="pdhint">Tocca un canale per cambiare, oppure premi <kbd>1</kbd>–<kbd>6</kbd> sul telecomando o sulla tastiera.</div>
  <div class="pdch">${CHORD.map(c=>{let o=null;try{o=gOn(c)}catch(e){}const v=o&&o.q[3];
   return`<button type="button" class="pdchi${c===CH?" cur":""}" data-zapto="${c}" ${c===CH?'aria-current="true"':""} aria-label="${esc(CHNUM[c]+", "+CHS[c].name+(o?", in onda "+String(o.q[1]).replace(/^🎄\s*/,""):""))}"><em>${CHNUM[c]}</em>${v?`<span class="pdth" style="background-image:url(https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg)" aria-hidden="true"></span>`:""}<span class="pdtx"><b>${esc(CHS[c].name)}${c===CH?' <i class="pdnow">Stai guardando</i>':""}</b><strong>${o?t(o.q):esc(chNow(c)||CHS[c].sub)}</strong>${o?`<i class="pdpb" aria-hidden="true"><i style="width:${Math.round(o.pct)}%"></i></i><small>${o.soon?"Inizia alle "+hm(o.q[5]):"Fino alle "+hm(o.end)}${o.nx?" · Poi "+hm(o.nx[5])+" "+t(o.nx):""}</small>`:""}</span></button>`}).join("")}</div>
  ${live?`<p class="pdsub">In diretta dai creator</p><div class="pdch">${live}</div>`:""}
@@ -2657,7 +2670,7 @@ function pdMore(){return`<div class="pdmore">${[["remote","remote","Telecomando"
 function sleepLeft(){return sleepAt?Math.max(0,Math.ceil((sleepAt-Date.now())/60000)):0}
 function pdSleep(){const on=sleepAt>0;return`<div class="pdsleep"><p><b>Spegnimento programmato.</b> La TV si spegne da sola, come quella di casa.${on?` <span class="pdon">Si spegne ${sleepEnd?"alla fine del programma":"tra "+sleepLeft()+" min"}.</span>`:""}</p>
  <div class="pdopts">${[[15,"15 min"],[30,"30 min"],[60,"1 ora"],[90,"1 ora e mezza"],["end","Fine del programma"]].map(([v,l])=>`<button type="button" data-sleep="${v}">${l}</button>`).join("")}${on?'<button type="button" data-sleep="0" class="off">Annulla timer</button>':""}</div></div>`}
-function pdKeys(){const K=[["Frecce","Muoviti tra i comandi"],["OK / Invio","Conferma"],["Indietro / Esc","Chiudi il pannello"],["1 – 4","Vai al canale"],["Pagina ↑ ↓ / CH","Canale successivo o precedente"],["M","Audio sì / no"],["+ / −","Volume"],["F","Schermo intero"],["G","Guida TV"],["I","Info sul programma"],["C","Sottotitoli"],["L","Torna in diretta"]];
+function pdKeys(){const K=[["Frecce","Muoviti tra i comandi"],["OK / Invio","Conferma"],["Indietro / Esc","Chiudi il pannello"],["1 – 6","Vai al canale"],["Pagina ↑ ↓ / CH","Canale successivo o precedente"],["M","Audio sì / no"],["+ / −","Volume"],["F","Schermo intero"],["G","Guida TV"],["I","Info sul programma"],["C","Sottotitoli"],["L","Torna in diretta"]];
  return`<dl class="pdkeys">${K.map(([k,d])=>`<div><dt>${k.split(" / ").map(x=>`<kbd>${x}</kbd>`).join(" / ")}</dt><dd>${d}</dd></div>`).join("")}</dl>`}
 const PDT={info:["Ora in onda",pdInfo],ch:["Canali",pdCh],guide:["Guida TV · oggi",pdGuide],remote:["Telecomando",pdRemote],sleep:["Timer di spegnimento",pdSleep],set:["Impostazioni",pdSet],more:["Altri comandi",pdMore]};
 function pdRender(){if(!pdOpen){pdp.hidden=true;return}const P=PDT[pdOpen];pdp.hidden=false;pdp.innerHTML=`<div class="pdhd"><b>${P[0]}</b><button type="button" class="pdx" data-pdx="1" aria-label="Chiudi">${ico("close")}</button></div>`+P[1]()}

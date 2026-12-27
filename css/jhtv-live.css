@@ -30,53 +30,7 @@ html.ch-azione body[data-page="top"] .herov2 { --jhl-accent: #ff6078; }
 html.ch-news body[data-page="top"] .herov2 { --jhl-accent: #f1cf68; }
 html.ch-avventura body[data-page="top"] .herov2 { --jhl-accent: #62d69a; }
 
-body[data-page="top"] .herov2 .jhl-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  padding-top: clamp(14px, 2vw, 28px);
-  padding-bottom: clamp(14px, 2vw, 24px);
-}
-.herov2 .jhl-kicker {
-  margin: 0 0 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--jhl-muted);
-  font: 800 12.5px/1.2 Inter, system-ui, sans-serif;
-  letter-spacing: .16em;
-}
-.herov2 .jhl-kicker span {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--jhl-accent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--jhl-accent) 45%, transparent);
-}
-.herov2 #jhl-title {
-  margin: 0;
-  color: var(--jhl-paper);
-  font: 800 clamp(27px, 4vw, 52px)/1 Sora, Inter, system-ui, sans-serif;
-  letter-spacing: -.05em;
-}
-.herov2 .jhl-guide {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--jhl-edge);
-  background: var(--jhl-panel);
-  color: var(--jhl-paper);
-  text-decoration: none;
-  white-space: nowrap;
-  font: 750 13px/1 Inter, system-ui, sans-serif;
-}
-.herov2 .jhl-guide svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.herov2 .jhl-guide:hover { border-color: var(--jhl-accent); color: var(--jhl-accent); }
-body[data-page="top"] .herov2 :is(.jhl-guide,.chmain,.chinf,.chseg button,.lastch,.chall,#pdeck button):focus-visible {
+body[data-page="top"] .herov2 :is(.chmain,.chinf,.chseg button,.lastch,.chall,#pdeck button):focus-visible {
   outline: 2px solid #fff;
   outline-offset: -2px;
 }
@@ -162,14 +116,13 @@ body[data-page="top"] .herov2 #onair .oanxth time { background: #161218; color: 
 
 @media (min-width: 1051px) {
   body[data-page="top"] .herov2 .wrap.hero {
-    grid-template-columns: minmax(0, 1.72fr) minmax(330px, 1fr) !important;
+    grid-template-columns: minmax(0, 1fr) clamp(330px, 26vw, 420px) !important;
+    grid-template-rows: auto 1fr;
+    max-width: 1640px;
   }
 }
 @media (max-width: 760px) {
   body[data-page="top"] .herov2 { --jhl-radius: 16px; }
-  body[data-page="top"] .herov2 .jhl-heading { margin-inline: 0; padding: 13px 15px 11px; }
-  .herov2 .jhl-kicker { margin-bottom: 5px; font-size: 12.5px; }
-  .herov2 .jhl-guide-desktop { display: none; }
   body[data-page="top"] .pgsw {
     box-sizing: border-box;
     height: 61px;
@@ -192,7 +145,7 @@ body[data-page="top"] .herov2 #onair .oanxth time { background: #161218; color: 
   body[data-page="top"] .herov2 .screen { position: relative; top: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-page="top"] .herov2 :is(.chr,.chpb i,.chseg button,.jhl-guide) { transition: none; }
+  body[data-page="top"] .herov2 :is(.chr,.chpb i,.chseg button) { transition: none; }
 }
 @media (forced-colors: active) {
   body[data-page="top"] .herov2 :is(.chr.cur,.chseg button[aria-pressed="true"]) { border: 2px solid Highlight; }
@@ -239,7 +192,6 @@ body[data-page="top"] .herov2 #onair .oaic { grid-template-columns: repeat(auto-
 }
 @media (max-width: 760px) {
   .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
-  body[data-page="top"] .herov2 .jhl-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
   body[data-page="top"] .herov2 .chmain { grid-template-columns: 112px minmax(0, 1fr); gap: 11px; }
 }
 
@@ -648,3 +600,35 @@ html.ch-commedia .tv.yt .tfas, .jhb.cm .jhbt em:first-child, .tv.yt .tvbug.cm em
 .jha-projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
 .jha-projects article{padding:24px;background:#151517;border:1px solid #303034;border-radius:10px}.jha-projects span{color:#ff6600}.jha-projects svg{width:36px;height:36px}.jha-projects h4{margin:12px 0 5px;font:800 20px/1.3 Sora,sans-serif}.jha-projects p{margin:0}
 @media(max-width:760px){.jha-hero,.jha-profile{grid-template-columns:minmax(0,1fr);gap:20px}.jha-hero{padding:24px 18px}.jha-heromark{min-height:170px}.jha-heromark img{width:62px}.jha-orbit{width:165px}.jha-orbit span{width:50px;height:50px}.jha-orbit span:nth-child(1){left:calc(50% - 25px)}.jha-orbit span:nth-child(2),.jha-orbit span:nth-child(3){bottom:8px}.jha-orbit svg{width:27px;height:27px}.jha-head{align-items:flex-start;flex-direction:column;gap:14px;margin-top:32px}.jha-search{width:100%}.jha-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:7px}.jha-filters button{flex:none}.jha-profileart{min-height:155px}.jha-profileart .jha-mark{width:100px;height:100px}.jha-profileart .jha-mark svg{width:58px;height:58px}.jha .apxcta>*{flex:1 1 auto}}
+
+/* ===== Riprogetto Diretta TV (27/12/2026): televisore grande, sei canali in vista, cambio canale automatico, pagina tutta scura ===== */
+.chq { display: none; }
+body[data-page="top"] .herov2 .chtip { margin: -2px 4px 10px; color: #b7b3b0; font: 500 13px/1.45 Inter, sans-serif; } body[data-page="top"] .herov2 .chtip[hidden] { display: none; }
+.chauto { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 6px 6px 0 0; padding: 0 4px; border: 0; border-top: 1px solid #302d34; background: none; color: #f7f3ed; font: 600 13.5px Inter, sans-serif; text-align: left; cursor: pointer; }
+.chauto i { flex: none; width: 40px; height: 24px; border-radius: 99px; background: #4a4752; position: relative; } .chauto i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.chauto[aria-checked="true"] i { background: var(--jhl-accent, #ff813b); } .chauto[aria-checked="true"] i::after { transform: translateX(16px); }
+:is(.chauto, .chq button):focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.oa2 .oaic a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 56px; padding: 6px 2px; border-radius: 10px; color: rgba(255,255,255,.88); font: 600 12.5px/1.1 Inter, sans-serif; text-decoration: none; } .oa2 .oaic a:hover { background: rgba(255,255,255,.08); color: #fff; }
+body[data-page="top"] .homev2 { --card: #111116; --line: #302d34; --ink: #f7f3ed; --mute: #b7b3b0; --or: #ff8b3d; color-scheme: dark; margin: 0; padding-top: 28px; background: #09090d; color: #f7f3ed; }
+@media (min-width: 1051px) {
+  body[data-page="top"] .herov2 #chl { grid-row: 1 / span 2 !important; align-self: start; padding: 10px; }
+  body[data-page=top] .herov2 .hero > .screen { position: relative; top: auto; } /* scorrendo c'è il mini televisore: fisso coprirebbe la scheda del programma */
+  body[data-page="top"] .herov2 #onair.oa2 { grid-column: 1 !important; grid-row: 2 !important; }
+  body[data-page="top"] .herov2 .chmain { grid-template-columns: 92px minmax(0, 1fr); gap: 10px; }
+  body[data-page="top"] .herov2 .chr { padding-block: 5px; }
+  body[data-page="top"] .herov2 .chr .chnx { display: none; }
+}
+@media (max-width: 760px) {
+  body[data-page="top"] #onair.oa2 { min-height: 400px; } /* spazio già pronto: la pagina non salta quando arriva il programma */
+  .chq { display: flex; min-height: 56px; box-sizing: border-box; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 12px 8px 0; } .chq::-webkit-scrollbar { display: none; }
+  .chq button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 6px; border: 1px solid #302d34; border-radius: 12px; background: #17171e; color: #f7f3ed; font: 700 14px Inter, sans-serif; }
+  .chq b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #302d34; }
+  .chq [aria-pressed="true"] { background: #f7f3ed; border-color: #f7f3ed; color: #14100e; } .chq [aria-pressed="true"] b { background: var(--jhl-accent); color: #14100e; }
+}
+#chl .crlives { margin: 16px 0 0; }
+body[data-page="top"] #onair .oaic { display: flex; gap: 2px; } #onair .oaic > * { flex: 1 1 0; min-width: 0; }
+/* anche con il tema chiaro qui il fondo è scuro: i colori del testo vanno riportati al chiaro */
+body[data-page="top"] .homev2 :is(.tdf header > span:not(.tdi), .wkd header span) { color: #b7b3b0 !important; opacity: 1; }
+html body[data-page="top"] .homev2 :is(.wkth, .tdf li time, .ekick, .rmore) { color: #ff8b3d !important; }
+body[data-page="top"] .homev2 :is(.tdgo.ghost, .wkd footer button, .wkshare) { background: #24242d; border: 1px solid #45414b; color: #f7f3ed; }
+body[data-page="top"] .homev2 :is(.tdgo, .wkd footer button, .wkrem, .wkshare) { min-height: 44px; } body[data-page="top"] .homev2 .wkrem { width: 44px; }
