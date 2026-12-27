@@ -2436,8 +2436,8 @@ function phCardP(it,o){const on=myList().includes(it.vid);return`<div class="phk
 function phMyPaint(v){const on=myList().includes(v);document.querySelectorAll("[data-pa=my]").forEach(x=>{if(x.dataset.v===v){x.setAttribute("aria-pressed",on);x.textContent=on?"✓":"＋"}})}
 function phGenere(c,all,n,pa){const L=all.filter(it=>(it.cats||[]).includes(c)&&it.tipo!=="adulti");return`<button type="button" class="phgn im" data-pa="${pa}" data-k="${esc(c)}">${L.length?phImg(L[h32(c+dnum(new Date()))%L.length].vid):""}<b>${esc(c)}</b><small>${n} titoli</small></button>`}
 /* Dall'ultima visita: cosa è cambiato da quando la persona è passata (almeno tre ore fa). La data resta su questo dispositivo. */
-const PHVIS=(()=>{try{const o=JSON.parse(localStorage.getItem("jh_vis")||"{}")||{},n=Date.now(),p=o.l&&n-o.l>108e5?o.l:o.p||0;localStorage.setItem("jh_vis",JSON.stringify({l:n,p}));return p}catch(e){return 0}})();
-document.addEventListener("visibilitychange",()=>{if(document.hidden)try{localStorage.setItem("jh_vis",JSON.stringify({l:Date.now(),p:PHVIS}))}catch(e){}});
+const PHVIS=(()=>{if(top!==self)return 0;/* dentro JH NEWS non è una visita alla Home */try{const o=JSON.parse(localStorage.getItem("jh_vis")||"{}")||{},n=Date.now(),p=o.l&&n-o.l>108e5?o.l:o.p||0;localStorage.setItem("jh_vis",JSON.stringify({l:n,p}));return p}catch(e){return 0}})();
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&top===self)try{localStorage.setItem("jh_vis",JSON.stringify({l:Date.now(),p:PHVIS}))}catch(e){}});
 function phNovi(all){const now=Date.now(),I=[],r=remList().filter(x=>x.at>now&&x.at<now+36*36e5).sort((a,b)=>a.at-b.at)[0];
  if(r){const d=new Date(r.at);I.push(`<button type="button" data-pa="page" data-k="profilo"><b>${d.getDate()!==new Date().getDate()?"Domani ":""}${hhmm(d.getHours()*60+d.getMinutes())}</b> ${esc(phT(r.t||"Promemoria"))}</button>`)}
  if(PHVIS){const a=(ARTS||[]).filter(x=>x.ver&&x.at>PHVIS&&x.at<=now).length,f=all.filter(it=>pubDn(it)>dnum(new Date(PHVIS))&&pubDn(it)<=dnum(new Date())).length;

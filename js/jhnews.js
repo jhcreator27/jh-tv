@@ -1,10 +1,11 @@
 /* JH NEWS · il quotidiano online di JH TV (news.html).
-   Pagine nell'indirizzo: #  prima pagina · #sezione/palermo · #articolo/ID · #cerca/parole · #archivio · #archivio/sport · #video · #diretta · #salvate
+   Pagine nell'indirizzo: #  prima pagina · #sezione/palermo · #articolo/ID · #cerca/parole · #archivio · #archivio/sport · #video · #diretta · #salvate · #sfoglia · #sfoglia/voce
    Gli articoli pubblicati dalla redazione e quelli verificati della Regia sono riuniti senza duplicati. */
 const V = new URL(import.meta.url).search;
 const F = await import("./jhtv-fb.js" + V);
 const N = await import("./jhnews-comune.js" + V);
 const R = await import("./jhnews-regia.js" + V);
+const { sfoglia } = await import("./jhnews-sfoglia.js" + V);
 const { h } = F;
 const { CATS, CATN, ms, dataLunga, fa, meseAnno, minLettura, corpo, fonti, thumb, urlNotizia } = N;
 const $ = (id) => document.getElementById(id);
@@ -101,25 +102,46 @@ const empty = (t) => h("p", { class: "nx-empty", text: t });
 /* ---------- pagine ---------- */
 /* Prima pagina: l'apertura, poi il giornale giorno per giorno. Ogni notizia compare una volta sola. */
 const giorno = (m) => { const d = new Date(m), z = (x) => new Date(x).setHours(0, 0, 0, 0), k = Math.round((z(Date.now()) - z(m)) / 86400000), t = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }); return k === 0 ? "Oggi, " + t : k === 1 ? "Ieri, " + t : t[0].toUpperCase() + t.slice(1); };
+/* sezioni seguite: vengono prima nella prima pagina. Restano su questo dispositivo. */
+const seguite = () => leggi("jh_nw_segui", []).filter((k) => CATN[k]);
+function segui(k) {
+  const b = h("button", { type: "button", class: "nx-segui", "data-segui": k }), dip = () => { const on = seguite().includes(k); b.setAttribute("aria-pressed", on); b.textContent = on ? "Segui già" : "Segui"; b.setAttribute("aria-label", (on ? "Non seguire più " : "Segui ") + CATN[k] + ": " + (on ? "ora è tra le prime" : "la metti tra le prime")); };
+  b.addEventListener("click", () => { const L = seguite(); scrivi("jh_nw_segui", L.includes(k) ? L.filter((x) => x !== k) : [...L, k]); if (lastRoute) { dip(); return; } route(true); const n = main.querySelector('[data-segui="' + k + '"]'); if (n) { n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" }); } });
+  dip(); return b;
+}
+/* le altre notizie raccolte per sezione: prima quelle seguite, poi Palermo, Sicilia e Sport. Ognuna compare una volta sola. */
+function blocchi(L) {
+  const resto = new Set(L), B = [], ordine = [...new Set([...seguite(), "palermo", "sicilia", "sport", "cultura", "spettacolo", "politica", "economia", "italia", ...CATS.map(([k]) => k)])];
+  for (const k of ordine) {
+    const A = [...resto].filter((a) => a.cat === k || a.tags?.includes(k)); if (A.length < (seguite().includes(k) ? 1 : 2)) continue;
+    A.forEach((a) => resto.delete(a)); B.push([k, A.slice(0, 4)]);
+  }
+  const voce = (a, i) => h("article", { class: "nx-voce" + (lette().includes(a.id) ? " letta" : "") }, i ? null : img(a), h("div", { class: "nx-ctx" }, h("h3", {}, h("a", { href: link(a), text: a.titolo })), h("small", { class: "nx-meta" }, nuova(a) ? h("b", { class: "nx-new", text: "Nuova" }) : null, fa(pub(a)))));
+  const blocco = (t, A, k) => h("section", { class: "nx-blocco" }, h("div", { class: "nx-bh" }, h("h2", {}, k ? h("a", { href: "#sezione/" + k, text: t }) : t), k ? segui(k) : null), ...A.map(voce));
+  return [...B.map(([k, A]) => blocco(CATN[k], A, k)), ...(resto.size ? [blocco("Altre notizie", [...resto].slice(0, 4))] : [])];
+}
+/* da sfogliare: prima quelle uscite dopo l'ultima visita, altrimenti le più recenti */
+const daSfogliare = () => { const P = ART.filter((a) => viva(a) && !a.sponsor), N = P.filter(nuova); return (N.length > 2 ? N : P).slice(0, 12); };
 function home() {
   const P = ART.filter((a) => viva(a) && !a.sponsor);
   if (!P.length) return [diretta(true), empty("Le prime notizie di JH NEWS arrivano presto.")];
-  const hero = P.find((a) => a.evidenza) || P[0], L = P.filter((a) => a !== hero).slice(0, 24), G = new Map();
-  L.forEach((a) => { const g = giorno(pub(a)); if (!G.has(g)) G.set(g, []); G.get(g).push(a); });
-  const n = P.filter(nuova).length, N6 = P.slice(0, 6), P6 = ["J H News. Le notizie di " + oggi.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }) + ".", ...N6.flatMap((a) => [a.titolo + ".", a.sommario]).filter(Boolean)];
-  const min = Math.max(1, Math.round(P6.join(" ").split(/\s+/).length / 140));
+  const hero = P.find((a) => a.evidenza) || P[0], L = P.filter((a) => a !== hero), G = new Map();
+  L.slice(0, 5).forEach((a) => { const g = giorno(pub(a)); if (!G.has(g)) G.set(g, []); G.get(g).push(a); });
+  const n = P.filter(nuova).length, S = daSfogliare().length, B = blocchi(L.slice(5, 60));
   const giorni = [...G].map(([g, A]) => h("section", { class: "nx-feed" }, h("h2", { class: "nx-gg", text: g }), ...A.map((a) => riga(a, 1))));
   const sp = ART.filter((a) => viva(a) && a.sponsor).slice(0, 2), vids = ART.filter((a) => a.vid).slice(0, 4);
   return [h("h1", { class: "nx-vh", text: "JH NEWS, il quotidiano di JH TV" }),
     h("section", { class: "nx-lead" + (thumb(hero) ? "" : " solo"), "aria-label": "In apertura" }, h("div", { class: "nx-leadin" }, img(hero),
       h("div", { class: "nx-ctx" }, kicker(hero), h("h2", {}, h("a", { href: link(hero), text: hero.titolo })), hero.sommario ? h("p", { class: "nx-sum", text: hero.sommario }) : null,
-        h("small", { class: "nx-meta" }, nuova(hero) ? h("b", { class: "nx-new", text: "Nuova" }) : null, firma(hero) + giorno(pub(hero)) + ", ore " + new Date(pub(hero)).toTimeString().slice(0, 5)),
-        h("div", { class: "nx-leadb" }, h("a", { class: "nx-btn", href: link(hero), text: "Leggi la notizia" }), ascolta("Ascolta il notiziario · " + min + " min", "Le " + N6.length + " notizie più recenti, lette ad alta voce", P6))))),
-    n ? h("p", { class: "nx-nuove", role: "status", text: n === 1 ? "Una notizia nuova dalla tua ultima visita" : n + " notizie nuove dalla tua ultima visita" }) : null,
+        h("small", { class: "nx-meta" }, nuova(hero) ? h("b", { class: "nx-new", text: "Nuova" }) : null, firma(hero) + giorno(pub(hero)) + ", ore " + new Date(pub(hero)).toTimeString().slice(0, 5))))),
+    h("section", { class: "nx-sfo", "aria-label": "Sfoglia le notizie" }, h("div", {}, h("div", {}, h("b", { text: n > 2 ? n + " notizie nuove dalla tua ultima visita" : "Le notizie in breve" }), h("span", { text: n > 2 ? "Guardale una alla volta, a tutto schermo." : S === 1 ? "La più recente, a tutto schermo." : "Le " + S + " più recenti una alla volta, a tutto schermo." })),
+      h("a", { class: "nx-btn", href: "#sfoglia", text: "Sfoglia" }), sint && window.SpeechSynthesisUtterance ? h("a", { class: "nx-btn due", href: "#sfoglia/voce", text: "Ascolta" }) : null)),
+    n && n < 3 ? h("p", { class: "nx-nuove", role: "status", text: n === 1 ? "Una notizia nuova dalla tua ultima visita" : n + " notizie nuove dalla tua ultima visita" }) : null,
     ad("top"),
     h("div", { class: "nx-giornale" }, giorni[0], h("div", { class: "nx-rail" }, diretta(false), ad("side")), ...giorni.slice(1),
-      sp.length ? h("section", { class: "nx-feed nx-sp" }, h("h2", { class: "nx-gg", text: "Contenuti sponsorizzati" }), ...sp.map((a) => riga(a))) : ad("mid"),
-      ART.length > L.length + 1 ? h("p", { class: "nx-tutte" }, h("a", { class: "nx-btn", href: "#archivio", text: "Tutte le notizie nell'archivio" })) : null),
+      sp.length ? h("section", { class: "nx-feed nx-sp" }, h("h2", { class: "nx-gg", text: "Contenuti sponsorizzati" }), ...sp.map((a) => riga(a))) : ad("mid")),
+    B.length ? h("div", { class: "nx-blocchi" }, ...B) : null,
+    P.length > 6 ? h("p", { class: "nx-tutte" }, h("a", { class: "nx-btn", href: "#archivio", text: "Tutte le notizie nell'archivio" })) : null,
     vids.length ? h("section", { class: "nx-vids" }, sezH("Video notizie", "#video", "Tutti i video ›"), h("div", { class: "nx-grid4" }, ...vids.map((a) => card(a)))) : null];
 }
 function elenco(titolo, L, vuoto) {
@@ -129,12 +151,20 @@ function elenco(titolo, L, vuoto) {
 }
 function sezione(k) {
   const V = elenco(CATN[k], ART.filter((a) => viva(a) && (a.cat === k || a.tags?.includes(k))), "Nessuna notizia in corso in questa sezione."), n = ART.filter((a) => !viva(a) && (a.cat === k || a.tags?.includes(k))).length;
+  V[0].append(segui(k));
   if (n) V[1].querySelector(".nx-feed").append(h("p", { class: "nx-tutte" }, h("a", { class: "nx-btn", href: "#archivio/" + k, text: n === 1 ? "Una notizia passata in archivio" : n + " notizie passate in archivio" })));
   return V;
 }
 function pagSalvate() {
   const S = salvate(), L = S.map((id) => ART.find((a) => a.id === id)).filter(Boolean);
   return elenco("Salvate", L, S.length ? "Le notizie che avevi salvato non sono più online." : "Tocca il segnalibro accanto a una notizia per ritrovarla qui. Resta solo su questo dispositivo.");
+}
+/* dimensione del testo: tre misure, ricordata su questo dispositivo */
+const MIS = ["normale", "grande", "molto grande"];
+const misura = () => { document.documentElement.dataset.testo = leggi("jh_nw_testo", 0); }; misura();
+function dimTesto() {
+  const b = h("button", { type: "button", class: "nx-aa", text: "Aa" }), dip = () => b.setAttribute("aria-label", "Dimensione del testo: " + MIS[leggi("jh_nw_testo", 0)] + ". Tocca per cambiarla");
+  b.addEventListener("click", () => { scrivi("jh_nw_testo", (leggi("jh_nw_testo", 0) + 1) % 3); misura(); dip(); }); dip(); return b;
 }
 function articolo(id) {
   const a = ART.find((x) => x.id === id || x.vecchioId === id);
@@ -143,9 +173,10 @@ function articolo(id) {
   const url = urlNotizia(a), enc = encodeURIComponent, txt = a.titolo + " – JH NEWS";
   const copia = () => h("button", { type: "button", text: navigator.share ? "Condividi" : "Copia link", onclick: (e) => { const b = e.currentTarget; (navigator.share ? navigator.share({ title: txt, url }) : navigator.clipboard.writeText(url).then(() => { b.textContent = "Link copiato ✓"; })).catch(() => {}); } });
   const soc = (t, u) => h("a", { href: u, target: "_blank", rel: "noopener", text: t }), wa = () => soc("WhatsApp", "https://wa.me/?text=" + enc(txt + " " + url));
-  const barra = h("div", { class: "nx-share", role: "group", "aria-label": "Ascolta e condividi" }, ascolta("Ascolta", "Fatti leggere la notizia", daLeggere(a)), salvaBtn(a, 1), wa(), copia());
+  const barra = h("div", { class: "nx-share", role: "group", "aria-label": "Ascolta e condividi" }, ascolta("Ascolta", "Fatti leggere la notizia", daLeggere(a)), salvaBtn(a, 1), wa(), copia(), dimTesto());
+  const poi = ART.filter((x) => viva(x) && !x.sponsor && x !== a), qui = poi.findIndex((x) => pub(x) <= pub(a)), giro = qui > 0 ? poi.slice(qui).concat(poi.slice(0, qui)) : poi, pross = giro.find((x) => !lette().includes(x.id)) || giro[0];
   const sotto = h("div", { class: "nx-share", role: "group", "aria-label": "Condividi la notizia" }, h("span", { text: "Ti è stata utile? Condividila" }), wa(), soc("Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + enc(url)), soc("Telegram", "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(txt)), soc("X", "https://x.com/intent/post?text=" + enc(txt) + "&url=" + enc(url)), copia());
-  const F2 = fonti(a.fonti), attive = ART.filter(viva), stessa = attive.filter((x) => x.cat === a.cat && x !== a), rel = stessa.concat(attive.filter((x) => x.cat !== a.cat)).slice(0, 5);
+  const F2 = fonti(a.fonti), attive = ART.filter(viva), stessa = attive.filter((x) => x.cat === a.cat && x !== a), rel = stessa.concat(attive.filter((x) => x.cat !== a.cat)).filter((x) => x !== a).slice(0, 5);
   return [h("div", { class: "nx-artwrap" },
     h("article", { class: "nx-art" },
       kicker(a), h("h1", { text: a.titolo }), a.sommario ? h("p", { class: "nx-lede", text: a.sommario }) : null,
@@ -158,7 +189,8 @@ function articolo(id) {
       h("div", { class: "nx-body" }, ...corpo(h, a.testo)),
       F2.length ? h("section", { class: "nx-src" }, h("h2", { text: "Fonti" }), h("ul", {}, ...F2.map((f) => h("li", {}, f.u ? h("a", { href: f.u, target: "_blank", rel: "noopener", text: f.t }) : f.t)))) : null,
       a.sponsor ? h("p", { class: "nx-spnote", text: "Contenuto sponsorizzato da " + a.sponsor + ", realizzato in collaborazione con la redazione di JH NEWS." }) : null,
-      sotto),
+      sotto,
+      pross ? h("a", { class: "nx-pross", href: link(pross) }, thumb(pross) ? h("img", { src: thumb(pross), alt: "", loading: "lazy" }) : null, h("span", {}, h("small", { text: "Prossima notizia" }), h("b", { text: pross.titolo }))) : null),
     h("aside", { class: "nx-rail" }, ad("side"), rel.length ? h("section", {}, sezH("Leggi anche"), h("div", { class: "nx-side" }, ...rel.map((x) => card(x, "small")))) : null, invitoDiretta()))];
 }
 const semplice = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -215,12 +247,12 @@ function direttaPage() {
 }
 
 /* ---------- navigazione ---------- */
-let lastRoute = "";
+let lastRoute = "", stAperto = null;
 function route(force) {
   const r = decodeURIComponent(location.hash.slice(1));
   const changed = r !== lastRoute; if (!changed && (!force || (sint && sint.speaking))) return; // mentre legge ad alta voce la pagina non si ridisegna
   lastRoute = r; if (changed && sint) sint.cancel();
-  document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === r || (a.dataset.nav === "archivio" && r.startsWith("archivio/")); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  document.querySelectorAll("[data-nav]").forEach((a) => { const on = a.dataset.nav === r || (a.dataset.nav === "" && r.startsWith("sfoglia")) || (a.dataset.nav === "archivio" && r.startsWith("archivio/")); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   if (failed) { main.replaceChildren(diretta(true), empty("Le notizie in questo momento non sono raggiungibili. Riprova tra poco.")); return; }
   if (!loaded) return;
   document.title = "JH NEWS · Il quotidiano di JH TV";
@@ -232,9 +264,12 @@ function route(force) {
   if (!changed && scriveva != null) { const i = main.querySelector(".nx-arf input"); if (i) { i.focus(); i.setSelectionRange(scriveva, scriveva); } } // arriva una notizia mentre cerchi: il cursore resta lì
   const nf = main.querySelector(".nx-dirbox iframe"); if (keep && nf && !changed) nf.replaceWith(keep);
   if (changed) { window.scrollTo(0, 0); if (p) main.focus({ preventScroll: true }); }
+  if (stAperto && p !== "sfoglia") stAperto.close();
+  if (changed && p === "sfoglia") { const L = daSfogliare(); if (L.length) stAperto = sfoglia({ h, L, voce: arg === "voce", thumb, link, fa, pub, chiudi: () => { const via = stAperto; stAperto = null; if (via && via.dataset.va) return; if (location.hash.startsWith("#sfoglia")) { lastRoute = ""; history.replaceState(null, "", location.pathname + location.search); document.querySelector("[data-nav='']").setAttribute("aria-current", "page"); const b = main.querySelector(".nx-sfo a"); if (b) b.focus({ preventScroll: true }); } } }); }
 }
 addEventListener("hashchange", () => route());
-addEventListener("storage", () => { if (loaded) { contaSalvate(); route(true); } });
+/* solo le cose del giornale: la diretta qui accanto è JH TV e scrive di continuo le sue, senza questo filtro la pagina si ridisegnava in un giro infinito */
+addEventListener("storage", (e) => { if (loaded && (!e.key || (e.key.startsWith("jh_nw_") && e.key !== "jh_nw_visita"))) { contaSalvate(); route(true); } });
 
 /* ---------- ultim'ora in tempo reale ---------- */
 function ticker() {
