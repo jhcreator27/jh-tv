@@ -18,6 +18,15 @@
       "verifiedAt": "2026-12-28T11:47:57.511136+01:00",
       "title": "TG Giorno · 28 dicembre 2026",
       "includesWeather": true
+    },
+    {
+      "date": "2026-12-28",
+      "slot": "sera",
+      "file": "2026-12-28-sera-191139.mp4",
+      "duration": 117.083,
+      "verifiedAt": "2026-12-28T19:11:39.893868+01:00",
+      "title": "TG Sera · 28 dicembre 2026",
+      "includesWeather": true
     }
   ]
 }
