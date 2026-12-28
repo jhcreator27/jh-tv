@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 const URL="https://raw.githubusercontent.com/jhcreator27/jh-tv/main/media/meteo/latest.json",LOCAL="./media/meteo/latest.json";
-const DPC="https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/",MAR="https://www-static.meteoam.it/maps/index.html?flyto=40%2C14%2C5&map=meteomar";
+const DPC="https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/";
 const fmt=(x,unit="")=>Number.isFinite(x)?Math.round(x).toLocaleString("it-IT")+unit:"—";
 const dec=(x,unit="")=>Number.isFinite(x)?x.toLocaleString("it-IT",{maximumFractionDigits:2})+unit:"—";
 const esc=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
@@ -24,6 +24,7 @@ async function load(){
 }
 function start(){if(!last&&!checking)load();if(!start.timer)start.timer=setInterval(load,300000)}
 function snapshot(){return data}
+function sky(h){const ww=h.ww;return ww>=95?"Temporali":ww>=70&&ww<80?"Neve":ww>=50?"Precipitazioni":ww>=40&&ww<50?"Nebbia":h.cloud>=80?"Nuvoloso":h.cloud>=40?"Parzialmente nuvoloso":!Number.isFinite(h.cloud)?"Condizioni non disponibili":"Sereno / poco nuvoloso"}
 function state(p,now=Date.now(),ahead=0){
  if(!p)return null;
  const issued=age(p.issued,now),obs=p.observation,usable=issued>=-.1&&issued<24;
@@ -35,7 +36,7 @@ function state(p,now=Date.now(),ahead=0){
  const recent=actual||h;
  let label;
  if(actual){const wx=String(actual.wx||"");label=/TS/.test(wx)?"Temporale":/SN/.test(wx)?"Neve":/RA|DZ/.test(wx)?"Pioggia":/FG|BR/.test(wx)?"Foschia":/OVC|BKN/.test(actual.cover)?"Nuvoloso":/SCT|FEW/.test(actual.cover)?"Poco nuvoloso":/CLR|SKC|NSC|CAVOK|NCD/.test(actual.cover)?"Sereno / poco nuvoloso":"Condizioni non disponibili"}
- else{const ww=h.ww;label=ww>=95?"Temporali":ww>=70&&ww<80?"Neve":ww>=50?"Precipitazioni":ww>=40&&ww<50?"Nebbia":h.cloud>=80?"Nuvoloso":h.cloud>=40?"Parzialmente nuvoloso":h.cloud===null?"Condizioni non disponibili":"Sereno / poco nuvoloso"}
+ else label=sky(h);
  return {temp:recent.temp,wind:recent.wind,dir:recent.dir,precip:h?.precip,prob:h?.prob,label,at:recent.at,observed:!!actual,issued:p.issued,stale:actual?age(actual.at,now)>1:issued>9,forecast:h,days:usable?(p.days||[]):[]}
 }
 function markerCoords(p,scope){
@@ -74,25 +75,13 @@ function renderBroadcast(el,scope="sicilia",offset=0){
  const alert=alerts(now);
  el.innerHTML=`<section class="mw-broadcast" aria-label="JH NEWS Meteo"><header><b>JH <em>NEWS</em></b><span>METEO · ${esc(names[scope])}</span><a href="./meteo.html">Tutte le previsioni ›</a></header><main>${map(scope,p,now,0)}<div class="mw-bdata">${p.length?p.map(x=>compact(x,state(x,now))).join(""):"<p>Dati in aggiornamento</p>"}<div class="mw-marine">${w.length?w.map(x=>esc(x.name)+" "+dec(x.height," m")).join(" · "):"Mare: dati non disponibili"}</div></div></main><footer><span>${esc(alert.summary)}</span><span>DWD · METAR/AWC · NOAA GFS-Wave · DPC</span></footer></section>`
 }
-function conditionCard(p,now,ahead){
- const v=state(p,now,ahead),tom=dateKey(new Date(now+86400000)),d=v?.days?.find(x=>x.date===tom),d2=v?.days?.find(x=>x.date===dateKey(new Date(now+2*86400000)));
- return `<article class="mw-station"><header><div><h3>${esc(p.region)}</h3><span>${esc(p.place)}</span></div><b>${fmt(v?.temp,"°C")}</b></header><p>${esc(v?.label||"Dato non disponibile")}</p><dl><div><dt>Vento</dt><dd>${fmt(v?.wind," km/h")} ${direction(v?.dir)}</dd></div><div><dt>Precipitazioni previste/h</dt><dd>${dec(v?.precip," mm")}</dd></div><div><dt>Domani min / max</dt><dd>${fmt(d?.min,"°")} / ${fmt(d?.max,"°")}</dd></div><div><dt>Dopodomani min / max</dt><dd>${fmt(d2?.min,"°")} / ${fmt(d2?.max,"°")}</dd></div></dl><small>${v?esc((v.stale?"Dato non recente · ":"")+(v.observed?"Osservazione METAR: ":"Stima DWD valida: ")+time(v.at)):"Fonte non disponibile o scaduta"}${v?.issued?" · DWD emesso "+time(v.issued):""}</small></article>`
+// La città scelta in meteo.html compare anche nella testata di JH NEWS: <a data-meteo>
+function chip(){
+ const a=document.querySelector("[data-meteo]");if(!a||!data)return;
+ let id="palermo";try{id=localStorage.getItem("jh_meteo")||id}catch(e){}
+ const p=data.stations.find(x=>x.id===id)||data.stations[0],v=state(p);if(!Number.isFinite(v?.temp))return;
+ a.textContent=p.region+" "+fmt(v.temp,"°");a.setAttribute("aria-label","Meteo: "+p.region+" "+fmt(v.temp," gradi")+", "+v.label)
 }
-function mountPage(){
- const root=document.querySelector("#mw-page");if(!root)return;
- let scope="sicilia",ahead=0;
- const draw=()=>{
-  const now=Date.now(),items=group(scope),a=alerts(now),w=sea(now);
-  root.querySelector("#mw-time").textContent=data?"Ultimo recupero "+time(data.retrieved)+(age(data.retrieved,now)>1.5?" · aggiornamento in ritardo":""):"Dati in caricamento / non disponibili";
-  root.querySelector("#mw-map").innerHTML=map(scope,items,now,ahead);
-  root.querySelector("#mw-grid").innerHTML=(items.map(p=>conditionCard(p,now,ahead)).join("")||"<p>Dati delle stazioni non disponibili.</p>")+(scope==="sicilia"?`<article class="mw-station"><header><div><h3>Enna</h3><span>Provincia di Enna</span></div><b>—</b></header><p>Dato puntuale non disponibile dalla fonte DWD.</p><small><a href="https://www.meteoam.it/it" target="_blank" rel="noopener">Consulta il servizio meteorologico ufficiale ↗</a></small></article>`:"");
-  root.querySelector("#mw-map-heading").textContent=names[scope]+" · "+(ahead?"tra "+ahead+" ore":"adesso");
-  root.querySelector("#mw-mare").innerHTML=w.length?`<p>Altezza significativa dell'onda al largo, previsione valida ${time(data.sea.at)}. Non è un dato osservato sulla costa.</p><div class="mw-seagrid">${w.map(x=>`<article><b>${esc(x.name)}</b><strong>${dec(x.height," m")}</strong></article>`).join("")}</div>`:"<p>Previsioni marine non disponibili o non recenti.</p>";
-  root.querySelector("#mw-alert").innerHTML=`<h3>${esc(a.summary)}</h3><p>${esc(a.title||"")}</p>${a.body?`<p>${esc(a.body)}</p>`:""}${a.next?`<p><b>Domani</b> · ${esc(a.next)}</p>`:""}<p>Non sostituisce le comunicazioni ufficiali locali. <a href="${DPC}" target="_blank" rel="noopener">Bollettino Protezione Civile ↗</a></p>`;
- };
- root.addEventListener("click",e=>{const b=e.target.closest("[data-mw-group],[data-mw-hour]");if(!b)return;if(b.dataset.mwGroup&&groups.includes(b.dataset.mwGroup)){scope=b.dataset.mwGroup;root.querySelectorAll("[data-mw-group]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"))}if(b.dataset.mwHour!==undefined){ahead=Number(b.dataset.mwHour);root.querySelectorAll("[data-mw-hour]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"))}draw()});
- document.addEventListener("jh-weather-update",draw);setInterval(draw,60000);draw();start();
-}
-window.JHWeather={start,snapshot,state,renderBroadcast,groups,names,group,alerts,sea,fmt,dec,time,age};
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountPage);else mountPage();
+window.JHWeather={start,snapshot,state,sky,markerCoords,direction,esc,dateKey,DPC,renderBroadcast,groups,names,group,alerts,sea,fmt,dec,time,age};
+if(document.querySelector("[data-meteo]")){document.addEventListener("jh-weather-update",chip);start()}
 })();

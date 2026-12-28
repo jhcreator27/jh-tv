@@ -26,17 +26,33 @@ with sync_playwright() as p:
   page=ctx.new_page();errs=[];page.on("pageerror",lambda e:errs.append(str(e)))
   page.clock.set_fixed_time(T)
   page.goto(base+"/meteo.html",wait_until="domcontentloaded")
-  page.wait_for_function("document.querySelectorAll('.mw-station').length>=9")
-  assert "Palermo" in page.locator("#mw-grid").inner_text()
-  assert "Enna" in page.locator("#mw-grid").inner_text() and "Dato puntuale non disponibile" in page.locator("#mw-grid").inner_text()
-  assert page.locator("#mw-map svg").count()==1
-  assert page.locator("#mw-mare").inner_text().find("Tirreno")!=-1
-  assert page.locator("#mw-alert").inner_text().find("Protezione Civile")!=-1
+  page.wait_for_function("document.querySelectorAll('#mw-grid [data-mw-citta]').length>=9")
+  tx=lambda s:page.locator(s).inner_text()
+  assert tx("#mw-citta")=="Palermo" and "°" in tx("#mw-adesso") and "Tramonto" in tx("#mw-adesso")
+  assert page.locator("#mw-ore li").count()==24 and page.locator("#mw-giorni li").count()>=5
+  # alba e tramonto di Palermo a fine dicembre: circa 7:20 e 16:50
+  s=page.evaluate("[...document.querySelectorAll('#mw-adesso dd')].map(x=>x.textContent)");assert s[2][:2]=="7:" and s[3][:3] in ("16:","17:"),s
+  assert "Per Enna non c" in tx("#mw-grid")
+  assert page.locator("#mw-map svg").count()==1 and "Tirreno" in tx("#mw-mare") and "Protezione Civile" in tx("#mw-alert")
   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
-  page.locator("[data-mw-group=nord]").click();assert "Valle" in page.locator("#mw-grid").inner_text()
-  page.locator("[data-mw-hour='6']").click();assert "tra 6 ore" in page.locator("#mw-map-heading").inner_text()
-  page.locator("[data-mw-group=centro]").click();assert "Roma" in page.locator("#mw-grid").inner_text()
-  page.locator("[data-mw-group=sud]").click();assert "Sardegna" in page.locator("#mw-grid").inner_text()
+  page.locator("[data-mw-group=nord]").click();assert "Valle" in tx("#mw-grid")
+  page.locator("[data-mw-hour='6']").click();assert "all" in tx("#mw-map-heading")
+  page.locator("[data-mw-group=centro]").click();assert "Lazio" in tx("#mw-grid")
+  page.locator("#mw-grid [data-mw-citta=roma]").click();assert "Roma" in tx("#mw-citta") and "citta=roma" in page.url
+  page.reload(wait_until="domcontentloaded");page.wait_for_function("document.querySelector('#mw-citta').textContent.includes('Roma')&&document.querySelectorAll('#mw-grid li').length")
+  assert page.locator("[data-mw-group=centro]").get_attribute("aria-pressed")=="true"
+  page.locator("#mw-sel").select_option("cagliari");assert "Sardegna" in tx("#mw-grid") and tx("#mw-citta")=="Cagliari"
+  # mappa da tastiera
+  page.locator("#mw-map [data-mw-citta=napoli]").focus();page.keyboard.press("Enter");assert tx("#mw-citta")=="Napoli"
+  # allerta: il colore segue il bollettino, la Sicilia si cita solo se c'è
+  page.evaluate("""()=>{const d=JHWeather.snapshot(),k=JHWeather.dateKey();d.alerts={title:'Prova',days:{[k]:'ALLERTA ARANCIONE: Calabria. ALLERTA GIALLA: Sicilia'}};document.dispatchEvent(new CustomEvent('jh-weather-update'))}""")
+  assert "Allerta arancione" in tx("#mw-alert") and "anche la Sicilia" in tx("#mw-alert") and "arancione" in page.locator("#mw-alert").get_attribute("class")
+  # senza dati recenti non si inventa nulla
+  page.evaluate("""()=>{const p=JHWeather.snapshot().stations.find(x=>x.id==='napoli');p.issued='2026-01-01T00:00:00Z';delete p.observation;document.dispatchEvent(new CustomEvent('jh-weather-update'))}""")
+  assert "non ci sono dati recenti" in tx("#mw-adesso") and "non disponibili" in tx("#mw-ore")
+  # la città scelta arriva nella testata di JH NEWS
+  page.goto(base+"/news.html",wait_until="domcontentloaded");page.wait_for_function("/Campania \\d+°/.test(document.querySelector('[data-meteo]').textContent)")
+  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
   assert not errs,errs
   page.screenshot(path=f"/tmp/jhweather-meteo-{w}.png",full_page=False)
   page.clock.set_fixed_time(T.astimezone(ZoneInfo("Europe/Rome")).replace(hour=22,minute=2,second=45,microsecond=0))

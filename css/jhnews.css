@@ -41,6 +41,8 @@ img{max-width:100%;display:block}
 .nx-nav ul::-webkit-scrollbar{display:none}
 .nx-nav a{display:flex;align-items:center;min-height:46px;padding:0 12px;white-space:nowrap;text-decoration:none;font:600 14px var(--nx-sans);text-transform:uppercase;letter-spacing:.04em;border-bottom:3px solid transparent}
 .nx-nav a:hover{color:var(--nx-gold)}.nx-nav a[aria-current]{border-bottom-color:var(--nx-gold2);color:var(--nx-ink)}
+/* il meteo non è una diretta: niente rosso */
+.nx-wx{background:#fff;color:var(--nx-ink);border:1px solid var(--nx-ink)}.nx-wx:hover{background:var(--nx-ink);color:#fff}
 @media(max-width:760px){.nx-mast{grid-template-columns:1fr auto;padding:12px 16px 10px}.nx-logo{grid-column:1;text-align:left;font-size:40px}.nx-tag{grid-column:1;text-align:left;font-size:13px}.nx-act{grid-column:2}.nx-live{padding:0 12px}}
 /* Con Meteo, Diretta e Cerca, la testata stretta usa una riga di azioni dedicata. */
 @media(max-width:480px){.nx-mast{grid-template-columns:minmax(0,1fr);gap:8px}.nx-act{grid-column:1;grid-row:3;justify-self:start;flex-wrap:wrap;width:100%}.nx-act .nx-live{white-space:nowrap}.nx-act .nx-ic{flex:0 0 44px}}

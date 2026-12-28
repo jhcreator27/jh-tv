@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # i lavori in coda partono dai dati più recenti, non dal commit che li ha avviati
       - name: Salta se i dati hanno meno di 20 minuti
         id: eta
         if: github.event_name == 'workflow_run'

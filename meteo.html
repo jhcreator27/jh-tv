@@ -1,9 +1,48 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JH NEWS Meteo · Sicilia e Italia</title><meta name="description" content="Meteo JH NEWS: osservazioni e previsioni per Palermo, Sicilia e Italia, mare e bollettini ufficiali."><meta name="theme-color" content="#111111"><link rel="icon" href="logo-bug.png"><link rel="stylesheet" href="css/jhmeteo.css?v=29085540ca"></head>
-<body class="mw-theme"><header class="mw-top"><div class="mw-wrap"><a class="mw-brand" href="./news.html">JH <em>NEWS</em><span>METEO</span></a><nav aria-label="Navigazione"><a href="./news.html">Notizie</a><a href="./?ch=news#top">Diretta JH NEWS</a><a href="./#jhtv">Guida TV</a></nav></div></header>
-<main id="mw-page" class="mw-wrap"><section class="mw-hero"><div class="mw-eyebrow">Servizio meteorologico</div><h1>Il tempo, in ogni regione.</h1><p>Palermo e la Sicilia, il Nord, il Centro e il Sud Italia. Osservazioni delle stazioni disponibili, stime e previsioni dei modelli, con indicazione della data e della fonte.</p><div class="mw-status" id="mw-time" role="status">Caricamento…</div></section>
-<div class="mw-control" aria-label="Zona geografica"><button data-mw-group="sicilia" aria-pressed="true">Sicilia</button><button data-mw-group="nord" aria-pressed="false">Nord</button><button data-mw-group="centro" aria-pressed="false">Centro</button><button data-mw-group="sud" aria-pressed="false">Sud e Sardegna</button></div><div class="mw-control" aria-label="Orizzonte di previsione"><button data-mw-hour="0" aria-pressed="true">Adesso</button><button data-mw-hour="3" aria-pressed="false">+3 ore</button><button data-mw-hour="6" aria-pressed="false">+6 ore</button><button data-mw-hour="12" aria-pressed="false">+12 ore</button></div>
-<div class="mw-mainmap"><section class="mw-mapbox"><h2 id="mw-map-heading">Sicilia · adesso</h2><div id="mw-map"></div><p>I valori sulla mappa si riferiscono a punti di previsione o stazioni: non sostituiscono le previsioni comunali. Per le aree prive di stazioni dirette, come Enna, consultare anche <a href="https://www.meteoam.it/it" target="_blank" rel="noopener">MeteoAM</a>.</p></section><section class="mw-panel mw-alert"><div class="mw-eyebrow">Allertamento ufficiale</div><h2>Protezione Civile</h2><div id="mw-alert"></div></section></div>
-<h2>Dettaglio località</h2><div class="mw-grid" id="mw-grid"></div>
-<section class="mw-panel"><div class="mw-eyebrow">Mare e coste</div><h2>Previsioni delle onde</h2><div id="mw-mare"></div><p><a href="https://www-static.meteoam.it/maps/index.html?flyto=40%2C14%2C5&amp;map=meteomar" target="_blank" rel="noopener">Bollettino ufficiale Meteomar ↗</a></p></section>
-<footer class="mw-foot">Dati derivati editorialmente da <a href="https://opendata.dwd.de/weather/local_forecasts/mos/" target="_blank" rel="noopener">Deutscher Wetterdienst, MOSMIX Open Data</a> (CC BY 4.0), <a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener">NOAA/NWS Aviation Weather Center METAR</a>, <a href="https://www.emc.ncep.noaa.gov/emc/pages/numerical_forecast_systems/wavemodels.php" target="_blank" rel="noopener">NOAA GFS-Wave</a>, <a href="https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/" target="_blank" rel="noopener">Dipartimento della Protezione Civile</a> (CC BY 4.0). Contorni geografici Natural Earth, dominio pubblico. Orari Europe/Rome. Informazione meteo, non servizio di sicurezza o navigazione.</footer></main>
-<script src="js/jhmeteo.js?v=29085540ca" defer></script></body></html>
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meteo Palermo, Sicilia e Italia · JH NEWS</title>
+<meta name="description" content="Il meteo di JH NEWS: che tempo fa e che tempo farà a Palermo, in Sicilia e in Italia, ora per ora e per sei giorni. Mare e allerte ufficiali.">
+<meta name="theme-color" content="#111111">
+<meta property="og:title" content="Meteo Palermo, Sicilia e Italia · JH NEWS">
+<meta property="og:description" content="Ora per ora e per sei giorni, con mare e allerte ufficiali.">
+<meta property="og:image" content="https://jhtv.eu/icon.png">
+<link rel="canonical" href="https://jhtv.eu/meteo.html">
+<link rel="icon" href="logo-bug.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/jhnews.css?v=e48f715613">
+<link rel="stylesheet" href="css/jhmeteo-pagina.css?v=e48f715613">
+</head>
+<body>
+<a class="nx-skip" href="#mw-page">Vai al contenuto</a>
+<header class="nx-head">
+  <div class="nx-top"><span id="mw-time" role="status">Caricamento dei dati…</span><a class="nx-tvlink" href="./">JH TV <span aria-hidden="true">›</span></a></div>
+  <div class="nx-mast">
+    <a class="nx-logo" href="./news.html" aria-label="JH NEWS, prima pagina"><span>JH</span>NEWS</a>
+    <p class="nx-tag">Il meteo</p>
+    <div class="nx-act"><a class="nx-live" href="./?ch=news#top"><i aria-hidden="true"></i>Diretta TV</a></div>
+  </div>
+</header>
+<nav class="nx-nav" aria-label="Sezioni"><ul><li><a href="./news.html">Prima pagina</a></li><li><a href="./meteo.html" aria-current="page">Meteo</a></li><li><a href="./news.html#sezione/palermo">Palermo</a></li><li><a href="./news.html#sezione/sicilia">Sicilia</a></li><li><a href="./news.html#sezione/italia">Italia</a></li></ul></nav>
+<main id="mw-page" class="nx-main mt" tabindex="-1">
+  <div id="mw-alert" class="mt-al"></div>
+  <section class="mt-ora" id="mw-ora" aria-live="polite"><div class="mt-cit"><h1 id="mw-citta">Palermo</h1><label class="mt-sel"><span>Cambia città</span><select id="mw-sel"></select></label></div><div id="mw-adesso"><p class="nx-load">Caricamento…</p></div></section>
+  <section class="mt-sez"><div class="nx-sh"><h2>Le prossime 24 ore</h2></div><div id="mw-ore"></div></section>
+  <section class="mt-sez"><div class="nx-sh"><h2>I prossimi giorni</h2></div><div id="mw-giorni"></div></section>
+  <section class="mt-sez"><div class="nx-sh"><h2 id="mw-map-heading">Sicilia, adesso</h2></div>
+    <div class="mt-tabs" role="group" aria-label="Zona"><button data-mw-group="sicilia" aria-pressed="true">Sicilia</button><button data-mw-group="nord" aria-pressed="false">Nord</button><button data-mw-group="centro" aria-pressed="false">Centro</button><button data-mw-group="sud" aria-pressed="false">Sud e Sardegna</button></div>
+    <div class="mt-due"><div class="mt-mapbox"><div id="mw-map"></div><div class="mt-tabs mt-quando" role="group" aria-label="Momento" id="mw-quando"></div></div><ul class="mt-lista" id="mw-grid"></ul></div>
+  </section>
+  <section class="mt-sez"><div class="nx-sh"><h2>Com’è il mare</h2><a class="nx-more" href="https://www-static.meteoam.it/maps/index.html?flyto=40%2C14%2C5&amp;map=meteomar" target="_blank" rel="noopener">Bollettino Meteomar ↗</a></div><div id="mw-mare"></div></section>
+  <a class="mt-tv" href="./?ch=news#top"><b>Il meteo è anche in TV</b><span>Va in onda con i telegiornali di JH NEWS, ogni giorno.</span><i>Guarda la diretta ›</i></a>
+  <details class="mt-fonti"><summary>Da dove vengono i dati</summary><p>Le temperature di adesso arrivano dalle stazioni degli aeroporti, quando il dato ha meno di due ore. Altrimenti sono stime del modello tedesco. I valori valgono per il punto indicato: non sostituiscono le previsioni comunali. Questo è un servizio di informazione, non di sicurezza o navigazione.</p><p>Fonti: <a href="https://opendata.dwd.de/weather/local_forecasts/mos/" target="_blank" rel="noopener">Deutscher Wetterdienst, MOSMIX Open Data</a> (CC BY 4.0), <a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener">NOAA/NWS Aviation Weather Center METAR</a>, <a href="https://www.emc.ncep.noaa.gov/emc/pages/numerical_forecast_systems/wavemodels.php" target="_blank" rel="noopener">NOAA GFS-Wave</a>, <a href="https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/" target="_blank" rel="noopener">Dipartimento della Protezione Civile</a> (CC BY 4.0). Contorni geografici Natural Earth, dominio pubblico. Gli orari sono quelli italiani. Alba e tramonto sono calcolati.</p></details>
+</main>
+<footer class="nx-foot"><p class="nx-copy">JH NEWS · JH STUDIOS, Palermo · <a href="./news.html">Notizie</a> · <a href="./#jhtv">Guida TV</a> · <a href="./privacy.html">Privacy</a></p></footer>
+<script src="js/jhmeteo.js?v=e48f715613" defer></script>
+<script src="js/jhmeteo-pagina.js?v=e48f715613" defer></script>
+</body>
+</html>
