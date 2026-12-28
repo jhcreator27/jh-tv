@@ -71,17 +71,21 @@ def forecast(data,now):
  def frame(i):
   t=val("TTT",i);w=val("FF",i);p=val("RR1c",i);n=val("N",i);dd=val("DD",i);ww=val("ww",i);pr=val("R101",i)
   return {"at":iso(times[i]),"temp":rnd(t-273.15) if t is not None and valid_num(t,200,340) else None,"wind":rnd(w*3.6) if valid_num(w,0,100) else None,"dir":rnd(dd,0) if valid_num(dd,0,360) else None,"precip":rnd(p) if valid_num(p,0,500) else None,"prob":rnd(pr,0) if valid_num(pr,0,100) else None,"cloud":rnd(n,0) if valid_num(n,0,100) else None,"ww":int(ww) if valid_num(ww,0,99) else None}
- hs=[frame(i) for i,t in enumerate(times) if now-dt.timedelta(hours=1)<=t<=now+dt.timedelta(hours=80)]
+ hs=[frame(i) for i,t in enumerate(times) if now-dt.timedelta(hours=1)<=t<=now+dt.timedelta(hours=150)]
  if not hs:raise ValueError("Orari mancanti")
  days=[]
- for n in range(3):
+ for n in range(6):
   day=(now.astimezone(ROME).date()+dt.timedelta(days=n)).isoformat()
   h=[v for v in hs if parse(v["at"]).astimezone(ROME).date().isoformat()==day]
   temps=[v["temp"] for v in h if v["temp"] is not None]
   if temps:
    # Min/max calcolate solo per le ore disponibili: oggi può essere parziale.
-   days.append({"date":day,"min":min(temps),"max":max(temps),"hours":len(temps),"precip":rnd(sum(v["precip"] for v in h if v["precip"] is not None)) if any(v["precip"] is not None for v in h) else None})
- return {"issued":iso(parse(issue)),"hours":[v for v in hs if parse(v["at"])<=now+dt.timedelta(hours=18)],"days":days}
+   # Cielo del giorno: media delle nuvole e fenomeno più intenso fra le 7 e le 20.
+   luce=[v for v in h if 7<=parse(v["at"]).astimezone(ROME).hour<20] or h
+   nubi=[v["cloud"] for v in luce if v["cloud"] is not None];ww=[v["ww"] for v in luce if v["ww"] is not None]
+   vento=[v["wind"] for v in h if v["wind"] is not None];prob=[v["prob"] for v in h if v["prob"] is not None]
+   days.append({"cloud":rnd(sum(nubi)/len(nubi),0) if nubi else None,"ww":max(ww) if ww else None,"wind":max(vento) if vento else None,"prob":max(prob) if prob else None,"date":day,"min":min(temps),"max":max(temps),"hours":len(temps),"precip":rnd(sum(v["precip"] for v in h if v["precip"] is not None)) if any(v["precip"] is not None for v in h) else None})
+ return {"issued":iso(parse(issue)),"hours":[v for v in hs if parse(v["at"])<=now+dt.timedelta(hours=48)],"days":days}
 def observations(now):
  ids=",".join(sorted(set(x[4] for x in STATIONS if x[4])))
  j=json.loads(get(AWC+"?"+urllib.parse.urlencode({"ids":ids,"format":"json"})))
