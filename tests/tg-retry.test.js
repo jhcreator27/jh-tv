@@ -20,6 +20,12 @@ reset();stuck("");playerEpoch++;timers[0].fn();assert.equal(callbacks.length,0);
 reset();stuck("");timers[0].fn();playerEpoch++;mode="tg";callbacks[0]();assert.equal(mode,"tg");assert.equal(calls,0);
 reset();watchdog("film","",playerEpoch);playerEpoch++;timers[0].fn();assert.equal(timers.length,1);assert.equal(mode,"prog");
 reset();s.key="other";stuck("");assert.equal(transitions,1);
+reset();watchdogPlaylistReady("film","playlist",playerEpoch,()=>false);assert.equal(timers[0].ms,12000);timers[0].fn();assert.equal(display,"retry true");assert.equal(mode,"filler");
+reset();watchdogPlaylistReady("film","playlist",playerEpoch,()=>true);timers[0].fn();assert.equal(mode,"prog");assert.equal(timers.length,1);
+reset();watchdogPlaylistReady("film","playlist",playerEpoch,()=>false);playerEpoch++;timers[0].fn();assert.equal(mode,"prog");assert.equal(timers.length,1);
+reset();watchdogPlaylistReady("film","playlist",playerEpoch,()=>false);s.key="next";timers[0].fn();assert.equal(mode,"prog");assert.equal(timers.length,1);
+reset();watchdogPlaylistReady("film","",playerEpoch,()=>false);assert.equal(timers.length,0);
+
 `;
 new Function("assert",mock+body+cases)(assert);
 assert.ok(graph.includes('const myKey=s.key,myEpoch=playerEpoch;'));

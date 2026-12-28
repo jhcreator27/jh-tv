@@ -45,6 +45,13 @@ function watchdog(key,plist,epoch=playerEpoch){
   try{player.mute();player.playVideo()}catch(e){}
   setTimeout(()=>{if(!active()||isPlaying())return;
    if(plist){try{player.nextVideo()}catch(e){}setTimeout(()=>{if(active()&&!isPlaying())stuck(plist)},5000)}else stuck("")},5000)},5000)}
+/* Una playlist può lasciare l'iframe vuoto senza invocare onReady:
+   non aspettare indefinitamente. Il fallback esistente mostra il problema
+   e mantiene il limite dei tentativi, senza alterare la scaletta. */
+function watchdogPlaylistReady(key,plist,epoch,ready){
+ if(!plist)return;
+ setTimeout(()=>{if(!playing||mode!=="prog"||curKey!==key||slot().key!==key||playerEpoch!==epoch||ready()||isPlaying())return;stuck(plist)},12000);
+}
 function fallbackList(key){if(mode!=="prog"||curKey!==key)return;try{player.loadPlaylist({list:JH_LIST,listType:"playlist",index:plSlot()%JH_COUNT})}catch(e){}}
 let stuckN=0,stuckKey="",stuckT=null;
 const actualSpecialSlate=s=>isEditorialSpecial(new Date(),CH)&&(s.gap||[XMAS_SLATE,FAITH_SLATE,HOLIDAY_SLATE].includes(s.p[4]));
