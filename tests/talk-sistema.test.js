@@ -40,6 +40,26 @@ for(const d of [1800,2137,3600]){
  else assert.deepEqual(starts(next,ctx.isTalk),[]);
  assert.deepEqual(starts(ctx.build(tomorrow,"news"),ctx.isTalk),[]);
 }
+// Solo recupero inaugurale: ingresso naturale alle 09:00, dopo l'intero TG Mattina.
+ctx.ep["2026-12-28"]=raw("2026-12-28",2336,"2026-12-28T07:22:16Z");
+const recupero=ctx.build(date,"jhtv");
+assert.deepEqual(starts(recupero,ctx.isTalk),[[540,2336,0],[753,2336,0],[1203,2336,0],[1385,2336,0]]);
+assert.deepEqual(starts(recupero,x=>ctx.isTG(x)&&x[5]>=420&&x[5]<540),[[420,1800,0],[450,1800,0],[480,1800,0],[510,1800,0]]);
+const first=recupero.find(x=>x[5]===540),idx=recupero.indexOf(first);
+assert.ok(ctx.isTG(recupero[idx-1]));
+const before=recupero.slice(0,idx).reverse().find(x=>x[3]),after=recupero[idx+1];
+assert.ok(after[3]);
+assert.ok(Math.abs(after[5]-(540+2336/60))<1e-6);
+assert.equal(after[3],before[3]);
+assert.equal(after[8],before[8]+before[6]);
+assert.deepEqual(starts(recupero,x=>ctx.isTG(x)&&[420,750,1200,1380].includes(x[5])),[[420,1800,0],[750,180,0],[1200,180,0],[1380,300,0]]);
+assert.deepEqual(starts(ctx.build(date,"news"),ctx.isTalk),[[1260,2336,0]]);
+noOverlap(recupero);
+ctx.ep["2026-12-29"]=raw("2026-12-29",2336,"2026-12-29T07:22:16Z");
+assert.deepEqual(starts(ctx.build(tomorrow,"jhtv"),ctx.isTalk),[[753,2336,0],[1203,2336,0],[1385,2336,0]]);
+delete ctx.ep["2026-12-29"];
+ctx.ep["2026-12-28"]=raw("2026-12-28",2336,"2026-12-28T08:00:01Z");
+assert.deepEqual(starts(ctx.build(date,"jhtv"),ctx.isTalk),[[753,2336,0],[1203,2336,0],[1385,2336,0]]);
 ctx.ep["2026-12-28"]=raw("2026-12-28",1800,"2026-12-28T11:00:00Z");
 assert.deepEqual(starts(ctx.build(date,"jhtv"),ctx.isTalk),[[753,1800,0],[1203,1800,0],[1385,1800,0]]);
 ctx.ep["2026-12-28"]=raw("2026-12-28",1800,"2026-12-28T20:05:00Z");
