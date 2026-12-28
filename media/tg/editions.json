@@ -27,6 +27,15 @@
       "verifiedAt": "2026-12-28T19:11:39.893868+01:00",
       "title": "TG Sera · 28 dicembre 2026",
       "includesWeather": true
+    },
+    {
+      "date": "2026-12-28",
+      "slot": "riepilogo",
+      "file": "2026-12-28-riepilogo-220515.mp4",
+      "duration": 253.708,
+      "verifiedAt": "2026-12-28T22:05:15.708875+01:00",
+      "title": "TG Riepilogo · 28 dicembre 2026",
+      "includesWeather": true
     }
   ]
 }
