@@ -121,5 +121,29 @@ t("inserimento da chat: stessa logica, scritture pronte per il foglio", () => {
   assert.strictEqual(aggiungi(lib, rq, Object.assign({}, base, { own: true }), "x").richieste, undefined);
   rejects(() => aggiungi(lib, rq, Object.assign({}, base, { url: "https://youtu.be/dQw4w9WgXc0" }), "x"), /Già in Libreria \(riga 2/);
 });
+const vd = (id, o) => Object.assign({ id, title: "Titolo " + id, channel: "Canale Z", tags: [], cat: 1, seconds: 5400, licensed: true, embeddable: true, privacy: "public" }, o);
+t("playlist: titoli puliti e categorie proposte", () => {
+  assert.strictEqual(S.titoloPulito("IL RITORNO | Film Completo in Italiano HD | Azione"), "Il ritorno");
+  assert.strictEqual(S.titoloPulito("Film Completo in Italiano | La casa sul lago"), "La casa sul lago");
+  assert.strictEqual(S.titoloPulito("Amore a Parigi - Film completo (2019)"), "Amore a Parigi");
+  assert.strictEqual(S.titoloPulito("Ritalin e altre storie (2010)"), "Ritalin e altre storie (2010)");
+  assert.strictEqual(S.titoloPulito("=IMPORTDATA(1)"), "IMPORTDATA(1)");
+  assert.strictEqual(S.categoriaDi(vd("a", { title: "Il lago | Thriller" })), "Thriller");
+  assert.strictEqual(S.categoriaDi(vd("a")), "Film TV");
+  assert.strictEqual(S.secIso("PT1H2M3S"), 3723); assert.strictEqual(S.secIso("P0D"), 0);
+});
+t("playlist: aggiunge solo i mancanti, ferma i dubbi, riempie le righe senza link", () => {
+  const R = rows(); R.push(["BEZOS: La storia di un genio", "Film · da Italia Film Channel", "", "1:39:20", "Film", "Normale", "SÌ", "Incolla il link", "Documentari", "Da verificare", "", "", "", ""]);
+  const rq = [["Canale", "Contenuti", "", "", "Stato"], ["Canale Z", "Vecchio", "", "", "Da inviare"]];
+  const o = S.daPlaylist(R, rq, [vd("dQw4w9WgXc0"), vd("AAAAAAAAAA1"), vd("AAAAAAAAAA2", { licensed: false }), vd("AAAAAAAAAA3", { licensed: false, channel: "JH PLAY" }), vd("AAAAAAAAAA4", { seconds: 0 }),
+    vd("AAAAAAAAAA5", { channel: "Italia Film Channel", seconds: 5961, title: "Bezos l'imprenditore" }), vd("AAAAAAAAAA6", { embeddable: false }), vd("AAAAAAAAAA1"), vd("AAAAAAAAAA7", { title: "Un Natale magico" }), vd("AAAAAAAAAA8", { title: "x", bloccatoIT: true })], "28/12/2026");
+  const att = o.append.map(r => [r[2].slice(-11), r[6], r[9], r[5]].join(" "));
+  assert.deepStrictEqual(J(att), ["AAAAAAAAAA1 SÌ Da verificare Normale", "AAAAAAAAAA2 NO Da verificare Normale", "AAAAAAAAAA3 SÌ Proprio Normale", "AAAAAAAAAA6 NO Da verificare Normale", "AAAAAAAAAA7 SÌ Da verificare Natale", "AAAAAAAAAA8 NO Da verificare Normale"]);
+  assert.match(o.append[1][7], /^FERMO: YouTube non indica un titolare/);
+  assert.strictEqual(o.set.length, 1); assert.strictEqual(o.set[0].row, 4); assert.match(o.set[0].values[2], /AAAAAAAAAA5$/); assert.strictEqual(o.set[0].values[0], R[3][0]);
+  assert.deepStrictEqual([o.attivi, o.fermi, o.gia, o.saltati.length], [4, 3, 2, 1]);
+  assert.strictEqual(o.rq.length, 1); assert.match(o.rq[0].b, /^Vecchio, Titolo AAAAAAAAAA1/);
+  assert.strictEqual(R.length, 4); // le righe lette non cambiano
+});
 console.log(fail ? "\n" + fail + " test falliti" : "\nTutti i test dello script Libreria superati");
 process.exit(fail ? 1 : 0);

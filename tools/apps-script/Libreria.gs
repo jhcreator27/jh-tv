@@ -199,4 +199,118 @@ function applica(raw) {
   } finally { lock.releaseLock(); }
 }
 
-if (typeof module !== "undefined") module.exports = { vidOf: vidOf, norm: norm, hms: hms, clean: clean, headerMap: headerMap, findDup: findDup, plan: plan, rightsPlan: rightsPlan, fasciaOf: fasciaOf };
+/* ===== Playlist YouTube «JH TV» → Libreria =====
+ * Menu del foglio: JH TV → «Collega la playlist al palinsesto». Aggiunge i video che mancano e poi ricontrolla ogni ora.
+ * Serve il servizio «YouTube Data API v3» (editor di Apps Script → Servizi → +).
+ * Stesse regole degli altri inserimenti (clean, plan). Vanno in onda da soli solo i video che YouTube segna come
+ * concessi in licenza dal titolare, o prodotti da JH: gli altri entrano con Attivo = NO e il motivo nelle Note. */
+var NOSTRI = /^(jh ?tv|jh play|jh studios|jh network|julian haramis)$/;
+var NUM_FALLBACK = { 1: "Film TV", 10: "Musica", 17: "Sport", 23: "Commedia", 30: "Film TV" };
+
+function secIso(d) { var m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d || ""); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0; }
+/* «IL TITOLO | Film Completo in Italiano HD | Azione» → «Il titolo» */
+function titoloPulito(t) {
+  var RUM = /\b(film (completo|intero)|full movie|completo|in italiano|italiano|ita|hd|full hd|4k|1080p|gratis|streaming)\b/gi;
+  var s = String(t || "").replace(/#\S+/g, " ").replace(/[\[(][^\])]*\b(film completo|full movie|hd|4k|ita(liano)?)\b[^\])]*[\])]/gi, " ");
+  var p = s.split(/\s*[|｜•]\s*/).map(function (x) { return x.trim(); }).filter(function (x) { return norm(x.replace(RUM, "").replace(/\bfilm\b/gi, "")); });
+  s = (p[0] || s).replace(/\s*[-–—:,]?\s*\b(film (completo|intero)|full movie)\b.*$/i, "").replace(/\s+/g, " ").replace(/^[\s\-–—:·=+@']+|[\s\-–—:·]+$/g, ""); // niente «=» o «+» in testa: il foglio li leggerebbe come formule
+  if (s.length > 6 && s === s.toUpperCase()) s = s.charAt(0) + s.slice(1).toLowerCase();
+  return (s || String(t || "").trim()).slice(0, 180);
+}
+/* Categoria ricavata da titolo ed etichette del video: è una proposta, si corregge nel foglio. */
+function categoriaDi(v) {
+  var x = " " + norm(v.title + " " + (v.tags || []).join(" ")) + " ";
+  var R = [["Film cristiani", /\b(gesu|bibbia|biblic\w*|vangelo|cristian\w*|san(to|ta)? (paolo|pietro|francesco|agostino|giovanni|rita)|padre pio|apostol\w*|profeta|preghiera)\b/], ["Documentari", /\b(documentari\w*|documentary|inchiesta|reportage|mafia|ndrangheta|camorra|intervista|podcast)\b/], ["Horror", /\b(horror|zombie|demon\w*|possession\w*)\b/], ["Animazione", /\b(cartoni?|animazione|animation|cartoon)\b/], ["Kids", /\b(bambini|kids|per ragazzi)\b/], ["Western", /\bwestern\b/], ["Guerra", /\b(film di guerra|guerra|war movie)\b/], ["Fantasy", /\b(fantasy|drago|draghi|magia|dragon)\b/], ["Fantascienza", /\b(fantascienza|sci fi|alien\w*)\b/], ["Thriller", /\bthriller\b/], ["Crime", /\b(crime|poliziesco|giallo|killer)\b/], ["Azione", /\b(azione|action|ninja|arti marziali)\b/], ["Avventura", /\b(avventura|adventure)\b/], ["Romantico", /\b(romantic\w*|amore|innamorat\w*|love)\b/], ["Commedia", /\b(commedia|comedy|comico|divertente)\b/], ["Drammatico", /\b(dramma\w*|drama)\b/], ["Sport", /\b(calcio|sport|wrestling|volley)\b/]];
+  for (var i = 0; i < R.length; i++) if (R[i][1].test(x)) return R[i][0];
+  if (v.kids) return "Kids";
+  return NUM_FALLBACK[v.cat] || (v.seconds >= 3000 ? "Film TV" : v.cat ? "Documentari" : "Cortometraggi");
+}
+/* Perché un video non può andare in onda da solo (vuoto = può). */
+function fermo(v, own) {
+  if (v.privacy === "private") return "video privato";
+  if (!v.embeddable) return "YouTube non permette di mostrarlo fuori dal suo sito";
+  if (v.age) return "vietato ai minori su YouTube: non si vede fuori dal suo sito";
+  if (v.bloccatoIT) return "non visibile in Italia";
+  if (!own && !v.licensed) return "YouTube non indica un titolare dei diritti: controlla che il canale possa pubblicarlo, poi metti SÌ";
+  return "";
+}
+/* Calcolo puro (provato in tests/libreria-script.test.js): dalle righe e dai video della playlist alle scritture da fare. */
+function daPlaylist(rows, rq, videos, today) {
+  var M = headerMap(rows[0]), base = rows.length, W = rows[0].length, all = rows.slice(), R = rq.map(function (r) { return r.slice(); }), out = { append: [], set: [], rq: [], attivi: 0, fermi: 0, gia: 0, saltati: [] };
+  videos.forEach(function (v) {
+    if (rowOf(all, M, v.id) >= 0) { out.gia++; return; }
+    if (!v.seconds) { out.saltati.push(v.title); return; }
+    var ch = norm(v.channel), own = NOSTRI.test(ch), cat = categoriaDi(v), t = titoloPulito(v.title), perche = fermo(v, own);
+    // righe già scritte ma senza link: stesso canale e stessa durata (o stesso titolo)
+    for (var i = 1; i < base; i++) {
+      var r = all[i], d = String(r[M.dur] || "").split(":").reduce(function (a, x) { return a * 60 + (+x || 0); }, 0), a = norm(r[M.title]);
+      if (vidOf(r[M.link]) || !a || (" " + norm(r[M.sub]) + " ").indexOf(" " + ch + " ") < 0) continue;
+      if (Math.abs(d - v.seconds) > 2 && norm(v.title).indexOf(a) < 0) continue;
+      all[i] = r = r.slice(); r[M.link] = "https://www.youtube.com/watch?v=" + v.id; r[M.dur] = hms(v.seconds);
+      if (perche) { r[M.attivo] = "NO"; r[M.note] = "FERMO: " + perche + "."; out.fermi++; } else out.attivi++;
+      out.set.push({ row: i + 1, values: r }); return;
+    }
+    var P;
+    try {
+      P = plan(all, clean({ action: "add", title: t, channel: v.channel.replace(/^[=+@']+/, "").slice(0, 120), category: cat, seconds: v.seconds, url: v.id, own: own,
+        tipo: /\b(natale|natalizi\w*|christmas)\b/.test(norm(v.title)) ? "Natale" : cat === "Horror" || /\bvm ?1[48]\b/.test(norm(v.title)) ? "Adulti" : "",
+        note: (perche ? "FERMO: " + perche + ". " : "") + "Dalla playlist JH TV; categoria proposta in automatico, controllala." }), today);
+    } catch (e) { if (/Già in Libreria/.test(e.message)) out.gia++; else out.saltati.push(v.title + " (" + e.message + ")"); return; }
+    if (perche) { P.append[M.attivo] = "NO"; out.fermi++; } else out.attivi++;
+    out.append.push(P.append); all.push(P.append);
+    var q = P.rights && rightsPlan(R, P.rights[0], P.rights[1]);
+    if (q && q.append) { while (q.append.length < W && q.append.length < 5) q.append.push(""); R.push(q.append); }
+    else if (q) R[q.row - 1][1] = q.contents;
+  });
+  R.forEach(function (r, i) { if (!rq[i]) out.rq.push({ row: i + 1, values: r }); else if (rq[i][1] !== r[1]) out.rq.push({ row: i + 1, b: r[1] }); });
+  return out;
+}
+
+function onOpen() { SpreadsheetApp.getUi().createMenu("JH TV").addItem("Collega la playlist al palinsesto", "collegaPlaylist").addToUi(); }
+function collegaPlaylist() {
+  var m;
+  try {
+    m = sincronizzaPlaylist();
+    if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "sincronizzaPlaylist"; })) ScriptApp.newTrigger("sincronizzaPlaylist").timeBased().everyHours(1).create();
+    m += "\n\nDa ora la playlist viene controllata ogni ora.";
+  } catch (e) { m = "Non riuscito: " + e.message; }
+  Logger.log(m);
+  try { SpreadsheetApp.getUi().alert("JH TV · Playlist", m, SpreadsheetApp.getUi().ButtonSet.OK); } catch (e) {}
+}
+function videoPlaylist_(list, noti) {
+  if (typeof YouTube === "undefined") throw new Error("manca il servizio YouTube Data API v3: nell'editor apri Servizi → + → YouTube Data API v3 → Aggiungi.");
+  var ids = [], tok = "", tot = 0;
+  do {
+    var p = YouTube.PlaylistItems.list("contentDetails", { playlistId: list, maxResults: 50, pageToken: tok });
+    p.items.forEach(function (x) { var v = x.contentDetails.videoId; tot++; if (!noti[v]) { noti[v] = 1; ids.push(v); } });
+    tok = p.nextPageToken;
+  } while (tok);
+  var out = [];
+  for (var i = 0; i < ids.length; i += 50) YouTube.Videos.list("snippet,contentDetails,status", { id: ids.slice(i, i + 50).join(","), maxResults: 50 }).items.forEach(function (x) {
+    var c = x.contentDetails, s = x.status, g = c.regionRestriction || {};
+    out.push({ id: x.id, title: x.snippet.title, channel: x.snippet.channelTitle, tags: x.snippet.tags || [], cat: +x.snippet.categoryId, seconds: x.snippet.liveBroadcastContent === "none" ? secIso(c.duration) : 0,
+      licensed: !!c.licensedContent, embeddable: s.embeddable !== false, privacy: s.privacyStatus, kids: !!s.madeForKids, age: (c.contentRating || {}).ytRating === "ytAgeRestricted",
+      bloccatoIT: !!(g.blocked && g.blocked.indexOf("IT") >= 0 || g.allowed && g.allowed.indexOf("IT") < 0) });
+  });
+  return { video: out, totale: tot, spariti: ids.length - out.length };
+}
+function sincronizzaPlaylist() {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID), sh = ss.getSheetByName("Libreria"), rs = ss.getSheetByName("Richieste diritti"), rows = sh.getDataRange().getDisplayValues();
+    var imp = ss.getSheetByName("Impostazioni").getDataRange().getDisplayValues().filter(function (r) { return /^playlist/i.test(r[0]); })[0], list = /[?&]list=([\w-]+)/.exec(imp ? imp[1] : "");
+    if (!list) throw new Error("manca il link della playlist nella scheda Impostazioni.");
+    var M = headerMap(rows[0]), noti = {}; rows.slice(1).forEach(function (r) { var v = vidOf(r[M.link]); if (v) noti[v] = 1; });
+    var L = videoPlaylist_(list[1], noti), rq = rs ? rs.getDataRange().getDisplayValues() : [[]], P = daPlaylist(rows, rq, L.video, today_());
+    P.set.forEach(function (x) { sh.getRange(x.row, 1, 1, x.values.length).setValues([x.values]); });
+    if (P.append.length) {
+      var n = sh.getLastRow() + 1, manca = n + P.append.length - 1 - sh.getMaxRows(); if (manca > 0) sh.insertRowsAfter(sh.getMaxRows(), manca);
+      sh.getRange(n, 1, P.append.length, P.append[0].length).setValues(P.append);
+    }
+    if (rs) P.rq.forEach(function (x) { if (x.values) rs.appendRow(x.values); else rs.getRange(x.row, 2).setValue(x.b); });
+    SpreadsheetApp.flush();
+    return "Video nella playlist: " + L.totale + ".\nAggiunti al palinsesto: " + P.attivi + ".\nAggiunti ma fermi, da controllare (Attivo = NO): " + P.fermi + "." + (L.spariti ? "\nCancellati o privati su YouTube: " + L.spariti + "." : "") + (P.saltati.length ? "\nSaltati: " + P.saltati.slice(0, 10).join(", ") + "." : "");
+  } finally { lock.releaseLock(); }
+}
+
+if (typeof module !== "undefined") module.exports = { vidOf: vidOf, norm: norm, hms: hms, clean: clean, headerMap: headerMap, findDup: findDup, plan: plan, rightsPlan: rightsPlan, fasciaOf: fasciaOf, daPlaylist: daPlaylist, titoloPulito: titoloPulito, categoriaDi: categoriaDi, secIso: secIso };

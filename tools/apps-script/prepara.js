@@ -20,6 +20,10 @@ function prepara(dir, srcFile = path.join(__dirname, "Libreria.gs")) {
     if (doppie.length) throw new Error(`${f} contiene già ${doppie.join(", ")}: rinomina quelle funzioni o sposta il file, poi rilancia.`);
   }
   if (!fs.existsSync(path.join(dir, "appsscript.json"))) throw new Error("manca appsscript.json: il progetto non è stato scaricato bene.");
+  // Servizio YouTube per il collegamento con la playlist (si aggiunge una volta, il resto del manifesto resta com'è).
+  const mf = path.join(dir, "appsscript.json"), m = JSON.parse(fs.readFileSync(mf, "utf8"));
+  const servizi = ((m.dependencies ||= {}).enabledAdvancedServices ||= []);
+  if (!servizi.some(x => x.serviceId === "youtube")) { servizi.push({ userSymbol: "YouTube", serviceId: "youtube", version: "v3" }); fs.writeFileSync(mf, JSON.stringify(m, null, 2)); }
   fs.writeFileSync(path.join(dir, "Libreria.js"), src);
   return tolti;
 }

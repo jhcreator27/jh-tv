@@ -25,6 +25,16 @@ Senza indirizzo il modulo continua a salvare solo bozze nel browser.
 
 Aggiornamenti successivi dello script: automatici a ogni modifica di `tools/apps-script/Libreria.gs`, stesso indirizzo `/exec` (vedi `docs/pubblicazione-automatica.md`).
 
+## Playlist YouTube «JH TV» → palinsesto
+Il palinsesto legge la Libreria, non la playlist: un video aggiunto solo su YouTube non va in onda finché non ha la sua riga.
+Il collegamento è nello stesso script: menu del foglio **JH TV → Collega la playlist al palinsesto**. La prima volta importa tutto ciò che manca, poi controlla ogni ora.
+- La playlist è quella nella scheda Impostazioni («Playlist JH TV (link)»).
+- Serve il servizio **YouTube Data API v3** (editor → Servizi → +). Con la pubblicazione automatica lo aggiunge `prepara.js`.
+- Stessi controlli e doppioni degli altri inserimenti. Le righe senza link si completano se canale e durata (o titolo) coincidono.
+- Va in onda da solo ciò che YouTube segna come concesso in licenza dal titolare (`licensedContent`) o che viene dai canali JH. Il resto entra con Attivo = NO e il motivo nelle Note: si mette SÌ dopo aver controllato.
+- Titolo, categoria e fascia sono proposte automatiche: si correggono nel foglio.
+- Togliere un video dalla playlist non lo toglie dalla Libreria: per quello c'è Attivo = NO.
+
 ## Titoli mandati in chat: stessa logica
 Quando un titolo arriva in chat non si scrive più la riga a mano: si leggono le schede Libreria e Richieste diritti e si passa da
 `node tools/apps-script/aggiungi.js libreria.json richieste.json '{"title":…,"channel":…,"category":"Mistero, Crime","duration":"1:24:40","url":…}'`.

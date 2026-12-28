@@ -15,7 +15,8 @@ t("la vecchia copia incollata in Codice viene sostituita, gli altri file restano
   assert.deepStrictEqual(prepara(d, SRC), ["Codice.js"]);
   assert.deepStrictEqual(fs.readdirSync(d).sort(), ["Altro.js", "Libreria.js", "appsscript.json"]);
   assert.strictEqual(fs.readFileSync(path.join(d, "Libreria.js"), "utf8"), fs.readFileSync(SRC, "utf8"));
-  assert.strictEqual(fs.readFileSync(path.join(d, "appsscript.json"), "utf8"), "{}");
+  prepara(d, SRC); // due volte: il servizio YouTube si aggiunge una volta sola
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(d, "appsscript.json"), "utf8")).dependencies.enabledAdvancedServices, [{ userSymbol: "YouTube", serviceId: "youtube", version: "v3" }]);
 });
 t("progetto con un'altra doGet: si ferma senza toccare niente", () => {
   const d = progetto({ "Codice.js": "function doGet(e){ return 'altro' }\n" });
