@@ -1,8 +1,8 @@
 process.env.TZ="Europe/Rome";
 const fs=require("fs"),vm=require("vm"),assert=require("assert");
 const src=fs.readFileSync("js/main/01-informazione.js","utf8");
-const ctx=vm.createContext({Date,Intl,Math,Number,Array,Object,Set,console});
-vm.runInContext(src+"\nthis.insert=tgInsertWindows;this.legacy=TG_LEGACY_WINDOWS;this.windowsFor=tgWindowsFor;this.build=buildToday;this.merge=tgMerge;this.news=tgNewsSchedule;this.rome=tgRomeDate;this.tg=tgIs;this.off=tgOffset;this.film=tgFilm;this.prima=tgPrima;",ctx);
+const ctx=vm.createContext({Date,Intl,Math,Number,Array,Object,Set,console,isSpot:()=>false,dnum:d=>Math.floor(d/864e5)});
+vm.runInContext(src+"\nthis.insert=tgInsertWindows;this.legacy=TG_LEGACY_WINDOWS;this.windowsFor=tgWindowsFor;this.build=buildToday;this.merge=tgMerge;this.news=tgNewsSchedule;this.rome=tgRomeDate;this.tg=tgIs;this.off=tgOffset;this.film=tgFilm;this.prima=tgPrima;this.serata=tgSerata;",ctx);
 const p=(title,t,dur,live=0)=>["",title,"","abc","",t,dur,live];
 const result=ctx.insert([p("A",0,6*3600),p("B",360,5*3600),p("C",660,7*3600),p("D",1080,6*3600)],ctx.legacy);
 const tg=result.filter(ctx.tg);
@@ -20,7 +20,16 @@ const windows=ctx.windowsFor(new Date(2026,11,28,12));assert.equal(windows.lengt
 const today=ctx.windowsFor(new Date(2026,11,27,12));assert.deepEqual(Array.from(today,x=>x.start),[420,750,1200,1260,1290,1320,1350,1380,1410]);
 const half=ctx.insert([p("A",0,3*3600),p("B",180,9*3600),p("C",720,12*3600)],windows);
 assert.equal(half.filter(ctx.tg).length,48);
-assert.equal(ctx.merge(half.filter(ctx.tg)).length,48);
+const unito=ctx.merge(half);
+assert.deepEqual(Array.from(unito.filter(ctx.tg),x=>[x[1],x[5]]),[["TG Mattina",420],["TG Giorno",750],["TG Sera",1200],["TG Riepilogo",1380]]);
+const inA=unito.filter(x=>x[1]==="A");assert.equal(inA.length,1);assert.ok(inA[0][9].includes(30)&&inA[0][5]===3);
+assert.ok(unito.length<14);for(let i=1;i<unito.length;i++)assert.ok(unito[i-1][5]+unito[i-1][6]/60<=unito[i][5]+1e-7,"programmi interi senza sovrapposizioni");
+// la prima serata torna dopo il TG delle 20, le serie la precedono, quello che non ci sta va di notte e nulla si perde
+ctx.isSpot=()=>false;
+const v=(t,a,m)=>["",t,"","v"+t,"",a,m*60,0],giorno=[v("G1",420,300),v("G2",721,120),v("G3",842,60),v("G4",903,170),v("Serie",1080,60),v("Prima",1200,110),v("Dopo",1312,90)],sr=ctx.serata(giorno,windows);
+const andata=ctx.merge(ctx.insert(sr,windows)),dove=t=>andata.find(x=>x[1]===t);
+assert.ok(dove("Prima")[5]>=1200&&dove("Prima")[5]<=1206,"prima serata "+dove("Prima")[5]);assert.ok(dove("Serie")[5]<1200);
+assert.equal(new Set(sr.map(x=>x[1])).size,7);assert.ok(dove("G4")[5]>dove("Dopo")[5]);
 for(let i=1;i<half.length;i++)assert.ok(half[i-1][5]+half[i-1][6]/60<=half[i][5]+1e-7,"overlap ogni 30 minuti");
 for(const x of half.filter(ctx.tg)){const i=half.indexOf(x),before=half[i-1],after=half[i+1];if(before&&after&&!ctx.tg(before)&&!ctx.tg(after)&&before[1]===after[1])assert.equal(ctx.off(after),ctx.off(before)+before[6]);}
 ctx.base=[p("A",0,3*3600),p("B",180,9*3600),p("C",720,12*3600)];

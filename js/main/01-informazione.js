@@ -102,8 +102,33 @@ function tgNewsSchedule(d=tgRomeDate()){
  const end=1260+e.duration/60,rows=normal().flatMap(p=>{const a=p[5],b=a+p[6]/60;if(a>=end||b<=1260)return[p];if(b>end)return[tgEntry("news",end,b-end,"JH NEWS · Notizie 24 ore su 24")];return[]});
  return rows.concat([talkEntry(talkWindow(e,1260))]).sort((a,b)=>a[5]-b[5]);
 }
-/* Solo per mostrarle: le finestre di notizie consecutive con lo stesso titolo diventano un unico programma. Il player continua a usare quelle da 15 minuti. */
-function tgMerge(L){const R=[];for(const p of L||[]){const a=R[R.length-1];if(a&&a[4]==="tg:news"&&p[4]==="tg:news"&&a[1]===p[1]&&Math.abs(a[5]+a[6]/60-p[5])<.02){a[6]+=p[6];continue}R.push(tgIs(p)?p.slice():p)}return R}
+/* Solo per mostrarlo: i pezzi di uno stesso programma tornano un titolo solo, dall'inizio alla fine vera. Le repliche del TG non fanno riga:
+   il campo 9 del programma dice a che ora lo interrompono. I quattro TG principali e il talk restano. Il player usa sempre i pezzi. */
+const tgPausa=p=>tgIs(p)&&(p[4]==="tg:overnight"||/· replica$/.test(p[1]));
+function tgMerge(L){const R=[];let pausa=[];
+ for(const p of L||[]){const a=R[R.length-1],fine=a&&a[5]+a[6]/60;
+  if(tgIs(p)&&a&&a[4]===p[4]&&Math.abs(fine-p[5])<.02){a[6]+=p[6];continue}
+  if(tgPausa(p)){pausa.push(p[5]);continue}
+  if(a&&!editorialPause(a)&&!p[7]&&tgOffset(p)>0&&a[1]===p[1]&&a[3]===p[3]){a[6]=Math.round((p[5]-a[5])*60)+p[6];a[9]=(a[9]||[]).concat(pausa);pausa=[];continue}
+  pausa=[];R.push(p.slice())}
+ return R}
+/* Le finestre TG spostano in avanti il tempo dei film, oltre tre ore a fine giornata: senza correzione la prima serata andrebbe in onda di notte.
+   La sera (serie delle 18 e film) si aggancia alla fine del TG delle 20; i programmi del pomeriggio che non ci stanno più passano dopo la seconda serata. */
+function tgSerata(base,windows,d){
+ const ip=base.findIndex(p=>p[5]>=1200&&p[5]<1380&&p[6]>=2400&&p[3]&&!p[7]&&!/^Serie/.test(p[2])&&!isSpot(p));if(ip<0)return base;
+ let is=base.findIndex(p=>p[5]>=1080&&!p[7]&&!isSpot(p));if(is<0||is>ip)is=ip;
+ const min=windows.reduce((a,w)=>w.start<1200?a+w.min:a,0),s=1200-min-base[ip][5];if(s>=0)return base;
+ const lim=base[is][5]+s,sposta=(p,t)=>{const a=p.slice();a[5]=t;a[0]=tgClock(t);return a},out=[],fuori=[];
+ base.forEach((p,i)=>{if(p[7])out.push(p);else if(i>=is)out.push(sposta(p,p[5]+s));else if(p[5]+p[6]/60<=lim)out.push(p);else if(p[3]&&!isSpot(p))fuori.push(p)});
+ const metti=(da,a)=>{for(let k=0;k<fuori.length;){const p=fuori[k],e=da+p[6]/60;if(e<=a){out.push(sposta(p,da));da=Math.ceil(e)+1;fuori.splice(k,1)}else k++}return da};
+ const fine=L=>L.reduce((m,p)=>p[7]?m:Math.max(m,p[5]+p[6]/60),0),visti=new Set(base.map(p=>p[3])),agg=(x,t)=>{visti.add(x.vid);out.push([tgClock(t),x.title,x.sub,x.vid,"",t,x.dur,0]);return Math.ceil(t+x.dur/60)+1};let t=metti(Math.ceil(fine(out.filter(p=>p[5]<lim)))+1,lim);
+ /* il vuoto prima della sera: un titolo più lungo non ancora in programma oggi, poi contenuti brevi senza ripeterli */
+ const n=dnum(d),liberi=max=>(typeof LIB==="undefined"||!LIB?[]:LIB).filter(x=>x.on&&x.vid&&!visti.has(x.vid)&&x.dur>0&&x.dur/60<=max&&x.tipo!=="adulti"&&!/natale|pasqua/.test(x.tipo)&&!/fede|news|notizi/.test(x.f||"")&&!/episodio|\bep\.|puntata/i.test(x.title)).sort((a,b)=>b.dur-a.dur||(a.vid<b.vid?-1:1));
+ for(let k=0;lim-t>=3&&k<8;k++){const L=liberi(lim-t);if(!L.length)break;t=agg(L[k?0:n%Math.min(4,L.length)],t)}
+ metti(Math.ceil(fine(out))+1,1818-windows.reduce((a,w)=>a+w.min,0)); // tutto finito prima del TG Mattina di domani
+ return out.sort((a,b)=>a[5]-b[5]);
+}
+const tgBase=(d,ch,windows)=>{const base=buildTodayBase(d,ch);return tgDateKey(d)<"2026-12-28"||specialName(d,ch)?base:tgSerata(base,windows,d)};
 /* I TG dividono i film in parti: qui un film torna intero, dalla parte data fino all'ultima prima di un altro titolo. */
 function tgFilm(L,p){let sec=0,end=p[5];for(let i=L.indexOf(p);i<L.length;i++){const q=L[i];if(editorialPause(q))continue;if(q!==p&&(!p[3]||q[3]!==p[3]||!tgOffset(q)))break;sec+=q[6];end=q[5]+q[6]/60}return{sec,end}}
 /* Il film della sera: meglio uno che comincia, altrimenti uno già iniziato. */
@@ -113,10 +138,10 @@ const tgSempre=q=>tgIs(q)&&q[6]>=72000;
 function buildToday(dd,ch){
  ch=ch||CH;const d=dd?new Date(dd):((ch==="jhtv"||ch==="news")?tgRomeDate():new Date());
  if(ch==="news")return tgNewsSchedule(d);
- const base=buildTodayBase(d,ch);if(ch!=="jhtv"||tgDateKey(d)<"2026-12-27")return base;
- const windows=editorialWindowsFor(d),main=tgInsertWindows(base,windows).filter(p=>p[5]<1440);const prev=new Date(d);prev.setDate(d.getDate()-1);
+ if(ch!=="jhtv"||tgDateKey(d)<"2026-12-27")return buildTodayBase(d,ch);
+ const windows=editorialWindowsFor(d),base=tgBase(d,ch,windows),main=tgInsertWindows(base,windows).filter(p=>p[5]<1440);const prev=new Date(d);prev.setDate(d.getDate()-1);
  if(tgDateKey(prev)<"2026-12-27"||specialName(d,ch)!==specialName(prev,ch))return main;
- const past=tgInsertWindows(buildTodayBase(prev,ch),editorialWindowsFor(prev));
+ const wp=editorialWindowsFor(prev),past=tgInsertWindows(tgBase(prev,ch,wp),wp);
  const priorTail=talkPrevious(d),tailDelay=priorTail?priorTail.min:0;
  // Recupera la coda precedente nella notte, nel tempo virtuale di oggi,
  // non sopra le nuove finestre TG. La parte sostituita del giorno non

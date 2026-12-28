@@ -2386,7 +2386,7 @@ html.embed .brkbar{display:none!important}
 .pdchi .pdtx b{font:700 12.5px Inter,sans-serif;opacity:.75;display:flex;gap:6px;align-items:center}
 .pdchi .pdtx strong{font:800 15px/1.25 Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pdchi .pdtx small{max-width:none}
-.pdnow{font-style:normal;padding:1px 6px;border-radius:999px;background:var(--jh,#ff6600);color:#1b0d00;font-size:12.5px;font-weight:800;opacity:1}
+.pdqui{font-style:normal;padding:1px 6px;border-radius:999px;background:var(--jh,#ff6600);color:#1b0d00;font-size:12.5px;font-weight:800;opacity:1}
 .pdpb{display:block;height:3px;border-radius:2px;background:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.14));overflow:hidden;margin:3px 0 1px}.pdpb i{display:block;height:100%;background:var(--jh,#ff6600)}
 .pdchi[data-zapto="azione"] .pdpb i{background:#d90429}.pdchi[data-zapto="news"] .pdpb i{background:#d4af37}.pdchi[data-zapto="avventura"] .pdpb i{background:#178a4b}.pdchi[data-zapto="animazione"] .pdpb i{background:#7c3aed}
 .pdsub{margin:14px 0 8px;font:800 12.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ff5a5f}

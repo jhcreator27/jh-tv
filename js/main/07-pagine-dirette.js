@@ -69,7 +69,7 @@ function chlRender(){const box=document.getElementById("chRows");if(!box||!LIB)r
  const L=R.slice().sort((a,b)=>(b.fav-a.fav)||(CHORD.indexOf(a.c)-CHORD.indexOf(b.c)));
  const W=chWhen==="ora"?null:L.map(x=>[x.c,chWhenQ(x.c)]);
  const sig=chWhen+"|"+CH+"|"+playing+"|"+chOpen+"|"+(W?JSON.stringify(W.map(([c,x])=>x&&[c,x.q[1],x.at,x.at<=Date.now(),remHas(x.q[3]||x.q[1],x.at),remAuto(x.q[3]||x.q[1],x.at)])):L.map(x=>x.c+(x.q?x.q[1]+x.q[3]+x.q[5]:"")+x.fav+x.soon).join(","));
- if(sig===chSig){chlTick(R);return}chSig=sig;document.getElementById("chTip").hidden=!W;
+ chlInizio();if(sig===chSig){chlTick(R);return}chSig=sig;document.getElementById("chTip").hidden=!W;
  const cq=document.getElementById("chQ"),fq=cq.contains(document.activeElement);if(cq.dataset.c!==CH){cq.dataset.c=CH;cq.innerHTML=CHORD.map(c=>`<button type="button" class="c-${c}" data-chgo="${c}" aria-pressed="${c===CH}"><b>${CHNUM[c]}</b>${esc(c==="jhtv"?"JH TV":CHS[c].name.replace(/^JH /,""))}</button>`).join("");
   const on=cq.querySelector("[aria-pressed=true]");cq.scrollLeft=on.offsetLeft-cq.offsetLeft-60;if(fq)on.focus({preventScroll:true})}
  const ae=document.activeElement,fe=ae&&box.contains(ae)?[(ae.closest("[data-ch]")||{dataset:{}}).dataset.ch,ae.className?"."+ae.className.split(" ")[0]:"[data-chfav]"]:null;
@@ -86,6 +86,12 @@ function chlRender(){const box=document.getElementById("chRows");if(!box||!LIB)r
    ${nx.length?`<ol>${nx.map(p=>`<li><time>${p[0]}</time><span>${esc(oaClean(p[1]))}</span></li>`).join("")}</ol>`:""}
    <div class="chxb">${od?`<a class="chxgo" href="#guarda/${esc(v)}">${oaSvg("restart")}Dall'inizio</a>`:""}<button type="button" data-chfav="${c}" aria-pressed="${x.fav}">${x.fav?"★ Tra i preferiti":"☆ Preferito"}</button><button type="button" data-chguide="${c}">Guida TV</button></div></div></li>`}).join("");
  if(fe&&fe[0]){const el=box.querySelector(`[data-ch="${fe[0]}"] ${fe[1]}`);if(el)el.focus({preventScroll:true})}}
+/* Un film che comincia adesso, o tra poco, su un altro canale: si vede dall'inizio senza cercarlo */
+function chlInizio(){const box=document.getElementById("chIniz");if(!box||!LIB)return;const n=tgRomeDate(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;let b=null;
+ for(const c of CHORD)if(c!==CH&&c!=="news")for(const q of epgList(c,0)){const tra=q[5]-m;if(!q[3]||q[7]||q[6]<2400||tra<-5||tra>20)continue;if(!b||tra<b.tra)b={c,q,tra}}
+ if(!b){box.hidden=true;box.dataset.k="";return}
+ const at=Math.round(new Date().setHours(0,0,0,0)+b.q[5]*60000),on=remAuto(b.q[3],at),ora=b.tra<=1,k=[b.c,b.q[3],ora,on,ora||Math.round(b.tra)].join("|");if(box.dataset.k===k)return;box.dataset.k=k;box.hidden=false;
+ box.innerHTML=`<div><small>${ora?"Comincia ora su ":"Tra "+Math.round(b.tra)+" min su "}${esc(CHS[b.c].name)}</small><b>${esc(oaClean(b.q[1]))}</b></div><button type="button" ${ora?`data-chgo="${b.c}"`:`data-chiniz="${b.c}" data-v="${esc(b.q[3])}" data-at="${at}" aria-pressed="${on}"`}>${ora?"Guarda dall'inizio":on?"Cambio io":"Portami lì"}</button>`}
 const chRem=x=>!x.q?"":x.soon?"Inizia alle "+hhmm(oaMin(x.q[5])):x.live?"In diretta":tgSempre(x.q)?"Sempre in onda":x.rem>10&&(x.end-x.q[5])*x.pct<=1000?"Appena iniziato · "+oaDur(x.rem*60):x.rem?"Ancora "+oaDur(x.rem*60):"Sta finendo";
 /* aggiornamento leggero ogni pochi secondi: barra di avanzamento e minuti rimasti */
 function chlTick(R){R=R||chlRows();R.forEach(x=>{const b=document.querySelector(`#chRows [data-pb="${x.c}"]`);if(b)b.style.width=Math.round(x.pct)+"%";const t=document.querySelector(`#chRows [data-rem="${x.c}"]`);if(t&&x.q)t.textContent=chRem(x)})}
@@ -93,6 +99,7 @@ document.getElementById("chl").addEventListener("click",e=>{const t=e.target;
  const w=t.closest("[data-chw]");if(w){chWhen=w.dataset.chw;chlRender();return}
  const f=t.closest("[data-chfav]");if(f){const on=favChToggle(f.dataset.chfav);toast(on?CHS[f.dataset.chfav].name+" ora è in cima ai tuoi canali":"Tolto dai preferiti");chSig="";chlRender();return}
  const au=t.closest("[data-chauto]");if(au){const x=chWhenQ(au.dataset.chauto),L=remList(),r=x&&L.find(r=>r.vid===(x.q[3]||x.q[1])&&r.at===x.at);if(r){r.auto=!r.auto;remSave(L);toast(r.auto?"Alle "+hhmm(oaMin(x.q[5]))+" passo a "+CHS[r.ch].name+", se stai guardando la diretta":"Resti sul tuo canale")}chSig="";chlRender();return}
+ const z=t.closest("[data-chiniz]");if(z){const c=z.dataset.chiniz,at=+z.dataset.at,v=z.dataset.v,ti=oaClean(z.previousElementSibling.lastChild.textContent);if(remAuto(v,at)){remToggle({vid:v,at,t:ti,ch:c})}else{if(!remHas(v,at))remToggle({vid:v,at,t:ti,ch:c});const L=remList(),x=L.find(r=>r.vid===v&&r.at===at);if(x){x.auto=true;remSave(L)}toast("Alle "+hhmm(oaMin(new Date(at).getHours()*60+new Date(at).getMinutes()))+" passo a "+CHS[c].name+", se stai guardando la diretta")}chlInizio();return}
  const r=t.closest("[data-chrem]");if(r){const c=r.dataset.chrem,x=chWhenQ(c);if(x)remToggle({vid:x.q[3]||x.q[1],at:x.at,t:oaClean(x.q[1]),ch:c});chSig="";chlRender();return}
  const de=t.closest("[data-chdet]");if(de){const c=de.dataset.chdet,x=chWhenQ(c);if(x)epgDetail(c,x.day,epgList(c,x.day).findIndex(p=>p[5]===x.q[5]&&p[1]===x.q[1]));return}
  const i=t.closest("[data-chinf]");if(i){chOpen=chOpen===i.dataset.chinf?"":i.dataset.chinf;chSig="";chlRender();return}

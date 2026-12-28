@@ -14,10 +14,12 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or None,args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"])
  for w,h in [(1280,900),(390,844)]:
   ctx=b.new_context(viewport={"width":w,"height":h},timezone_id="Europe/Rome")
+  auto="NO"
   def route(r):
    u=r.request.url
    if "gviz" in u and "sheet=Libreria" in u:return r.fulfill(status=200,body=CSV,headers={"content-type":"text/csv"})
    if "gviz" in u and "sheet=Notizie" in u:return r.fulfill(status=200,body=NEWS,headers={"content-type":"text/csv"})
+   if "gviz" in u and "sheet=Impostazioni" in u:return r.fulfill(status=200,body="Impostazione,Valore\nPalinsesto automatico,"+auto,headers={"content-type":"text/csv"})
    if u.startswith(base):return r.continue_()
    return r.fulfill(status=404,body="")
   ctx.route("**/*",route)
@@ -42,6 +44,21 @@ with sync_playwright() as p:
   # Il servizio grafico mostra una notizia verificata o l'avviso onesto durante il caricamento.
   assert "JH NEWS" in page.locator("#tv").inner_text() or "JH NEWS" in page.locator("#tv").inner_html()
   assert not errs,errs
+  # Diretta TV: il film della sera è intero, si sa quando c'è il TG e si può continuare senza pausa
+  auto="SÌ";page.clock.set_fixed_time(datetime.fromisoformat("2026-12-29T12:40:00+01:00"));page.goto(base+"/index.html?regia=1#top",wait_until="domcontentloaded")
+  page.wait_for_function("window.__regia.auto()&&window.__regia.build(null,'jhtv').some(p=>p[3]&&p[5]>1200)")
+  P=page.evaluate("window.__regia.build(null,'jhtv')");sera=next(p for p in P if p[3] and 1200<=p[5]<1330 and p[6]>300)
+  assert 1200<sera[5]<1212 and sera[8]==0,sera
+  i=P.index(sera);stop=next(p for p in P[i+1:] if str(p[4]).startswith("tg:"));dopo=next(p for p in P[i+1:] if p[3]==sera[3] and p[8]>0);titolo=sera[1].replace("🎄 ","")
+  ora=lambda m:f"2026-12-29T{int(m)//60:02d}:{int(m)%60:02d}:30+01:00"
+  page.clock.set_fixed_time(datetime.fromisoformat(ora(sera[5]+4)));page.reload(wait_until="domcontentloaded");page.wait_for_selector(".oatg")
+  assert titolo in page.locator("#oaT").inner_text() and "c'è il TG" in page.locator(".oatg").inner_text() and "replica" not in page.locator("#oaUp").inner_text()
+  assert page.locator("#erow .eb").count()<60 and "replica" not in page.locator("#erow").inner_text().lower()
+  page.clock.set_fixed_time(datetime.fromisoformat(ora(stop[5]+1)));page.reload(wait_until="domcontentloaded");page.wait_for_selector("[data-oa=salta]")
+  assert "riprende alle "+dopo[0] in page.locator(".oatg").inner_text() and page.locator(".oatg p").is_visible()
+  page.locator("[data-oa=salta]").click();page.wait_for_function("location.hash.startsWith('#guarda/')")
+  assert page.evaluate("v=>JSON.parse(localStorage.getItem('jh_od'))[v].t",sera[3])>=dopo[8]-1
+  assert page.evaluate("document.documentElement.scrollWidth")<=w and not errs,errs
   print(f"OK {w}px: Guida TG, player JH NEWS e nessun errore JavaScript")
   ctx.close()
  b.close()

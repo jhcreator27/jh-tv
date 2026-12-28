@@ -825,9 +825,9 @@ def check_generale(browser, base):
         check(f"[{w}] tutte le pagine: la Diretta nascosta non riceve il tasto Tab", not tab and not errs, [tab, errs]); ctx.close()
         ctx = make_ctx(browser, w, h, real); ctx.add_init_script("localStorage.jh_pftab = 'imp'"); pg, errs = open_page(ctx, base, "profilo"); pg.wait_for_selector("[data-pf=risp]"); pg.click("[data-pf=risp]"); on = pg.get_attribute("[data-pf=risp]", "aria-checked")
         pg.evaluate("location.hash = '#home'"); pg.wait_for_timeout(700); q = pg.evaluate("[...document.querySelectorAll('#phRows .phth img')].every(i => i.src.includes('mqdefault'))")
-        pg.evaluate("location.hash = '#top'"); pg.wait_for_timeout(900); fermo = pg.locator("#ytp").count() == 0
+        pg.evaluate("location.hash = '#top'"); pg.wait_for_timeout(900); onda = "#ytp, #tv .tg-news-card, #tv .tg-news-video, #tv .jhw-broadcast, #tv video.intro"; fermo = pg.locator(onda).count() == 0
         pg.evaluate("localStorage.jh_risp = '0'"); pg.reload(); pg.wait_for_timeout(1500) # senza risparmio parte da sola
-        check(f"[{w}] risparmio dati: copertine leggere e diretta solo se la tocchi", on == "true" and q and fermo and pg.locator("#ytp").count() == 1 and not errs, [on, q, fermo, errs]); ctx.close()
+        check(f"[{w}] risparmio dati: copertine leggere e diretta solo se la tocchi", on == "true" and q and fermo and pg.locator(onda).count() >= 1 and not errs, [on, q, fermo, errs]); ctx.close()
         ctx = make_ctx(browser, w, h, real); ctx.add_init_script("window.__c = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) __c += e.value })).observe({ type: 'layout-shift', buffered: true })")
         c = []
         for p in ("home", "top"): pg = ctx.new_page(); pg.goto(f"{base}/index.html#{p}"); pg.wait_for_timeout(2500); c.append(round(pg.evaluate("__c"), 3)); pg.close()
@@ -933,7 +933,7 @@ def check_home(browser, base):
     """Home: canali con anteprima e promemoria, serata, «+» sui titoli, La mia lista che non sposta la pagina."""
     real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
     for w, h in ((1280, 900), (390, 844)):
-        ctx = make_ctx(browser, w, h, real); pg, errs = open_page(ctx, base, "home"); pg.wait_for_selector(".phn", timeout=10000); pg.wait_for_timeout(600)
+        ctx = make_ctx(browser, w, h, real); ctx.route("**/gviz/tq?*sheet=Impostazioni*", lambda r: r.fulfill(status=200, body="Impostazione,Valore\nPalinsesto automatico,SÌ", content_type="text/csv", headers={"Access-Control-Allow-Origin": "*"})); pg, errs = open_page(ctx, base, "home"); pg.wait_for_selector(".phn", timeout=10000); pg.wait_for_selector("#ph-stasera"); pg.wait_for_timeout(600)
         check(f"[{w}] Home: sei canali con titolo e orario di fine", pg.locator(".phn").count() == 6 and all("alle" in t or (i == 2 and t == "Sempre in onda") for i, t in enumerate(pg.locator(".phnt small").all_inner_texts())) and pg.evaluate("document.documentElement.scrollWidth") <= w, pg.locator(".phnt small").all_inner_texts())
         b = pg.locator(".phnx").nth(1); b.focus(); b.click(); pg.wait_for_timeout(300); b = pg.locator(".phnx").nth(1)
         check(f"[{w}] Home: promemoria dai canali, il cursore resta sul pulsante", b.get_attribute("aria-pressed") == "true" and b.evaluate("e => e === document.activeElement") and pg.evaluate("JSON.parse(localStorage.jh_rems).length") == 1)

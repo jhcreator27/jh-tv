@@ -2,7 +2,7 @@
 process.env.TZ="Europe/Rome";
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),path=require("node:path");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
-const ctx=vm.createContext({Date,Intl,Math,Number,Array,Object,Set,console,URL,window:{},document:{readyState:"loading",addEventListener(){}}});
+const ctx=vm.createContext({Date,Intl,Math,Number,Array,Object,Set,console,isSpot:()=>false,dnum:d=>Math.floor(d/864e5),URL,window:{},document:{readyState:"loading",addEventListener(){}}});
 vm.runInContext(read("js/jhtv-talk.js")+"\nthis.validate=window.JHTalk.validate;",ctx);
 const raw=(date,duration,at)=>({id:date+"-quotidiano",date,title:"La giornata",description:"Approfondimento",duration,status:"published",url:"https://jhtv.eu/media/talk/"+date+"-quotidiano.mp4",publishedAt:at,verifiedAt:at,sources:[{title:"Fonte",url:"https://www.comune.palermo.it/"}]});
 const validTime="2026-12-28T03:30:00Z",now=Date.parse("2026-12-28T12:00:00Z");

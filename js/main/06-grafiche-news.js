@@ -69,7 +69,7 @@ let playerEpoch=0;
 function killPlayer(){playerEpoch++;const old=player;player=null;try{old&&old.destroy()}catch(e){}}
 function credit(s){const el=document.getElementById("credit");if(talkIs(s.p)){el.textContent="Puntata originale JH TALK SHOW · Fonti nell’archivio";return}if(tgIs(s.p)){el.textContent="Servizi originali JH NEWS · Fonti verificate dalla redazione";return}const m=String(s.p[2]||"").match(/da (.+)$/);el.textContent=m?"Video di "+m[1]+" · tutti i diritti appartengono al canale":"I diritti di video e film appartengono ai rispettivi canali."}
 function label(s){credit(s);now.textContent="● IN DIRETTA · "+s.p[1]+(s.p[2]?" — "+s.p[2]:"");updNow()}
-function updNow(){const s=slot();if(mode==="prog"||mode==="filler"||mode==="intro"){nowsub.textContent="Fino alle "+s.nextAt+" · A seguire: "+s.up[1];pbar.style.width=s.pct.toFixed(1)+"%"}else{nowsub.textContent="In onda ora: "+s.p[1]+" · fino alle "+s.nextAt;pbar.style.width=s.pct.toFixed(1)+"%"}}
+function updNow(){const st=oaState(),s=st.s,w=st.w,fine=w?hhmm(oaMin(Math.round(w.a))):s.nextAt;nowsub.textContent=mode==="prog"||mode==="filler"||mode==="intro"?"Fino alle "+fine+" · A seguire: "+(st.ups[0]||s.up)[1]:"In onda ora: "+s.p[1]+" · fino alle "+fine;pbar.style.width=(w?w.pct:s.pct).toFixed(1)+"%"}
 function setMute(m){muted=m;muteB.textContent=m?"🔇":"🔊";muteB.setAttribute("aria-label",m?"Attiva audio (M)":"Togli audio (M)");muteB.classList.toggle("on",!m);
  const v=tv.querySelector("video");if(v){v.muted=m;if(!m)v.play().catch(()=>{})}
  try{if(player&&player.unMute){if(m)player.mute();else{player.unMute();player.setVolume(VOL||100)}}}catch(e){}
@@ -228,10 +228,10 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-wkday]");i
 /* ===== Grafiche della programmazione giornaliera: OGGI SU JH TV ===== */
 const FASCE=[["Mattina","☀",360,720],["Pomeriggio","◐",720,1080],["Preserale","◑",1080,1200],["Prima serata","★",1200,1350],["Seconda serata","☾",1350,1440]];
 const tdGen=q=>{const it=(LIB||[]).find(x=>x.vid===q[3]);return(it&&it.gen)||String(q[2]||"").split("·")[0].trim()};
-function todayPlan(){const L=(PAL||[]).filter(q=>q&&q[1]&&!isSpot(q)&&q[5]>=0&&q[5]<1440);const E=epgEnds(PAL||[]);const n=new Date(),m=n.getHours()*60+n.getMinutes();
+function todayPlan(){const T=epgList(CH,0),L=T.filter(q=>q[1]&&!isSpot(q)&&q[5]>=0&&q[5]<1440);const E=epgEnds(T);const n=new Date(),m=n.getHours()*60+n.getMinutes();
  return FASCE.map(([name,ic,a,b])=>{const items=L.filter(q=>q[5]>=a&&q[5]<b);if(!items.length)return null;
   const main=items.find(q=>isEv(q))||(a===1200?items.find(q=>isPrime(q)):null)||items.slice().sort((x,y)=>(y[6]||0)-(x[6]||0))[0];
-  const cur=items.find(q=>{const j=PAL.indexOf(q);return q[5]<=m&&E[j]>m});
+  const cur=items.find(q=>{const j=T.indexOf(q);return q[5]<=m&&E[j]>m});
   return{name,ic,a,b,items,main,cur,state:m>=b?"past":m>=a?"now":"next"}}).filter(Boolean)}
 let tdSig="";
 function renderToday(){const sec=document.getElementById("today");if(!sec)return;const F=todayPlan();if(!F.length){sec.hidden=true;return}
