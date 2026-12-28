@@ -9,6 +9,8 @@
   /* ---------- video: player ufficiale di YouTube al posto della copertina ---------- */
   const box = $("[data-video]"), vid = box && box.dataset.video;
   let pl = null;
+  /* invito «guardiamolo insieme»: la partenza a orario la fa l'app */
+  const ins = vid && /^\?insieme=\d{10}$/.exec(location.search); if (ins) { location.replace("/" + ins[0] + "#guarda/" + vid); return; }
   const salva = () => { if (!pl || !pl.getCurrentTime) return; const t = pl.getCurrentTime(), d = pl.getDuration(), p = get("jh_od", {});
     if (t < 5) return; if (d && t / d > .95) p[vid] = { t: Math.floor(d), d: Math.floor(d), at: Date.now() }; // finito: resta «Visto»
     else p[vid] = { t: Math.floor(t), d: Math.floor(d || 0), at: Date.now() }; set("jh_od", p); };

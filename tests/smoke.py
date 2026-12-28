@@ -381,6 +381,34 @@ FAKE_YT = """window.YT={Player:class{constructor(i,o){this.o=o;this.s=1;window._
  playVideo(){}pauseVideo(){}seekTo(){}mute(){}unMute(){}setVolume(){}destroy(){}loadModule(){}setOption(){}}};window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady()"""
 
 
+YT_ORA = """window.YT={Player:class{constructor(i,o){this.o=o;this.s=1;this.p=0;this.q=Date.now();window.__yt=this;setTimeout(()=>o.events.onReady({target:this}),50)}
+ getPlayerState(){return this.s}getCurrentTime(){return this.p+(this.s===1?(Date.now()-this.q)/1000:0)}getDuration(){return 6000}seekTo(t){this.p=t;this.q=Date.now()}playVideo(){if(this.s!==1){this.s=1;this.q=Date.now()}}pauseVideo(){this.p=this.getCurrentTime();this.s=2}
+ isMuted(){return false}getVolume(){return 100}getPlaybackRate(){return 1}getVideoLoadedFraction(){return 1}mute(){}unMute(){}setVolume(){}destroy(){}loadModule(){}setOption(){}}};window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady()"""
+
+
+def check_insieme(browser, base):
+    """Pagina del film: titolo e consigliati visibili subito, «Guardatelo insieme» parte alla stessa ora e rimette in pari."""
+    real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read(); vid = next(m for m in re.findall(r"v=([\w-]{11})", real))
+    for w, h in ((1360, 900), (390, 844)):
+        ctx = make_ctx(browser, w, h, real); ctx.route("**/iframe_api", lambda r: r.fulfill(status=200, body=YT_ORA, headers={"content-type": "text/javascript"}))
+        ctx.add_init_script("window.__inv=[];Object.defineProperty(navigator,'share',{value:async d=>{__inv.push(d)}})")
+        pg, errs = open_page(ctx, base, "guarda/" + vid); pg.wait_for_selector("#wins button"); largo = lambda: pg.evaluate("document.getElementById('odm').scrollWidth") > w
+        if w > 1200: check("Pagina del film: titolo e primo consigliato visibili senza scorrere", pg.evaluate("[...document.querySelectorAll('#wt, #wlike, #wrel .wri')].slice(0,3).every(e => e.getBoundingClientRect().bottom <= innerHeight)"))
+        n = pg.locator("#wrel .wri").count(); pg.locator("#wrelc button", has_text="Meno di un'ora").click(); d = pg.locator("#wrel .th em").all_inner_texts()
+        check(f"[{w}] Pagina del film: «Meno di un'ora» cambia i consigliati", n > 0 and d and all(" h" not in x or x.startswith("1 h") for x in d) and pg.locator("#wrelc [aria-pressed=true]").inner_text() == "Meno di un'ora" and not largo(), d)
+        pg.click("[data-gi=apri]"); pg.click("[data-gi='5']"); pg.wait_for_timeout(700); i = pg.evaluate("__inv[0]")
+        check(f"[{w}] insieme: l'invito ha titolo, ora e link", re.match(r"https://jhtv\.eu/guarda/[\w-]{11}\.html\?insieme=\d{10}$", i["url"]) and "alle " in i["text"], i)
+        check(f"[{w}] insieme: prima dell'ora il film aspetta", pg.inner_text("#giT").startswith("Si comincia tra 4:") and pg.evaluate("__yt.getPlayerState()") == 2 and not largo(), pg.inner_text("#wins"))
+        ctx.close()
+        # chi apre l'invito dopo l'inizio va al punto degli altri
+        ctx = make_ctx(browser, w, h, real); ctx.route("**/iframe_api", lambda r: r.fulfill(status=200, body=YT_ORA, headers={"content-type": "text/javascript"})); pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(base + "/index.html"); t = pg.evaluate("Math.round(Date.now()/1000) - 600"); pg.goto(f"{base}/index.html?insieme={t}#guarda/{vid}"); pg.wait_for_selector("#giT"); pg.wait_for_timeout(1500)
+        check(f"[{w}] insieme: chi arriva dopo entra al punto giusto", abs(pg.evaluate("__yt.getCurrentTime()") - (pg.evaluate("Date.now()/1000") - t)) < 3 and pg.inner_text("#giT") == "State guardando insieme" and "insieme=" not in pg.url, [pg.inner_text("#wins"), pg.url])
+        pg.evaluate("__yt.seekTo(300)"); pg.wait_for_timeout(700); x = pg.inner_text("#giT"); pg.click("[data-gi=pari]"); pg.wait_for_timeout(700)
+        check(f"[{w}] insieme: dice di quanto sei indietro e ti rimette in pari", x == "Sei indietro di 5 min" and pg.inner_text("#giT") == "State guardando insieme", x)
+        pg.click("[data-gi=via]"); check(f"[{w}] insieme: si lascia", pg.locator("[data-gi=apri]").count() == 1 and pg.evaluate("localStorage.jh_ins") is None and not errs, errs); ctx.close()
+
+
 def check_retention(browser, base):
     """Restare e tornare: video successivo a fine film, «Ci sei ancora?», link con anteprima, installazione, vecchi link."""
     real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
@@ -801,7 +829,7 @@ def check_film(browser, base):
             check(f"[{w}] «Continua a guardare» ({pag}): solo iniziati e non finiti", c == [ids[2]], (c, ids))
         p2.close()
         if w > 500:
-            pg.locator("#odm").evaluate("e=>{e.scrollTop=1400}"); pg.wait_for_timeout(500)
+            pg.click("#wmore"); pg.locator("#odm").evaluate("e=>{e.scrollTop=1400}"); pg.wait_for_timeout(500)
             check("[1280] Pagina del film: scorrendo il titolo resta in alto", pg.evaluate("+getComputedStyle(document.getElementById('odt')).opacity") == 1)
         check(f"[{w}] Pagina del film senza errori né scorrimento laterale", not errs and pg.evaluate("document.getElementById('odm').scrollWidth") <= w, errs[:2]); ctx.close()
 
@@ -888,9 +916,14 @@ def check_capodanno(browser, base):
         check(f"[{w}] Capodanno: «Indietro» chiude e la pagina resta dov'era", pg.locator(".cpf").count() == 0 and pg.evaluate("location.hash") == "#home" and pg.inner_text("#capoh") == "Buon 2027 da JHTV!" and not errs, errs); ctx.close()
         ctx, pg, errs = apri(w, h, "86393"); pg.wait_for_selector(".cpp"); pg.wait_for_function("!document.querySelector('.cpp')", timeout=9000)
         check(f"[{w}] Capodanno: alla fine torna la grafica originale", pg.evaluate("document.querySelectorAll('.cpl,.cpc,.cpp,.cpf,link[href*=capodanno]').length === 0 && !/capo/.test(document.documentElement.className)") and not errs, errs); ctx.close()
-    ctx, pg, errs = apri(1280, 900, "-15", "top"); pg.wait_for_function("window.jhCapoTv"); pg.evaluate("window.__c = []; const o = jhCapoTv; window.jhCapoTv = { ferma: () => { __c.push('ferma'); return true }, riprendi: () => { __c.push('riprendi'); o.riprendi() } }")
-    pg.wait_for_selector(".cpg:visible", timeout=22000); pg.locator(".cpg .pri").click()
-    check("Capodanno: la Diretta si ferma per la festa e poi riprende", pg.evaluate("__c") == ["ferma", "riprendi"] and not errs, errs); ctx.close()
+    # la mezzanotte vera: alle 00:00 comincia anche un TG, che non deve riaccendere il video sotto la festa
+    ctx = make_ctx(browser, 1280, 900, real); ctx.route("**/gviz/tq?*sheet=Impostazioni*", lambda r: r.fulfill(status=200, body="Impostazione,Valore\nPalinsesto automatico,SÌ", content_type="text/csv")); ctx.route("**/robots.txt*", lambda r: r.abort())
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.clock.install(time=datetime.datetime.fromisoformat("2026-12-31T23:59:44+01:00")); pg.goto(f"{base}/index.html?play=1#top"); pg.wait_for_selector(".cpg:visible", timeout=30000); pg.wait_for_timeout(2500)
+    v = lambda: pg.locator("#tv video, #tv iframe, #tv .tg-news-card, #tv .mw-broadcast").count(); a = v(); pg.locator(".cpg .pri").click(); pg.wait_for_timeout(1500)
+    check("Capodanno: a mezzanotte in punto la Diretta resta ferma e poi riparte", a == 0 and v() >= 1 and not errs, [a, v(), pg.evaluate("document.querySelector('#tv').innerHTML.slice(0,200)"), errs]); ctx.close()
+    ctx, pg, errs = apri(1280, 900, "-15", "top"); pg.wait_for_function("window.jhCapoTv"); pg.evaluate("window.__c = []; const o = jhCapoTv; window.jhCapoTv = { ferma: () => { __c.push('ferma'); return o.ferma() }, riprendi: () => { __c.push('riprendi'); o.riprendi() } }")
+    pg.wait_for_selector(".cpg:visible", timeout=22000); pg.wait_for_timeout(1300); video = pg.locator("#tv video, #tv iframe, #tv .tg-news-card, #tv .mw-broadcast").count(); pg.locator(".cpg .pri").click()
+    check("Capodanno: la Diretta si ferma per la festa e poi riprende", pg.evaluate("__c") == ["ferma", "riprendi"] and video == 0 and not errs, [pg.evaluate("__c"), video, errs]); ctx.close()
     ctx, pg, errs = apri(1280, 900, "-15", "ondemand"); pg.wait_for_function("document.querySelector('.cpc')"); pg.evaluate("document.body.insertAdjacentHTML('beforeend', '<iframe id=prv src=\"about:blank?youtube\" style=\"position:fixed;left:200px;top:160px;width:800px;height:450px\"></iframe>')")
     pg.wait_for_selector(".cps:visible", timeout=22000); so = pg.evaluate("(() => { const a = document.querySelector('.cps').getBoundingClientRect(), v = document.querySelector('#prv').getBoundingClientRect(); return a.bottom <= v.top || a.top >= v.bottom })()")
     check("Capodanno: con un film aperto il messaggio sta accanto, mai sopra il video", so and pg.locator(".cpf").count() == 0)
@@ -1377,6 +1410,7 @@ def main():
             check_palinsesto(b, base)
             check_community(b, base)
             check_retention(b, base)
+            check_insieme(b, base)
             check_remote(b, base)
             check_tv(b, base)
             check_rawffame(b, base)

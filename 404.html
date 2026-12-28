@@ -10,7 +10,7 @@
 // jhtv.eu/@nome → pagina pubblica del creator
 (function(){var m=location.pathname.match(/^\/@([A-Za-z0-9._-]{3,30})\/?$/);if(m)location.replace("/canale.html?h="+encodeURIComponent(m[1].toLowerCase()));
 // jhtv.eu/guarda/ID → il video, se la sua pagina non è ancora stata generata
-var g=location.pathname.match(/^\/guarda\/([\w-]{11})(\.html)?$/);if(g)location.replace("/#guarda/"+g[1]);
+var g=location.pathname.match(/^\/guarda\/([\w-]{11})(\.html)?$/);if(g)location.replace("/"+location.search+"#guarda/"+g[1]);
 // jhtv.eu/notizie/ID → l'articolo di JH NEWS, se la sua pagina non è ancora pronta
 var n=location.pathname.match(/^\/notizie\/([\w-]+)(\.html)?$/);if(n)location.replace("/news.html#articolo/"+n[1]);})();
 </script>

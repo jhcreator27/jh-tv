@@ -80,7 +80,7 @@ setTimeout(tgLoadManifest,0);setInterval(tgLoadManifest,60000);
    mediaOff deterministico; funziona anche se la guida è stata aggiornata. */
 let editorialDayKey=tgDateKey(tgRomeDate());
 setInterval(()=>{
- if(!playing||(CH!=="jhtv"&&CH!=="news"))return;
+ if(!playing||mode==="capo"||(CH!=="jhtv"&&CH!=="news"))return;/* capo: la festa di Capodanno tiene fermo il video */
  const day=tgDateKey(tgRomeDate());if(day!==editorialDayKey){editorialDayKey=day;refreshPal()}
  const s=slot();if(tgIs(s.p)){
   if(mode!=="tg"||curKey!==s.key)prog();
@@ -110,7 +110,7 @@ function talkPlay(s){
  v.play().catch(()=>{if(!valid())return;if(!v.muted){setMute(true);v.muted=true;v.play().catch(fail)}else fail()});
 }
 setInterval(()=>{
- if(!playing||(CH!=="jhtv"&&CH!=="news"))return;
+ if(!playing||mode==="capo"||(CH!=="jhtv"&&CH!=="news"))return;/* capo: la festa di Capodanno tiene fermo il video */
  const s=slot();if(talkIs(s.p)&&!s.gap){if(mode!=="talk"||curKey!==s.key)talkPlay(s)}
  else if(mode==="talk"){++TALK_TOKEN;prog()}
 },500);

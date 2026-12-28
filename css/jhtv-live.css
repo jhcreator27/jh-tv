@@ -743,3 +743,19 @@ body[data-page="top"] .homev2 :is(.tdgo, .wkd footer button, .wkrem, .wkshare) {
 :is(.oatg button, .chiniz button):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #onair.oa2 .oatg p { display: block; } #onair.oa2 p.oatg { display: block; }
 body[data-page="top"] #onair .oatg, body[data-page="top"] #onair .oatg p, body[data-page="top"] #onair .oatg b { color: #efece8; } #pdpanel :is(.pdnow p, .pdleft, .pdnext li small) { color: #c9c5c0; opacity: 1; }
+
+/* ===== Riprogetto Pagina del film (28/12/2026): titolo e prossimi titoli accanto al video, «Guardatelo insieme» ===== */
+.wins { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 14px; padding: 16px 18px; border-radius: 16px; background: #26170d; color: #fff; } .wins p { flex: 1 1 260px; margin: 0; } .wins p b { display: block; font: 700 17px/1.35 Inter, sans-serif; font-variant-numeric: tabular-nums; } .wins small { display: block; margin-top: 3px; color: #e2d6cc; font: 500 15px/1.45 Inter, sans-serif; }
+.winb { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; } .winb button { min-height: 46px; padding: 0 18px; border: 1px solid #a5673c; border-radius: 999px; background: none; color: #fff; font: 700 15px Inter, sans-serif; cursor: pointer; } .winb button:hover { border-color: #fff; } .winb .main, .winb [data-gi="apri"] { border-color: transparent; background: var(--jh, #ff6600); color: #0b0b0b; } .winb :is([data-gi="via"], [data-gi="no"]) { border-color: transparent; padding: 0 10px; text-decoration: underline; text-underline-offset: 4px; }
+.winb label { display: grid; gap: 4px; color: #e2d6cc; font: 600 13.5px Inter, sans-serif; } .winb input { min-height: 46px; padding: 0 12px; border: 1px solid #7d5a42; border-radius: 12px; background: #140c07; color: #fff; font: 500 16px Inter, sans-serif; box-sizing: border-box; color-scheme: dark; }
+.wrelc { display: flex; gap: 8px; margin: 0 0 14px; overflow-x: auto; scrollbar-width: none; } .wrelc button { flex: none; min-height: 44px; padding: 0 15px; border: 1px solid #3a3a44; border-radius: 12px; background: none; color: #fff; font: 700 14px Inter, sans-serif; cursor: pointer; } .wrelc button:hover { border-color: #fff; } .wrelc [aria-pressed="true"] { background: #f7f3ed; border-color: #f7f3ed; color: #14100e; }
+@media (min-width: 1001px) { .wpg > .wins { grid-column: 1; } }
+@media (min-width: 1200px) {
+  .odm.watch .odbox:not(:fullscreen) { grid-template-columns: minmax(0, 1fr) 348px; column-gap: 36px; } .odm.watch .odbox:not(:fullscreen) .wcol.wcol { display: block; grid-column: 1; grid-row: 2; } .odm.watch .odbox:not(:fullscreen) .wcol .wpg:not([hidden]) { display: block; }
+  .odm.watch .odbox:not(:fullscreen) :is(.odv, .odctl, .oeps:not([hidden])) { width: min(100%, calc((100dvh - 330px) * 16 / 9)); margin-inline: auto; } .odm.watch .wt { margin-top: 24px; font-size: clamp(30px, 2.9vw, 44px); }
+  .wpg > .wrow { display: flex; } .wrow > .wch { align-self: center; } .odm.watch .odbox:not(:fullscreen) .wrel { grid-column: 2; grid-row: 2; order: 0; margin-top: 0; } .wrelh { margin-top: 0; } .wrelh h2 { font-size: 21px; }
+  #wrel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; } #wrel .wri { flex-direction: row; gap: 12px; } #wrel .wri .th { width: 158px; } #wrel .wri .tx b { font-size: 15px; -webkit-line-clamp: 3; }
+}
+@media (max-width: 600px) { .wins .winb, .winb :is(label, input) { width: 100%; } .winb button { flex: 1 1 auto; } .odm.watch .wrelc { padding: 0 6px; } }
+.wdesc.wtrama { margin-top: 16px; } .wdesc.wtrama p:last-child { margin-bottom: 0; }
+@media (max-width: 600px) { #odnext { display: none; } } /* gli episodi sono già sotto i comandi */

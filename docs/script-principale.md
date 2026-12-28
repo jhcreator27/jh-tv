@@ -19,6 +19,9 @@ Il codice del sito sta in `js/main/`, una parte per argomento. Il browser scaric
 | 11-home-lista | Home v3, La mia lista (preferiti), slider, «Quanto tempo hai?» |
 | 12-player-epg | Tra poco, schermate di servizio, schermo intero, OSD, scheda programma e ricerca EPG |
 | 13-modalita-tv | modalità TV (Smart TV) |
+| 15-il-tuo-anno | Il tuo anno nel Profilo |
+| 16-un-titolo | Un titolo alla volta, «Scegliete insieme» |
+| 17-insieme | «Guardatelo insieme»: un film che parte alla stessa ora per tutti |
 | 99-interfaccia | **unica porta** verso i moduli esterni: `jhLib`, `jhRefresh`, `setCreatorVideos` |
 
 Regole:
