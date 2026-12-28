@@ -2278,7 +2278,7 @@ function chlRows(){const fav=favCh(),n=new Date(),m=n.getHours()*60+n.getMinutes
 lastchPaint();
 /* Dopo = il prossimo programma; Stasera = la prima serata, altrimenti quello che c'è alle 21 */
 function chWhenQ(c){const d0=new Date();d0.setHours(0,0,0,0);
- if(chWhen==="dopo"){const o=gOn(c),q=o&&(o.soon?o.q:o.nx);if(!q)return o&&tgSempre(o.q)?{q:o.q,day:0,at:d0.getTime()+o.q[5]*60000}:null;let at=d0.getTime()+q[5]*60000;const day=at<Date.now()?1:0;return{q,day,at:at+day*864e5}}
+ if(chWhen==="dopo"){const o=gOn(c),q=o&&(o.soon?o.q:o.nx);if(!q)return o&&tgIs(o.q)?{q:o.q,day:0,at:d0.getTime()+o.q[5]*60000}:null;let at=d0.getTime()+q[5]*60000;const day=at<Date.now()?1:0;return{q,day,at:at+day*864e5}}
  const T=tonight(c);if(T)return{q:T.q,day:T.day,at:T.at};
  const day=new Date().getHours()>=22?1:0,L=epgList(c,day),E=epgEnds(L),q=L.find((p,k)=>p[1]&&!isSpot(p)&&p[5]<=1260&&E[k]>1260);return q?{q,day,at:d0.getTime()+day*864e5+q[5]*60000}:null}
 const chTh=(c,v,x)=>`<span class="chth${v?"":" noimg"}">${v?`<img alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg" onload="this.classList.add('phok')">`:""}<em>${CHNUM[c]}</em>${x||""}</span>`;

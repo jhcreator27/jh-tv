@@ -257,6 +257,10 @@ def check_palinsesto(browser, base):
     for w in ("dopo", "sera"):
         pg.locator(f"#chSeg [data-chw={w}]").click(); pg.wait_for_timeout(300)
         check(f"Diretta: «{w}» mostra un programma per ognuno dei 6 canali", pg.locator("#chRows .chr").count() == 6 and (sum(":" in t or "In onda ora" in t for t in pg.locator("#chRows .chrm").all_inner_texts()) >= 3 or (tardi and w == "sera")))
+    # la sera, finito il talk show, JH NEWS resta col TG fino a mezzanotte: la sua riga non deve sparire
+    c2 = make_ctx(browser); p2 = c2.new_page(); p2.clock.install(time=datetime.fromisoformat("2026-12-28T21:45:00+01:00"))
+    p2.goto(base + "/index.html#top", wait_until="commit"); p2.wait_for_timeout(3500); p2.locator("#chSeg [data-chw=dopo]").evaluate("e=>e.click()"); p2.wait_for_timeout(300)
+    check("Diretta: «dopo» la sera tiene JH NEWS «In onda ora»", p2.locator("#chRows .chr").count() == 6 and "In onda ora" in p2.locator("#chRows .chr[data-ch=news] .chrm").inner_text()); c2.close()
     if pg.locator("#chRows [data-chrem]").count():
         pg.locator("#chRows [data-chrem]").first.click(); pg.wait_for_timeout(200)
         check("Diretta: la campanella salva il promemoria", pg.locator("#chRows [data-chrem]").first.get_attribute("aria-pressed") == "true" and len(pg.evaluate("JSON.parse(localStorage.jh_rems)")) == 1)
