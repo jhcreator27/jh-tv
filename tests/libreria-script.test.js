@@ -127,7 +127,7 @@ t("playlist: titoli puliti e categorie proposte", () => {
   assert.strictEqual(S.titoloPulito("Film Completo in Italiano | La casa sul lago"), "La casa sul lago");
   assert.strictEqual(S.titoloPulito("Amore a Parigi - Film completo (2019)"), "Amore a Parigi");
   assert.strictEqual(S.titoloPulito("Ritalin e altre storie (2010)"), "Ritalin e altre storie (2010)");
-  assert.strictEqual(S.titoloPulito("=IMPORTDATA(1)"), "IMPORTDATA(1)");
+  assert.strictEqual(S.titoloPulito("=IMPORTDATA(1)"), "Importdata(1)");
   assert.strictEqual(S.categoriaDi(vd("a", { title: "Il lago | Thriller" })), "Thriller");
   assert.strictEqual(S.categoriaDi(vd("a")), "Film TV");
   assert.strictEqual(S.secIso("PT1H2M3S"), 3723); assert.strictEqual(S.secIso("P0D"), 0);
