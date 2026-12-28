@@ -1,1 +1,119 @@
-{"version":1,"updatedAt":"2026-12-27T22:00:00Z","episodes":[]}
+{
+  "version": 1,
+  "updatedAt": "2026-12-28T07:22:16Z",
+  "episodes": [
+    {
+      "id": "2026-12-28-quotidiano",
+      "date": "2026-12-28",
+      "title": "La città che cambia, le scelte che contano",
+      "description": "Prima puntata di JH TALK SHOW. Palermo, il Capodanno e la mobilità, il cibo e il lavoro in Sicilia, la manovra e le iscrizioni scolastiche, le notizie dal mondo, tecnologia, salute, cultura, Palermo Calcio e cinema indipendente. Approfondimento registrato con informazioni verificate all’alba del 28 dicembre; conduzione virtuale con voci sintetiche, Marco ed Elena.",
+      "duration": 2336,
+      "status": "published",
+      "url": "./media/talk/2026-12-28-quotidiano.mp4",
+      "verifiedAt": "2026-12-28T07:17:29Z",
+      "publishedAt": "2026-12-28T07:22:16Z",
+      "sources": [
+        {
+          "title": "Comune di Palermo — pass accessibili e click day Capodanno",
+          "url": "https://www.comune.palermo.it/novita/capodanno-2027-a-palermo-lanno-che-verr-nuove-modalit-di-richiesta-e-rilascio-dei-pass-riservati-alle-persone-con-disabilit/"
+        },
+        {
+          "title": "Trenitalia — aggiornamenti infomobilità",
+          "url": "https://www.trenitalia.com/it/informazioni/Infomobilita/notizie-infomobilita.html"
+        },
+        {
+          "title": "Comune di Palermo — lavori V Circoscrizione",
+          "url": "https://www.comune.palermo.it/novita/lavori-di-manutenzione-di-strade-nella-v-circoscrizione-emessa-ordinanza/"
+        },
+        {
+          "title": "BlogSicilia — nuove aree pedonali",
+          "url": "https://www.blogsicilia.it/palermo/stop-auto-sei-strade-palermo-via-libera-giunta-nuove-aree-pedonali/1352296/"
+        },
+        {
+          "title": "BlogSicilia — fontane storiche riattivate",
+          "url": "https://www.blogsicilia.it/palermo/torna-a-scorrere-lacqua-nei-giardini-di-via-liberta-restaurate-tre-fontane-storiche-a-palermo/1352267/"
+        },
+        {
+          "title": "Comune di Palermo — Reddito Alimentare",
+          "url": "https://www.comune.palermo.it/novita/reddito-alimentare-il-28-dicembre-a-palazzo-leone-buono-fino-in-fondo-a-tavola-insieme/"
+        },
+        {
+          "title": "Regione Siciliana — ex Pip",
+          "url": "https://www.regione.sicilia.it/la-regione-informa/lavoro-schifani-incontra-una-delegazione-ex-pip-palazzo-d-orleans"
+        },
+        {
+          "title": "Senato della Repubblica — disegno di legge 2132",
+          "url": "https://www.senato.it/leggi-e-documenti/disegni-di-legge/scheda-ddl?did=60681"
+        },
+        {
+          "title": "Ufficio scolastico regionale — iscrizioni 2027/28",
+          "url": "https://www.istruzioneer.gov.it/2026/12/24/iscrizioni-a-s-2027-28/"
+        },
+        {
+          "title": "Reuters — presidenziali Serbia, scrutini parziali",
+          "url": "https://www.reuters.com/world/serbia-choose-president-vote-overshadowed-by-deadly-munitions-plant-explosion-2026-12-26/"
+        },
+        {
+          "title": "CRTA — osservazione delle presidenziali",
+          "url": "https://crta.plus/sr/izbori-i-integritet-glasanja/izbori-2026/predsednicki-izbori/"
+        },
+        {
+          "title": "Reuters — Ucraina e disagi per i civili",
+          "url": "https://www.reuters.com/world/europe/mayor-says-missiles-struck-kyiv-after-christmas-ceasefire-2026-12-25/"
+        },
+        {
+          "title": "Reuters — Camerun, bilancio provvisorio",
+          "url": "https://www.reuters.com/world/africa/crush-rappers-concert-cameroon-results-some-casualties-minister-says-2026-12-27/"
+        },
+        {
+          "title": "Associated Press — Camerun",
+          "url": "https://abcnews.com/amp/International/wireStory/killed-stampede-ahead-french-rapper-tiakolas-concert-cameroon-139193605"
+        },
+        {
+          "title": "Nexi — precisazione del 25 dicembre",
+          "url": "https://www.nexigroup.com/content/dam/corp/downloads/media/press-release/2026/2026-12-25-pr-press-note.pdf"
+        },
+        {
+          "title": "Marvel Help Center — dismissione dell’app",
+          "url": "https://help.marvel.com/article/marvel-when-is-the-last-day-i-can-access-marvel-unlimited"
+        },
+        {
+          "title": "Marvel Help Center — trasferimento libreria",
+          "url": "https://help.marvel.com/article/marvel-when-is-my-last-chance-to-import-my-digital-library-from-marvel-unlimited"
+        },
+        {
+          "title": "ASP Palermo — pacemaker Ingrassia",
+          "url": "https://www.asppalermo.org/novita/cardiologia-dellingrassia-primo-impianto-in-sicilia-di-pacemaker-con-doppia-stimolazione-fisiologica/"
+        },
+        {
+          "title": "Lega B — Modena–Palermo 1–1",
+          "url": "https://www.legab.it/seriebkt/ultime-news/montevago-risponde-a-vavassori-rosanero-campioni-dinverno-botta-e-risposta-al"
+        },
+        {
+          "title": "Palermo FC — Palermo-Empoli: accrediti",
+          "url": "https://www.palermofc.com/it/news/palermo-empoli-info-richieste-persone-con-disabilita"
+        },
+        {
+          "title": "Palermo FC — Palermo-Empoli: biglietti",
+          "url": "https://www.palermofc.com/it/news/palermo-empoli-info-biglietti-2"
+        },
+        {
+          "title": "JH NEWS — Stadio Barbera e piano economico",
+          "url": "https://jhtv.eu/news.html#articolo/regia-9"
+        },
+        {
+          "title": "Comune di Palermo — Natale a Palermo",
+          "url": "https://www.comune.palermo.it/vivere-il-comune/eventi/xviii-edizione-di-natale-a-palermo/"
+        },
+        {
+          "title": "Regione Siciliana — Museo Salinas",
+          "url": "https://regione.sicilia.it/la-regione-informa/museo-salinas-scarpinato-dopo-riapertura-visitatori-aumentati-200-cento"
+        },
+        {
+          "title": "JH NEWS — annuncio L'ultima brace",
+          "url": "https://jhtv.eu/news.html#articolo/regia-39"
+        }
+      ]
+    }
+  ]
+}
