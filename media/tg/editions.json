@@ -9,6 +9,15 @@
       "verifiedAt": "2026-12-28T08:03:58.857878+01:00",
       "title": "TG Mattina · 28 dicembre 2026",
       "includesWeather": true
+    },
+    {
+      "date": "2026-12-28",
+      "slot": "giorno",
+      "file": "2026-12-28-giorno-114757.mp4",
+      "duration": 132.928,
+      "verifiedAt": "2026-12-28T11:47:57.511136+01:00",
+      "title": "TG Giorno · 28 dicembre 2026",
+      "includesWeather": true
     }
   ]
 }
