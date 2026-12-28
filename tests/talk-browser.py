@@ -42,7 +42,7 @@ with sync_playwright() as p:
   page.wait_for_function("window.__regia.lib()?.length>15 && window.JHTalk.byId('2026-12-28-test')")
   plan=page.evaluate("window.__regia.build(new Date(2026,11,28,12),'jhtv')")
   assert [x[5] for x in plan if str(x[4]).startswith("talk:")]==[450,753,1203,1385]
-  if page.locator("[data-go]").count():page.locator("[data-go]").first.click()
+  page.evaluate("document.querySelector('[data-go]')?.click()")
   page.wait_for_selector(".talk-tv-error",timeout=12000)
   assert "Puntata temporaneamente non disponibile" in page.locator(".talk-tv-error").inner_text()
   page.clock.set_fixed_time(datetime.fromisoformat("2026-12-28T21:00:15+01:00"))
@@ -50,7 +50,7 @@ with sync_playwright() as p:
   page.wait_for_function("window.__regia.lib()?.length>15 && window.JHTalk.byId('2026-12-28-test')")
   plan=page.evaluate("window.__regia.build(new Date(2026,11,28,21),'news')")
   assert [x[5] for x in plan if str(x[4]).startswith("talk:")]==[1260]
-  if page.locator("[data-go]").count():page.locator("[data-go]").first.click()
+  page.evaluate("document.querySelector('[data-go]')?.click()")
   page.wait_for_selector(".talk-tv-error",timeout=12000)
   assert not errs,errs
   print(f"OK JH TALK {w}px: archivio, On Demand, guida JH TV e JH NEWS, fallback file mancante, nessun errore JavaScript")

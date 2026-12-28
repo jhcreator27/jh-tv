@@ -825,7 +825,7 @@ def check_generale(browser, base):
         check(f"[{w}] tutte le pagine: la Diretta nascosta non riceve il tasto Tab", not tab and not errs, [tab, errs]); ctx.close()
         ctx = make_ctx(browser, w, h, real); ctx.add_init_script("localStorage.jh_pftab = 'imp'"); pg, errs = open_page(ctx, base, "profilo"); pg.wait_for_selector("[data-pf=risp]"); pg.click("[data-pf=risp]"); on = pg.get_attribute("[data-pf=risp]", "aria-checked")
         pg.evaluate("location.hash = '#home'"); pg.wait_for_timeout(700); q = pg.evaluate("[...document.querySelectorAll('#phRows .phth img')].every(i => i.src.includes('mqdefault'))")
-        pg.evaluate("location.hash = '#top'"); pg.wait_for_timeout(900); onda = "#ytp, #tv .tg-news-card, #tv .tg-news-video, #tv .jhw-broadcast, #tv video.intro"; fermo = pg.locator(onda).count() == 0
+        pg.evaluate("location.hash = '#top'"); pg.wait_for_timeout(900); onda = "#ytp, #tv .tg-news-card, #tv .tg-news-video, #tv .mw-broadcast, #tv video.intro"; fermo = pg.locator(onda).count() == 0
         pg.evaluate("localStorage.jh_risp = '0'"); pg.reload(); pg.wait_for_timeout(1500) # senza risparmio parte da sola
         check(f"[{w}] risparmio dati: copertine leggere e diretta solo se la tocchi", on == "true" and q and fermo and pg.locator(onda).count() >= 1 and not errs, [on, q, fermo, errs]); ctx.close()
         ctx = make_ctx(browser, w, h, real); ctx.add_init_script("window.__c = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) __c += e.value })).observe({ type: 'layout-shift', buffered: true })")

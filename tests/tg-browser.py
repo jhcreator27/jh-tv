@@ -38,7 +38,7 @@ with sync_playwright() as p:
   assert not errs,errs
   page.goto(base+"/index.html?ch=news#top",wait_until="domcontentloaded")
   page.wait_for_function("document.querySelector('.tg-news-card')||document.querySelector('[data-go]')")
-  if page.locator("[data-go]").count():page.locator("[data-go]").first.click()
+  page.evaluate("document.querySelector('[data-go]')?.click()")
   page.wait_for_function("document.querySelector('.tg-news-card')")
   page.wait_for_function("window.__jhnews.arts().length>0")
   # Il servizio grafico mostra una notizia verificata o l'avviso onesto durante il caricamento.
