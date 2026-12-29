@@ -64,6 +64,9 @@ with sync_playwright() as p:
   assert abs(page.locator("#fpvideo").evaluate("(v)=>v.duration")-2113)<3
   assert page.locator("#fp-player").is_visible()
   page.locator("#jhformat .apxback").click()
+  # Il link modifica l'hash; fpStop() si esegue nell'evento hashchange.
+  # Aspettiamo la chiusura effettiva, non soltanto il cambio di pagina visibile.
+  page.wait_for_function("location.hash==='#originals' && document.querySelector('#fp-player').hidden && !document.querySelector('#fpvideo').hasAttribute('src')",timeout=5000)
   assert page.locator("#fp-player").is_hidden()
   assert page.locator("#fpvideo").get_attribute("src") is None
   page.goto(base+"/index.html?regia=1#ondemand",wait_until="domcontentloaded")
