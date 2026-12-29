@@ -1,0 +1,32 @@
+# Regia · Pubblico JHTV (anteprima tecnica, non attiva)
+ 
+La scheda **Pubblico** in `regia.html#audience` mostra:
+- sessioni di riproduzione contemporanee (Diretta TV, On Demand e totale), diretta per ciascuno dei sei canali;
+- picchi giornalieri rilevati, periodi 7/30/90/365 giorni, differenza assoluta tra primo e ultimo giorno misurato (oggi può essere incompleto);
+- dati mancanti come N/D/—, nessuna ricostruzione dal contatore cumulativo Abacus, nessun pubblico fittizio.
+
+Sono sessioni/schede del browser, non persone o dispositivi unici. Le misure coprono i sei canali, il player On Demand (YouTube/Quiz), le puntate native nelle pagine format e l'archivio Talk. Non coprono creator con iframe indipendenti, piattaforme esterne, player esclusi, schede nascoste (eccetto PiP nativo), video in pausa/caricamento/errore/fermi, utenti non consenzienti. Non si raccolgono coordinate, IP, dati anagrafici, genere, città, referrer, titoli o account dei telespettatori. Le visite non sono conteggiate come riproduzione. Non è un sistema di misurazione certificata né antifrode.
+
+## Flusso e sicurezza
+- **Opt-in** nella pagina, revocabile in qualsiasi momento; nessuna richiesta alla nuova app prima del sì, nessun cookie/ID persistente. Solo la scelta sì/no è nella memoria della scheda (`sessionStorage`); ID casuale a 128 bit in RAM. Global Privacy Control rispettato. L'iframe tecnico Regia è escluso.
+- Segnale dopo avanzamento reale del tempo del player, uno ogni 60 s; pausa, chiusura o revoca tentano uno stop. Dopo 150 s senza aggiornamento il segnale non conta più. Numero di sequenza contro arrivi fuori ordine.
+- App Apps Script **standalone separata**: `tools/audience-app/Audience.gs`, `appsscript.json`. ScriptCache con scadenza massima di 150 s (possibile perdita anticipata), lock, schema chiuso, cap 300 sessioni/tombstone, niente log di payload, no Firestore e nessun dato persistente per visitatore. Lo storico salva esclusivamente massimi giornalieri aggregati, 365 giorni, con pulizia giornaliera.
+- Il POST pubblico `beat/stop` non restituisce numeri, il GET non li restituisce mai. Il POST `stats` esige un token Firebase ID corrente verificato dall'API Identity Toolkit e l'indirizzo verificato del proprietario, impostato lato server. Non si autorizza da una semplice indicazione client; la Regia è una pagina pubblica. Il token amministrativo va nel body POST mediante HTTPS; non nei parametri URL, né nei log o in ScriptProperties.
+- Limiti: richieste anonime autocertificate, quindi manipolabili; cap, lock e frequenza minima sono limiti di risorse, non prova dell'identità. Cache persa/assente, esaurimento quota o errore rete → dati non disponibili/parziali, mai stime. Nessun acquisto e nessuna modifica alle regole Firebase, alla Libreria o ai palinsesti.
+
+## Attivazione una tantum dopo revisione del proprietario
+**Lasciare vuoto `window.JHTV_AUDIENCE_ENDPOINT` finché il backend non è pubblicato e verificato.** Non usare né cambiare l'app privata Libreria. È necessario un account Google del proprietario già autorizzato a creare un progetto Apps Script. Il flusso esistente su GitHub pubblica soltanto Libreria; le credenziali non vanno estratte o riutilizzate per un progetto nuovo senza approvazione.
+
+1. In [script.google.com](https://script.google.com/) crea un progetto **standalone** separato «JHTV Pubblico». Copia `Audience.gs`, configura il manifesto `appsscript.json` (non contiene segreti). Non collegare fogli, Drive o Firestore.
+2. Impostazioni del progetto → Proprietà script: `AUDIENCE_OWNER_EMAIL` = email verificata del proprietario JHTV; `AUDIENCE_FIREBASE_API_KEY` = chiave web pubblica del progetto Firebase già configurato (non una chiave di servizio); `AUDIENCE_ENABLED` = `false`. Non inserire mai token di account nei file o nelle proprietà.
+3. Distribuisci come app web, esecuzione come proprietario, accesso anonimo per i soli segnali: l'endpoint dati aggregati resta protetto dalla verifica del token. Configura un trigger a tempo, giornaliero, sulla funzione `audienceCleanup`.
+4. Prova il deployed endpoint **prima** di configurare il sito: GET e POST stats senza token devono fallire, un token valido di un non proprietario deve fallire, quello del proprietario deve funzionare (mai stampare i token). Verifica la risposta CORS POST text/plain e redirect Google in browser reale. Attiva `AUDIENCE_ENABLED=true` in ScriptProperties e prova l'opt-in/opt-out da una pagina privata di collaudo usando solo sessioni di prova in accordo con il proprietario. Verifica scadenza, storico e assenza di dati personali. Cancella ogni aggregato di collaudo e la data di avvio (solo del progetto nuovo) **prima** dell'attivazione pubblica.
+5. Con autorizzazione del proprietario per l'informativa e il rilascio, configura l'URL pubblico `/exec` solo in `js/jhtv-audience-config.js`, ricostruisci versione e verifica sul sito: nessuna rete prima del sì, Regia non autenticata senza cifre, proprietario con cifre, stop, scadenza, cronologia. Per spegnere subito la raccolta: `AUDIENCE_ENABLED=false`, rimuovere l'URL di configurazione nel successivo deploy.
+6. Regia → **Pubblico**. Accedi con il Google del proprietario; si aggiorna ogni 30 s quando la scheda è aperta.
+
+Il piano consumer di Apps Script ha quote (non un servizio illimitato). Indicativamente con 60 s tra i segnali e due o più operazioni proprietà a ogni heartbeat, potrebbe esaurire la quota anche con poche decine di sessioni continue; non passare a un piano a pagamento senza consenso. Monitorare i log di esecuzione **senza payload** e la copertura. Una soluzione indipendente più robusta richiede un backend dedicato con protezione antiabuso, monitoraggio della capacità e verifica privacy.
+
+Riferimenti ufficiali: [Cache Apps Script](https://developers.google.com/apps-script/reference/cache/cache), [quote Apps Script](https://developers.google.com/apps-script/guides/services/quotas), [Identity Platform: accounts.lookup](https://docs.cloud.google.com/identity-platform/docs/reference/rest/v1/accounts/lookup), [REST Identity Platform](https://docs.cloud.google.com/identity-platform/docs/use-rest-api).
+
+## Prove
+`node tests/audience.test.js`, `python3 tests/audience-browser.py`, smoke del sito. Le prove usano solo mock locali e asset già presenti: non emettono segnali reali. Il deployment separato, l'autenticazione effettiva Firebase, CORS e quote di produzione restano da verificare.
