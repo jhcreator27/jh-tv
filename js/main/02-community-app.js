@@ -178,8 +178,8 @@ const offbar=document.createElement("div");offbar.className="offbar";offbar.setA
 const netUpd=()=>offbar.classList.toggle("on",!navigator.onLine);addEventListener("online",()=>{netUpd();if(playing&&(mode!=="intro"||tv.querySelector(".svc.int")))svcShow("ripresa",()=>{mode="prog";prog()})});addEventListener("offline",()=>{netUpd();if(playing&&!tv.classList.contains("mini"))svcShow("torniamo",null,{off:1})});netUpd();
 // --- Collegamento playlist dalla Regia (scheda "Impostazioni", cella B2) ---
 async function loadSettings(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Impostazioni&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const rows=parseCSV(t);let auto=false,newList="";for(const row of rows){const k=String(row[0]||""),v=String(row[1]||"").trim();
-  if(/playlist/i.test(k)&&!newList)newList=listId(v);if(/automatico/i.test(k))auto=/^s[iì]/i.test(v);if(/modulo community/i.test(k)&&v){const p=parsePrefill(v,{nome:["NOME"],tipo:["TIPO"],msg:["MESSAGGIO"],ok:["ACCETTO"]});if(p&&p.nome&&p.msg){Object.assign(COMM,p);enableComm()}}
+ const rows=parseCSV(t);let auto=false,explicitAuto=null,newList="";for(const row of rows){const k=String(row[0]||""),v=String(row[1]||"").trim();
+  if(/playlist/i.test(k)&&!newList)newList=listId(v);if(/automatico/i.test(k))auto=/^s[iì]/i.test(v);if(/^palinsesto automatico\s*(?:\(|$)/i.test(k.trim()))explicitAuto=/^s[iì]/i.test(v);if(/modulo community/i.test(k)&&v){const p=parsePrefill(v,{nome:["NOME"],tipo:["TIPO"],msg:["MESSAGGIO"],ok:["ACCETTO"]});if(p&&p.nome&&p.msg){Object.assign(COMM,p);enableComm()}}
   if(/modulo candidature/i.test(k)&&v){const p=parsePrefill(v,{tipo:["TIPO"],nome:["NOME"],mail:["EMAIL","MAIL"],tel:["TELEFONO"],citta:["CITTA","CITTÀ"],area:["AREA"],link:["LINK"],msg:["MESSAGGIO"]});if(p&&p.nome){Object.assign(CAND,p);enableCand()}}
   if(/domanda della settimana/i.test(k))setQuestion(v);
   if(/^temi (magia|eroi) fino al/i.test(k))jhTemi.data(/magia/i.test(k)?"magia":"eroi",v);
@@ -190,6 +190,8 @@ async function loadSettings(){try{const r=await fetch("https://docs.google.com/s
  let changed=false;if(newList&&newList!==JH_LIST){JH_LIST=newList;AUTO_CACHE={};JH3=null;changed=true;try{localStorage.setItem("jh_list",newList)}catch(e){}}
  // Refresh the complete plan before switching playback, so cached selections can never point at the old playlist.
  if(auto!==AUTO){AUTO=auto;changed=true;if(AUTO&&!LIB)await loadLib()}
+ // Le righe di istruzioni del foglio contengono la parola automatico e una cella vuota: non sono impostazioni.
+ if(explicitAuto!==null&&explicitAuto!==AUTO_NEXT){AUTO_NEXT=explicitAuto;changed=true;if(AUTO_NEXT&&!LIB)await loadLib()}
  if(changed&&typeof refreshPal==="function")refreshPal()}catch(e){}}
 try{const sv=localStorage.getItem("jh_list");if(sv)JH_LIST=sv}catch(e){}
 loadSettings();setInterval(loadSettings,300000);loadLib();setInterval(loadLib,300000);

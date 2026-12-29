@@ -18,7 +18,7 @@ const toSec=t=>{const m=String(t||"").match(/(\d+):(\d{2})(?::(\d{2}))?/);return
 const fmtDur=sec=>{const hh=Math.floor(sec/3600),mm=Math.round(sec%3600/60);return sec?(hh?hh+" h ":"")+(mm?mm+" min":""):""};
 let RAW=null;
 // ================= PALINSESTO AUTOMATICO A ROTAZIONE (scheda "Libreria") =================
-let AUTO=false,LIB=null,AUTO_CACHE={},LIBSIG="",ONLYAUTH=false;
+let AUTO=false,AUTO_NEXT=false,LIB=null,AUTO_CACHE={},LIBSIG="",ONLYAUTH=false;
 /* ===== Canali: JH TV (generalista) e JH Azione (tematico) ===== */
 const CHS={jhtv:{name:"JH TV",sub:"la televisione di JH STUDIOS",url:"./"},azione:{name:"JH Azione",sub:"il canale d'azione di JH TV",url:"./?ch=azione"},news:{name:"JH NEWS",sub:"l'informazione di JH STUDIOS",url:"./?ch=news"},avventura:{name:"JH Avventura",sub:"il canale dell'avventura di JH TV",url:"./?ch=avventura"},animazione:{name:"JH Animazione",sub:"il canale dell'animazione di JH TV",url:"./?ch=animazione"},commedia:{name:"JH Commedia",sub:"il canale della commedia di JH TV",url:"./?ch=commedia"}};
 const CHNUM={jhtv:1,azione:2,news:3,avventura:4,animazione:5,commedia:6},CHORD=["jhtv","azione","news","avventura","animazione","commedia"];
@@ -43,7 +43,7 @@ const ANI=/animazion|cartoon|\banime\b/i;
 /* JH Commedia: film con la categoria «Commedia» (o «commedia» nel sottotitolo) */
 const COM=/commedi/i;
 const REGIAM=(()=>{try{return new URLSearchParams(location.search).has("regia")}catch(e){return false}})();
-if(REGIAM)window.__regia={lib:()=>LIB,auto:()=>AUTO,build:(d,ch)=>buildToday(d,ch),act:ACT};
+if(REGIAM)window.__regia={lib:()=>LIB,auto:()=>autoFor(tgRomeDate()),build:(d,ch)=>buildToday(d,ch),act:ACT};
 function dirOk(d){d=String(d||"").toLowerCase();if(/non autorizzat|bloccat/.test(d))return false;if(!ONLYAUTH)return true;return /propri|autorizzazione|creative|licenz/.test(d)}
 const dkey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 const isXmasDay=d=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
@@ -69,7 +69,7 @@ function parseLib(rows){const I=LIBI||libIdx(rows);const c=(r,k)=>r[I[k]];
    Non entrano mai nel palinsesto da qui (it.src==="creator"): in TV ci vanno solo se la redazione li aggiunge alla Libreria. */
 let EXTRA_LIB=[];
 async function loadLib(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Libreria&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
- const RR=parseCSV(t);LIBI=libIdx(RR);BLOCKVID=new Set(RR.slice(1).filter(r=>/^no$/i.test(String(r[LIBI.attivo]||"").trim())||!dirOk(r[LIBI.dir])).map(r=>vidId(r[LIBI.link])).filter(Boolean));const L0=parseLib(RR),have=new Set(L0.map(x=>x.vid)),L=L0.concat(EXTRA_LIB.filter(x=>!have.has(x.vid)&&!BLOCKVID.has(x.vid)));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};odxBuild(true);if(AUTO||CH!=="jhtv"||isEditorialSpecial(new Date(),CH))refreshPal();try{renderPal()}catch(e){}try{renderOrig();renderApex();renderOD();if(curPage==="profilo")renderProfile();if(curPage==="associazioni"&&location.hash.startsWith("#associazioni/"))renderAssociations(location.hash.slice(1))}catch(e){}}catch(e){}}
+ const RR=parseCSV(t);LIBI=libIdx(RR);BLOCKVID=new Set(RR.slice(1).filter(r=>/^no$/i.test(String(r[LIBI.attivo]||"").trim())||!dirOk(r[LIBI.dir])).map(r=>vidId(r[LIBI.link])).filter(Boolean));const L0=parseLib(RR),have=new Set(L0.map(x=>x.vid)),L=L0.concat(EXTRA_LIB.filter(x=>!have.has(x.vid)&&!BLOCKVID.has(x.vid)));const sig=JSON.stringify(L);if(sig===LIBSIG)return;LIBSIG=sig;LIB=L;AUTO_CACHE={};odxBuild(true);if(AUTO||AUTO_NEXT||CH!=="jhtv"||isEditorialSpecial(new Date(),CH))refreshPal();try{renderPal()}catch(e){}try{renderOrig();renderApex();renderOD();if(curPage==="profilo")renderProfile();if(curPage==="associazioni"&&location.hash.startsWith("#associazioni/"))renderAssociations(location.hash.slice(1))}catch(e){}}catch(e){}}
 const c5=m=>Math.ceil(m/5)*5,c15=m=>Math.ceil((m-1)/15)*15;
 const THEMES={1:["Lunedì Dramma",/drammatic|storia/i],2:["Martedì Thriller",/thriller|azione/i],3:["Mercoledì Commedia",/commedia/i],4:["Giovedì Romantico",/romantic|commedia/i],5:["Venerdì Azione",/azione|fantascienza|thriller/i]};
 // Fasce: 07-12 ragazzi e giovani · 12-15 film fantasy · 15-20 documentari e report · 20-23:30 film · 23:30-07 repliche
@@ -298,6 +298,8 @@ function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);
    i canali tematici e le giornate speciali non vengono modificati. */
 const JH_CINEMA_START=new Date(2026,11,30);
 const jhCinemaDay=d=>!!d&&dnum(d)>=dnum(JH_CINEMA_START);
+// Conserva il piano già pubblicato fino al 29/12; dal 30 legge solo la cella reale della Regia.
+const autoFor=d=>jhCinemaDay(d)?AUTO_NEXT:AUTO;
 function jhCinemaAllowed(it,d){
  if(!jhCinemaDay(d))return true;
  const isDoc=/documentari|report/i.test(it.f||"")||(it.cats||[]).includes("Documentari")||/\bdocumentar/i.test(it.gen||"");
@@ -441,11 +443,11 @@ function autoItems(d,ch){ch=ch||"jhtv";const k=ch+"|"+dkey(d);if(AUTO_CACHE[k])r
  while(cur<=target&&n++<4000){const kk=ch+"|"+dkey(cur);const plan=planDay(cur,Q,ch);if(!AUTO_CACHE[kk])AUTO_CACHE[kk]=plan;res=AUTO_CACHE[kk];cur.setDate(cur.getDate()+1)}
  return res||[]}
 function itemsFor(d,ch){ch=ch||CH;if(ch!=="jhtv")return LIB&&LIB.length?autoItems(d,ch):[{t:420,title:CHS[ch].name,sub:CHS[ch].sub,vid:"",list:JH_LIST,dur:0}];
- if(!RAW&&AUTO&&LIB&&LIB.length)return autoItems(d,"jhtv");if(!RAW)return PAL0.map(p=>({t:toMin(p[0]),title:p[1],sub:p[2],vid:"",list:"",dur:0}));
+ if(!RAW&&autoFor(d)&&LIB&&LIB.length)return autoItems(d,"jhtv");if(!RAW)return PAL0.map(p=>({t:toMin(p[0]),title:p[1],sub:p[2],vid:"",list:"",dur:0}));
  const items=RAW.slice(1).map(r=>({g:String(r[0]||"").trim().toLowerCase(),t:toMin(r[1]),title:String(r[2]||"").trim(),sub:String(r[3]||"").trim(),vid:vidId(r[4]),list:listId(r[4]),dur:toSec(r[6])})).filter(x=>x.t!==null&&x.title);
  const isDay=g=>{const m=g.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m&&+m[1]===d.getDate()&&+m[2]===d.getMonth()+1&&+m[3]===d.getFullYear()};
  const dated=items.filter(x=>isDay(x.g));
- if(AUTO&&LIB&&LIB.length){const base=autoItems(d,"jhtv");if(!dated.length)return base;
+ if(autoFor(d)&&LIB&&LIB.length){const base=autoItems(d,"jhtv");if(!dated.length)return base;
   let pv=-1;const ev=dated.map(x=>{let t=x.t;while(t<pv)t+=1440;pv=t;return Object.assign({},x,{t})});
   const end=x=>x.t+(x.dur?x.dur/60:30);const keep=base.filter(b=>!ev.some(e=>b.t<end(e)&&end(b)>e.t));
   return keep.concat(ev).sort((p,q)=>p.t-q.t)}const list=dated.length?dated:items.filter(x=>!/\d/.test(x.g)&&dayMatch(x.g,d));
@@ -570,7 +572,7 @@ function specialItems(d,ch){return isXmasSpecial(d,ch)?xmasSpecialItems(d):isFai
 function buildTodayBase(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);
  const sp=specialItems(d,ch);if(sp)return sp.map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
  const yi=itemsFor(y,ch);const carry=yi.filter((x,k)=>x.t>=1440||x.t*60+x.dur>(ch==='jhtv'?86400:86400-900)||k===yi.length-1).map(x=>Object.assign({},x,{t:x.t-1440}));
- const today=itemsFor(d,ch).filter(x=>x.t<1440);let all=carry.concat(today).sort((p,q)=>p.t-q.t);
+ const today=itemsFor(d,ch).filter(x=>x.t<1440);let all=carry.filter(x=>ch!=="jhtv"||!jhCinemaDay(d)||x.t<0||!x.vid||!LIB?.some(it=>it.vid===x.vid&&!jhCinemaAllowed(it,d))).concat(today).sort((p,q)=>p.t-q.t);
  const cinema=ch==="jhtv"&&jhCinemaDay(d);
  if(!cinema){all=mergeLive(all,d,ch);
  if(d.getDay()===0&&ch==="jhtv")all=withAngelus(all);}
@@ -605,7 +607,7 @@ function mergeLive(all,d,ch,preserve=false){const DIRS2=DIRS.concat(crLives());i
   if(!keep)continue;out.push(cut!=null?Object.assign({},b,{dur:Math.max(60,Math.round((cut-bs)*60))}):b)}
  return out.concat(L).sort((p,q)=>p.t-q.t)}
 setInterval(loadDirette,60000);setTimeout(loadDirette,0);
-if(REGIAM)window.__regia.blocchi=(day)=>({state:JH_BLOCK_STATUS,values:(JH_BLOCKS.get(day)?.values||["","","",""]).slice(),automatico:AUTO,history:JH_BLOCK_LOG.map(r=>({...r,values:r.values.slice()}))});
+if(REGIAM)window.__regia.blocchi=(day)=>({state:JH_BLOCK_STATUS,values:(JH_BLOCKS.get(day)?.values||["","","",""]).slice(),automatico:autoFor(new Date(day+"T12:00:00")),history:JH_BLOCK_LOG.map(r=>({...r,values:r.values.slice()}))});
 setInterval(loadJHBlocks,60000);setTimeout(loadJHBlocks,0);
 
 /* Pubblicità JH TV: uno spot circa ogni 60 minuti, nelle pause tra un programma e l'altro (non interrompe mai un programma) */
