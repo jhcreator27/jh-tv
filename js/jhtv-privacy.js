@@ -3,7 +3,7 @@
   /* chiavi in localStorage raccolte per argomento; quelle non elencate finiscono in «Impostazioni» */
   const G = [
     ["La mia lista", ["jh_mylist"], "titolo", "titoli"],
-    ["Cronologia e punto di visione", ["jh_od", "jh_views"], "video", "video"],
+    ["Cronologia e punto di visione", ["jh_od", "jh_views", "jh_talk"], "video", "video"],
     ["Mi piace", ["jh_likes"], "video", "video"],
     ["Canali e creator che segui", ["jh_follow", "jh_favch"], "canale", "canali"],
     ["Promemoria", ["jh_rems", "jh_rem"], "promemoria", "promemoria"],

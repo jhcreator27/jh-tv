@@ -29,3 +29,9 @@
 ```
 
 URL ammessi: media/talk/<data>-<nome>.mp4 (relativo), https://jhtv.eu/media/talk/...mp4, https://jhtv.eu/talk-archive/...mp4. Il manifesto non contiene file video, credenziali o dati personali. I timestamp UTC sono utilizzati per stabilire se una puntata era disponibile prima della fascia in ora italiana.
+
+## Pagina del programma (`talk.html`) e capitoli
+- Pagina: `talk.html` + `js/jhtv-talk-pagina.js` + `css/jhtv-talk-pagina.css`. I dati e la validazione restano in `js/jhtv-talk.js`, usato anche dal player della diretta.
+- Ogni puntata può avere `"chapters": [{"t": 5, "title": "Palermo: servizi e fiducia"}, …]`: `t` in secondi interi, crescenti, dentro la durata. Danno l'elenco «I temi della puntata», la ricerca dei temi e i link a un punto preciso (`talk.html#ID&t=484`).
+- `tools/talk-render.py` li calcola da solo dai temi dei turni e li stampa alla fine (`chapters` nel JSON): **copiarli nel manifesto quando si pubblica la puntata**. Senza capitoli la pagina funziona lo stesso, ma senza elenco dei temi.
+- Gli orari di «Oggi in TV» sono in `ORARI` (js/jhtv-talk-pagina.js): se cambiano le finestre in `js/main/01-informazione.js`, cambiare anche quelli; la prova `tests/talk-sistema.test.js` lo controlla.

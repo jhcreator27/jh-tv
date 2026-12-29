@@ -13,6 +13,15 @@ assert.equal(ctx.validate(manifest([{...baseEp,url:"media/talk/2026-12-28-test.m
 assert.equal(ctx.validate(manifest([{...baseEp,url:"https://jhtv.eu/talk-archive/2026-12-28-test.mp4"}]),now).episodes.length,1);
 for(const bad of [{duration:1799},{duration:3601},{duration:2300.5},{url:"https://other.example/video.mp4"},{url:"https://jhtv.eu/media/tg/test.mp4"},{url:"https://jhtv.eu/media/talk/not-video.html"},{sources:[]},{status:"draft"},{verifiedAt:"invalid"}])assert.equal(ctx.validate(manifest([{...baseEp,...bad}]),now).episodes.length,0);
 assert.equal(ctx.validate(manifest([baseEp,{...baseEp,id:baseEp.date+"-seconda"}]),now).episodes.length,1);
+{const ch=c=>JSON.parse(JSON.stringify(ctx.validate(manifest([{...baseEp,chapters:c}]),now).episodes[0].chapters));
+assert.deepEqual(ch(undefined),[]);assert.deepEqual(ch("x"),[]);
+assert.deepEqual(ch([{t:5,title:"Uno"},{t:3,title:"Indietro"},{t:9.5,title:"Mezzo"},{t:60,title:""},{t:90,title:"Due"},{t:9999,title:"Fuori"},null]),[{t:5,title:"Uno"},{t:90,title:"Due"}]);
+const vero=JSON.parse(read("media/talk/episodes.json")),letto=ctx.validate(vero,Date.parse(vero.updatedAt)+1e3);
+for(const e of vero.episodes)if(e.chapters)assert.equal(letto.episodes.find(x=>x.id===e.id).chapters.length,e.chapters.length,"capitoli scartati: "+e.id);
+// gli orari scritti nella pagina sono quelli del palinsesto
+const pag=JSON.parse(/ORARI=(\[\[.*?\]\])/.exec(read("js/jhtv-talk-pagina.js"))[1]),inf=read("js/main/01-informazione.js");
+assert.deepEqual(pag.filter(x=>x[1]==="jhtv").map(x=>x[0]),[.../TALK_PRINCIPAL=\[(.*?)\]/.exec(inf)[1].matchAll(/start:(\d+)/g)].map(x=>+x[1]));
+assert.deepEqual(pag.filter(x=>x[1]==="news").map(x=>x[0]),[1260]);}
 vm.runInContext(`
 const episodes={};const JHTalk={forDate:d=>episodes[d]||null};const CH="jhtv";
 let holiday=false;const specialName=(d,ch)=>holiday&&d.getDate()===29?"Speciale":""; 

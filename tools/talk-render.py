@@ -139,5 +139,10 @@ def main():
     if abs(actual-(length+8))>max(1.0,0.16*(len(turns)+2)):raise ValueError('Output duration mismatch')
     if not args.pilot and not 1800<=actual<=3600:raise ValueError('Final duration outside broadcast range')
     run('ffmpeg','-v','error','-i',str(args.out),'-f','null','-')
-    print(json.dumps({'seconds':actual,'source_seconds':length,'bytes':args.out.stat().st_size,'pilot':args.pilot}))
+    # Capitoli per la pagina del programma: un capitolo quando cambia il tema (dopo i 4 secondi di sigla)
+    chapters=[];at=4.0
+    for t in turns:
+        if not chapters or chapters[-1]['title']!=t['topic']:chapters.append({'t':round(at),'title':t['topic']})
+        at+=float(t['end'])-float(t['start'])
+    print(json.dumps({'seconds':actual,'source_seconds':length,'bytes':args.out.stat().st_size,'pilot':args.pilot,'chapters':chapters},ensure_ascii=False))
 if __name__=='__main__':main()
