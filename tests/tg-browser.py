@@ -97,7 +97,9 @@ with sync_playwright() as p:
   # Il quiz pubblicato è un terzo caso esplicito, non un dato dinamico nascosto.
   quiz=QUIZ
   page.clock.set_fixed_time(datetime.fromisoformat("2026-12-29T12:40:00+01:00"))
-  page.goto(base+"/index.html?regia=1#top",wait_until="domcontentloaded")
+  # La navigazione precedente è #guarda/... sullo stesso documento; una query
+  # diversa forza il caricamento del nuovo manifesto, senza attendere il polling.
+  page.goto(base+"/index.html?regia=1&quiz_fixture=1#top",wait_until="domcontentloaded")
   page.wait_for_function("window.__regia.auto()&&window.__regia.build(null,'jhtv').some(p=>p[4]==='quiz:qz_20261229')")
   P=page.evaluate("window.__regia.build(null,'jhtv')")
   t=next(p for p in P if p[4]=="talk:"+EP["id"] and p[5]==1203)
