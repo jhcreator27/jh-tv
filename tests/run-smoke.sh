@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 node tools/build-main.js
 python3 tools/sw-version.py
 node tests/hourly-spot.test.js
+node tests/datasaver-fixture.test.js
 python3 tests/smoke.py
 node tests/palinsesto.test.js
 node tests/cinema-rotazione.test.js
