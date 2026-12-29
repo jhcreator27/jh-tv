@@ -798,6 +798,9 @@ def check_accesso(browser, base):
     pg.reload(); pg.wait_for_selector("#accBox .bt.g"); check("accesso: «Non ora» resta anche dopo", pg.locator(".eschermi").count() == 0); ctx.close()
     ctx, pg, errs = apri(390, ua="Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Instagram 300.0")
     check("accesso: dentro Instagram lo dice prima e offre il link", "Sei dentro Instagram" in box(pg) and "Copia il link" in box(pg) and "Continua con Google" not in box(pg)); ctx.close()
+    ctx, pg, errs = apri(390, ua="Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/130 JHTVApp/1.5")
+    check("accesso: dentro l'app JH TV porta al browser", pg.locator("#accBox a.bt.g").get_attribute("href") == "./?apri=browser" and "Continua con Google" not in box(pg) and not errs, errs[:2]); ctx.close()
+    ctx, pg, errs = apri(390, ua="Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/130"); check("accesso: in un'altra app con pagina web interna offre il link", "Copia il link" in box(pg)); ctx.close()
     ctx, pg, errs = apri(390, q="?creator=1"); check("accesso: da «Diventa Creator» parla ai creator", "Diventa Creator" in box(pg) and "tua pagina canale" in box(pg) and pg.locator(".eno").count() == 0 and not errs, errs[:2]); ctx.close()
 
 

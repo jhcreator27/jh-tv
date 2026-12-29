@@ -1,6 +1,6 @@
 /* JH TV · account sul sito: accesso Google, profilo, sincronizzazione di lista e cronologia, richiesta Creator,
    fila «Dai creator di JH TV» nell'On Demand. Spento se js/jhtv-firebase-config.js non è compilato. */
-const { enabled, onAccount, signIn, loginErr, inApp, G_ICON, signOut, h, fb, ytThumb, deleteAccount, notifyAdmin } = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
+const { enabled, onAccount, signIn, loginErr, inApp, APP, G_ICON, signOut, h, fb, ytThumb, deleteAccount, notifyAdmin } = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
 
 const KEYS = ["jh_mylist", "jh_od"];
 const notifyCreator = (resubmit) => notifyAdmin("JH TV - Richiesta Creator", resubmit ? "Una richiesta Creator è stata ripresentata: aprila nel pannello Admin." : "È arrivata una nuova richiesta per diventare Creator: aprila nel pannello Admin.", "richieste");
@@ -86,7 +86,7 @@ function ingresso() {
     catch (e) { nuovo = false; di(loginErr(e), true); }
     b.disabled = false; b.classList.remove("attesa"); tb.textContent = "Continua con Google";
   } }, g, tb);
-  const copia = app && h("button", { class: "bt g", type: "button", text: "Copia il link di JH TV", onclick: async () => { try { await navigator.clipboard.writeText("https://jhtv.eu/#profilo"); di("Link copiato: incollalo in Safari o Chrome."); } catch (e) { di("Scrivi jhtv.eu in Safari o Chrome."); } } });
+  const copia = app === APP ? h("a", { class: "bt g", href: "./?apri=browser", text: "Apri nel browser" }) : app && h("button", { class: "bt g", type: "button", text: "Copia il link di JH TV", onclick: async () => { try { await navigator.clipboard.writeText("https://jhtv.eu/#profilo"); di("Link copiato: incollalo in Safari o Chrome."); } catch (e) { di("Scrivi jhtv.eu in Safari o Chrome."); } } });
   const privacy = h("details", { class: "accd" }, h("summary", { text: "Quali dati salviamo" }), h("p", {}, "Nome, email e foto del profilo Google, la tua lista, la cronologia di visione e quello che pubblichi. Non riceviamo la tua password. ", h("a", { href: "./privacy.html", text: "Informativa privacy" })));
   const chiuso = !wantCreator && readJ("jh_noacc", 0);
   box.className = "acc " + (chiuso ? "ebreve" : "eing");
@@ -95,7 +95,7 @@ function ingresso() {
   return [h("div", { class: "etesto" },
     h("h3", { text: wantCreator ? "Diventa Creator di JH TV" : "Inizi sul telefono, finisci in TV" }), h("p", { class: "efr", text: frase() }),
     app ? null : h("ul", {}, ...(wantCreator ? [["riprendi", "Pubblichi incollando il link YouTube"], ["social", "Hai la tua pagina canale su JH TV"], ["temi", "Le visualizzazioni restano tue"]] : [["riprendi", "Riprendi ogni film dal minuto esatto"], ["social", "Commenta ed entra in JH Social"], ["temi", "Scegli i temi speciali riservati agli iscritti"]]).map(([k, t]) => h("li", {}, ico(k), t))),
-    app ? h("p", { class: "eapp", text: "Sei dentro " + app + ", dove Google non fa entrare. Apri JH TV nel browser: copia il link e incollalo in Safari o Chrome." }) : null,
+    app ? h("p", { class: "eapp", text: app === APP ? "Con Google si entra dal browser. L'account funziona su jhtv.eu; nell'app resti ospite e la tua lista è salvata sul telefono." : "Sei dentro " + app + ", dove Google non fa entrare. Apri JH TV nel browser: copia il link e incollalo in Safari o Chrome." }) : null,
     h("div", { class: "eaz" }, copia || b, no || null), msg,
     h("p", { class: "epat", text: "Gratis. Iscrizione e accesso con lo stesso pulsante, senza una nuova password. Puoi cancellare l'account da solo, quando vuoi." }), privacy), schermi()];
 }

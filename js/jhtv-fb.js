@@ -45,8 +45,9 @@ export async function onAccount(cb) {
   });
 }
 /* Dentro Instagram, Facebook, TikTok… Google blocca l'accesso: meglio dirlo prima (stesso elenco in js/main/02-community-app.js) */
-export const inApp = () => (navigator.userAgent.match(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp/) || [""])[0].replace(/^FB.*/, "Facebook").replace(/musical_ly|BytedanceWebview/, "TikTok").replace("LinkedInApp", "LinkedIn");
-export const loginErr = (e) => e.code === "jh/in-app" ? "Google non fa accedere da dentro " + inApp() + ". Tocca i tre puntini, scegli «Apri nel browser» e riprova da lì."
+export const APP = "l'app JH TV"; // l'app Android si annuncia così: Google non fa accedere dentro le app, si passa al browser
+export const inApp = () => /JHTVApp/.test(navigator.userAgent) ? APP : (navigator.userAgent.match(/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp|; wv\)/) || [""])[0].replace("; wv)", "un'app").replace(/^FB.*/, "Facebook").replace(/musical_ly|BytedanceWebview/, "TikTok").replace("LinkedInApp", "LinkedIn");
+export const loginErr = (e) => e.code === "jh/in-app" && inApp() === APP ? "Con Google si entra dal browser: tocca il mappamondo in alto a destra." : e.code === "jh/in-app" ? "Google non fa accedere da dentro " + inApp() + ". Tocca i tre puntini, scegli «Apri nel browser» e riprova da lì."
   : e.code === "auth/network-request-failed" ? "Non c'è connessione: riprova tra poco."
   : e.code === "auth/user-disabled" ? "Questo account è stato disattivato. Per chiarimenti scrivici dalla pagina Contatti."
   : "Accesso non riuscito. Riprova; se continua, scrivici dalla pagina Contatti (codice: " + (e.code || e.message) + ").";
