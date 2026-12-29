@@ -60,3 +60,9 @@ marca le repliche. Se nessun titolo natalizio entra per intero nella fascia
 residua, può usare fino a due film per ragazzi al giorno, senza ripeterli nello
 speciale. Se non c’è un film adatto, mostra un cartello natalizio. Non usa playlist generiche, spot ordinari o dirette non
 verificate per riempire il palinsesto dello speciale.
+
+## Rotazione cinema (dal 30 dicembre 2026)
+
+Solo il generalista ordinario: i documentari e servizi di terzi non entrano nella rotazione, né come riempimento o episodi di docuserie; le produzioni proprie e Originals restano candidabili alle regole dei diritti già configurate. I titoli restano nella Libreria e On Demand. Le fasce favoriscono lungometraggi con generi diversi (inclusi i film cristiani), senza modificare le regole dei canali tematici; JH Commedia continua a evitare collisioni con il generalista. Le giornate speciali mantengono le categorie già previste, recuperando la fine del titolo iniziato prima della mezzanotte. I TG e le dirette congelano il tempo di riproduzione, non saltano fotogrammi; per i buchi si scelgono contenuti interi dalla Libreria e, dove non entrano, resta l'intervallo. Quando cambia la playlist, si azzera anche la cache del motore v3 prima del nuovo calcolo.
+
+Regressione: `node tests/cinema-rotazione.test.js`; nessuna modifica alle colonne o ai permessi della Libreria.
