@@ -82,7 +82,9 @@ with sync_playwright() as p:
   assert not page.locator('#od-format-episodes [data-episode-card="qz_20261229"]').count()
   page.clock.set_fixed_time(datetime.fromisoformat("2026-12-29T21:05:00+01:00"))
   # Entrambe le nuove vetrine: ingresso Home prima e dopo embargo, senza schede in preparazione.
-  page.goto(base+"/index.html?regia=1#home",wait_until="domcontentloaded")
+  # set_fixed_time cambia l'ora, non esegue i timer saltati: una nuova
+  # navigazione carica il catalogo all'ora simulata, anziché solo cambiare hash.
+  page.goto(base+"/index.html?regia=1&embargo_fixture=after#home",wait_until="domcontentloaded")
   page.wait_for_selector('#home-format-episodes [data-episode-card="2026-12-29-quotidiano"]')
   page.wait_for_selector('#home-format-episodes [data-episode-card="qz_20261229"]')
   assert page.locator('#home-format-episodes [data-episode-card="qz_20261229"]').count()==1
