@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29T03:50:48Z",
+  "episodes": [
+    {
+      "id": "2026-12-29-quotidiano",
+      "date": "2026-12-29",
+      "title": "Dai progetti ai risultati: la città, l’Italia e il mondo",
+      "description": "Puntata del 29 dicembre 2026. Palermo: servizi comunali, personale, via di fuga di Sferracavallo, polo pediatrico e sostegno alle famiglie; dighe siciliane, Consiglio di Tusa, manovra italiana, crisi Cuba, archivi digitali, cultura, box office e Palermo Calcio. Informazioni verificate all’alba del 29 dicembre; approfondimento registrato con conduzione virtuale e voci sintetiche, Marco ed Elena.",
+      "duration": 2113,
+      "status": "published",
+      "url": "./media/talk/2026-12-29-quotidiano.mp4",
+      "verifiedAt": "2026-12-29T03:50:48Z",
+      "publishedAt": "2026-12-29T03:50:48Z",
+      "sources": [
+        {
+          "title": "Comune Palermo — Stato Civile",
+          "url": "https://www.comune.palermo.it/novita/ufficio-stato-civile-avviso-allutenza-5/"
+        },
+        {
+          "title": "Comune Palermo — Circoscrizioni",
+          "url": "https://www.comune.palermo.it/novita/ufficio-autonomo-circoscrizioni-avviso-allutenza/"
+        },
+        {
+          "title": "Comune Palermo — Personale",
+          "url": "https://www.comune.palermo.it/novita/comune-di-palermo-via-libera-alle-assunzioni-e-alla-valorizzazione-del-personale-oltre-1800-dipendenti-coinvolti/"
+        },
+        {
+          "title": "Comune Palermo — Sferracavallo",
+          "url": "https://www.comune.palermo.it/novita/sferracavallo-8-milioni-per-la-nuova-via-di-fuga-il-comune-avvia-la-gara-per-il-collegamento-con-via-nicoletti/"
+        },
+        {
+          "title": "Regione Siciliana — Polo pediatrico",
+          "url": "https://regione.sicilia.it/la-regione-informa/salute-nuovo-polo-pediatrico-palermo-cga-rigetta-ricorso-appello-gara-d-appalto"
+        },
+        {
+          "title": "Comune Palermo — PIPPI",
+          "url": "https://www.comune.palermo.it/novita/avviso-pubblico-per-la-costituzione-di-una-short-list-di-liberi-professionisti-programma-pippi-fondo-l-2851997-fnia-2024-2/"
+        },
+        {
+          "title": "Regione Siciliana — Dighe",
+          "url": "https://regione.sicilia.it/la-regione-informa/dighe-siciliane-quasi-10-milioni-manutenzione-sicurezza"
+        },
+        {
+          "title": "Comune Tusa — Consiglio",
+          "url": "https://www.comune.tusa.me.it/it/news/2101037"
+        },
+        {
+          "title": "Senato — DDL 2132",
+          "url": "https://www.senato.it/leggi-e-documenti/disegni-di-legge/scheda-ddl?did=60681"
+        },
+        {
+          "title": "ANSA — Questione di fiducia",
+          "url": "https://www.ansa.it/sito/notizie/topnews/2026/12/28/il-governo-pone-la-fiducia-in-aula-al-senato-sulla-manovra-domani-lok-finale_0c92149a-ea86-49b2-a76f-99fdaefda610.html"
+        },
+        {
+          "title": "Farnesina — Cuba",
+          "url": "https://www.esteri.it/it/sala_stampa/archivionotizie/comunicati/2026/12/riunione-di-crisi-alla-farnesina-su-cuba-il-ministro-tajani-in-contatto-con-gli-ambasciatori-darea/"
+        },
+        {
+          "title": "ANSA — Informativa Tajani",
+          "url": "https://www.ansa.it/sito/notizie/mondo/2026/12/28/domani-alle-9-informativa-del-ministro-tajani-al-senato-su-cuba_3e807c31-3bb4-450b-88c2-3f3cf5bf8a5d.html"
+        },
+        {
+          "title": "ANSA — Consiglio Sicurezza ONU",
+          "url": "https://www.ansa.it/sito/notizie/mondo/2026/12/28/riunione-di-emergenza-del-consiglio-sicurezza-onu-su-cuba-domani_de150dbf-de7f-436b-bd08-7b7d60698196.html"
+        },
+        {
+          "title": "Associated Press — ONU",
+          "url": "https://apnews.com/article/b5540521c7609e205c7ba5189b07be83"
+        },
+        {
+          "title": "Reuters — Guterres",
+          "url": "https://www.reuters.com/world/americas/un-chief-guterres-condemns-us-strikes-cuba-calls-de-escalation-2026-12-28/"
+        },
+        {
+          "title": "EASA — bollettino",
+          "url": "https://www.easa.europa.eu/en/domains/air-operations/czibs/czib-2026-10"
+        },
+        {
+          "title": "ANSA — Neos",
+          "url": "https://www.ansa.it/sito/notizie/economia/2026/12/28/neos-cancella-i-voli-da-e-per-cuba-fino-al-4-gennaio_6e929055-537b-4b97-877f-a24cae02648c.html"
+        },
+        {
+          "title": "ANSA Sicilia — Presidio",
+          "url": "https://www.ansa.it/sicilia/notizie/2026/12/28/manifestazione-in-piazza-a-palermo-solidarieta-al-popolo-cubano_c0296569-c694-4075-8be8-3dee549887f1.html"
+        },
+        {
+          "title": "LiveSicilia — Presidio",
+          "url": "https://livesicilia.it/sit-in-palermo-per-cuba/"
+        },
+        {
+          "title": "Marvel Help Center — Libreria digitale",
+          "url": "https://help.marvel.com/article/marvel-when-is-my-last-chance-to-import-my-digital-library-from-marvel-unlimited"
+        },
+        {
+          "title": "Comune Palermo — Morricone",
+          "url": "https://www.comune.palermo.it/vivere-il-comune/eventi/ennio-morricone-inseguendo-quel-suono/"
+        },
+        {
+          "title": "Teatro Apparte — Programma",
+          "url": "https://www.teatroapparte.com/service/ennio"
+        },
+        {
+          "title": "ANSA — Box office",
+          "url": "https://www.ansa.it/sito/notizie/cultura/cinema/2026/12/28/bentornati-al-sud-spodesta-gli-avengers-negli-incassi-di-natale_8db84ee7-e9f9-46ed-9dac-d73f66f9ad8f.html"
+        },
+        {
+          "title": "Lega B — Modena-Palermo",
+          "url": "https://www.legab.it/seriebkt/ultime-news/montevago-risponde-a-vavassori-rosanero-campioni-dinverno-botta-e-risposta-al"
+        },
+        {
+          "title": "Palermo FC — Palermo-Empoli accrediti",
+          "url": "https://www.palermofc.com/it/news/palermo-empoli-info-richieste-persone-con-disabilita"
+        }
+      ]
+    }
+  ]
+}
