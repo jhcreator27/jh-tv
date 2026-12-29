@@ -20,17 +20,20 @@ try:
    pg.locator('a.ogcasa[href="#jhtv-ufficiale"]').click()
    pg.locator("#jhtv-ufficiale").wait_for()
    assert pg.locator("#apexframe").is_hidden() and pg.locator("#rawffame").is_hidden()
-   assert pg.locator("#jhoffformats button").count()==5
+   assert pg.locator("#jhoffformats a[data-format-card]").count()==12
    pg.locator('#jhofflibrary [data-jhoffod="OFFICIAL001"]').wait_for()
    assert pg.locator('#jhofflibrary button').count()==1
    assert pg.locator('#jhofflibrary em').inner_text()=='49 sec'
    pg.click("#jhofffol"); assert pg.get_attribute("#jhofffol","aria-pressed")=="true"
    pg.reload(); pg.locator("#jhofffol[aria-pressed=true]").wait_for()
    pg.click("#jhofffol"); assert pg.get_attribute("#jhofffol","aria-pressed")=="false"
-   pg.locator('[data-jhoffformat="dentro la creatività"]').click()
+   pg.locator('#jhoffformats a[data-format-card="dentro-la-creativita"]').click()
+   pg.locator('#jhformat').wait_for()
+   assert pg.evaluate("location.hash")=="#format/dentro-la-creativita"
+   pg.locator('#fp-promo').click()
    assert pg.locator("#odm.on").count() and pg.locator("#odp").get_attribute("src")=="orig_dentro_la_creativita.mp4"
    pg.locator("#odx").click()
-   pg.locator('#jhtv-ufficiale a.apxback[href="#originals"]').click()
+   pg.locator('#jhformat a.apxback[href="#originals"]').click()
    pg.locator('#originals').wait_for()
    assert not err,err
    print("OK",w,"navigazione, catalogo esclusivo, Segui, promo, ritorno agli Originals")

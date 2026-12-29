@@ -114,11 +114,22 @@ const tgEntry=(id,start,min,title)=>[tgClock(start),title,"JH NEWS · Informazio
    il tempo dei film. Gli stessi input danno gli stessi punti di ripresa.
    Il resto della scaletta slitta; i programmi ritardati oltre mezzanotte
    vengono recuperati nella notte successiva, prima del TG Mattina. */
-function tgInsertWindows(base,windows=TG_WINDOWS){
+function tgInsertWindows(base,windows=TG_WINDOWS,preserveLive=false){
+ // In the cinema rotation a real live slot pauses the films as well. Split the
+ // live window around existing fixed editorial blocks, never advance a film's offset.
+ if(preserveLive){
+  const liveWindows=[];
+  for(const p of base.filter(x=>x[7])){
+   let parts=[[Math.max(0,p[5]),Math.min(1440,p[5]+p[6]/60)]];
+   for(const w of windows.concat(liveWindows))parts=parts.flatMap(([a,b])=>b<=w.start||a>=w.start+w.min?[[a,b]]:[[a,Math.min(b,w.start)],[Math.max(a,w.start+w.min),b]].filter(([x,y])=>y>x));
+   for(const [a,b] of parts)if(b>a)liveWindows.push({kind:"live",start:a,min:b-a,entry:p});
+  }
+  return tgInsertWindows(base.filter(x=>!x[7]),windows.concat(liveWindows).sort((a,b)=>a.start-b.start));
+ }
  const ranges=[];let delay=0,lo=-1440;
  for(const w of windows){const hi=w.start-delay;ranges.push({lo,hi,delay});lo=hi;delay+=w.min}
  ranges.push({lo,hi:2880,delay});
- const out=windows.map(w=>w.kind==="talk"?talkEntry(w):w.kind==="quiz"?quizEntry(w):tgEntry(w.id,w.start,w.min,w.title));
+ const out=windows.map(w=>w.kind==="live"?tgSegment(w.entry,w.start,Math.round(w.min*60),0):w.kind==="talk"?talkEntry(w):w.kind==="quiz"?quizEntry(w):tgEntry(w.id,w.start,w.min,w.title));
  for(let i=0;i<base.length;i++){
   const p=base[i],st=Number(p[5]);if(!Number.isFinite(st)||p[7])continue;
   const next=base[i+1]?.[5];const en=Math.min(p[6]>0?st+p[6]/60:(Number.isFinite(next)?next:1440),Number.isFinite(next)?next:2880);
@@ -163,7 +174,7 @@ function tgSerata(base,windows,d){
  const metti=(da,a)=>{for(let k=0;k<fuori.length;){const p=fuori[k],e=da+p[6]/60;if(e<=a){out.push(sposta(p,da));da=Math.ceil(e)+1;fuori.splice(k,1)}else k++}return da};
  const fine=L=>L.reduce((m,p)=>p[7]?m:Math.max(m,p[5]+p[6]/60),0),visti=new Set(base.map(p=>p[3])),agg=(x,t)=>{visti.add(x.vid);out.push([tgClock(t),x.title,x.sub,x.vid,"",t,x.dur,0]);return Math.ceil(t+x.dur/60)+1};let t=metti(Math.ceil(fine(out.filter(p=>p[5]<lim)))+1,lim);
  /* il vuoto prima della sera: un titolo più lungo non ancora in programma oggi, poi contenuti brevi senza ripeterli */
- const n=dnum(d),liberi=max=>(typeof LIB==="undefined"||!LIB?[]:LIB).filter(x=>x.on&&x.vid&&!visti.has(x.vid)&&x.dur>0&&x.dur/60<=max&&x.tipo!=="adulti"&&!/natale|pasqua/.test(x.tipo)&&!/fede|news|notizi/.test(x.f||"")&&!/episodio|\bep\.|puntata/i.test(x.title)).sort((a,b)=>b.dur-a.dur||(a.vid<b.vid?-1:1));
+ const n=dnum(d),liberi=max=>(typeof LIB==="undefined"||!LIB?[]:LIB).filter(x=>(typeof jhCinemaAllowed!=="function"||jhCinemaAllowed(x,d))&&x.on&&x.vid&&!visti.has(x.vid)&&x.dur>0&&x.dur/60<=max&&x.tipo!=="adulti"&&!/natale|pasqua/.test(x.tipo)&&!/fede|news|notizi/.test(x.f||"")&&!/episodio|\bep\.|puntata/i.test(x.title)).sort((a,b)=>b.dur-a.dur||(a.vid<b.vid?-1:1));
  for(let k=0;lim-t>=3&&k<8;k++){const L=liberi(lim-t);if(!L.length)break;t=agg(L[k?0:n%Math.min(4,L.length)],t)}
  metti(Math.ceil(fine(out))+1,1818-windows.reduce((a,w)=>a+w.min,0)); // tutto finito prima del TG Mattina di domani
  return out.sort((a,b)=>a[5]-b[5]);
@@ -175,27 +186,61 @@ function tgFilm(L,p){let sec=0,end=p[5];for(let i=L.indexOf(p);i<L.length;i++){c
 const tgPrima=(L,ok)=>L.find(q=>!tgOffset(q)&&ok(q))||L.find(ok);
 /* un canale che trasmette lo stesso programma quasi tutto il giorno non ha un «fino alle» utile */
 const tgSempre=q=>tgIs(q)&&q[6]>=72000;
+/* Riempie i vuoti dopo il recupero notturno con elementi interi della Libreria,
+   senza alterare gli orari dei TG, delle dirette o degli Originals già fissati. */
+function jhFillCinemaGaps(rows,d){
+ if(typeof jhCinemaAllowed!=="function"||typeof LIB==="undefined"||!LIB?.length)return rows;
+ const used=new Set(rows.map(p=>p[3])),dn=dnum(d),out=[];
+ const pool=LIB.filter(it=>it.on&&it.vid&&it.dur>=60&&it.tipo!=="adulti"&&it.tipo!=="natale"&&it.tipo!=="pasqua"&&jhCinemaAllowed(it,d)&&pubDn(it)<dn&&!/news|notizi/.test(it.f||"")&&!/episodio|\bep\.|puntata/i.test(it.title));
+ for(let i=0;i<rows.length;i++){
+  const p=rows[i],next=rows[i+1];out.push(p);if(!next||!p[6])continue;
+  let t=Math.max(0,Math.ceil(p[5]+p[6]/60)+1),limit=Math.min(1440,next[5]);
+  for(let n=0;n<5&&limit-t>=5;n++){
+   const eligible=pool.filter(it=>!used.has(it.vid)&&it.dur/60+1<=limit-t).sort((a,b)=>b.dur-a.dur||a.vid.localeCompare(b.vid));
+   if(!eligible.length)break;const it=eligible[0];used.add(it.vid);out.push([tgClock(t),it.title,"Selezione cinema · "+it.sub,it.vid,"",t,it.dur,0,0]);t=Math.ceil(t+it.dur/60)+1;
+  }
+ }
+ return out;
+}
 function buildToday(dd,ch){
  ch=ch||CH;const d=dd?new Date(dd):((ch==="jhtv"||ch==="news"||typeof isFilmTheme==="function"&&isFilmTheme(ch))?tgRomeDate():new Date());
  if(ch==="news")return tgNewsSchedule(d);
  if(ch!=="jhtv"||tgDateKey(d)<"2026-12-27")return buildTodayBase(d,ch);
- const windows=editorialWindowsFor(d),base=tgBase(d,ch,windows),main=tgInsertWindows(base,windows).filter(p=>p[5]<1440);const prev=new Date(d);prev.setDate(d.getDate()-1);
- if(tgDateKey(prev)<"2026-12-27"||specialName(d,ch)!==specialName(prev,ch))return main;
- const wp=editorialWindowsFor(prev),past=tgInsertWindows(tgBase(prev,ch,wp),wp);
+ const whole=typeof jhCinemaDay==="function"&&jhCinemaDay(d),cinema=whole&&!specialName(d,ch);
+ const windows=editorialWindowsFor(d),base=tgBase(d,ch,windows),main=tgInsertWindows(base,windows,cinema).filter(p=>p[5]<1440);const prev=new Date(d);prev.setDate(d.getDate()-1);
+ const changedSpecial=specialName(d,ch)!==specialName(prev,ch);
+ const done=rows=>cinema?jhFillCinemaGaps(rows,d):rows;
+ if(tgDateKey(prev)<"2026-12-27"||(!whole&&changedSpecial))return done(main);
+ const wp=editorialWindowsFor(prev),past=tgInsertWindows(tgBase(prev,ch,wp),wp,typeof jhCinemaDay==="function"&&jhCinemaDay(prev)&&!specialName(prev,ch));
  const priorTail=talkPrevious(d),tailDelay=priorTail?priorTail.min:0;
  // Recupera la coda precedente nella notte, nel tempo virtuale di oggi,
  // non sopra le nuove finestre TG. La parte sostituita del giorno non
  // viene duplicata: il programma che incrocia il confine riprende all'offset.
- const carried=past.filter(p=>!editorialPause(p)&&p[5]+p[6]/60>1440&&p[5]<1440+420).map(p=>{
+ const pastStarted=new Set(past.filter(p=>p[5]<1440&&p[5]+p[6]/60>0&&p[3]).map(p=>p[3]));
+ const keepCarry=p=>changedSpecial&&whole?!!(p[3]&&pastStarted.has(p[3])):!cinema||!p[3]||p[7]||pastStarted.has(p[3])||!LIB?.some(it=>it.vid===p[3]&&!jhCinemaAllowed(it,d));
+ const carried=past.filter(p=>keepCarry(p)&&!editorialPause(p)&&p[5]+p[6]/60>1440&&p[5]<1440+420).map(p=>{
    const a=Math.max(1440,p[5]),b=Math.min(1440+420,p[5]+p[6]/60);
    return b>a?tgSegment(p,a-1440-tailDelay,Math.round((b-a)*60),tgOffset(p)+Math.round((a-p[5])*60)):null
  }).filter(Boolean);
- if(!carried.length)return main;
+ if(!carried.length)return done(main);
  const cap=Math.max(...carried.map(p=>p[5]+p[6]/60));
  const remaining=base.flatMap(p=>{
    if(p[7])return [p];
+   // Non iniziare un titolo nuovo a metà per recuperare la coda della notte.
+   if(whole&&p[3]&&p[5]<cap)return [];
    const start=Math.max(cap,p[5]),end=p[5]+p[6]/60;
    return end>start?[tgSegment(p,start,Math.round((end-start)*60),tgOffset(p)+Math.round((start-p[5])*60))]:[];
  });
- return tgInsertWindows(carried.concat(remaining).sort((a,b)=>a[5]-b[5]),windows).filter(p=>p[5]<1440);
+ // Sostituisci il titolo saltato durante il recupero con uno che entra per
+ // intero nel tempo virtuale ancora disponibile, prima di inserire pause e TG.
+ if(whole&&typeof LIB!=="undefined"&&LIB?.length){
+  const used=new Set(carried.concat(remaining).map(p=>p[3])),next=remaining.find(p=>!p[7]&&p[5]>=cap);
+  let t=Math.ceil(cap)+1;const limit=next?next[5]:cap;
+  const kind=holidaySpecial(d,ch),category=kind==="famiglia"?"Famiglia":kind==="magia"?"Fantasy":"";
+  for(let n=0;n<5&&limit-t>=10;n++){
+   const eligible=LIB.filter(it=>it.on&&it.vid&&!used.has(it.vid)&&it.dur>=60&&it.dur/60+1<=limit-t&&it.tipo!=="adulti"&&jhCinemaAllowed(it,d)&&pubDn(it)<dnum(d)&&(!category||it.cats?.includes(category))&&(category||!['natale','pasqua'].includes(it.tipo))&&!/news|notizi/.test(it.f||"")&&!/episodio|\bep\.|puntata/i.test(it.title)).sort((a,b)=>b.dur-a.dur||a.vid.localeCompare(b.vid));
+   if(!eligible.length)break;const it=eligible[0];used.add(it.vid);remaining.push([tgClock(t),it.title,"Selezione cinema · "+it.sub,it.vid,"",t,it.dur,0,0]);t=Math.ceil(t+it.dur/60)+1;
+  }
+ }
+ return done(tgInsertWindows(carried.concat(remaining).sort((a,b)=>a[5]-b[5]),windows,cinema).filter(p=>p[5]<1440));
 }
