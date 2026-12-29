@@ -1,27 +1,26 @@
 /* JH TV · account sul sito: accesso Google, profilo, sincronizzazione di lista e cronologia, richiesta Creator,
    fila «Dai creator di JH TV» nell'On Demand. Spento se js/jhtv-firebase-config.js non è compilato. */
-const { enabled, onAccount, signIn, loginErr, signOut, h, fb, ytThumb, deleteAccount, notifyAdmin } = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
+const { enabled, onAccount, signIn, loginErr, inApp, G_ICON, signOut, h, fb, ytThumb, deleteAccount, notifyAdmin } = await import("./jhtv-fb.js" + new URL(import.meta.url).search);
 
-const G_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const KEYS = ["jh_mylist", "jh_od"];
 const notifyCreator = (resubmit) => notifyAdmin("JH TV - Richiesta Creator", resubmit ? "Una richiesta Creator è stata ripresentata: aprila nel pannello Admin." : "È arrivata una nuova richiesta per diventare Creator: aprila nel pannello Admin.", "richieste");
 const rawSet = Storage.prototype.setItem;
 const readJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
-let box, st = { user: null }, pushT = 0, syncMsg = "", deleted = false;
+let box, st = { user: null }, pushT = 0, syncMsg = "", deleted = false, nuovo = false;
 // Arrivo da «Diventa Creator» (./?creator=1#profilo): porta dritto alla richiesta, anche dopo l'accesso con Google
 let wantCreator = new URLSearchParams(location.search).has("creator");
-
-if (enabled) init();
 
 function init() {
   const prof = document.getElementById("profilo");
   const wrap = prof && prof.querySelector(".wrap");
   if (!wrap) return;
-  box = h("div", { class: "acc", id: "accBox", "aria-live": "polite" }, h("p", { text: "Caricamento account…" }));
+  box = h("div", { class: "acc", id: "accBox" }, h("p", { text: "Caricamento account…" }));
   wrap.insertBefore(box, document.getElementById("profBody"));
+  if (!readJ("jh_acc", 0)) render(); // chi non è mai entrato qui vede subito l'invito, senza attese né salti
+  addEventListener("hashchange", () => { if (location.hash === "#profilo") aggiorna(); }); setTimeout(aggiorna, 3500); // la Libreria arriva dopo
   // Ogni modifica locale a lista o progressi viene inviata all'account (se connesso).
   Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && KEYS.includes(k) && st.user && !st.suspended) schedulePush(); };
-  onAccount(async (s) => { st = s; if (window.jhTemi) window.jhTemi.utente(!!s.user && !s.suspended); if (s.user && !s.suspended) { try { await pull(); } catch (e) { syncMsg = "Sincronizzazione non riuscita: riprova più tardi."; } } render(); })
+  onAccount(async (s) => { st = s; try { s.user ? rawSet.call(localStorage, "jh_acc", "1") : localStorage.removeItem("jh_acc"); } catch (e) {} if (window.jhTemi) window.jhTemi.utente(!!s.user && !s.suspended); if (s.user && !s.suspended) { try { await pull(); } catch (e) { syncMsg = "Sincronizzazione non riuscita: riprova più tardi."; } } render(); })
     .catch(() => box.replaceChildren(h("p", { class: "msg", text: "Gli account non sono raggiungibili in questo momento: lista e cronologia restano su questo dispositivo." })));
   creatorRail();
 }
@@ -63,20 +62,54 @@ function schedulePush() {
 /* «Cancella tutto» in Profilo: toglie la cronologia anche dall'account, altrimenti tornerebbe al prossimo accesso */
 window.jhHistClear = async () => { if (!st.user) return; clearTimeout(pushT); st.history = {}; try { const { fs, db } = st.m; await fs.setDoc(fs.doc(db, "userdata", st.user.uid), { mylist: readJ("jh_mylist", []).slice(0, 60), history: {}, updated: fs.serverTimestamp() }); } catch (e) { console.warn("JH TV sync:", e.code || e.message); } };
 
+/* ---------- invito a iscriversi ---------- */
+const MIO = () => { const L = readJ("jh_mylist", []), od = readJ("jh_od", {}), C = Object.entries(od).filter(([, x]) => x && x.d && x.t > 30 && x.t < x.d * .95).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)); return { lista: Array.isArray(L) ? L.length : 0, corso: C }; };
+const mmss = (s) => { s = Math.floor(s); const o = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (o ? o + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
+const quanti = ({ lista, corso }) => [lista && lista + (lista === 1 ? " titolo in lista" : " titoli in lista"), corso.length && corso.length + (corso.length === 1 ? " video da riprendere" : " video da riprendere")].filter(Boolean).join(" e ");
+const ICO = { riprendi: "M12 5a7 7 0 1 1-6.700 5M5 4v6h6M12 9v4l2.500 1.500", social: "M4 5h16v11h-8l-4 4v-4H4zM8 9.500h8M8 12.500h5", temi: "M12 3l2.500 5.500 6 .7-4.400 4.100 1.200 5.900L12 16.200 6.700 19.200l1.200-5.900L3.500 9.200l6-.7z" };
+const ico = (k) => { const s = h("span", { class: "ei", "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>`; return s; };
+/* TV e telefono con lo stesso video allo stesso minuto: l'ultimo che hai lasciato a metà qui, altrimenti un nostro programma come esempio */
+function schermi() {
+  const [id, x] = MIO().corso[0] || [], it = id && (window.jhLib ? window.jhLib() : []).find((v) => v.vid === id);
+  const t = it ? it.title : "JH Talk Show", s = it ? x.t : 760, d = it ? x.d : 2113, src = it ? "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" : "./img/accesso-schermi.webp";
+  const schermo = (c, ...k) => h("div", { class: c }, h("div", { class: "evid" }, h("img", { src, alt: "", loading: "lazy", decoding: "async" }), h("div", { class: "etx" }, ...k, h("i", {}, h("u", { style: "width:" + Math.round(s / d * 100) + "%" })))));
+  return h("div", { class: "eschermi", "aria-hidden": "true" }, schermo("etv", h("b", { text: t }), h("small", { text: mmss(s) + " di " + mmss(d) })), schermo("etel", h("b", { text: t }), h("em", { text: "Riprendi da " + mmss(s) })));
+}
+const frase = () => { const q = quanti(MIO()); return wantCreator ? "Entra con Google: subito dopo compili qui la richiesta. La redazione valuta ogni richiesta." : q ? "Hai " + q + ", ma solo su questo dispositivo. Con l'account li ritrovi su telefono, computer e TV." : "Quello che guardi e quello che salvi ti seguono su telefono, computer e TV."; };
+function aggiorna() { if (st.user || !box) return; const p = box.querySelector(".efr"), v = box.querySelector(".eschermi"); if (p) p.textContent = frase(); if (v) v.replaceWith(schermi()); }
+function ingresso() {
+  const app = inApp(), msg = h("p", { class: "msg", role: "status" }), tb = h("span", { text: "Continua con Google" }), g = h("span", { class: "gic", "aria-hidden": "true" }); g.innerHTML = G_ICON;
+  const di = (t, err) => { msg.textContent = t; msg.className = err ? "msg err" : "msg"; };
+  const b = h("button", { class: "bt g", type: "button", onclick: async () => {
+    b.disabled = true; b.classList.add("attesa"); tb.textContent = "Apro Google…"; di(""); nuovo = true;
+    try { await signIn(); const m = await fb(); if (m && !m.auth.currentUser) { nuovo = false; di("Non sei entrato: la finestra di Google si è chiusa. Riprova quando vuoi."); } }
+    catch (e) { nuovo = false; di(loginErr(e), true); }
+    b.disabled = false; b.classList.remove("attesa"); tb.textContent = "Continua con Google";
+  } }, g, tb);
+  const copia = app && h("button", { class: "bt g", type: "button", text: "Copia il link di JH TV", onclick: async () => { try { await navigator.clipboard.writeText("https://jhtv.eu/#profilo"); di("Link copiato: incollalo in Safari o Chrome."); } catch (e) { di("Scrivi jhtv.eu in Safari o Chrome."); } } });
+  const privacy = h("details", { class: "accd" }, h("summary", { text: "Quali dati salviamo" }), h("p", {}, "Nome, email e foto del profilo Google, la tua lista, la cronologia di visione e quello che pubblichi. Non riceviamo la tua password. ", h("a", { href: "./privacy.html", text: "Informativa privacy" })));
+  const chiuso = !wantCreator && readJ("jh_noacc", 0);
+  box.className = "acc " + (chiuso ? "ebreve" : "eing");
+  if (chiuso) return [h("div", { class: "acch" }, h("div", { class: "accn" }, h("b", { text: "Entra nel tuo account" }), h("p", { class: "efr", text: frase() })), copia || b), msg];
+  const no = !wantCreator && h("button", { class: "eno", type: "button", text: "Non ora", onclick: () => { try { rawSet.call(localStorage, "jh_noacc", "1"); } catch (e) {} render(); box.querySelector("button").focus({ preventScroll: true }); } });
+  return [h("div", { class: "etesto" },
+    h("h3", { text: wantCreator ? "Diventa Creator di JH TV" : "Inizi sul telefono, finisci in TV" }), h("p", { class: "efr", text: frase() }),
+    app ? null : h("ul", {}, ...(wantCreator ? [["riprendi", "Pubblichi incollando il link YouTube"], ["social", "Hai la tua pagina canale su JH TV"], ["temi", "Le visualizzazioni restano tue"]] : [["riprendi", "Riprendi ogni film dal minuto esatto"], ["social", "Commenta ed entra in JH Social"], ["temi", "Scegli i temi speciali riservati agli iscritti"]]).map(([k, t]) => h("li", {}, ico(k), t))),
+    app ? h("p", { class: "eapp", text: "Sei dentro " + app + ", dove Google non fa entrare. Apri JH TV nel browser: copia il link e incollalo in Safari o Chrome." }) : null,
+    h("div", { class: "eaz" }, copia || b, no || null), msg,
+    h("p", { class: "epat", text: "Gratis. Iscrizione e accesso con lo stesso pulsante, senza una nuova password. Puoi cancellare l'account da solo, quando vuoi." }), privacy), schermi()];
+}
+
 async function render() {
   if (!box) return;
   const s = st;
   if (!s.user && deleted) { box.replaceChildren(h("h3", { text: "Account eliminato" }), h("p", { text: "Tutti i tuoi dati sono stati cancellati da JH TV. Puoi sempre creare un nuovo account accedendo di nuovo con Google." })); deleted = false; return; }
   if (!s.user) {
-    const b = h("button", { class: "bt g", type: "button", onclick: async () => { b.disabled = true; try { await signIn(); } catch (e) { msg.textContent = loginErr(e); msg.className = "msg err"; } b.disabled = false; } });
-    b.innerHTML = G_ICON; b.append(" Accedi con Google");
-    const msg = h("p", { class: "msg", role: "status" });
-    box.replaceChildren(h("div", { class: "acch" }, h("div", { class: "accn" }, h("b", { text: wantCreator ? "Diventa Creator di JH TV" : "Ritrova tutto su ogni dispositivo" }),
-      h("p", { text: wantCreator ? "Accedi con Google: subito dopo compili qui la richiesta. È gratis." : "Con l'accesso Google, lista e cronologia ti seguono su telefono, computer e TV." })), b),
-      h("details", { class: "accd" }, h("summary", { text: "Cosa salviamo" }), h("p", {}, "Nome, email e foto del profilo Google, la tua lista, la cronologia di visione e i commenti che pubblichi. Non riceviamo la tua password. ", h("a", { href: "./privacy.html", text: "Informativa privacy" }))), msg);
+    box.replaceChildren(...ingresso());
     if (wantCreator) { box.classList.add("acchl"); box.scrollIntoView({ block: "start" }); }
     return;
   }
+  box.className = "acc";
   const role = s.role, badge = role === "admin" ? h("span", { class: "badge ad", text: "Admin" }) : role === "creator" ? h("span", { class: "badge cr", text: "Creator" }) : h("span", { class: "badge", text: "Account personale" });
   const head = h("div", { class: "acch" },
     h("img", { class: "accav", src: s.user.photoURL || "", alt: "" }),
@@ -92,6 +125,7 @@ async function render() {
   const dets = h("div", { class: "accds" }); parts.push(dets);
   if (!s.suspended && role === "user") dets.append(await creatorBox());
   dets.append(privacyBox());
+  if (nuovo && !s.suspended) { nuovo = false; const q = quanti(MIO()); parts.unshift(h("p", { class: "eok", role: "status", text: "Sei dentro, " + (s.user.displayName || "ciao").split(" ")[0] + ". " + (q ? "Nel tuo account ci sono " + q + "." : "Da ora quello che guardi e salvi ti segue ovunque.") })); }
   box.replaceChildren(...parts);
   box.classList.remove("acchl");
   if (wantCreator) { wantCreator = false; const f = box.querySelector("form input"); box.scrollIntoView({ block: "start" }); if (f) f.focus({ preventScroll: true }); }
@@ -194,3 +228,5 @@ async function countView() {
     const { fs, db } = await fb(); await fs.updateDoc(fs.doc(db, "videos", c.id), { views: fs.increment(1) }); } catch (e) {}
 }
 window.addEventListener("hashchange", () => setTimeout(countView, 300));
+
+if (enabled) init(); // in fondo: usa le costanti definite sopra

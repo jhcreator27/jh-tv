@@ -768,6 +768,39 @@ def check_primo_accesso(browser, base):
         check(f"installazione su {nome}: si chiude con Esc, senza errori", ok and not errs, errs[:2]); ctx.close()
 
 
+def check_accesso(browser, base):
+    """Profilo: invito a iscriversi con Google, con un Firebase finto in cui l'accesso riesce, si interrompe o è bloccato dentro Instagram."""
+    fake = open(ROOT + "/tests/fake-firebase.js", encoding="utf-8").read()
+    for a, b in (("onAuthStateChanged = (a, f) => setTimeout(", "onAuthStateChanged = (a, f) => (window.__CB = f, setTimeout("), ("|| null), 0), signOut", "|| null), 0)), signOut"), ("getAuth = () => ({})", "getAuth = () => (window.__AU ||= {})"),
+                 ("signInWithPopup = async () => {}", "signInWithPopup = async (a) => { if (window.__NO) return; a.currentUser = window.__USER = { uid: 'n1', displayName: 'Ada Prova', email: 'p@example.com' }; await window.__CB(window.__USER); }")):
+        assert a in fake, a; fake = fake.replace(a, b)
+    H = {"Access-Control-Allow-Origin": "*"}
+    def apri(w, no=False, ua=None, q=""):
+        ctx = browser.new_context(viewport={"width": w, "height": 844}, timezone_id="Europe/Rome", **({"user_agent": ua} if ua else {})); errs = []
+        def route(r):
+            u = r.request.url
+            if "firebasejs" in u: return r.fulfill(status=200, body=fake, content_type="text/javascript", headers=H)
+            if "jhtv-firebase-config" in u: return r.fulfill(status=200, content_type="text/javascript", body='window.JHTV_FIREBASE={apiKey:"x",authDomain:"x",projectId:"x"};')
+            return r.continue_() if u.startswith("http://localhost") else r.fulfill(status=404, body="")
+        ctx.route("**/*", route); ctx.add_init_script("window.__DB={};window.__NO=%d;if(!localStorage.jh_mylist)localStorage.jh_mylist='[\"a\",\"b\"]'" % no)
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(base + "/index.html" + q + "#profilo", wait_until="commit"); pg.wait_for_selector("#accBox .bt.g"); return ctx, pg, errs
+    box = lambda pg: pg.locator("#accBox").inner_text()
+    for w in (1280, 390):
+        ctx, pg, errs = apri(w); t = box(pg); g = pg.locator("#accBox .bt.g")
+        check(f"[{w}] accesso: invito con ciò che hai già su questo dispositivo", "Hai 2 titoli in lista" in t and "Continua con Google" in t and "cancellare l'account" in t, t)
+        pg.wait_for_function("document.querySelector('.etv img').naturalWidth>0", timeout=8000)
+        check(f"[{w}] accesso: pulsante grande, nella prima schermata, nessuno scorrimento laterale", (lambda b: b["height"] >= 52 and b["y"] + b["height"] < 844 - (80 if w < 600 else 0))(g.bounding_box()) and pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), g.bounding_box())
+        g.click(); pg.wait_for_selector("#accBox .eok"); t = box(pg)
+        check(f"[{w}] accesso: dopo l'ingresso conferma col nome e ciò che è stato salvato", "Sei dentro, Ada" in t and "2 titoli in lista" in t and pg.evaluate("localStorage.jh_acc") == "1" and not errs, (t, errs[:2])); ctx.close()
+    ctx, pg, errs = apri(390, no=True); pg.locator("#accBox .bt.g").click(); pg.wait_for_timeout(500)
+    check("accesso: finestra di Google chiusa, si spiega e si può riprovare", "Non sei entrato" in box(pg) and pg.locator("#accBox .bt.g").is_enabled())
+    pg.locator(".eno").click(); check("accesso: «Non ora» riduce l'invito e lascia il pulsante", pg.locator(".eschermi").count() == 0 and pg.locator("#accBox .bt.g").is_visible() and pg.locator("#accBox").bounding_box()["height"] < 190 and not errs, errs[:2])
+    pg.reload(); pg.wait_for_selector("#accBox .bt.g"); check("accesso: «Non ora» resta anche dopo", pg.locator(".eschermi").count() == 0); ctx.close()
+    ctx, pg, errs = apri(390, ua="Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Instagram 300.0")
+    check("accesso: dentro Instagram lo dice prima e offre il link", "Sei dentro Instagram" in box(pg) and "Copia il link" in box(pg) and "Continua con Google" not in box(pg)); ctx.close()
+    ctx, pg, errs = apri(390, q="?creator=1"); check("accesso: da «Diventa Creator» parla ai creator", "Diventa Creator" in box(pg) and "tua pagina canale" in box(pg) and pg.locator(".eno").count() == 0 and not errs, errs[:2]); ctx.close()
+
+
 def check_commedia(browser, base):
     """JH Commedia (canale 6): solo commedie, adulti dopo le 22:30, mai lo stesso film insieme su un altro canale; tasto 6, colore e griglia della Guida TV."""
     real = open(os.path.join(ROOT, "tests", "fixtures", "libreria-reale.csv"), encoding="utf-8").read()
@@ -1396,6 +1429,7 @@ def main():
             check_pagine(b, base)
             check_admin(b, base)
             check_primo_accesso(b, base)
+            check_accesso(b, base)
             check_servizio(b, base)
             check_generale(b, base)
             check_film(b, base)
