@@ -374,7 +374,11 @@ function withHourlySpots(all){
    const a=themedSegments(x.t,x.dur||0,skip);
    for(const part of a)out.push({...x,...part,title:x.title,sub:part.off?"Ripresa · "+(x.sub||"JH TV"):x.sub})
  }
- for(let at=-1440;at<1860;at+=60){
+ // La giornata di oggi include solo i programmi iniziati prima delle 24.
+ // Oltre mezzanotte mantieni gli spot che appartengono alla coda reale; il
+ // resto sarà generato dal palinsesto del nuovo giorno, non da spot isolati.
+ const horizon=Math.max(1440,...out.map(x=>x.t+(x.dur||0)/60));
+ for(let at=-1440;at<horizon;at+=60){
   if(at<0&&!out.some(x=>x.t<=at&&x.t+x.dur/60>=at))continue;
   if(skip.has(at))continue;
   out.push(hourlyEntry(at));
@@ -1279,13 +1283,15 @@ function odOpen(vid,fb){document.getElementById("oeps").hidden=true;const it=odF
  document.getElementById("odt").textContent=String(it.title).replace(/^🎄\s*(Natale su JH TV · )?/,"");document.getElementById("ods").textContent=it.sub||"";
  document.getElementById("odyt").hidden=!!it.quiz;document.getElementById("odyt").href=it.quiz?"#ondemand":"https://www.youtube.com/watch?v="+vid;
  const m=document.getElementById("odm");m.classList.add("on");document.body.style.overflow="hidden";
+ // Il focus iniziale non deve sottrarre quello già scelto dall'utente, né riaprire un dialogo chiuso/sostituito.
+ const focusClose=()=>{if(m.classList.contains("on")&&odCur===it&&!m.contains(document.activeElement))document.getElementById("odx").focus()};
  const pr0=odProg()[vid],start=odSeenIt(pr0)?0:(pr0||{}).t||0;odSegnato="";(document.getElementById("odp")?document.getElementById("odp").outerHTML='<div id="odp"></div>':document.querySelector("#odm .odv").innerHTML='<div id="odp"></div>');
- if(it.quiz){const ep=it.quiz;const v=document.createElement("video");v.id="odp";v.src=ep.url;v.playsInline=true;v.preload="metadata";v.style.cssText="width:100%;height:100%;object-fit:contain;";document.getElementById("odp").replaceWith(v);odUI.reset();odUI.attach(videoAdapter(v));v.addEventListener("loadedmetadata",()=>{if(Math.abs(v.duration-ep.duration)>3){v.pause();odUI.state(3);return}try{v.currentTime=Math.max(0,Math.min(v.duration-1,start-3))}catch(e){}v.play().catch(()=>{})},{once:true});clearInterval(odT);odT=setInterval(()=>{if(v.currentTime>5)odSave(vid,v.currentTime,v.duration)},5000);setTimeout(()=>document.getElementById("odx").focus(),300);return}
+ if(it.quiz){const ep=it.quiz;const v=document.createElement("video");v.id="odp";v.src=ep.url;v.playsInline=true;v.preload="metadata";v.style.cssText="width:100%;height:100%;object-fit:contain;";document.getElementById("odp").replaceWith(v);odUI.reset();odUI.attach(videoAdapter(v));v.addEventListener("loadedmetadata",()=>{if(Math.abs(v.duration-ep.duration)>3){v.pause();odUI.state(3);return}try{v.currentTime=Math.max(0,Math.min(v.duration-1,start-3))}catch(e){}v.play().catch(()=>{})},{once:true});clearInterval(odT);odT=setInterval(()=>{if(v.currentTime>5)odSave(vid,v.currentTime,v.duration)},5000);setTimeout(focusClose,300);return}
  const mk=()=>{odUI.reset();odPl=new YT.Player("odp",{host:"https://www.youtube-nocookie.com",videoId:vid,playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,rel:0,playsinline:1,modestbranding:1,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",start:Math.max(0,start-3)},
   events:{onReady:e=>{odUI.attach(ytAdapter(e.target));try{e.target.playVideo()}catch(err){}},onStateChange:e=>odUI.state(e.data),onError:e=>odUI.error(e.data,vid)}});
   clearInterval(odT);odT=setInterval(()=>{try{if(odPl&&odPl.getCurrentTime){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(vid,t,d)}}catch(err){}},5000)};
  if(window.YT&&YT.Player)mk();else{try{ytApi()}catch(e){}const iv=setInterval(()=>{if(window.YT&&YT.Player){clearInterval(iv);mk()}},300)}
- setTimeout(()=>document.getElementById("odx").focus(),300)}
+ setTimeout(focusClose,300)}
 function odClose(){clearInterval(odT);odUI.detach();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{const v=document.getElementById("odp");if(v&&v.tagName==="VIDEO"){v.pause();v.outerHTML='<div id="odp"></div>'}}catch(e){}try{if(odPl&&odCur){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(odCur.vid,t,d)}odPl&&odPl.destroy()}catch(e){}odPl=null;
  document.getElementById("odm").classList.remove("on");document.body.style.overflow="";renderOD();if(odWasLive){if(mode==="intro"){const v=tv.querySelector("video.intro");if(v)v.play().catch(()=>{})}else goLive()}}
 document.getElementById("odx").addEventListener("click",()=>odClose());
@@ -2643,9 +2649,13 @@ lastchPaint();
 function chWhenQ(c){const d0=new Date();d0.setHours(0,0,0,0);
  if(chWhen==="dopo"){const o=gOn(c),q=o&&(o.soon?o.q:o.nx);if(!q)return o&&tgIs(o.q)?{q:o.q,day:0,at:d0.getTime()+o.q[5]*60000}:null;let at=d0.getTime()+q[5]*60000;const day=at<Date.now()?1:0;return{q,day,at:at+day*864e5}}
  const T=tonight(c);if(T)return{q:T.q,day:T.day,at:T.at};
- const day=new Date().getHours()>=22?1:0,L=epgList(c,day),E=epgEnds(L),q=L.find((p,k)=>p[1]&&!isSpot(p)&&p[5]<=1260&&E[k]>1260);return q?{q,day,at:d0.getTime()+day*864e5+q[5]*60000}:null}
+ const day=new Date().getHours()>=22?1:0,L=epgList(c,day),E=epgEnds(L),from=day?1260:Math.max(1260,(Date.now()-d0.getTime())/60000);
+ // Alle 21 può esserci un breve intervallo o una replica non mostrata nella
+ // Guida. Mantieni il canale, indicando il primo programma reale successivo.
+ const valid=(p,k)=>p[1]&&!isSpot(p)&&p[5]<1440&&E[k]>from;
+ const q=L.find((p,k)=>valid(p,k)&&p[5]<=from)||L.find((p,k)=>valid(p,k)&&p[5]>from);return q?{q,day,at:d0.getTime()+day*864e5+q[5]*60000}:null}
 const chTh=(c,v,x)=>`<span class="chth${v?"":" noimg"}">${v?`<img alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg" onload="this.classList.add('phok')">`:""}<em>${CHNUM[c]}</em>${x||""}</span>`;
-function chLater(c,x){const q=x&&x.q;if(!q)return"";const t=oaClean(q[1]),k=q[3]||q[1],live=x.at<=Date.now(),on=remHas(k,x.at);
+function chLater(c,x){const q=x&&x.q;if(!q)return`<li class="chr c-${c}${c===CH?" cur":""}" data-ch="${c}"><button type="button" class="chmain" data-chgo="${c}">${chTh(c,"")}<span class="chtx"><small class="chnm">${esc(CHS[c].name)}</small><b>Programmazione in aggiornamento</b><small class="chrm">Orario non disponibile</small></span></button><span></span></li>`;const t=oaClean(q[1]),k=q[3]||q[1],live=x.at<=Date.now(),on=remHas(k,x.at);
  return`<li class="chr c-${c}${c===CH?" cur":""}" data-ch="${c}"><button type="button" class="chmain" ${live?`data-chgo="${c}"`:`data-chdet="${c}"`}>${chTh(c,q[3])}
   <span class="chtx"><small class="chnm">${esc(CHS[c].name)}</small><b>${esc(t)}</b><small class="chrm">${live?"In onda ora":(x.day?"Domani":"Oggi")+" alle "+hhmm(oaMin(q[5]))} · ${esc(oaDur(q[6])||q[2]||"")}</small></span></button>
   ${live?"<span></span>":`<button type="button" class="chinf" data-chrem="${c}" aria-pressed="${on}" aria-label="${on?"Togli il promemoria di ":"Ricordami "}${esc(t)}">${oaSvg(on?"bellon":"bell")}</button>`}

@@ -113,7 +113,11 @@ function withHourlySpots(all){
    const a=themedSegments(x.t,x.dur||0,skip);
    for(const part of a)out.push({...x,...part,title:x.title,sub:part.off?"Ripresa · "+(x.sub||"JH TV"):x.sub})
  }
- for(let at=-1440;at<1860;at+=60){
+ // La giornata di oggi include solo i programmi iniziati prima delle 24.
+ // Oltre mezzanotte mantieni gli spot che appartengono alla coda reale; il
+ // resto sarà generato dal palinsesto del nuovo giorno, non da spot isolati.
+ const horizon=Math.max(1440,...out.map(x=>x.t+(x.dur||0)/60));
+ for(let at=-1440;at<horizon;at+=60){
   if(at<0&&!out.some(x=>x.t<=at&&x.t+x.dur/60>=at))continue;
   if(skip.has(at))continue;
   out.push(hourlyEntry(at));

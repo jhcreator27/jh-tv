@@ -14,7 +14,7 @@
 .fpvisual img,.fp-hero-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .fpvisual:after,.fp-hero-visual:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#07070c 6%,#0b0b10dc 25%,#15131b2c 80%)}
 .fpvisual-text,.fp-hero-visual>div{padding:14px;display:grid;gap:5px;width:100%;min-width:0}
-.fpvisual-text small,.fp-hero-visual small{letter-spacing:.065em;color:var(--format-hue);font:800 10px/1.3 Inter,sans-serif}
+.fpvisual-text small,.fp-hero-visual small{letter-spacing:.065em;color:var(--format-hue);font:800 13px/1.3 Inter,sans-serif}
 .fpvisual-text strong{font:800 clamp(16px,2.3vw,21px)/1.12 Sora,Inter,sans-serif;overflow-wrap:anywhere;text-wrap:balance;color:#fff}
 .fpvisual.fp-la-sfida,.fp-hero-visual.fp-la-sfida{--format-hue:#eab64d;background-color:#15113b}
 .fpvisual.fp-jh-wrestling-show,.fp-hero-visual.fp-jh-wrestling-show{--format-hue:#f36453}
@@ -24,9 +24,9 @@
 .fpvisual.fp-jh-review-harry-potter,.fp-hero-visual.fp-jh-review-harry-potter{--format-hue:#d4be82}
 .fpvisual.fp-sicilia-storia,.fp-hero-visual.fp-sicilia-storia{--format-hue:#f3c06b}
 .fpcard-info{display:flex;flex-direction:column;gap:6px;padding:11px 13px 15px;flex:1}
-.fpstatus{align-self:flex-start;border-radius:4px;padding:4px 7px;background:#28262b;color:#ded6d0;font:700 11px/1.3 Inter,sans-serif}
+.fpstatus{align-self:flex-start;border-radius:4px;padding:4px 7px;background:#28262b;color:#ded6d0;font:700 13px/1.3 Inter,sans-serif}
 .fpstatus.ready{background:#ffdfbf;color:#24140b}
-.fpcard-cat{font:500 12px/1.4 Inter,sans-serif;color:var(--fp-muted)}
+.fpcard-cat{font:500 13px/1.4 Inter,sans-serif;color:var(--fp-muted)}
 .fpcard-info>b{margin-top:auto;color:var(--fp-accent);font:700 13px/1.35 Inter,sans-serif;display:flex;justify-content:space-between}
 #ondemand .fp-directory{margin:14px 0 22px}
 #ondemand .fp-archive-link{margin:12px 0 0;min-height:44px;background:transparent!important;color:var(--fp-accent)!important;border:1px solid var(--fp-border);border-radius:8px;font:700 13px/1.3 Inter,sans-serif}
@@ -34,7 +34,7 @@
 .fp-page .apxnav a{font:700 14px/1.4 Inter,sans-serif;color:var(--fp-accent)}
 .fp-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:stretch;border:1px solid var(--fp-border);border-radius:20px;overflow:hidden;background:var(--fp-bg);margin:12px 0 32px}
 .fp-hero-copy{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(20px,4vw,52px)}
-.fp-kicker{display:flex;align-items:center;gap:10px;font:800 12px/1.3 Inter,sans-serif;color:var(--fp-accent);margin:0 0 16px}
+.fp-kicker{display:flex;align-items:center;gap:10px;font:800 13px/1.3 Inter,sans-serif;color:var(--fp-accent);margin:0 0 16px}
 .fp-kicker img{width:44px;height:44px;object-fit:contain}
 .fp-category{color:var(--fp-accent);font:700 15px/1.3 Inter,sans-serif;margin:0 0 8px}
 .fp-hero h2{margin:0;color:var(--fp-ink);font:900 clamp(29px,4vw,53px)/1.05 Sora,Inter,sans-serif;overflow-wrap:anywhere;letter-spacing:-.03em}
@@ -57,7 +57,7 @@
 .fp-episode-visual img{width:100%;height:100%;display:block;object-fit:cover}
 .fp-episode-visual span{padding:16px;font:800 28px/1.15 Sora,Inter,sans-serif}
 .fp-episode-info{padding:14px 16px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
-.fp-meta{font:700 12px/1.4 Inter,sans-serif!important;color:var(--fp-accent)!important;margin:0!important}
+.fp-meta{font:700 13px/1.4 Inter,sans-serif!important;color:var(--fp-accent)!important;margin:0!important}
 .fp-episode-info h3{font:800 20px/1.2 Sora,Inter,sans-serif;color:var(--fp-ink);margin:0;overflow-wrap:anywhere}
 .fp-episode-info p,.fp-empty p{font:400 14px/1.55 Inter,sans-serif;color:var(--fp-muted);margin:0}
 .fp-episode-info .fp-play{margin-top:auto;align-self:flex-start}
@@ -72,7 +72,7 @@
 .fp-error{color:#ffd1b3;background:#39221c;border-radius:6px;padding:10px 12px}
 .fp-page .apxpro{margin-top:34px}
 @media(min-width:761px){#ondemand .fp-strip,.og2 .fp-strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 9px}.fp-strip .fpcard{scroll-snap-align:start}#ondemand .fp-strip .fpcard,.og2 .fp-strip .fpcard{flex:0 0 225px}}
-@media(max-width:760px){.fp-directory{padding:13px;margin:20px 0}.fp-strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 10px;gap:10px}.fp-strip .fpcard{flex:0 0 min(68vw,220px);scroll-snap-align:start}.fp-hero{grid-template-columns:1fr;border-radius:15px}.fp-hero-copy{grid-row:2}.fp-hero-visual{grid-row:1;aspect-ratio:16/9;min-height:0}.fp-hero-visual>div{padding:16px}.fp-hero-visual strong{font-size:clamp(21px,5.4vw,33px)}.fp-hero-visual small{font-size:10px}.fp-actions>*{min-width:0;flex:1 1 auto}.fp-player video{max-height:50vh}}
+@media(max-width:760px){.fp-directory{padding:13px;margin:20px 0}.fp-strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 10px;gap:10px}.fp-strip .fpcard{flex:0 0 min(68vw,220px);scroll-snap-align:start}.fp-hero{grid-template-columns:1fr;border-radius:15px}.fp-hero-copy{grid-row:2}.fp-hero-visual{grid-row:1;aspect-ratio:16/9;min-height:0}.fp-hero-visual>div{padding:16px}.fp-hero-visual strong{font-size:clamp(21px,5.4vw,33px)}.fp-hero-visual small{font-size:13px}.fp-actions>*{min-width:0;flex:1 1 auto}.fp-player video{max-height:50vh}}
 @media(prefers-reduced-motion:reduce){.fpcard{transition:none}}
 
 /* Vetrine puntate: una riga scorrevole, anche a schermi piccoli. */

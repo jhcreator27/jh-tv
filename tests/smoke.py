@@ -888,11 +888,28 @@ def check_generale(browser, base):
         check(f"[{w}] tutte le pagine: nessun testo sotto i 12,5 px", not bad, bad)
         check(f"[{w}] tutte le pagine: un solo titolo principale", not h1, h1)
         check(f"[{w}] tutte le pagine: la Diretta nascosta non riceve il tasto Tab", not tab and not errs, [tab, errs]); ctx.close()
-        ctx = make_ctx(browser, w, h, real); ctx.add_init_script("localStorage.jh_pftab = 'imp'"); pg, errs = open_page(ctx, base, "profilo"); pg.wait_for_selector("[data-pf=risp]"); pg.click("[data-pf=risp]"); on = pg.get_attribute("[data-pf=risp]", "aria-checked")
+        # Il fixture senza Regia è manuale e tra due TG può mostrare un cartello.
+        # Proviamo l'avvio automatico mentre un vero TG del fixture è in onda.
+        ctx = make_ctx(browser, w, h, real); ctx.add_init_script("localStorage.jh_pftab = 'imp'")
+        pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.clock.set_fixed_time(datetime.fromisoformat("2026-12-29T18:30:30+01:00"))
+        pg.goto(f"{base}/index.html#profilo", wait_until="commit"); pg.wait_for_timeout(3500)
+        pg.wait_for_selector("[data-pf=risp]"); pg.click("[data-pf=risp]"); on = pg.get_attribute("[data-pf=risp]", "aria-checked")
         pg.evaluate("location.hash = '#home'"); pg.wait_for_timeout(700); q = pg.evaluate("[...document.querySelectorAll('#phRows .phth img')].every(i => i.src.includes('mqdefault'))")
         pg.evaluate("location.hash = '#top'"); pg.wait_for_timeout(900); onda = "#ytp, #tv .tg-news-card, #tv .tg-news-video, #tv .mw-broadcast, #tv video.intro"; fermo = pg.locator(onda).count() == 0
         pg.evaluate("localStorage.jh_risp = '0'"); pg.reload(); pg.wait_for_timeout(1500) # senza risparmio parte da sola
-        check(f"[{w}] risparmio dati: copertine leggere e diretta solo se la tocchi", on == "true" and q and fermo and pg.locator(onda).count() >= 1 and not errs, [on, q, fermo, errs]); ctx.close()
+        check(f"[{w}] risparmio dati: copertine leggere e diretta solo se la tocchi", on == "true" and q and fermo and pg.locator(onda).count() >= 1 and not errs, [on, q, fermo, errs])
+        # Stesso fixture: dopo il TG, l'intervallo e l'anticipazione non devono
+        # essere scambiati per playback assente. Verifichiamo il cartello reale.
+        for when, selector, name in (("18:38:00", "#tv .int:not(.err)", "Intervallo"), ("18:56:00", "#tv .idn.tp", "Tra poco")):
+            pg.clock.set_fixed_time(datetime.fromisoformat(f"2026-12-29T{when}+01:00"))
+            pg.reload(); pg.wait_for_timeout(1500)
+            slate = pg.locator(selector)
+            label = slate.get_attribute("aria-label") if slate.count() == 1 else ""
+            check(f"[{w}] Diretta senza risparmio in intervallo: {name} annuncia il TG delle 19:00",
+                  slate.count() == 1 and "19:00" in (label or "") and "TG Giorno" in (label or "")
+                  and pg.locator(onda).count() == 0 and not errs, [label, errs])
+        ctx.close()
         ctx = make_ctx(browser, w, h, real); ctx.add_init_script("window.__c = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) __c += e.value })).observe({ type: 'layout-shift', buffered: true })")
         c = []
         for p in ("home", "top"): pg = ctx.new_page(); pg.goto(f"{base}/index.html#{p}"); pg.wait_for_timeout(2500); c.append(round(pg.evaluate("__c"), 3)); pg.close()
