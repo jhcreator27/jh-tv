@@ -69,12 +69,7 @@ const nativeOriginalIs=p=>talkIs(p)||quizIs(p);
 const editorialPause=p=>tgIs(p)||nativeOriginalIs(p);
 const talkEpisode=(d)=>typeof JHTalk!=="undefined"?JHTalk.forDate(tgDateKey(d)):null;
 const TALK_PRINCIPAL=[{start:450},{start:753},{start:1203},{start:1385}];
-const talkCanStart=(ep,d,start)=>{
- if(!ep||!Number.isInteger(ep.duration)||ep.duration<1800||ep.duration>3600||!Number.isFinite(Date.parse(ep.publishedAt)))return false;
- const pub=tgRomeDate(new Date(ep.publishedAt)),day=tgDateKey(d),pday=tgDateKey(pub);
- const m=pub.getHours()*60+pub.getMinutes()+pub.getSeconds()/60;
- return pday<day||(pday===day&&m<=start);
-};
+const talkCanStart=(ep,d,start,ch="jhtv")=>typeof JHTalk!=="undefined"&&typeof JHTalk.canAir==="function"&&JHTalk.canAir(ep,tgDateKey(d),start,ch);
 const talkWindow=(ep,start,seconds=ep.duration,offset=0)=>({kind:"talk",id:ep.id,start,min:seconds/60,title:"JH TALK SHOW · "+ep.title,episode:ep,offset});
 function talkEntry(w){const e=w.episode;return[tgClock(w.start),w.title,"JH TALK SHOW · Puntata "+e.date+(w.offset?" · Ripresa":""),"","talk:"+e.id,w.start,Math.round(w.min*60),0,w.offset||0]}
 function talkPrevious(d){const prev=new Date(d);prev.setDate(prev.getDate()-1);const e=talkEpisode(prev);
@@ -163,7 +158,7 @@ function tgInsertWindows(base,windows=TG_WINDOWS,preserveLive=false){
 }
 function tgNewsSchedule(d=tgRomeDate()){
  const normal=()=>Array.from({length:96},(_,i)=>tgEntry("news",i*15,15,"JH NEWS · Notizie 24 ore su 24")),e=talkEpisode(d);
- if(tgDateKey(d)<"2026-12-28"||!talkCanStart(e,d,1260))return normal();
+ if(tgDateKey(d)<"2026-12-28"||!talkCanStart(e,d,1260,"news"))return normal();
  const end=1260+e.duration/60,rows=normal().flatMap(p=>{const a=p[5],b=a+p[6]/60;if(a>=end||b<=1260)return[p];if(b>end)return[tgEntry("news",end,b-end,"JH NEWS · Notizie 24 ore su 24")];return[]});
  return rows.concat([talkEntry(talkWindow(e,1260))]).sort((a,b)=>a[5]-b[5]);
 }
@@ -1565,7 +1560,7 @@ async function fpLoad(){
 }
 function fpEpisodes(f,now=Date.now()){
  if(!f)return[];
- if(f.kind==="talk")return(typeof JHTalk!=="undefined"?JHTalk.snapshot():[]).filter(e=>Date.parse(e.publishedAt)<=now).map(e=>({...e,poster:f.image,kind:"native"}));
+ if(f.kind==="talk")return(typeof JHTalk!=="undefined"&&typeof JHTalk.available==="function"?JHTalk.available(now):[]).map(e=>({...e,poster:f.image,kind:"native"}));
  if(f.kind==="quiz")return JHQuiz.available(now).filter(e=>odFind(e.id)).map(e=>({...e,kind:"catalog",vid:e.id,description:now<e.cutoffAt?"Rispondi nei commenti entro "+new Date(e.cutoffAt).toLocaleString("it-IT",{timeZone:"Europe/Rome"})+".":"Termine di partecipazione concluso. Puoi rivedere la puntata."}));
  if(f.kind==="native")return FP_DATA.filter(e=>e.format===f.slug&&e.publishedAt<=now&&e.availableAt<=now).map(e=>({...e,kind:"native"}));
  /* Si conserva il medesimo ID video della Libreria: nessuna seconda copia.

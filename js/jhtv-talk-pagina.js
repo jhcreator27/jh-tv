@@ -15,7 +15,7 @@ const salva=()=>{if(!ep||!v.currentTime)return;try{const x=leggi();x[ep.id]=Math
 let ep=null,da=0,tm=0,capOra=-1;
 const toast=t=>{const b=$("tk-toast");b.textContent=t;b.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>b.classList.remove("on"),3200)};
 const link=()=>{const m=/^#(\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,60})(?:&t=(\d{1,5}))?$/.exec(location.hash);return m&&{id:m[1],t:+m[2]||0}};
-const puntate=()=>JHTalk.snapshot().filter(e=>Date.parse(e.publishedAt)<=Date.now());
+const puntate=()=>typeof JHTalk.available==="function"?JHTalk.available():[];
 
 /* ---------- puntata scelta ---------- */
 function scegli(e,t){
@@ -31,7 +31,7 @@ function scegli(e,t){
  segna(da);condividiT();
 }
 function parti(t){
- if(!ep)return;err.hidden=true;$("tk-big").hidden=true;v.controls=true;
+ if(!ep||!puntate().some(e=>e.id===ep.id))return;err.hidden=true;$("tk-big").hidden=true;v.controls=true;
  const vai=()=>{if(t!=null&&Math.abs(v.currentTime-t)>1)v.currentTime=t};
  if(!v.getAttribute("src")){v.src=ep.url;v.playbackRate=vel;v.addEventListener("loadedmetadata",()=>{v.playbackRate=vel;vai()},{once:true})}else vai();
  v.play().catch(()=>{});
@@ -45,11 +45,11 @@ const condividiT=()=>{const s=v.currentTime;$("tk-share").textContent=s>30?"Cond
 const ORARI=[[450,"jhtv"],[753,"jhtv"],[1203,"jhtv"],[1260,"news"],[1385,"jhtv"]];
 function roma(d){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d).map(x=>[x.type,x.value]));return{data:p.year+"-"+p.month+"-"+p.day,min:+p.hour*60+ +p.minute}}
 function orari(){
- const n=roma(new Date()),oggi=JHTalk.forDate(n.data),u=oggi&&roma(new Date(oggi.publishedAt)),dur=oggi?oggi.duration/60:35;let primo=true;
+ const n=roma(new Date()),oggi=JHTalk.forDate(n.data),dur=oggi?oggi.duration/60:35;let primo=true;
  $("tk-onmsg").textContent=oggi?"«"+oggi.title+"»":"La puntata di oggi non è ancora uscita. Questi sono gli orari di ogni giorno.";
- $("tk-on").innerHTML=ORARI.map(([m,c])=>{const h=String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0"),pronta=oggi&&(u.data<n.data||u.min<=m),ora=pronta&&n.min>=m&&n.min<m+dur,pas=n.min>=m&&!ora,poi=!pas&&!ora&&primo;if(ora||poi)primo=false;
-  const q=m-n.min,st=ora?"In onda adesso":pas?"Già andata in onda":poi&&oggi?"Tra "+(q>=60?(q/60|0)+" h"+(q%60?" "+q%60+" min":""):q+" min"):"Più tardi";
-  return`<li class="${ora?"ora":pas?"pas":poi?"poi":""}"><a href="./?ch=${c}#top"><time>${h}</time><b>${c==="news"?"JH NEWS":"JH TV"}</b><small>${pas&&!pronta?"Passata":st}</small></a></li>`}).join("")}
+ $("tk-on").innerHTML=ORARI.map(([m,c])=>{const h=String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0"),pronta=oggi&&typeof JHTalk.canAir==="function"&&JHTalk.canAir(oggi,n.data,m,c),ora=pronta&&n.min>=m&&n.min<m+dur,pas=n.min>=m&&!ora,poi=!pas&&!ora&&primo&&(!oggi||pronta);if(ora||poi)primo=false;
+  const q=m-n.min,pend=oggi?.premiereAt&&!oggi.firstTvCompletedAt,st=ora?"In onda adesso":pend&&pas&&pronta?"Prima TV da verificare":!pronta&&oggi?.premiereAt?(pas?"Non trasmessa":"In attesa della prima TV"):pas?"Già andata in onda":poi&&oggi?"Tra "+(q>=60?(q/60|0)+" h"+(q%60?" "+q%60+" min":""):q+" min"):"Più tardi";
+  return`<li class="${ora?"ora":pas?"pas":poi?"poi":""}"><a href="./?ch=${c}#top"><time>${h}</time><b>${c==="news"?"JH NEWS":"JH TV"}</b><small>${pas&&!pronta&&!oggi?.premiereAt?"Passata":st}</small></a></li>`}).join("")}
 function calendario(){
  const d=roma(new Date()).data.replace(/-/g,"");
  const t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JH TV//JH TALK SHOW//IT","BEGIN:VTIMEZONE","TZID:Europe/Rome","BEGIN:STANDARD","DTSTART:19701025T030000","RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU","TZOFFSETFROM:+0200","TZOFFSETTO:+0100","END:STANDARD","BEGIN:DAYLIGHT","DTSTART:19700329T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU","TZOFFSETFROM:+0100","TZOFFSETTO:+0200","END:DAYLIGHT","END:VTIMEZONE","BEGIN:VEVENT","UID:jh-talk-show-quotidiano@jhtv.eu","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART;TZID=Europe/Rome:"+d+"T200300","DURATION:PT40M","RRULE:FREQ=DAILY","SUMMARY:JH TALK SHOW su JH TV","URL:https://jhtv.eu/talk.html","DESCRIPTION:La puntata del giorno: https://jhtv.eu/talk.html","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Tra 5 minuti JH TALK SHOW","TRIGGER:-PT5M","END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r\n");
@@ -67,6 +67,7 @@ function archivio(){
 /* ---------- disegno e comandi ---------- */
 function disegna(){
  const P=puntate(),m=$("talk-status");
+ if(ep&&!P.some(e=>e.id===ep.id)){v.pause();v.removeAttribute("src");v.load();box.hidden=true;ep=null}
  m.hidden=!!P.length;if(!P.length)m.textContent=JHTalk.tried()?"Le puntate non si caricano in questo momento. Riproviamo da soli tra un minuto.":"Caricamento della puntata…";
  if(P.length&&!ep){const l=link(),e=l&&P.find(x=>x.id===l.id);scegli(e||P[0],e&&l.t?l.t:null)}
  else if(ep){const e=P.find(x=>x.id===ep.id);if(e&&JSON.stringify(e)!==JSON.stringify(ep)&&v.paused&&!v.currentTime)scegli(e)}
