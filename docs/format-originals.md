@@ -4,7 +4,7 @@ Le pagine sono navigabili da **On Demand**, **JH Originals** e dal profilo uffic
 
 I cinque format storici mantengono i promo ufficiali già pubblicati e leggono le produzioni proprie attive/già disponibili dalla Libreria e dallo stesso On Demand. I titoli in futuro, bloccati, solo TV e non autorizzati non compaiono nell’archivio della pagina. Talk Show legge `JHTalk.snapshot()`, con fonti; LA SFIDA usa `JHQuiz.available()` per proteggere l'orario di uscita e apre il player/commenti On Demand esistente.
 
-Gli altri format (Wrestling, Batticuore Rosanero, Terra di promesse, L’Atlante delle Maree, Sicilia, una storia da riscoprire) non espongono puntate: hanno uno stato «In preparazione». Quando una puntata completa è realmente approvata, verificata e pronta per la distribuzione, si può pubblicare la scheda nella fonte **media/formats/episodes.json**. Oggi il manifest è vuoto.
+Gli altri format (Wrestling, Batticuore Rosanero, Terra di promesse, L’Atlante delle Maree, Sicilia, una storia da riscoprire, JH REVIEW – Harry Potter) non espongono puntate: hanno uno stato «In preparazione». Quando una puntata completa è realmente approvata, verificata e pronta per la distribuzione, si può pubblicare la scheda nella fonte **media/formats/episodes.json**. Oggi il manifest è vuoto.
 
 ## Regola del manifest futuro
 
@@ -16,10 +16,16 @@ Il file è pubblico; NON aggiungere bozze, trailer privati, URL con credenziali,
 - `url` esatto `media/formats/<slug>/<id>.mp4`; `poster` facoltativo `media/formats/<slug>/<id>.jpg`. I link con altri domini, query, frammenti o percorsi non previsti non sono ammessi.
 - Non sono previsti né autorizzati automatismi di messa in onda: il palinsesto è separato. Non aggiungere record in Libreria o ai calendari senza il flusso concordato per il format. Il nuovo manifest serve esclusivamente alle pagine archivio.
 
-Percorsi progetto: `jh-wrestling-show`, `batticuore-rosanero`, `terra-di-promesse`, `atlante-delle-maree`, `sicilia-storia`.
+Percorsi progetto: `jh-wrestling-show`, `batticuore-rosanero`, `terra-di-promesse`, `atlante-delle-maree`, `sicilia-storia`, `jh-review-harry-potter`.
 
 ## Test
 
 `node tests/format-pages.test.js` verifica i filtri di pubblicazione, approvazione, diritti, percorsi e embargo. `python3 tests/format-pages-browser.py` verifica l'entry point web a 1280 e 390 px con fixture locali e gli asset pubblici di Talk e Quiz, senza chiamate esterne; copre deep link, navigazione, player, commenti e indisponibilità dei progetti. La suite smoke include entrambi.
 
 Nel checkout: eseguire `node tools/build-main.js`, `python3 tools/sw-version.py` e i test di regressione del sito. Rigenerare sempre bundle e cache da **tutte** le sorgenti aggiornate, soprattutto se insieme a modifiche concorrenti al palinsesto.
+
+## Vetrina puntate e LA SFIDA
+
+La Home e la pagina iniziale On Demand mostrano «Puntate da recuperare», una sola scheda per ID, ottenuta dallo stesso archivio dei format. Le schede non mostrano promo, bozze, puntate ritirate o ancora sotto embargo. Talk e gli episodi nativi pubblicati aprono `#format/<slug>/<id>` con il player della pagina dedicata; Quiz e produzioni della Libreria aprono lo stesso video `#guarda/<id>`.
+
+I commenti di LA SFIDA sono accessibili **solo nella pagina della puntata On Demand** quando è disponibile. Il pulsante vicino al titolo porta al modulo moderato esistente collegato a quell'ID. Il limite di partecipazione e il formato delle 18 risposte non cambiano. Prima del cutoff sono nascosti i commenti pubblici e dopo il cutoff il modulo è chiuso; la Community non mostra né propone commenti Quiz. La redazione deve ancora moderare i messaggi e non pubblicare risposte in anticipo nel foglio pubblico: i controlli del browser non sostituiscono un controllo server.

@@ -48,8 +48,8 @@ with sync_playwright() as p:
   page=ctx.new_page();errs=[];page.on("pageerror",lambda e:errs.append(str(e)))
   page.clock.set_fixed_time(datetime.fromisoformat("2026-12-29T20:30:00+01:00"))
   page.goto(base+"/index.html?regia=1#originals",wait_until="domcontentloaded")
-  page.wait_for_function("window.__regia.lib()?.length>15 && window.JHTalk.byId('2026-12-29-quotidiano') && document.querySelectorAll('#og-formats [data-format-card]').length===12")
-  assert page.locator("#og-formats [data-format-card]").count()==12
+  page.wait_for_function("window.__regia.lib()?.length>15 && window.JHTalk.byId('2026-12-29-quotidiano') && document.querySelectorAll('#og-formats [data-format-card]').length===13")
+  assert page.locator("#og-formats [data-format-card]").count()==13
   assert page.locator('#og-formats a[data-format-card="sicilia-storia"]').count()==1
   page.locator('#og-formats a[data-format-card="jh-talk-show"]').click()
   page.wait_for_selector("#jhformat:not(.pgoff)")
@@ -68,14 +68,36 @@ with sync_playwright() as p:
   assert page.locator("#fpvideo").get_attribute("src") is None
   page.goto(base+"/index.html?regia=1#ondemand",wait_until="domcontentloaded")
   page.wait_for_selector('#od-format-shelf [data-format-card="la-sfida"]')
-  assert page.locator("#od-format-shelf [data-format-card]").count()==12
+  assert page.locator("#od-format-shelf [data-format-card]").count()==13
   page.locator('#od-format-shelf [data-format-card="la-sfida"]').click()
   page.wait_for_selector("#jhformat:not(.pgoff)")
   assert page.locator("#fp-name").inner_text()=="LA SFIDA"
   assert page.locator("#fp-episodes .fp-episode").count()==0
   assert "Puntata 01" not in page.locator("#fp-episodes").inner_text()
   assert page.locator("#fp-player").is_hidden()
+  assert not page.locator('#home-format-episodes [data-episode-card="qz_20261229"]').count()
+  assert not page.locator('#od-format-episodes [data-episode-card="qz_20261229"]').count()
   page.clock.set_fixed_time(datetime.fromisoformat("2026-12-29T21:05:00+01:00"))
+  # Entrambe le nuove vetrine: ingresso Home prima e dopo embargo, senza schede in preparazione.
+  page.goto(base+"/index.html?regia=1#home",wait_until="domcontentloaded")
+  page.wait_for_selector('#home-format-episodes [data-episode-card="2026-12-29-quotidiano"]')
+  page.wait_for_selector('#home-format-episodes [data-episode-card="qz_20261229"]')
+  assert page.locator('#home-format-episodes [data-episode-card="qz_20261229"]').count()==1
+  assert page.locator('#home-format-episodes [data-episode-card="batticuore-rosanero-approved"]').count()==1
+  assert not page.locator('#home-format-episodes [data-episode-card="jh-wrestling-show-test"]').count()
+  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+  page.locator('#home-format-episodes [data-episode-card="2026-12-29-quotidiano"]').click()
+  page.wait_for_selector("#fp-player:not([hidden])")
+  assert page.url.endswith("#format/jh-talk-show/2026-12-29-quotidiano")
+  page.goto(base+"/index.html?regia=1#ondemand",wait_until="domcontentloaded")
+  page.wait_for_selector('#od-format-episodes [data-episode-card="qz_20261229"]')
+  page.locator('#od-format-episodes [data-episode-card="qz_20261229"]').click()
+  page.wait_for_selector("#odm.watch video#odp")
+  assert page.locator("#wquiz-cta").is_visible()
+  page.locator("#wquiz-comment").click()
+  assert page.locator("#wctx").evaluate("(e)=>document.activeElement===e")
+  assert page.locator("#wsoc").is_hidden()
+  page.goto(base+"/index.html?regia=1#format/la-sfida",wait_until="domcontentloaded")
   # Verifica il deep-link pubblico e il player esistente, incluso il modulo commenti.
   page.reload(wait_until="domcontentloaded")
   page.wait_for_selector('[data-fpwatch="qz_20261229"]',timeout=12000)
