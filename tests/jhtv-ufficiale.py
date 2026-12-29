@@ -20,7 +20,13 @@ try:
    pg.locator('a.ogcasa[href="#jhtv-ufficiale"]').click()
    pg.locator("#jhtv-ufficiale").wait_for()
    assert pg.locator("#apexframe").is_hidden() and pg.locator("#rawffame").is_hidden()
-   assert pg.locator("#jhoffformats a[data-format-card]").count()==12
+   # La pagina ufficiale deve esporre tutti e soli i format approvati,
+   # inclusa la nuova identità Sicilia, una storia da riscoprire.
+   expected=["jh-talk-show","la-sfida","jh-wrestling-show","batticuore-rosanero",
+             "terra-di-promesse","atlante-delle-maree","jh-review-harry-potter","sicilia-storia",
+             "dentro-la-creativita","captain-sicilia","officina-mente","cos-e-l-amore","il-vespro"]
+   formats=pg.locator("#jhoffformats a[data-format-card]").evaluate_all("(xs)=>xs.map(x=>x.dataset.formatCard)")
+   assert sorted(formats)==sorted(expected),formats
    pg.locator('#jhofflibrary [data-jhoffod="OFFICIAL001"]').wait_for()
    assert pg.locator('#jhofflibrary button').count()==1
    assert pg.locator('#jhofflibrary em').inner_text()=='49 sec'
