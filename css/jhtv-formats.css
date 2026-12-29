@@ -21,6 +21,7 @@
 .fpvisual.fp-batticuore-rosanero,.fp-hero-visual.fp-batticuore-rosanero{--format-hue:#ff9ac4}
 .fpvisual.fp-terra-di-promesse,.fp-hero-visual.fp-terra-di-promesse{--format-hue:#c7ae70}
 .fpvisual.fp-atlante-delle-maree,.fp-hero-visual.fp-atlante-delle-maree{--format-hue:#71d5cc}
+.fpvisual.fp-jh-review-harry-potter,.fp-hero-visual.fp-jh-review-harry-potter{--format-hue:#d4be82}
 .fpvisual.fp-sicilia-storia,.fp-hero-visual.fp-sicilia-storia{--format-hue:#f3c06b}
 .fpcard-info{display:flex;flex-direction:column;gap:6px;padding:11px 13px 15px;flex:1}
 .fpstatus{align-self:flex-start;border-radius:4px;padding:4px 7px;background:#28262b;color:#ded6d0;font:700 11px/1.3 Inter,sans-serif}
@@ -73,3 +74,13 @@
 @media(min-width:761px){#ondemand .fp-strip,.og2 .fp-strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 9px}.fp-strip .fpcard{scroll-snap-align:start}#ondemand .fp-strip .fpcard,.og2 .fp-strip .fpcard{flex:0 0 225px}}
 @media(max-width:760px){.fp-directory{padding:13px;margin:20px 0}.fp-strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 10px;gap:10px}.fp-strip .fpcard{flex:0 0 min(68vw,220px);scroll-snap-align:start}.fp-hero{grid-template-columns:1fr;border-radius:15px}.fp-hero-copy{grid-row:2}.fp-hero-visual{grid-row:1;aspect-ratio:16/9;min-height:0}.fp-hero-visual>div{padding:16px}.fp-hero-visual strong{font-size:clamp(21px,5.4vw,33px)}.fp-hero-visual small{font-size:10px}.fp-actions>*{min-width:0;flex:1 1 auto}.fp-player video{max-height:50vh}}
 @media(prefers-reduced-motion:reduce){.fpcard{transition:none}}
+
+/* Vetrine puntate: una riga scorrevole, anche a schermi piccoli. */
+.fp-episode-shelf[hidden],.fp-quiz-cta[hidden],#wcom[hidden],#wsoc[hidden]{display:none!important}
+.fp-episode-shelf .fp-strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 10px;gap:12px}
+.fp-episode-shelf .fpcard{flex:0 0 clamp(190px,24vw,255px);scroll-snap-align:start}
+.fp-shelf-title{overflow-wrap:anywhere;line-height:1.35;font-size:15px}
+#phome .fp-episode-shelf{margin:18px clamp(12px,3vw,40px)}
+.fp-quiz-cta{margin:16px 0;padding:16px;border:1px solid #ff9145;border-radius:12px;background:#1a1b22;color:#fff7f1}
+.fp-quiz-cta p{margin:0 0 10px;line-height:1.5}
+@media(max-width:760px){.fp-episode-shelf .fpcard{flex-basis:min(68vw,220px)}}

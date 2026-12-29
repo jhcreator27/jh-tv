@@ -104,7 +104,7 @@ const christmasCtx = vm.createContext({ Date, LIB: [], PAL0: [], CH: "jhtv",
   mergeLive: all => all, withAngelus: all => all, gapFill: all => all,
   withSpots: all => all, withPromos: all => all,
 });
-vm.runInContext("let ONLYAUTH=false;"+grab("function dirOk(", "const dkey=")+grab("const isXmasSpecial=", "const isEasterDay=")
+vm.runInContext("let ONLYAUTH=false,AUTO=false,AUTO_NEXT=false;"+grab("const JH_CINEMA_START=", "let JH3=null")+grab("function dirOk(", "const dkey=")+grab("const isXmasSpecial=", "const isEasterDay=")
   + grab("const HOURLY_SPOT_SEC", "function planDay") + grab("function specialTail(", "/* Palinsesto continuo:")
   + ";this.build = buildTodayBase;", christmasCtx);
 const xmasBuild = (dd, ch = "jhtv", year = 2026) => christmasCtx.build(day(year, 12, dd), ch);
