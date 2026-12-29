@@ -20,7 +20,7 @@ let promoDone="",promoT=null;
 function promoPlay(s,after){const asset=promoFor(s.p);killPlayer();clearTimeout(promoT);mode="promo";curKey=s.key;promoDone=s.key;tv.classList.remove("yt","hasbrk");
  tv.innerHTML=`<video class="intro promo" src="${asset.src}" playsinline autoplay preload="auto"${muted?" muted":""}></video><span class="promol" aria-hidden="true">${esc(CHS[CH].name)} · SPOT</span>${sndBtn()}`;updNow();
  const v=tv.querySelector("video");v.muted=muted;try{v.volume=(VOL||100)/100}catch(e){}const off=Math.max(0,s.off||0);
- let done=false;const go=()=>{if(done)return;done=true;clearTimeout(promoT);if(!playing)return;if(after){mode="prog";after();return}
+ let done=false;const go=()=>{if(done||!tv.contains(v))return;done=true;clearTimeout(promoT);if(!playing)return;if(after){mode="prog";after();return}
   /* se lo spot finisce qualche istante prima dell'orario, si aspetta l'inizio esatto del programma successivo */
   mode="promowait";const n=slot();const wait=isPromo(n.p)&&n.key===s.key&&!n.gap?Math.max(150,(asset.sec-n.off)*1000+150):0;promoT=setTimeout(()=>{if(mode!=="promowait")return;mode="prog";transition()},wait)};
  if(off>=asset.sec-.5){go();return}
@@ -31,8 +31,8 @@ function promoPlay(s,after){const asset=promoFor(s.p);killPlayer();clearTimeout(
 const xmasDayKey=d=>isEditorialSpecial(d,"jhtv")?dkey(d):"";
 let xmasBoundary=xmasDayKey(new Date());
 setInterval(()=>{const special=xmasDayKey(new Date());if(special!==xmasBoundary){xmasBoundary=special;if(CH==="jhtv")refreshPal()}
- if(!playing||(mode!=="prog"&&mode!=="filler"))return;const s=slot();if(!isPromo(s.p)||s.gap||s.key===curKey||promoDone===s.key)return;if(typeof holdOn==="function"&&holdOn())return;transition()},1000);
-function transition(){const s=slot();if(editorialPause(s.p)||tgOffset(s.p)>0){prog();return}if(isEditorialSpecial(new Date(),CH)){brkPending=false;prog();return}
+ if(!playing||(mode!=="prog"&&mode!=="filler"))return;const s=slot();if(!isPromo(s.p)||s.gap||s.key===curKey||promoDone===s.key)return;if(typeof holdOn==="function"&&holdOn()&&!String(s.p[4]||"").startsWith("clip:hourly-"))return;transition()},1000);
+function transition(){const s=slot();if(String(s.p[4]||"").startsWith("clip:hourly-")){prog();return}if(editorialPause(s.p)||tgOffset(s.p)>0){prog();return}if(isEditorialSpecial(new Date(),CH)){brkPending=false;prog();return}
  if(!brkPending&&!s.gap&&!isSpot(s.p)){const sq=svcSeq();if(sq){svcChain(sq,transition);return}}
  if(brkPending){brkPending=false;if(BRK&&BRK.ty.video)chain([["breaking_news_apertura.mp4","Salta ›"]],()=>brkCard(prog));else brkCard(prog);return}
  if(isPromo(s.p)){promoPlay(s);return}

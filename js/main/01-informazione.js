@@ -108,7 +108,7 @@ const tgPausa=p=>tgIs(p)&&(p[4]==="tg:overnight"||/· replica$/.test(p[1]));
 function tgMerge(L){const R=[];let pausa=[];
  for(const p of L||[]){const a=R[R.length-1],fine=a&&a[5]+a[6]/60;
   if(tgIs(p)&&a&&a[4]===p[4]&&Math.abs(fine-p[5])<.02){a[6]+=p[6];continue}
-  if(tgPausa(p)){pausa.push(p[5]);continue}
+  if(tgPausa(p)||String(p[4]||"").startsWith("clip:hourly-")){pausa.push(p[5]);continue}
   if(a&&!editorialPause(a)&&!p[7]&&tgOffset(p)>0&&a[1]===p[1]&&a[3]===p[3]){a[6]=Math.round((p[5]-a[5])*60)+p[6];a[9]=(a[9]||[]).concat(pausa);pausa=[];continue}
   pausa=[];R.push(p.slice())}
  return R}
@@ -130,13 +130,13 @@ function tgSerata(base,windows,d){
 }
 const tgBase=(d,ch,windows)=>{const base=buildTodayBase(d,ch);return tgDateKey(d)<"2026-12-28"||specialName(d,ch)?base:tgSerata(base,windows,d)};
 /* I TG dividono i film in parti: qui un film torna intero, dalla parte data fino all'ultima prima di un altro titolo. */
-function tgFilm(L,p){let sec=0,end=p[5];for(let i=L.indexOf(p);i<L.length;i++){const q=L[i];if(editorialPause(q))continue;if(q!==p&&(!p[3]||q[3]!==p[3]||!tgOffset(q)))break;sec+=q[6];end=q[5]+q[6]/60}return{sec,end}}
+function tgFilm(L,p){let sec=0,end=p[5];for(let i=L.indexOf(p);i<L.length;i++){const q=L[i];if(editorialPause(q)||String(q[4]||"").startsWith("clip:hourly-"))continue;if(q!==p&&(!p[3]||q[3]!==p[3]||!tgOffset(q)))break;sec+=q[6];end=q[5]+q[6]/60}return{sec,end}}
 /* Il film della sera: meglio uno che comincia, altrimenti uno già iniziato. */
 const tgPrima=(L,ok)=>L.find(q=>!tgOffset(q)&&ok(q))||L.find(ok);
 /* un canale che trasmette lo stesso programma quasi tutto il giorno non ha un «fino alle» utile */
 const tgSempre=q=>tgIs(q)&&q[6]>=72000;
 function buildToday(dd,ch){
- ch=ch||CH;const d=dd?new Date(dd):((ch==="jhtv"||ch==="news")?tgRomeDate():new Date());
+ ch=ch||CH;const d=dd?new Date(dd):((ch==="jhtv"||ch==="news"||typeof isFilmTheme==="function"&&isFilmTheme(ch))?tgRomeDate():new Date());
  if(ch==="news")return tgNewsSchedule(d);
  if(ch!=="jhtv"||tgDateKey(d)<"2026-12-27")return buildTodayBase(d,ch);
  const windows=editorialWindowsFor(d),base=tgBase(d,ch,windows),main=tgInsertWindows(base,windows).filter(p=>p[5]<1440);const prev=new Date(d);prev.setDate(d.getDate()-1);

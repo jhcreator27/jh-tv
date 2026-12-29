@@ -41,6 +41,26 @@ function tgCard(s,index){
  tv.innerHTML=`<section class="tg-news-card${img?" tg-has-image":""}" aria-label="JH NEWS"><header><b>JH <em>NEWS</em></b><span>${esc(s.p[1])}</span><time>${tgClock(tgRomeDate().getHours()*60+tgRomeDate().getMinutes())}</time></header><main>${img?`<img alt="Grafica editoriale JH NEWS" src="${esc(img)}">`:""}<div><small>${esc(a?.rub||"REDAZIONE")}</small><h2>${esc(a?.title||"Notizie in aggiornamento")}</h2><p>${esc(String(a?.sum||a?.body||"La redazione sta verificando le prossime notizie.").slice(0,380))}</p></div></main><footer>${esc(a?.src?"Fonte: "+a.src:"JH NEWS · Aggiornamento in corso")}<span>${a?"Notizie verificate · servizio grafico":"Nessun servizio video disponibile"}</span></footer></section>${sndBtn()}`;
  label(s);
 }
+let NEWS_HOURLY_SEEN="";
+function newsHourlyDue(s,clock=tgRomeDate()){
+ if(CH!=="news"||!s||s.rem*60<HOURLY_SPOT_SEC+1)return null;
+ const h=clock.getHours(),k=tgDateKey(clock)+"|"+h;
+ if(NEWS_HOURLY_SEEN===k)return null;
+ try{if(localStorage.getItem("jh_news_hourly_spot")===k)return null}catch(e){}
+ return {key:k,asset:hourlyAsset(h*60)};
+}
+function newsHourlyPromo(live,valid,update){
+ const due=newsHourlyDue(live);if(!due)return false;
+ NEWS_HOURLY_SEEN=due.key;try{localStorage.setItem("jh_news_hourly_spot",due.key)}catch(e){}
+ const p=due.asset;
+ tv.innerHTML=`<video class="intro promo" src="${p.src}" playsinline autoplay preload="auto"${muted?" muted":""}></video><span class="promol">JH NEWS · SPOT</span>${sndBtn()}`;
+ label(live);const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
+ let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(TG_TIMER);if(valid()&&tv.contains(v))update()};
+ v.addEventListener("ended",finish,{once:true});v.addEventListener("error",finish,{once:true});
+ clearTimeout(TG_TIMER);TG_TIMER=setTimeout(finish,p.sec*1000+500);
+ v.play().catch(()=>{if(!v.muted){v.muted=true;v.play().catch(finish)}else finish()});return true;
+}
+
 function tgPlay(s){
  killPlayer();clearTimeout(TG_TIMER);HOLD=null;mode="tg";curKey=s.key;tv.classList.remove("yt","hasbrk","idle");
  if(window.JHWeather)JHWeather.start();
@@ -70,6 +90,7 @@ function tgPlay(s){
    JHWeather.renderBroadcast(tv,area,slice*3);tv.insertAdjacentHTML("beforeend",sndBtn());label(live);
    clearTimeout(TG_TIMER);TG_TIMER=setTimeout(()=>{if(valid()){if(rolling&&Math.floor(slot().off/cycle)!==block)failed="";update()}},Math.max(300,Math.min(15-(pos-startWeather)%15,endWeather-pos,cycle-pos,live.p[6]-off)*1000));return;
   }
+  if(id==="news"&&newsHourlyPromo(live,valid,update))return;
   tgCard(live,n);const left=Math.min(20-elapsed%20,cycle-pos,live.p[6]-off,pos<startWeather?startWeather-pos:cycle-pos);
   clearTimeout(TG_TIMER);TG_TIMER=setTimeout(()=>{if(valid()){if(rolling&&Math.floor(slot().off/cycle)!==block)failed="";update()}},Math.max(300,left*1000));
  };

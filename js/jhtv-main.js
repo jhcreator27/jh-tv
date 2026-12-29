@@ -122,7 +122,7 @@ const tgPausa=p=>tgIs(p)&&(p[4]==="tg:overnight"||/· replica$/.test(p[1]));
 function tgMerge(L){const R=[];let pausa=[];
  for(const p of L||[]){const a=R[R.length-1],fine=a&&a[5]+a[6]/60;
   if(tgIs(p)&&a&&a[4]===p[4]&&Math.abs(fine-p[5])<.02){a[6]+=p[6];continue}
-  if(tgPausa(p)){pausa.push(p[5]);continue}
+  if(tgPausa(p)||String(p[4]||"").startsWith("clip:hourly-")){pausa.push(p[5]);continue}
   if(a&&!editorialPause(a)&&!p[7]&&tgOffset(p)>0&&a[1]===p[1]&&a[3]===p[3]){a[6]=Math.round((p[5]-a[5])*60)+p[6];a[9]=(a[9]||[]).concat(pausa);pausa=[];continue}
   pausa=[];R.push(p.slice())}
  return R}
@@ -144,13 +144,13 @@ function tgSerata(base,windows,d){
 }
 const tgBase=(d,ch,windows)=>{const base=buildTodayBase(d,ch);return tgDateKey(d)<"2026-12-28"||specialName(d,ch)?base:tgSerata(base,windows,d)};
 /* I TG dividono i film in parti: qui un film torna intero, dalla parte data fino all'ultima prima di un altro titolo. */
-function tgFilm(L,p){let sec=0,end=p[5];for(let i=L.indexOf(p);i<L.length;i++){const q=L[i];if(editorialPause(q))continue;if(q!==p&&(!p[3]||q[3]!==p[3]||!tgOffset(q)))break;sec+=q[6];end=q[5]+q[6]/60}return{sec,end}}
+function tgFilm(L,p){let sec=0,end=p[5];for(let i=L.indexOf(p);i<L.length;i++){const q=L[i];if(editorialPause(q)||String(q[4]||"").startsWith("clip:hourly-"))continue;if(q!==p&&(!p[3]||q[3]!==p[3]||!tgOffset(q)))break;sec+=q[6];end=q[5]+q[6]/60}return{sec,end}}
 /* Il film della sera: meglio uno che comincia, altrimenti uno già iniziato. */
 const tgPrima=(L,ok)=>L.find(q=>!tgOffset(q)&&ok(q))||L.find(ok);
 /* un canale che trasmette lo stesso programma quasi tutto il giorno non ha un «fino alle» utile */
 const tgSempre=q=>tgIs(q)&&q[6]>=72000;
 function buildToday(dd,ch){
- ch=ch||CH;const d=dd?new Date(dd):((ch==="jhtv"||ch==="news")?tgRomeDate():new Date());
+ ch=ch||CH;const d=dd?new Date(dd):((ch==="jhtv"||ch==="news"||typeof isFilmTheme==="function"&&isFilmTheme(ch))?tgRomeDate():new Date());
  if(ch==="news")return tgNewsSchedule(d);
  if(ch!=="jhtv"||tgDateKey(d)<"2026-12-27")return buildTodayBase(d,ch);
  const windows=editorialWindowsFor(d),base=tgBase(d,ch,windows),main=tgInsertWindows(base,windows).filter(p=>p[5]<1440);const prev=new Date(d);prev.setDate(d.getDate()-1);
@@ -255,6 +255,48 @@ const QMAP={"ragazzi":"ragazzi","ragazzi e giovani":"ragazzi","giovani":"ragazzi
 const KIDQ=["ragazzi e giovani","nerd"];
 /* pausa fissa tra un film e l'altro sui canali a rotazione (uguale su tutti i dispositivi: il palinsesto non deve dipendere dalla durata dello spot salvata nel browser) */
 const BRK_MIN=1;
+
+/* Spot Originals: unico break di 15 secondi all'ora, orario di Roma.
+   Sui canali film il palinsesto include i secondi di pubblicità, non li sottrae
+   al programma: il tempo di visione è congelato durante questa finestra. */
+const HOURLY_SPOT_SEC=15;
+const HOURLY_SPOTS=[
+ {src:"media/spot/talk.mp4",sec:15,title:"Spot · JH TALK SHOW",list:"clip:hourly-talk"},
+ {src:"media/spot/wrestling.mp4",sec:15,title:"Spot · JH WRESTLING SHOW",list:"clip:hourly-wrestling"},
+ {src:"media/spot/batticuore.mp4",sec:15,title:"Spot · BATTICUORE ROSANERO",list:"clip:hourly-batticuore"}
+];
+const isFilmTheme=c=>["azione","avventura","animazione","commedia"].includes(c);
+const hourlyAsset=(minute)=>HOURLY_SPOTS[((Math.floor(minute/60)%3)+3)%3];
+const hourlyEntry=t=>{const a=hourlyAsset(t);return{t,title:a.title,sub:"JH ORIGINALS · Spot promozionale",vid:"",list:a.list,dur:a.sec,promo:1}};
+function themedSegments(start,seconds,skip=new Set()){
+ let t=Math.round(start*60),left=Math.max(0,Math.round(seconds)),off=0,parts=[];
+ while(left>0){
+  const nextHour=(Math.floor(t/3600)+1)*3600,hour=nextHour-3600;
+  if(!skip.has(hour/60)&&t<hour+HOURLY_SPOT_SEC)t=hour+HOURLY_SPOT_SEC;
+  const take=Math.min(left,nextHour-t);
+  if(take<=0){t=nextHour;continue}
+  parts.push({t:t/60,dur:take,off});left-=take;off+=take;t+=take;
+ }
+ return parts
+}
+const themedEnd=(t,dur)=>{const a=themedSegments(t,dur),z=a[a.length-1];return z?z.t+z.dur/60:t};
+function withHourlySpots(all){
+ const out=[],blocked=all.filter(x=>x.live).map(x=>[x.t,x.t+x.dur/60]),skip=new Set();
+ for(let at=-1440;at<1860;at+=60)if(blocked.some(([a,b])=>a<at+HOURLY_SPOT_SEC/60&&b>at))skip.add(at);
+ // Le vere dirette hanno precedenza: non si interrompono né vengono falsamente ritardate.
+ for(const x of all){if(x.live||!x.dur)continue;const end=themedEnd(x.t,x.dur);if(blocked.some(([a,b])=>x.t<a&&end>a&&x.t+x.dur/60<=a)){for(let at=Math.floor(x.t/60)*60;at<a;at+=60)skip.add(at)}}
+ for(const x of all)if(x.live){out.push(x)}else{
+   const a=themedSegments(x.t,x.dur||0,skip);
+   for(const part of a)out.push({...x,...part,title:x.title,sub:part.off?"Ripresa · "+(x.sub||"JH TV"):x.sub})
+ }
+ for(let at=-1440;at<1860;at+=60){
+  if(at<0&&!out.some(x=>x.t<=at&&x.t+x.dur/60>=at))continue;
+  if(skip.has(at))continue;
+  out.push(hourlyEntry(at));
+ }
+ return out.sort((a,b)=>a.t-b.t);
+}
+
 function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=d.getDay(),seasonX=isXmasDay(d),seasonE=isEasterDay(d);
  const cur=e=>e.eps?e.eps[e.i%e.eps.length]:e;
  let lastCat="";
@@ -303,8 +345,8 @@ function planDay(d,Q,ch){const out=[],used=new Set(),aired=[],reps=new Map(),wd=
   const dnow=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);const pubOk=it=>{const m=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return!m||Math.floor(new Date(+m[3],+m[2]-1,+m[1],12).getTime()/864e5)<=dnow};
   const ok=(e,strict)=>{const it=cur(e);if(it.tipo==="adulti"&&(t<ADULT_FROM||t>=END))return false;if(!pubOk(it))return false;if(clash(it))return false;const ky=it.vid||("art:"+it.art);if(strict&&out.some(x=>(x.vid||x.list)===ky&&t-x.t<(ch==="news"?45:360)))return false;return true};
   while(t<END&&g++<200){let k=R.findIndex(e=>ok(e,true));if(k<0)k=R.findIndex(e=>ok(e,false)&&(ch==="news"&&R.length<3||!(out.length&&(out[out.length-1].vid||out[out.length-1].list)===(cur(e).vid||("art:"+cur(e).art)))));if(k<0)break;
-   const e=R.splice(k,1)[0];R.push(e);const it=cur(e);if(e.eps)e.i++;out.push({t,title:it.title,sub:it.sub,vid:it.vid,list:it.art?"art:"+it.art:"",dur:it.dur});aired.push(it);t=Math.ceil(t+it.dur/60)+BRK_MIN+1}
-  if(t<END){out.push({t,title:CHS[ch].name+" · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:(END-t)*60});t=END}
+   const e=R.splice(k,1)[0];R.push(e);const it=cur(e);if(e.eps)e.i++;out.push({t,title:it.title,sub:it.sub,vid:it.vid,list:it.art?"art:"+it.art:"",dur:it.dur});aired.push(it);t=Math.ceil(themedEnd(t,it.dur))+BRK_MIN+1}
+  if(t<END){const left=(END-t)*60-Math.max(0,Math.ceil(END/60)-Math.ceil(t/60))*HOURLY_SPOT_SEC;out.push({t,title:CHS[ch].name+" · Selezione",sub:"I video della playlist JH TV",vid:"",list:JH_LIST,dur:Math.max(1,left)});t=END}
   Q.__carry=t-1440;return out}
  const xmas=seasonX?"natale":seasonE?"pasqua":null;
  let t=420;
@@ -690,10 +732,10 @@ function buildTodayBase(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=ne
  const today=itemsFor(d,ch).filter(x=>x.t<1440);let all=carry.concat(today).sort((p,q)=>p.t-q.t);
  all=mergeLive(all,d,ch);
  if(d.getDay()===0&&ch==="jhtv")all=withAngelus(all);
- if(ch!=="jhtv"){let pe=-1e9;all=all.filter(x=>{if(x.t<pe-1)return false;pe=x.t+(x.dur?x.dur/60:0);return true})}
+ if(ch!=="jhtv"){let pe=-1e9;all=all.filter(x=>{if(x.t<pe-1)return false;pe=isFilmTheme(ch)&&!x.live?themedEnd(x.t,x.dur||0):x.t+(x.dur?x.dur/60:0);return true})}
  if(ch==="jhtv")all=gapFill(all,d);
- all=withSpots(all);all=withPromos(all);
- return all.map(x=>[hhmm(Math.floor(((x.t%1440)+1440)%1440)),x.title,x.sub,x.vid,x.list,x.t,x.dur,x.live?1:0])}
+ if(isFilmTheme(ch))all=withHourlySpots(all);else {all=withSpots(all);all=withPromos(all)}
+ return all.map(x=>{const p=[hhmm(Math.floor(((x.t%1440)+1440)%1440)),x.title,x.sub,x.vid,x.list,x.t,x.dur,x.live?1:0];if(isFilmTheme(ch))p.push(x.off||0);return p})}
 /* Palinsesto continuo: i minuti liberi tra un programma e l'altro si riempiono con contenuti brevi («pillole») */
 function gapFill(all,d){const pool=(LIB||[]).filter(it=>it.on&&it.vid&&it.dur>0&&it.dur<=900&&!/episodio|\bep\.|puntata/i.test(it.title)&&it.tipo!=="adulti"&&it.tipo!=="natale"&&!/news|notizi/.test(it.f||""));if(!pool.length)return all;
  const dn=Math.floor(d.getTime()/864e5);let k=0;const out=[];
@@ -730,8 +772,9 @@ const spotDur=()=>{let d=0;try{d=+localStorage.getItem("jh_spot_dur")||0}catch(e
 const PROMO={src:"spot_jhtv.mp4",sec:8,title:"Spot JH TV",sub:"JH TV – La televisione di JH STUDIOS",list:"clip:spot",gapMin:30};
 const PROMO_CINEMA={...PROMO,src:"spot_jhtv_accendi_cinema.mp4",sec:22,title:"Spot JH TV · Accendi il tuo cinema",sub:"JH TV – Diretta TV, On Demand, Originals e News"};
 const PROMOS=[PROMO_CINEMA,PROMO];
-const isPromo=p=>!!p&&(Array.isArray(p)?p[4]:p.list)===PROMO.list;
-const promoFor=p=>isPromo(p)&&(Array.isArray(p)?p[6]:p.dur)===PROMO_CINEMA.sec?PROMO_CINEMA:PROMO;
+const promoList=p=>p&&(Array.isArray(p)?p[4]:p.list);
+const isPromo=p=>!!p&&(promoList(p)===PROMO.list||HOURLY_SPOTS.some(a=>a.list===promoList(p)));
+const promoFor=p=>HOURLY_SPOTS.find(a=>a.list===promoList(p))||(isPromo(p)&&(Array.isArray(p)?p[6]:p.dur)===PROMO_CINEMA.sec?PROMO_CINEMA:PROMO);
 const isSpot=p=>!!p&&((Array.isArray(p)?p[3]:p.vid)===SPOT.vid||isPromo(p));
 function withSpots(all){const sd=spotDur(),sm=Math.ceil(sd/60);const out=[];let last=-1e9;
  all.forEach((x,k)=>{out.push(x);if(x.live&&!x.dur)return;const nx=all[k+1];if(!nx||!x.dur)return;const end=x.t+x.dur/60;const at=Math.ceil(end);
@@ -759,7 +802,7 @@ const ANGELUS={t:720,dur:20*60,title:"✝ Angelus · in diretta",sub:"Da Piazza 
 function withAngelus(all){const A=ANGELUS,end=A.t+A.dur/60;const out=[];
  all.forEach(x=>{if(x.t>=A.t&&x.t<end){const y=Object.assign({},x,{t:end});const prev=out[out.length-1];if(prev&&prev.t===end)out.pop();out.push(y)}else out.push(x)});
  out.push(Object.assign({},A));return out.sort((p,q)=>p.t-q.t)}
-function slot(){const d=(CH==="jhtv"||CH==="news")?tgRomeDate():new Date(),n=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;let i=-1;PAL.forEach((p,j)=>{if(p[5]<=n)i=j});
+function slot(){const d=(CH==="jhtv"||CH==="news"||isFilmTheme(CH))?tgRomeDate():new Date(),n=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;let i=-1;PAL.forEach((p,j)=>{if(p[5]<=n)i=j});
  if(i<0)i=0;const p=PAL[i],st=p[5];const nx=i+1<PAL.length?PAL[i+1]:PAL[0];const nextStart=i+1<PAL.length?nx[5]:PAL[0][5]+1440;
  const end=p[6]?Math.min(st+p[6]/60,nextStart):nextStart;const gap=n>=end&&n<nextStart;
  let uj=i+1;while(uj<PAL.length&&isSpot(PAL[uj]))uj++;const up=uj<PAL.length?PAL[uj]:nx,upAt=uj<PAL.length?hhmm(((PAL[uj][5]%1440)+1440)%1440):hhmm(((nextStart%1440)+1440)%1440);
@@ -2068,7 +2111,7 @@ let psCur=null;
 function psPromo(T,after){killPlayer();mode="intro";tv.classList.remove("yt","hasbrk");psCur=T;const ms=8000;
  tv.innerHTML=psHTML(T)+`<button class="skip" data-skip="1">Salta ›</button>${sndBtn()}`;tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();
  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);psCur=null;after()};const tm=setTimeout(go,ms);skipFn=go}
-function start(){playing=true;wake(true);if(editorialPause(slot().p)){intro=true;prog();return}if(isEditorialSpecial(new Date(),CH)){intro=true;prog();return}if(!intro){intro=true;const s0=slot();(isEvent(s0.p)&&s0.off<300?f=>evCount10(s0.p,()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],f)):f=>chain([[sigla(),"Salta sigla ›"]],f))(()=>ident(prog,true))}else prog()}
+function start(){playing=true;wake(true);if(editorialPause(slot().p)||String(slot().p[4]||"").startsWith("clip:hourly-")){intro=true;prog();return}if(isEditorialSpecial(new Date(),CH)){intro=true;prog();return}if(!intro){intro=true;const s0=slot();(isEvent(s0.p)&&s0.off<300?f=>evCount10(s0.p,()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],f)):f=>chain([[sigla(),"Salta sigla ›"]],f))(()=>ident(prog,true))}else prog()}
 async function prog(){const s0=slot();if(talkIs(s0.p)&&!s0.gap){talkPlay(s0);return}if(tgIs(s0.p)&&!s0.gap){tgPlay(s0);return}if(isPromo(s0.p)&&!s0.gap){promoPlay(s0);return}const s=s0;if(s.p[4]===XMAS_SLATE||s.p[4]===FAITH_SLATE||s.p[4]===HOLIDAY_SLATE){xmasSlate(s);return}curKey=s.key;try{const d0=new Date();d0.setHours(0,0,0,0);HOLD=s.p&&s.p[6]&&!s.p[7]?{key:s.key,end:d0.getTime()+s.p[5]*60000+s.p[6]*1000}:null}catch(e){HOLD=null}if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
  tv.innerHTML=`<div id="ytp"><div class="svload" role="status"><div><div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div><small>PROGRAMMA IN CARICAMENTO</small><b>${esc(String(s.p[1]||"").replace(/^(🎄|✝)\s*/,""))}</b></div></div></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><div class="tvbug${chCls()}" aria-hidden="true"><img src="${BUG}" alt="">${CHBADGE[CH]?`<em>${CHBADGE[CH]}</em>`:""}</div><img class="bug" src="${BUG}" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':CH==="avventura"?'<span class="chbug av">AVVENTURA</span>':""}
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
@@ -2151,6 +2194,26 @@ function tgCard(s,index){
  tv.innerHTML=`<section class="tg-news-card${img?" tg-has-image":""}" aria-label="JH NEWS"><header><b>JH <em>NEWS</em></b><span>${esc(s.p[1])}</span><time>${tgClock(tgRomeDate().getHours()*60+tgRomeDate().getMinutes())}</time></header><main>${img?`<img alt="Grafica editoriale JH NEWS" src="${esc(img)}">`:""}<div><small>${esc(a?.rub||"REDAZIONE")}</small><h2>${esc(a?.title||"Notizie in aggiornamento")}</h2><p>${esc(String(a?.sum||a?.body||"La redazione sta verificando le prossime notizie.").slice(0,380))}</p></div></main><footer>${esc(a?.src?"Fonte: "+a.src:"JH NEWS · Aggiornamento in corso")}<span>${a?"Notizie verificate · servizio grafico":"Nessun servizio video disponibile"}</span></footer></section>${sndBtn()}`;
  label(s);
 }
+let NEWS_HOURLY_SEEN="";
+function newsHourlyDue(s,clock=tgRomeDate()){
+ if(CH!=="news"||!s||s.rem*60<HOURLY_SPOT_SEC+1)return null;
+ const h=clock.getHours(),k=tgDateKey(clock)+"|"+h;
+ if(NEWS_HOURLY_SEEN===k)return null;
+ try{if(localStorage.getItem("jh_news_hourly_spot")===k)return null}catch(e){}
+ return {key:k,asset:hourlyAsset(h*60)};
+}
+function newsHourlyPromo(live,valid,update){
+ const due=newsHourlyDue(live);if(!due)return false;
+ NEWS_HOURLY_SEEN=due.key;try{localStorage.setItem("jh_news_hourly_spot",due.key)}catch(e){}
+ const p=due.asset;
+ tv.innerHTML=`<video class="intro promo" src="${p.src}" playsinline autoplay preload="auto"${muted?" muted":""}></video><span class="promol">JH NEWS · SPOT</span>${sndBtn()}`;
+ label(live);const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
+ let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(TG_TIMER);if(valid()&&tv.contains(v))update()};
+ v.addEventListener("ended",finish,{once:true});v.addEventListener("error",finish,{once:true});
+ clearTimeout(TG_TIMER);TG_TIMER=setTimeout(finish,p.sec*1000+500);
+ v.play().catch(()=>{if(!v.muted){v.muted=true;v.play().catch(finish)}else finish()});return true;
+}
+
 function tgPlay(s){
  killPlayer();clearTimeout(TG_TIMER);HOLD=null;mode="tg";curKey=s.key;tv.classList.remove("yt","hasbrk","idle");
  if(window.JHWeather)JHWeather.start();
@@ -2180,6 +2243,7 @@ function tgPlay(s){
    JHWeather.renderBroadcast(tv,area,slice*3);tv.insertAdjacentHTML("beforeend",sndBtn());label(live);
    clearTimeout(TG_TIMER);TG_TIMER=setTimeout(()=>{if(valid()){if(rolling&&Math.floor(slot().off/cycle)!==block)failed="";update()}},Math.max(300,Math.min(15-(pos-startWeather)%15,endWeather-pos,cycle-pos,live.p[6]-off)*1000));return;
   }
+  if(id==="news"&&newsHourlyPromo(live,valid,update))return;
   tgCard(live,n);const left=Math.min(20-elapsed%20,cycle-pos,live.p[6]-off,pos<startWeather?startWeather-pos:cycle-pos);
   clearTimeout(TG_TIMER);TG_TIMER=setTimeout(()=>{if(valid()){if(rolling&&Math.floor(slot().off/cycle)!==block)failed="";update()}},Math.max(300,left*1000));
  };
@@ -3184,7 +3248,7 @@ let promoDone="",promoT=null;
 function promoPlay(s,after){const asset=promoFor(s.p);killPlayer();clearTimeout(promoT);mode="promo";curKey=s.key;promoDone=s.key;tv.classList.remove("yt","hasbrk");
  tv.innerHTML=`<video class="intro promo" src="${asset.src}" playsinline autoplay preload="auto"${muted?" muted":""}></video><span class="promol" aria-hidden="true">${esc(CHS[CH].name)} · SPOT</span>${sndBtn()}`;updNow();
  const v=tv.querySelector("video");v.muted=muted;try{v.volume=(VOL||100)/100}catch(e){}const off=Math.max(0,s.off||0);
- let done=false;const go=()=>{if(done)return;done=true;clearTimeout(promoT);if(!playing)return;if(after){mode="prog";after();return}
+ let done=false;const go=()=>{if(done||!tv.contains(v))return;done=true;clearTimeout(promoT);if(!playing)return;if(after){mode="prog";after();return}
   /* se lo spot finisce qualche istante prima dell'orario, si aspetta l'inizio esatto del programma successivo */
   mode="promowait";const n=slot();const wait=isPromo(n.p)&&n.key===s.key&&!n.gap?Math.max(150,(asset.sec-n.off)*1000+150):0;promoT=setTimeout(()=>{if(mode!=="promowait")return;mode="prog";transition()},wait)};
  if(off>=asset.sec-.5){go();return}
@@ -3195,8 +3259,8 @@ function promoPlay(s,after){const asset=promoFor(s.p);killPlayer();clearTimeout(
 const xmasDayKey=d=>isEditorialSpecial(d,"jhtv")?dkey(d):"";
 let xmasBoundary=xmasDayKey(new Date());
 setInterval(()=>{const special=xmasDayKey(new Date());if(special!==xmasBoundary){xmasBoundary=special;if(CH==="jhtv")refreshPal()}
- if(!playing||(mode!=="prog"&&mode!=="filler"))return;const s=slot();if(!isPromo(s.p)||s.gap||s.key===curKey||promoDone===s.key)return;if(typeof holdOn==="function"&&holdOn())return;transition()},1000);
-function transition(){const s=slot();if(editorialPause(s.p)||tgOffset(s.p)>0){prog();return}if(isEditorialSpecial(new Date(),CH)){brkPending=false;prog();return}
+ if(!playing||(mode!=="prog"&&mode!=="filler"))return;const s=slot();if(!isPromo(s.p)||s.gap||s.key===curKey||promoDone===s.key)return;if(typeof holdOn==="function"&&holdOn()&&!String(s.p[4]||"").startsWith("clip:hourly-"))return;transition()},1000);
+function transition(){const s=slot();if(String(s.p[4]||"").startsWith("clip:hourly-")){prog();return}if(editorialPause(s.p)||tgOffset(s.p)>0){prog();return}if(isEditorialSpecial(new Date(),CH)){brkPending=false;prog();return}
  if(!brkPending&&!s.gap&&!isSpot(s.p)){const sq=svcSeq();if(sq){svcChain(sq,transition);return}}
  if(brkPending){brkPending=false;if(BRK&&BRK.ty.video)chain([["breaking_news_apertura.mp4","Salta ›"]],()=>brkCard(prog));else brkCard(prog);return}
  if(isPromo(s.p)){promoPlay(s);return}

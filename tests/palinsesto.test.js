@@ -105,7 +105,7 @@ const christmasCtx = vm.createContext({ Date, LIB: [], PAL0: [], CH: "jhtv",
   withSpots: all => all, withPromos: all => all,
 });
 vm.runInContext("let ONLYAUTH=false;"+grab("function dirOk(", "const dkey=")+grab("const isXmasSpecial=", "const isEasterDay=")
-  + grab("function specialTail(", "/* Palinsesto continuo:")
+  + grab("const HOURLY_SPOT_SEC", "function planDay") + grab("function specialTail(", "/* Palinsesto continuo:")
   + ";this.build = buildTodayBase;", christmasCtx);
 const xmasBuild = (dd, ch = "jhtv", year = 2026) => christmasCtx.build(day(year, 12, dd), ch);
 const film = (vid, opts = {}) => ({vid, title: vid, dur: 4 * 3600, tipo: "natale", on: true, dir: "Proprio", ...opts});
@@ -164,7 +164,7 @@ t("Natale: un video breve non riempie la serata ripetendosi, i film arrivano vic
 });
 t("Natale: date, anno e canale limitano lo speciale", () => {
   for(const plan of [xmasBuild(23), xmasBuild(28), xmasBuild(24, "azione"), xmasBuild(27, "news"), xmasBuild(25, "azione"), xmasBuild(25, "jhtv", 2027), xmasBuild(24, "jhtv", 2027)]){
-    assert.ok(plan.every(row => row[3] === "normal"));
+    assert.ok(plan.filter(row=>!String(row[4]).startsWith("clip:hourly-")).every(row => row[3] === "normal"));
   }
 });
 
@@ -222,7 +222,7 @@ t("Befana: Fantasy e non fantascienza generica; solo JH TV il 6/1/2027",()=>{
   assert.ok(christmasCtx.build(d,"jhtv").every(r=>r[3]!=="magiaB"));
   vm.runInContext("ONLYAUTH=false",christmasCtx);
   for(const date of [day(2026,12,31),day(2027,1,1),d])for(const ch of ["azione","news","avventura","animazione","commedia"])
-    assert.ok(christmasCtx.build(date,ch).every(r=>r[3]==="normal"));
+    assert.ok(christmasCtx.build(date,ch).filter(r=>!String(r[4]).startsWith("clip:hourly-")).every(r=>r[3]==="normal"));
   for(const date of [day(2026,12,30),day(2027,1,2),day(2027,1,5),day(2027,1,7),day(2028,1,6)])
     assert.ok(christmasCtx.build(date,"jhtv").every(r=>r[3]==="normal"));
   christmasCtx.LIB=[];
@@ -231,7 +231,7 @@ t("Befana: Fantasy e non fantascienza generica; solo JH TV il 6/1/2027",()=>{
 });
 // Rotazione spot promozionali: i programmi non si spostano e le pause corte usano il clip breve.
 const promoCtx=vm.createContext({Date,Math,LIB:[],localStorage:{getItem:()=>null}});
-vm.runInContext(grab("const SPOT=", "/* Domenica: Angelus")+ ";this.withPromos=withPromos;this.promoFor=promoFor;this.isPromo=isPromo;",promoCtx);
+vm.runInContext(grab("const HOURLY_SPOT_SEC", "function planDay")+grab("const SPOT=", "/* Domenica: Angelus")+ ";this.withPromos=withPromos;this.promoFor=promoFor;this.isPromo=isPromo;",promoCtx);
 const program=(t,dur,vid)=>({t,dur,vid,title:vid,list:""});
 t("Spot JH TV: quello nuovo di 22 secondi alterna con lo spot da 8",()=>{
  const original=[program(0,3540,"a"),program(60,3540,"b"),program(120,3540,"c"),program(180,3540,"d")];
