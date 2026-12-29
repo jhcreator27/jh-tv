@@ -26,4 +26,11 @@ const resumed=slotCtx.current();assert.equal(resumed.mediaOff,120);assert.equal(
 slotCtx.tgRomeDate=()=>new Date(2026,11,29,1,0,20);assert.equal(slotCtx.current().mediaOff,125);
 assert.ok(s.includes('isFilmTheme(CH))?tgRomeDate():new Date()'));
 const gfx=fs.readFileSync('js/main/06-grafiche-news.js','utf8');assert.ok(gfx.includes('0:s.mediaOff'));assert.ok(s.includes('mediaOff:tgOffset(p)+'));
+// La coda del giorno seguente appartiene solo all'ultimo film reale.
+const late=ctx.schedule([{t:1438,title:'Ultimo film',dur:6110,vid:'late',live:false}]);
+const lastFilmEnd=Math.max(...late.filter(p=>p.vid==='late').map(p=>p.t+p.dur/60));
+assert.ok(late.some(p=>p.promo&&p.t===1440));
+assert.ok(late.every(p=>!p.promo||p.t<Math.max(1440,lastFilmEnd)));
+assert.equal(late.filter(p=>p.promo&&p.t>=0&&p.t<1440).length,24);
+assert.equal(late.filter(p=>p.vid==='late').reduce((n,p)=>n+p.dur,0),6110);
 console.log('OK: 24 spots/day rotating, uninterrupted duration and offsets, midnight exact resume, live skip, news hourly and no generalist.');
