@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29T12:32:43Z",
+  "episodes": [
+    {
+      "id": "qz_20261229",
+      "date": "2026-12-29",
+      "title": "Puntata 01 · 18 domande",
+      "duration": 965,
+      "status": "published",
+      "url": "media/quiz/2026-12-29.mp4",
+      "poster": "media/quiz/2026-12-29.jpg",
+      "publishedAt": "2026-12-29T12:32:43Z",
+      "verifiedAt": "2026-12-29T12:27:00Z",
+      "availableAt": "2026-12-29T20:00:00Z",
+      "cutoffAt": "2026-12-30T16:00:00Z"
+    }
+  ]
+}

@@ -12,6 +12,28 @@ document.documentElement.classList.toggle("risp",risp());
 
 {
 // ---- js/main/01-informazione.js ----
+/* LA SFIDA - original daily quiz. Private answer keys never enter this manifest. */
+const JHQuiz=(()=>{
+ const local="./media/quiz/episodes.json",raw="https://raw.githubusercontent.com/jhcreator27/jh-tv/main/media/quiz/episodes.json";
+ let data=[],stamp=0,pending=false,started=false;
+ const dateOK=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
+ const asset=(x,ext)=>{try{let u=new URL(String(x),"https://jhtv.eu/");return u.protocol==="https:"&&u.hostname==="jhtv.eu"&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&new RegExp("^/media/quiz/[a-zA-Z0-9_-]+\\."+ext+"$").test(u.pathname)?"."+u.pathname:""}catch(e){return""}};
+ const validate=(m,now=Date.now())=>{const t=Date.parse(m?.updatedAt);if(m?.version!==1||!Number.isFinite(t)||t>now+300000||!Array.isArray(m.episodes))return null;
+  const seen=new Set(),a=[];for(const e of m.episodes){if(!e||!dateOK(e.date)||e.status!=="published"||e.id!=="qz_"+e.date.replaceAll("-","")||seen.has(e.id)||!Number.isInteger(e.duration)||e.duration<900||e.duration>1200||!asset(e.url,"mp4")||!asset(e.poster,"jpg"))continue;
+   const pu=Date.parse(e.publishedAt),v=Date.parse(e.verifiedAt),av=Date.parse(e.availableAt),cut=Date.parse(e.cutoffAt);
+   if(![pu,v,av,cut].every(Number.isFinite)||pu<v||pu>now+300000||av<pu||cut<=av||!e.title)continue;
+   seen.add(e.id);a.push({id:e.id,date:e.date,title:String(e.title).slice(0,120),duration:e.duration,url:asset(e.url,"mp4"),poster:asset(e.poster,"jpg"),publishedAt:e.publishedAt,verifiedAt:e.verifiedAt,availableAt:av,cutoffAt:cut})}
+  return {updatedAt:t,episodes:a.sort((x,y)=>y.date.localeCompare(x.date))}};
+ async function load(){if(pending)return;pending=true;try{const opts={cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(10000)};
+   for(const r of await Promise.allSettled([fetch(local,opts).then(x=>x.ok?x.json():null),fetch(raw,opts).then(x=>x.ok?x.json():null)])){const m=validate(r.value);if(m&&m.updatedAt>stamp){stamp=m.updatedAt;data=m.episodes;document.dispatchEvent(new CustomEvent("jh-quiz-update"))}}
+ }finally{pending=false}}
+ function start(){if(started)return;started=true;load().catch(()=>{});setInterval(()=>load().catch(()=>{}),60000)}
+ const byId=id=>data.find(x=>x.id===id)||null,forDate=date=>data.find(x=>x.date===date)||null;
+ const available=(now=Date.now())=>data.filter(x=>x.availableAt<=now&&Date.parse(x.publishedAt)<=now);
+ /* one entry per nickname during the cutoff; client guard is supplemented by existing editorial moderation. */
+ const parseAnswers=s=>{const a=String(s).trim().toUpperCase().split(/[,;\s]+/);if(a.length!==18)return null;const out={};for(const x of a){const m=x.match(/^(1[0-8]|[1-9])([ABC])$/);if(!m||out[m[1]])return null;out[m[1]]=m[2]}return Object.keys(out).length===18?out:null};
+ return{validate,start,load,byId,forDate,available,parseAnswers};
+})();
 /* Redazione JH NEWS. Gli orari sono i minuti del giorno italiano; la durata
    riservata è stabile, indipendente dalla rete e dalla durata dei file. */
 const TG_LEGACY_WINDOWS=[{id:"mattina",start:420,min:120,title:"TG Mattina"},{id:"giorno",start:750,min:3,title:"TG Giorno"},{id:"sera",start:1200,min:3,title:"TG Sera"},{id:"riepilogo",start:1380,min:5,title:"TG Riepilogo"}];
@@ -42,7 +64,9 @@ const tgIs=p=>!!p&&String(p[4]||"").startsWith("tg:");
 /* JH TALK SHOW. Le puntate pubblicate prima dell'orario richiesto interrompono
    soltanto le repliche; gli orari dei quattro TG principali non slittano. */
 const talkIs=p=>!!p&&String(p[4]||"").startsWith("talk:");
-const editorialPause=p=>tgIs(p)||talkIs(p);
+const quizIs=p=>!!p&&String(p[4]||"").startsWith("quiz:");
+const nativeOriginalIs=p=>talkIs(p)||quizIs(p);
+const editorialPause=p=>tgIs(p)||nativeOriginalIs(p);
 const talkEpisode=(d)=>typeof JHTalk!=="undefined"?JHTalk.forDate(tgDateKey(d)):null;
 const TALK_PRINCIPAL=[{start:450},{start:753},{start:1203},{start:1385}];
 const talkCanStart=(ep,d,start)=>{
@@ -57,6 +81,21 @@ function talkPrevious(d){const prev=new Date(d);prev.setDate(prev.getDate()-1);c
  if(tgDateKey(prev)<"2026-12-28"||!talkCanStart(e,prev,1385)||e.duration<=3300)return null;
  return talkWindow(e,0,e.duration-3300,3300);
 }
+function quizAfterTalk(d,talks){
+ const e=JHQuiz.forDate(tgDateKey(d)),t=talks.find(x=>x.kind==="talk"&&x.start===1203);if(!e||!t)return null;
+ let start=t.start+t.min;const min=e.duration/60,day=tgDateKey(d),pub=tgRomeDate(new Date(e.publishedAt));
+ // Dec 31 21:00–21:28 is protected (documentary premiere). A collision means the quiz is deferred after it.
+ if(day==="2026-12-31"&&start<1288&&start+min>1260)start=1289;
+ // Do not overlap registered external live broadcasts. Shift only within evening; fixed TG 23:00 is absolute.
+ const lives=typeof DIRS!=="undefined"&&typeof dirDay==="function"?DIRS.filter(x=>dirOn(x,"jhtv")&&dirDay(x.g,d)).sort((a,b)=>a.t-b.t):[];
+ for(const l of lives)if(start<l.t+l.dur/60&&start+min>l.t)start=l.t+l.dur/60;
+ if(start+min>1380||tgDateKey(pub)>day||tgDateKey(pub)===day&&(pub.getHours()*60+pub.getMinutes()+pub.getSeconds()/60)>start)return null;
+ // Published On Demand must not precede the end of the actual first broadcast.
+ const end=tgRomeDate(new Date(e.availableAt));
+ if(tgDateKey(end)<day||tgDateKey(end)===day&&end.getHours()*60+end.getMinutes()+end.getSeconds()/60+0.02<start+min)return null;
+ return{kind:"quiz",id:e.id,start,min,title:"LA SFIDA · "+e.title,episode:e,offset:0}
+}
+function quizEntry(w){const e=w.episode;return[tgClock(w.start),w.title,"LA SFIDA · Puntata "+e.date,e.id,"quiz:"+e.id,w.start,Math.round(w.min*60),0,0]}
 function editorialWindowsFor(d){
  const regular=tgWindowsFor(d),talks=[],previous=talkPrevious(d),ep=talkEpisode(d);
  if(previous)talks.push(previous);
@@ -65,6 +104,7 @@ function editorialWindowsFor(d){
  // Recupero unico della prima puntata, commissionato per il 28 dicembre:
  // dopo tutto il TG Mattina, prima che ricominci il cinema; nessun avvio retroattivo.
  if(tgDateKey(d)==="2026-12-28"&&!talkCanStart(ep,d,450)&&talkCanStart(ep,d,540))talks.push(talkWindow(ep,540));
+ const q=quizAfterTalk(d,talks);if(q)talks.push(q);
  if(!talks.length)return regular;
  const mainStarts=new Set([420,750,1200,1380]);
  const remaining=[];
@@ -92,7 +132,7 @@ function tgInsertWindows(base,windows=TG_WINDOWS){
  const ranges=[];let delay=0,lo=-1440;
  for(const w of windows){const hi=w.start-delay;ranges.push({lo,hi,delay});lo=hi;delay+=w.min}
  ranges.push({lo,hi:2880,delay});
- const out=windows.map(w=>w.kind==="talk"?talkEntry(w):tgEntry(w.id,w.start,w.min,w.title));
+ const out=windows.map(w=>w.kind==="talk"?talkEntry(w):w.kind==="quiz"?quizEntry(w):tgEntry(w.id,w.start,w.min,w.title));
  for(let i=0;i<base.length;i++){
   const p=base[i],st=Number(p[5]);if(!Number.isFinite(st)||p[7])continue;
   const next=base[i+1]?.[5];const en=Math.min(p[6]>0?st+p[6]/60:(Number.isFinite(next)?next:1440),Number.isFinite(next)?next:2880);
@@ -882,7 +922,7 @@ async function loadComm(){try{const r=await fetch(COMM_CSV+"&t="+Date.now());if(
  CPOSTS=jhByName(parseCSV(t),JH_COLS.community,"Community").slice(1).map(x=>{const p={d:cDate(x[0]),nome:String(x[1]||"").trim(),tipo:String(x[2]||"").trim()||"Messaggio",msg:String(x[3]||"").trim(),rep:String(x[4]||"").trim(),pin:/^s[iì]/i.test(String(x[5]||"").trim())};
    const m=p.msg.match(/^\[Dedica per (.+?) · (.+?)\]\s*/);if(m){p.tipo="Dedica";p.per=m[1];p.prog=m[2];p.msg=p.msg.slice(m[0].length)}
    const qq=p.msg.match(/^\[Risposta a «(.+?)»\]\s*/);if(qq){p.tipo="Risposta alla domanda";p.q=qq[1];p.msg=p.msg.slice(qq[0].length)}
-   const vv=p.msg.match(/^\[Video ([\w-]{11})(?: · risposta a (.+?))?\]\s*/);if(vv){p.vid=vv[1];p.par=vv[2]||"";p.msg=p.msg.slice(vv[0].length);p.tipo="Commento a un programma";const vi=(LIB||[]).find(x=>x.vid===p.vid);if(vi)p.prog=String(vi.title).replace(/^🎄\s*/,"")}return p})
+   const vv=p.msg.match(/^\[Video ([\w-]{11})(?: · risposta a (.+?))?\]\s*/);if(vv){p.vid=vv[1];p.par=vv[2]||"";p.msg=p.msg.slice(vv[0].length);p.tipo="Commento a un programma";const vi=(LIB||[]).find(x=>x.vid===p.vid);if(vi)p.prog=String(vi.title).replace(/^🎄\s*/,"");else if(/^qz_\d{8}$/.test(p.vid))p.prog="LA SFIDA"}return p})
   .filter(p=>p.nome&&p.msg&&!/^#/.test(p.nome)).sort((a,b)=>(b.pin-a.pin)||((b.d||0)-(a.d||0)));renderWall();cAns();commExtras();try{if(WP.vid)wpComments()}catch(e){}}
  catch(e){if(!CPOSTS.length)document.getElementById("cwall").innerHTML='<div class="empty glass">I messaggi non si caricano in questo momento. Riprova tra poco.</div>'}}
 document.getElementById("cchips").addEventListener("click",e=>{const b=e.target.closest("[data-cf]");if(!b)return;cFilt=b.dataset.cf;cShow=6;document.querySelectorAll("#cchips [data-cf]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderWall()});
@@ -1069,10 +1109,11 @@ const odNorm=s=>String(s||"").toLowerCase().replace(/^🎄\s*(natale su jh tv ·
 function liveDone(x){const now=Date.now();const m=String(x.g||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
  if(m){const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getTime()+x.t*60000+(x.dur||3600)*1000<now}
  for(let k=0;k<8;k++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-k);if(dirDay(x.g,d)){const d0=new Date(d);d0.setHours(0,0,0,0);if(d0.getTime()+x.t*60000+(x.dur||3600)*1000<now)return true}}return false}
-function odxBuild(force){if(!LIB)return ODX;const hr=new Date();const sig=[LIBSIG.length,LIBSIG.slice(-60),DIRSIG.length,RAW?RAW.length:0,RAW?JSON.stringify(RAW).length:0,hr.getDate(),hr.getHours(),ONLYAUTH].join("|");if(!force&&sig===ODXSIG&&ODX)return ODX;ODXSIG=sig;
+function odxBuild(force){if(!LIB)return ODX;const hr=new Date();const sig=[LIBSIG.length,LIBSIG.slice(-60),DIRSIG.length,RAW?RAW.length:0,RAW?JSON.stringify(RAW).length:0,hr.getDate(),hr.getHours(),ONLYAUTH,JHQuiz.available().map(e=>e.id).join(",")].join("|");if(!force&&sig===ODXSIG&&ODX)return ODX;ODXSIG=sig;
  const out=[],byVid=new Map(),byTitle=new Map();
  const add=(it)=>{if(!it.vid||byVid.has(it.vid)||BLOCKVID.has(it.vid))return;const k=odNorm(it.title);if(it.src&&byTitle.has(k))return;byVid.set(it.vid,it);if(!byTitle.has(k))byTitle.set(k,it);out.push(it)};
  for(const it of LIB)if(!odNoOD(it.dir))add(it);
+ for(const e of JHQuiz.available())add({id:e.id,vid:e.id,title:"LA SFIDA · "+e.title,sub:"Quiz originale JHTV · Rispondi nei commenti entro "+new Date(e.cutoffAt).toLocaleString("it-IT",{timeZone:"Europe/Rome"})+". Soluzioni nella prossima puntata.",dur:e.duration,f:"intrattenimento",tipo:"originals",gen:"Quiz",dir:"propri",on:true,note:"",cr:"JH STUDIOS",pub:e.date.split("-").reverse().join("/"),cats:["Quiz"],src:"quiz",quiz:e});
  /* programmi della scheda Palinsesto che non sono in Libreria (serate speciali, puntate fisse) */
  if(RAW)RAW.slice(1).forEach(r=>{const vid=vidId(r[4]);const title=String(r[2]||"").trim();if(!vid||!title)return;const g=String(r[0]||"").trim(),t=toMin(r[1]);
    const m=g.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m&&t!=null&&new Date(+m[3],+m[2]-1,+m[1]).getTime()+t*60000>Date.now())return;
@@ -1088,7 +1129,7 @@ function odxRefresh(){const before=ODX?ODX.length+"|"+ODX.map(x=>x.vid).join().l
  if(before!==after){try{renderOD()}catch(e){}}}
 setInterval(()=>{if(LIB)odxRefresh()},300000);
 function odCard(it,p,lab){const pr=p[it.vid];const seen=odSeenIt(pr),pct=pr&&pr.d&&!seen?Math.min(100,pr.t/pr.d*100):0;
- return`<button class="odc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt="">${lab?`<span class="cat">${esc(lab)}</span>`:it.tipo==="adulti"?'<span class="cat vm">VM 14</span>':""}${seen?'<span class="vis">Visto</span>':""}<span class="du">${esc(phDur(it.dur))}</span>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</div><b>${esc(it.title.replace(/^🎄\s*/,""))}</b><small>${esc([(it.cats||[])[0]||odLabel(odCatOf(it)),phYear(it)].filter(Boolean).join(" · "))}</small></button>`}
+ return`<button class="odc" data-od="${esc(it.vid)}"><div class="th"><img loading="lazy" src="${it.quiz?esc(it.quiz.poster):"https://i.ytimg.com/vi/"+esc(it.vid)+"/hqdefault.jpg"}" alt="">${lab?`<span class="cat">${esc(lab)}</span>`:it.tipo==="adulti"?'<span class="cat vm">VM 14</span>':""}${seen?'<span class="vis">Visto</span>':""}<span class="du">${esc(phDur(it.dur))}</span>${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</div><b>${esc(it.title.replace(/^🎄\s*/,""))}</b><small>${esc([(it.cats||[])[0]||odLabel(odCatOf(it)),phYear(it)].filter(Boolean).join(" · "))}</small></button>`}
 const odCardP=(it,p)=>{const on=myList().includes(it.vid);return`<div class="phkw odcw">${odCard(it,p)}<button type="button" class="phx2 phpl" data-pa="my" data-v="${esc(it.vid)}" aria-pressed="${on}" aria-label="La mia lista: ${esc(phT(it.title))}">${on?"✓":"＋"}</button></div>`};
 function odSeenIt(pr){return !!(pr&&pr.d&&pr.t>pr.d-120)}
 let odShow=12,odKeyPrev="",odLast=[];
@@ -1168,9 +1209,10 @@ const odUI=(()=>{const $=id=>document.getElementById(id);let A=null,T=null,drag=
 function odOpen(vid,fb){document.getElementById("oeps").hidden=true;const it=odFind(vid)||(fb?Object.assign({vid},fb):null);if(!it)return;odCur=it;try{const o=document.getElementById("odadd");const x=myList().includes(vid);o.hidden=!LIB||!LIB.some(z=>z.vid===vid);o.setAttribute("aria-pressed",x);o.textContent=x?"✓ Nella lista":"＋ La mia lista"}catch(e){}
  odWasLive=playing&&(mode==="prog"||mode==="intro");try{if(player&&player.pauseVideo)player.pauseVideo()}catch(e){}tv.querySelectorAll("video").forEach(v=>{try{v.pause()}catch(e){}});
  document.getElementById("odt").textContent=String(it.title).replace(/^🎄\s*(Natale su JH TV · )?/,"");document.getElementById("ods").textContent=it.sub||"";
- document.getElementById("odyt").href="https://www.youtube.com/watch?v="+vid;
+ document.getElementById("odyt").hidden=!!it.quiz;document.getElementById("odyt").href=it.quiz?"#ondemand":"https://www.youtube.com/watch?v="+vid;
  const m=document.getElementById("odm");m.classList.add("on");document.body.style.overflow="hidden";
  const pr0=odProg()[vid],start=odSeenIt(pr0)?0:(pr0||{}).t||0;odSegnato="";(document.getElementById("odp")?document.getElementById("odp").outerHTML='<div id="odp"></div>':document.querySelector("#odm .odv").innerHTML='<div id="odp"></div>');
+ if(it.quiz){const ep=it.quiz;const v=document.createElement("video");v.id="odp";v.src=ep.url;v.playsInline=true;v.preload="metadata";v.style.cssText="width:100%;height:100%;object-fit:contain;";document.getElementById("odp").replaceWith(v);odUI.reset();odUI.attach(videoAdapter(v));v.addEventListener("loadedmetadata",()=>{if(Math.abs(v.duration-ep.duration)>3){v.pause();odUI.state(3);return}try{v.currentTime=Math.max(0,Math.min(v.duration-1,start-3))}catch(e){}v.play().catch(()=>{})},{once:true});clearInterval(odT);odT=setInterval(()=>{if(v.currentTime>5)odSave(vid,v.currentTime,v.duration)},5000);setTimeout(()=>document.getElementById("odx").focus(),300);return}
  const mk=()=>{odUI.reset();odPl=new YT.Player("odp",{host:"https://www.youtube-nocookie.com",videoId:vid,playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,rel:0,playsinline:1,modestbranding:1,cc_load_policy:A11Y.cc?1:0,cc_lang_pref:"it",hl:"it",start:Math.max(0,start-3)},
   events:{onReady:e=>{odUI.attach(ytAdapter(e.target));try{e.target.playVideo()}catch(err){}},onStateChange:e=>odUI.state(e.data),onError:e=>odUI.error(e.data,vid)}});
   clearInterval(odT);odT=setInterval(()=>{try{if(odPl&&odPl.getCurrentTime){const t=odPl.getCurrentTime(),d=odPl.getDuration();if(t>5)odSave(vid,t,d)}}catch(err){}},5000)};
@@ -1212,7 +1254,7 @@ function wpRenderRel(){const it=WP.it;if(!it)return;const L=wpRelated(it),p=odPr
  document.querySelectorAll("#wcats [data-wcat]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wcat===WP.relBy));
  const nx=WP.relBy||document.querySelector("#oeps:not([hidden]) button.on + button")?null:wpNext();if(nx)L.sort((a,b)=>(b.vid===nx.vid)-(a.vid===nx.vid));document.getElementById("wmore").hidden=L.length<=6;document.getElementById("wrel").classList.remove("all");
  document.getElementById("wrel").innerHTML=L.length?L.map(x=>{const pr=p[x.vid];const vis=odSeenIt(pr),pct=pr&&pr.d&&!vis?Math.min(100,pr.t/pr.d*100):0;const c=wpCats(x)[0]||odLabel(odCatOf(x));
-  return`<button type="button" class="wri" data-wgo="${esc(x.vid)}"><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt=""><em>${esc(odFmt(x.dur))}</em>${vis?'<span class="vis">Visto</span>':""}${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</span><span class="tx"><b>${esc(String(x.title).replace(/^🎄\s*/,""))}</b><small>${esc(wpCreator(x))}</small><i${nx&&x.vid===nx.vid?' class="nx"':""}>${esc(nx&&x.vid===nx.vid?"Il prossimo":x.tipo==="originals"?"JH Originals":c)}</i></span></button>`}).join(""):'<p class="wcempty">Nessun altro contenuto, per ora.</p>'}
+  return`<button type="button" class="wri" data-wgo="${esc(x.vid)}"><span class="th"><img loading="lazy" src="${x.quiz?esc(x.quiz.poster):"https://i.ytimg.com/vi/"+esc(x.vid)+"/mqdefault.jpg"}" alt=""><em>${esc(odFmt(x.dur))}</em>${vis?'<span class="vis">Visto</span>':""}${pct?`<span class="pg"><i style="width:${pct}%"></i></span>`:""}</span><span class="tx"><b>${esc(String(x.title).replace(/^🎄\s*/,""))}</b><small>${esc(wpCreator(x))}</small><i${nx&&x.vid===nx.vid?' class="nx"':""}>${esc(nx&&x.vid===nx.vid?"Il prossimo":x.tipo==="originals"?"JH Originals":c)}</i></span></button>`}).join(""):'<p class="wcempty">Nessun altro contenuto, per ora.</p>'}
 async function wpStats(){const v=WP.vid;const [vw,lk,ul]=await Promise.all([wpCount("get","v-"+v),wpCount("get","l-"+v),wpCount("get","u-"+v)]);if(v!==WP.vid)return;
  WP.views=vw;WP.likes=lk==null?null:Math.max(0,lk-(ul||0));wpPaintStats()}
 function wpPaintStats(){const liked=wpLS("jh_likes",[]).includes(WP.vid);const b=document.getElementById("wlike");b.setAttribute("aria-pressed",liked);b.setAttribute("aria-label",(liked?"Ti piace":"Mi piace")+(WP.likes!=null?" · "+WP.likes:""));
@@ -1228,7 +1270,7 @@ function wpAir(){const box=document.getElementById("wair");let a=null,last="";tr
 function wpRender(){const it=WP.it;if(!it)return;const cr=wpCreator(it),n=odItems().filter(x=>x.on&&wpCreator(x)===cr).length;
  document.getElementById("wsoc").href="./social.html?film="+encodeURIComponent(it.vid)+"&t="+encodeURIComponent(phT(it.title));document.getElementById("ods").textContent="";document.getElementById("wfine").textContent="";
  document.getElementById("odt").textContent=document.getElementById("wt").textContent=String(it.title).replace(/^🎄\s*(Natale su JH TV · )?/,"");
- document.getElementById("odm").style.setProperty("--wbg",risp()?"none":`url(https://i.ytimg.com/vi/${it.vid}/mqdefault.jpg)`);wpSeenPaint();
+ document.getElementById("odm").style.setProperty("--wbg",risp()?"none":it.quiz?`url(${it.quiz.poster})`:`url(https://i.ytimg.com/vi/${it.vid}/mqdefault.jpg)`);wpSeenPaint();
  const av=document.getElementById("wav");if(/^jh /i.test(cr)){av.className="wav jh";av.textContent=""}else{av.className="wav";av.style.background=avCol(cr);av.textContent=((cr.match(/[\p{L}\p{N}]/u)||["?"])[0]).toUpperCase()}
  document.getElementById("wcr").textContent=cr;document.getElementById("wcr").disabled=n<2;document.getElementById("wcr").title=n<2?"":"Altri video di "+cr;
  document.getElementById("wcrs").textContent=(/^jh /i.test(cr)?(it.tipo==="originals"?"Produzione JH STUDIOS":"Selezione JH TV"):it.tipo==="originals"?"JH Originals · creator indipendente":"Creator / casa di produzione")+" · "+n+(n===1?" video":" video")+" su JH TV";
@@ -1240,7 +1282,7 @@ function wpRender(){const it=WP.it;if(!it)return;const cr=wpCreator(it),n=odItem
  const rs=document.getElementById("wres"),pr=odProg()[it.vid];if(pr&&pr.t>10&&pr.d&&pr.t<pr.d-10){rs.hidden=false;rs.innerHTML=oaSvg("restart")+"Dall'inizio"}else rs.hidden=true;
  document.getElementById("wshr").hidden=true;wpFavPaint();giPaint();document.getElementById("wair").hidden=true;setTimeout(()=>{if(WP.it===it)wpAir()},0);wpRenderRel();wpComments();wpStats();
  document.title=document.getElementById("wt").textContent+" · JH TV On Demand"}
-const wpUrl=v=>"https://jhtv.eu/guarda/"+v+".html"; /* pagina con copertina e titolo (tools/pagine-titoli.mjs); se non c'è ancora, 404.html porta al video */
+const wpUrl=v=>/^qz_\d{8}$/.test(v)?"https://jhtv.eu/#guarda/"+v:"https://jhtv.eu/guarda/"+v+".html"; /* pagina con copertina e titolo (tools/pagine-titoli.mjs); se non c'è ancora, 404.html porta al video */
 function wpEnter(vid,pushed){const m=document.getElementById("odm");if(!m.classList.contains("on")||!odCur||odCur.vid!==vid)return false;
  WP.vid=vid;WP.it=odCur;WP.viewed=false;WP.relBy="";m.classList.add("watch");m.scrollTop=0;
  document.getElementById("wpg").hidden=false;document.getElementById("wrelbox").hidden=false;
@@ -1251,13 +1293,13 @@ odOpen=function(vid,fb){_odOpenBase(vid,fb);const it=odFind(vid);if(it)wpEnter(v
 odClose=function(keep){const was=document.getElementById("odm").classList.contains("watch");_odCloseBase();const m=document.getElementById("odm");m.classList.remove("watch");document.getElementById("wpg").hidden=true;document.getElementById("wrelbox").hidden=true;
  WP.vid="";WP.it=null;if(keep||!was)return;
  if(/^#guarda\//.test(location.hash)){if(WP.pushed){WP.pushed=false;history.back()}else{history.replaceState(null,"","#ondemand");try{route()}catch(e){}}}};
-document.getElementById("wres").addEventListener("click",e=>{try{odPl.seekTo(0,true);odPl.playVideo()}catch(x){}e.currentTarget.hidden=true;toast("Riparte dall'inizio")});
+document.getElementById("wres").addEventListener("click",e=>{try{const v=document.getElementById("odp");if(v?.tagName==="VIDEO"){v.currentTime=0;v.play().catch(()=>{})}else{odPl.seekTo(0,true);odPl.playVideo()}}catch(x){}e.currentTarget.hidden=true;toast("Riparte dall'inizio")});
 document.getElementById("wmore").addEventListener("click",e=>{document.getElementById("wrel").classList.add("all");e.currentTarget.hidden=true;const n=document.querySelectorAll("#wrel .wri")[6];if(n)n.focus({preventScroll:true})});
 {const a=document.getElementById("wauto");a.checked=wpLS("jh_next",1)!==0;a.addEventListener("change",()=>{wpSet("jh_next",a.checked?1:0);toast(a.checked?"A fine video parte il prossimo":"A fine video scegli tu cosa guardare")})}
 /* un episodio si apre sempre con gli altri episodi, anche da un link */
 function wpApri(vid){try{phSeries()}catch(e){}const S=typeof SERIES!=="undefined"&&Object.keys(SERIES).find(k=>SERIES[k].eps.some(e=>e.vid===vid));if(S)odOpenSeries(S,vid);else odOpen(vid)}
 function wpGo(vid){odClose(1);setTimeout(()=>wpApri(vid),60)}
-function wpWant(vid){WP.want=vid;const go=()=>{if(WP.want!==vid)return;if(!LIB){setTimeout(go,400);return}WP.want="";if(WP.vid===vid)return;if(!odFind(vid)){toast("Questo video non è più nel catalogo");history.replaceState(null,"","#ondemand");return}
+function wpWant(vid){WP.want=vid;const go=()=>{if(WP.want!==vid)return;if(!LIB||/^qz_\d{8}$/.test(vid)&&!JHQuiz.byId(vid)){if(/^qz_\d{8}$/.test(vid)&&!JHQuiz.byId(vid)){const t=Date.now();if(!WP.qwait)WP.qwait=t;if(t-WP.qwait>12000){WP.qwait=0;WP.want="";toast("Puntata non disponibile");return}}setTimeout(go,400);return}WP.qwait=0;WP.want="";if(WP.vid===vid)return;if(!odFind(vid)){toast("Questo video non è più nel catalogo");history.replaceState(null,"","#ondemand");return}
   const pushedBefore=WP.pushed;if(document.getElementById("odm").classList.contains("on"))odClose(1);setTimeout(()=>{wpApri(vid);WP.pushed=pushedBefore},60)};go()}
 window.addEventListener("hashchange",()=>{if(/^#guarda\//.test(location.hash))return;
  if(document.getElementById("odm").classList.contains("watch")){WP.pushed=false;odClose(1)}});
@@ -1290,21 +1332,22 @@ document.getElementById("wrel").addEventListener("click",e=>{const b=e.target.cl
 document.getElementById("wair").addEventListener("click",e=>{const r=e.target.closest("[data-wrem]");if(r){remToggle({vid:WP.vid,at:+r.dataset.wrem,t:document.getElementById("wt").textContent,ch:r.dataset.ch});wpAir();return}const l=e.target.closest("[data-wlive]");if(l){const c=l.dataset.wlive;odClose();setTimeout(()=>phGoLive(c),120)}});
 /* commenti: passano dal modulo della Community e la redazione li approva (scheda Community, con il codice [Video …] all'inizio) */
 function wpMine(){return wpLS("jh_wc_my",[]).filter(m=>m.vid===WP.vid)}
-function wpComments(){const v=WP.vid;if(!v)return;const P=(typeof CPOSTS!=="undefined"?CPOSTS:[]).filter(p=>p.vid===v);
- const top=P.filter(p=>!p.par).sort((a,b)=>(b.pin-a.pin)||((b.d||0)-(a.d||0))),reps=P.filter(p=>p.par);
+function wpComments(){const v=WP.vid;if(!v)return;const q=WP.it?.quiz;const P=(typeof CPOSTS!=="undefined"?CPOSTS:[]).filter(p=>p.vid===v);
+ const visible=q&&Date.now()<q.cutoffAt?[]:P;const top=visible.filter(p=>!p.par).sort((a,b)=>(b.pin-a.pin)||((b.d||0)-(a.d||0))),reps=visible.filter(p=>p.par);
  const kids=new Map();top.forEach(t=>kids.set(t,[]));const orphan=[];
  reps.forEach(r=>{const cands=top.filter(t=>cnorm(t.nome)===cnorm(r.par)&&(!t.d||!r.d||t.d<=r.d));const t=cands.sort((a,b)=>(b.d||0)-(a.d||0))[0];if(t)kids.get(t).push(r);else orphan.push(r)});
  const mine=wpMine().filter(m=>!P.some(p=>cnorm(p.nome)===cnorm(m.nome)&&cnorm(p.msg).slice(0,40)===cnorm(m.msg).slice(0,40)));
  const one=(p,isRep,pend)=>`<div class="wc${p.pin&&!isRep?" pin":""}"><span class="wav${isRep?"":" sm"}" style="background:${avCol(p.nome)}" aria-hidden="true">${esc((p.nome[0]||"?").toUpperCase())}</span><div class="wcb"><div class="wch3"><b>@${esc(p.nome)}</b><small>${esc(pend?"adesso":cWhen(p.d))}</small>${pend?'<span class="pend">In attesa di approvazione · lo vedi solo tu</span>':""}</div><p>${p.par?`<span class="at">@${esc(p.par)}</span> `:""}${esc(p.msg)}</p>${pend?"":`<div class="wca"><button type="button" data-wrep="${esc(p.nome)}">Rispondi</button></div>`}<div class="wrep">${isRep?"":(kids.get(p)||[]).sort((a,b)=>(a.d||0)-(b.d||0)).map(r=>one(r,1)).join("")+(p.rep?`<div class="wc"><span class="wav jh" aria-hidden="true"></span><div class="wcb"><div class="wch3"><b>JH TV</b><span class="jhv">✓ Redazione</span></div><p><span class="at">@${esc(p.nome)}</span> ${esc(p.rep)}</p></div></div>`:"")+mine.filter(m=>m.par&&cnorm(m.par)===cnorm(p.nome)).map(m=>one({nome:m.nome,msg:m.msg,par:m.par},1,1)).join("")}</div></div></div>`;
  const pendTop=mine.filter(m=>!m.par||!top.some(t=>cnorm(t.nome)===cnorm(m.par)));
  const html=pendTop.map(m=>one({nome:m.nome,msg:m.msg,par:m.par},0,1)).join("")+top.map(t=>one(t,0)).join("")+orphan.map(r=>one(r,0)).join("");
- const n=P.length+P.filter(p=>p.rep).length;document.getElementById("wcn").textContent=n||"";document.getElementById("wch2").lastChild.textContent=n===1?" commento":n?" commenti":"Commenti";
+ const n=visible.length+visible.filter(p=>p.rep).length;document.getElementById("wcn").textContent=n||"";document.getElementById("wch2").lastChild.textContent=n===1?" commento":n?" commenti":"Commenti";
  document.getElementById("wcl").innerHTML=html||'<p class="wcempty">Com’era? Scrivi il primo commento.</p>';wpFormState()}
-function wpFormState(){const b=document.getElementById("wcsend");if(!b)return;const ok=!!(typeof COMM!=="undefined"&&COMM.form);b.disabled=!ok;b.textContent=ok?"Commenta":"Commenti in arrivo a breve";document.querySelectorAll(".wrf .wcgo").forEach(x=>{x.disabled=!ok})}
+function wpFormState(){const b=document.getElementById("wcsend");if(!b)return;const q=WP.it?.quiz,closed=q&&Date.now()>=q.cutoffAt;const ok=!!(typeof COMM!=="undefined"&&COMM.form)&&!closed;b.disabled=!ok;b.textContent=closed?"Sfida conclusa":ok?q?"Invia le 18 risposte":"Commenta":"Commenti in arrivo a breve";document.querySelectorAll(".wrf .wcgo").forEach(x=>{x.disabled=!ok})}
 function wpCheck(nome,msg){if(nome.length<2)return"Scrivi un nome o un nickname (almeno 2 lettere).";if(msg.length<2)return"Il commento è vuoto.";if(BAD.test(nome+" "+msg))return"Il commento contiene parole non ammesse dal regolamento.";
  if(LINKY.test(msg)||LINKY.test(nome))return"Niente link o indirizzi email nei commenti, per favore.";if(PHONE.test(msg))return"Sembra che ci sia un numero di telefono: toglilo per la tua privacy.";
  const last=+(wpLS("jh_wc_last",0))||0;if(Date.now()-last<45000)return"Hai appena commentato: aspetta qualche secondo prima del prossimo.";return""}
 async function wpPost(msg,par,note){const nome=document.getElementById("wcnome").value.trim();const err=wpCheck(nome,msg);const say=(t,c)=>{note.textContent=t;note.className=c||""};
+ const q=WP.it?.quiz;if(q){if(Date.now()>=q.cutoffAt){say("Scadenza della sfida superata.","err");return false}if(par){say("Invia un solo commento principale con tutte le risposte.","err");return false}if(!JHQuiz.parseAnswers(msg)){say("Formato: 18 risposte numerate una sola volta, da 1A a 18C, separate da virgole.","err");return false}if(wpMine().some(m=>cnorm(m.nome)===cnorm(nome))||(typeof CPOSTS!=="undefined"&&CPOSTS.some(p=>p.vid===WP.vid&&cnorm(p.nome)===cnorm(nome)))){say("Questo nickname ha già inviato una risposta.","err");return false}}
  if(err){say(err,"err");if(/nome/.test(err)){document.getElementById("wcf").classList.add("open");document.getElementById("wcnome").focus()}return false}
  if(!COMM.form){say("I commenti si attivano a breve: torna a trovarci!","err");return false}
  const v=WP.vid,body="[Video "+v+(par?" · risposta a "+par:"")+"] "+msg;const fd=new URLSearchParams();fd.append(COMM.nome,nome);fd.append(COMM.tipo,"commento");fd.append(COMM.msg,body);if(COMM.ok)fd.append(COMM.ok,COMM_OK);
@@ -1351,7 +1394,7 @@ function stExtra(it){return /document|report/i.test((it.cats||[]).join(",")+" "+
 const stSub=it=>it.plot||String(it.sub||"").replace(/(^|\s*·)\s*(dal canale|da)\s+[^·]+$/i,"");
 const stFol=S=>{try{return!!(JSON.parse(localStorage.getItem("jh_follow")||"{}")||{})["studio:"+S.id]}catch(e){return false}};
 function stFolPaint(S){const b=$s(S,"fol"),on=stFol(S);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ Segui già":"Segui"}
-function stCard(S,it){const pr=odProg()[it.vid],seen=odSeenIt(pr);return`<button type="button" class="apxc" data-apxod="${esc(it.vid)}"><span class="th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(it.vid)}/hqdefault.jpg" alt=""><i aria-hidden="true"></i>${seen?'<span class="apxv">Visto</span>':""}<em>${esc(phDur(it.dur))}</em></span><b>${esc(stT(S,it.title))}</b><small>${esc(stSub(it))}</small></button>`}
+function stCard(S,it){const pr=odProg()[it.vid],seen=odSeenIt(pr);return`<button type="button" class="apxc" data-apxod="${esc(it.vid)}"><span class="th"><img loading="lazy" src="${it.quiz?esc(it.quiz.poster):"https://i.ytimg.com/vi/"+esc(it.vid)+"/hqdefault.jpg"}" alt=""><i aria-hidden="true"></i>${seen?'<span class="apxv">Visto</span>':""}<em>${esc(phDur(it.dur))}</em></span><b>${esc(stT(S,it.title))}</b><small>${esc(stSub(it))}</small></button>`}
 function renderStudio(S){const sec=document.getElementById(S.id);if(!sec)return;stKsPaint(S);stFolPaint(S);if(!LIB)return;
  const A=stItems(S).sort((a,b)=>pubDn(b)-pubDn(a)),W=A.filter(it=>!stExtra(it)),X=A.filter(stExtra),hero=W[0]||A[0],rest=W.filter(it=>it!==hero),ex=X.filter(it=>it!==hero),p=odProg();
  const sh=(t,L)=>L.length?`<h3 class="apxh3">${t}</h3><div class="apxgrid">${L.map(it=>stCard(S,it)).join("")}</div>`:"";
@@ -1771,7 +1814,7 @@ async function wake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigat
 let apiP=null;const ytApi=()=>apiP||(apiP=new Promise(res=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=res;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}));
 let playerEpoch=0;
 function killPlayer(){playerEpoch++;const old=player;player=null;try{old&&old.destroy()}catch(e){}}
-function credit(s){const el=document.getElementById("credit");if(talkIs(s.p)){el.textContent="Puntata originale JH TALK SHOW · Fonti nell’archivio";return}if(tgIs(s.p)){el.textContent="Servizi originali JH NEWS · Fonti verificate dalla redazione";return}const m=String(s.p[2]||"").match(/da (.+)$/);el.textContent=m?"Video di "+m[1]+" · tutti i diritti appartengono al canale":"I diritti di video e film appartengono ai rispettivi canali."}
+function credit(s){const el=document.getElementById("credit");if(quizIs(s.p)){el.textContent="LA SFIDA · Originale JH STUDIOS · Soluzioni nella prossima puntata";return}if(talkIs(s.p)){el.textContent="Puntata originale JH TALK SHOW · Fonti nell’archivio";return}if(tgIs(s.p)){el.textContent="Servizi originali JH NEWS · Fonti verificate dalla redazione";return}const m=String(s.p[2]||"").match(/da (.+)$/);el.textContent=m?"Video di "+m[1]+" · tutti i diritti appartengono al canale":"I diritti di video e film appartengono ai rispettivi canali."}
 function label(s){credit(s);now.textContent="● IN DIRETTA · "+s.p[1]+(s.p[2]?" — "+s.p[2]:"");updNow()}
 function updNow(){const st=oaState(),s=st.s,w=st.w,fine=w?hhmm(oaMin(Math.round(w.a))):s.nextAt;nowsub.textContent=mode==="prog"||mode==="filler"||mode==="intro"?"Fino alle "+fine+" · A seguire: "+(st.ups[0]||s.up)[1]:"In onda ora: "+s.p[1]+" · fino alle "+fine;pbar.style.width=(w?w.pct:s.pct).toFixed(1)+"%"}
 function setMute(m){muted=m;muteB.textContent=m?"🔇":"🔊";muteB.setAttribute("aria-label",m?"Attiva audio (M)":"Togli audio (M)");muteB.classList.toggle("on",!m);
@@ -2112,7 +2155,7 @@ function psPromo(T,after){killPlayer();mode="intro";tv.classList.remove("yt","ha
  tv.innerHTML=psHTML(T)+`<button class="skip" data-skip="1">Salta ›</button>${sndBtn()}`;tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();
  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);psCur=null;after()};const tm=setTimeout(go,ms);skipFn=go}
 function start(){playing=true;wake(true);if(editorialPause(slot().p)||String(slot().p[4]||"").startsWith("clip:hourly-")){intro=true;prog();return}if(isEditorialSpecial(new Date(),CH)){intro=true;prog();return}if(!intro){intro=true;const s0=slot();(isEvent(s0.p)&&s0.off<300?f=>evCount10(s0.p,()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],f)):f=>chain([[sigla(),"Salta sigla ›"]],f))(()=>ident(prog,true))}else prog()}
-async function prog(){const s0=slot();if(talkIs(s0.p)&&!s0.gap){talkPlay(s0);return}if(tgIs(s0.p)&&!s0.gap){tgPlay(s0);return}if(isPromo(s0.p)&&!s0.gap){promoPlay(s0);return}const s=s0;if(s.p[4]===XMAS_SLATE||s.p[4]===FAITH_SLATE||s.p[4]===HOLIDAY_SLATE){xmasSlate(s);return}curKey=s.key;try{const d0=new Date();d0.setHours(0,0,0,0);HOLD=s.p&&s.p[6]&&!s.p[7]?{key:s.key,end:d0.getTime()+s.p[5]*60000+s.p[6]*1000}:null}catch(e){HOLD=null}if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
+async function prog(){const s0=slot();if(nativeOriginalIs(s0.p)&&!s0.gap){talkPlay(s0);return}if(tgIs(s0.p)&&!s0.gap){tgPlay(s0);return}if(isPromo(s0.p)&&!s0.gap){promoPlay(s0);return}const s=s0;if(s.p[4]===XMAS_SLATE||s.p[4]===FAITH_SLATE||s.p[4]===HOLIDAY_SLATE){xmasSlate(s);return}curKey=s.key;try{const d0=new Date();d0.setHours(0,0,0,0);HOLD=s.p&&s.p[6]&&!s.p[7]?{key:s.key,end:d0.getTime()+s.p[5]*60000+s.p[6]*1000}:null}catch(e){HOLD=null}if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
  tv.innerHTML=`<div id="ytp"><div class="svload" role="status"><div><div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div><small>PROGRAMMA IN CARICAMENTO</small><b>${esc(String(s.p[1]||"").replace(/^(🎄|✝)\s*/,""))}</b></div></div></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><div class="tvbug${chCls()}" aria-hidden="true"><img src="${BUG}" alt="">${CHBADGE[CH]?`<em>${CHBADGE[CH]}</em>`:""}</div><img class="bug" src="${BUG}" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':CH==="avventura"?'<span class="chbug av">AVVENTURA</span>':""}
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.upAt)}</small><b>${esc(s.up[1])}</b></div>
@@ -2265,7 +2308,7 @@ setInterval(()=>{
    verificata, senza playlist di rimpiazzo o replay automatico del giorno prima. */
 let TALK_CH="",TALK_TOKEN=0;
 function talkPlay(s){
- const id=String(s.p[4]).slice(5),ep=typeof JHTalk!=="undefined"?JHTalk.byId(id):null;
+ const id=String(s.p[4]).slice(5),quiz=quizIs(s.p),ep=quiz?JHQuiz.byId(id):typeof JHTalk!=="undefined"?JHTalk.byId(id):null;
  const existing=tv.querySelector("video[data-talk-id]");
  // La sola coda della puntata delle 23:05 attraversa mezzanotte. Si conserva
  // l'elemento già in riproduzione se è lo stesso episodio sullo stesso canale.
@@ -2273,10 +2316,10 @@ function talkPlay(s){
   curKey=s.key;label(s);if(existing.readyState>=1&&Math.abs(existing.currentTime-s.mediaOff)>3)try{existing.currentTime=s.mediaOff}catch(e){}return;
  }
  killPlayer();clearTimeout(TG_TIMER);HOLD=null;mode="talk";curKey=s.key;TALK_CH=CH;const token=++TALK_TOKEN;tv.classList.remove("yt","hasbrk","idle");
- const valid=()=>playing&&mode==="talk"&&TALK_TOKEN===token&&TALK_CH===CH&&talkIs(slot().p)&&String(slot().p[4]).slice(5)===id;
- const fail=()=>{if(!valid())return;tv.innerHTML=`<div class="talk-tv-error" role="status"><strong>JH TALK SHOW</strong><h2>Puntata temporaneamente non disponibile</h2><p>Il palinsesto resta invariato. La trasmissione riprenderà al termine della finestra riservata.</p><button type="button" class="talk-play" data-talk-retry="1">Riprova</button><a href="./talk.html">Archivio delle puntate ›</a></div>`;label(slot())};
+ const valid=()=>playing&&mode==="talk"&&TALK_TOKEN===token&&TALK_CH===CH&&nativeOriginalIs(slot().p)&&String(slot().p[4]).slice(5)===id;
+ const fail=()=>{if(!valid())return;tv.innerHTML=`<div class="talk-tv-error" role="status"><strong>${quiz?"LA SFIDA":"JH TALK SHOW"}</strong><h2>Puntata temporaneamente non disponibile</h2><p>Il palinsesto resta invariato. La trasmissione riprenderà al termine della finestra riservata.</p><button type="button" class="talk-play" data-talk-retry="1">Riprova</button><a href="${quiz?"./#ondemand":"./talk.html"}">Archivio delle puntate ›</a></div>`;label(slot())};
  if(!ep||!ep.url){fail();return}
- tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" src="${esc(ep.url)}" playsinline autoplay preload="metadata"${muted?" muted":""}></video><span class="talk-tv-bug">JH <b>TALK SHOW</b></span>${sndBtn()}`;
+ tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" src="${esc(ep.url)}" playsinline autoplay preload="metadata"${muted?" muted":""}></video><span class="talk-tv-bug">${quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>${sndBtn()}`;
  label(s);const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
  v.addEventListener("loadedmetadata",()=>{if(!valid())return;const off=slot().mediaOff;if(!Number.isFinite(v.duration)||Math.abs(v.duration-ep.duration)>3||off>=v.duration-.3){fail();return}try{v.currentTime=Math.max(0,off)}catch(e){fail()}},{once:true});
  v.addEventListener("error",fail,{once:true});
@@ -2285,12 +2328,14 @@ function talkPlay(s){
 }
 setInterval(()=>{
  if(!playing||mode==="capo"||(CH!=="jhtv"&&CH!=="news"))return;/* capo: la festa di Capodanno tiene fermo il video */
- const s=slot();if(talkIs(s.p)&&!s.gap){if(mode!=="talk"||curKey!==s.key)talkPlay(s)}
+ const s=slot();if(nativeOriginalIs(s.p)&&!s.gap){if(mode!=="talk"||curKey!==s.key)talkPlay(s)}
  else if(mode==="talk"){++TALK_TOKEN;prog()}
 },500);
-tv.addEventListener("click",e=>{if(e.target.closest("[data-talk-retry]")&&playing&&talkIs(slot().p))talkPlay(slot())});
+tv.addEventListener("click",e=>{if(e.target.closest("[data-talk-retry]")&&playing&&nativeOriginalIs(slot().p))talkPlay(slot())});
 document.addEventListener("jh-talk-update",()=>{try{refreshPal()}catch(e){}});
 if(typeof JHTalk!=="undefined")JHTalk.start();
+
+setTimeout(()=>{document.addEventListener("jh-quiz-update",()=>{try{refreshPal();odxRefresh();renderOD()}catch(e){}});JHQuiz.start()},0);
 // ---- js/main/07-pagine-dirette.js ----
 /* ===== Riprogetto 2026: pannello In onda + home a righe ===== */
 

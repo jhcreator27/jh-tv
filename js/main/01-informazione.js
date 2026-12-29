@@ -1,3 +1,25 @@
+/* LA SFIDA - original daily quiz. Private answer keys never enter this manifest. */
+const JHQuiz=(()=>{
+ const local="./media/quiz/episodes.json",raw="https://raw.githubusercontent.com/jhcreator27/jh-tv/main/media/quiz/episodes.json";
+ let data=[],stamp=0,pending=false,started=false;
+ const dateOK=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
+ const asset=(x,ext)=>{try{let u=new URL(String(x),"https://jhtv.eu/");return u.protocol==="https:"&&u.hostname==="jhtv.eu"&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&new RegExp("^/media/quiz/[a-zA-Z0-9_-]+\\."+ext+"$").test(u.pathname)?"."+u.pathname:""}catch(e){return""}};
+ const validate=(m,now=Date.now())=>{const t=Date.parse(m?.updatedAt);if(m?.version!==1||!Number.isFinite(t)||t>now+300000||!Array.isArray(m.episodes))return null;
+  const seen=new Set(),a=[];for(const e of m.episodes){if(!e||!dateOK(e.date)||e.status!=="published"||e.id!=="qz_"+e.date.replaceAll("-","")||seen.has(e.id)||!Number.isInteger(e.duration)||e.duration<900||e.duration>1200||!asset(e.url,"mp4")||!asset(e.poster,"jpg"))continue;
+   const pu=Date.parse(e.publishedAt),v=Date.parse(e.verifiedAt),av=Date.parse(e.availableAt),cut=Date.parse(e.cutoffAt);
+   if(![pu,v,av,cut].every(Number.isFinite)||pu<v||pu>now+300000||av<pu||cut<=av||!e.title)continue;
+   seen.add(e.id);a.push({id:e.id,date:e.date,title:String(e.title).slice(0,120),duration:e.duration,url:asset(e.url,"mp4"),poster:asset(e.poster,"jpg"),publishedAt:e.publishedAt,verifiedAt:e.verifiedAt,availableAt:av,cutoffAt:cut})}
+  return {updatedAt:t,episodes:a.sort((x,y)=>y.date.localeCompare(x.date))}};
+ async function load(){if(pending)return;pending=true;try{const opts={cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(10000)};
+   for(const r of await Promise.allSettled([fetch(local,opts).then(x=>x.ok?x.json():null),fetch(raw,opts).then(x=>x.ok?x.json():null)])){const m=validate(r.value);if(m&&m.updatedAt>stamp){stamp=m.updatedAt;data=m.episodes;document.dispatchEvent(new CustomEvent("jh-quiz-update"))}}
+ }finally{pending=false}}
+ function start(){if(started)return;started=true;load().catch(()=>{});setInterval(()=>load().catch(()=>{}),60000)}
+ const byId=id=>data.find(x=>x.id===id)||null,forDate=date=>data.find(x=>x.date===date)||null;
+ const available=(now=Date.now())=>data.filter(x=>x.availableAt<=now&&Date.parse(x.publishedAt)<=now);
+ /* one entry per nickname during the cutoff; client guard is supplemented by existing editorial moderation. */
+ const parseAnswers=s=>{const a=String(s).trim().toUpperCase().split(/[,;\s]+/);if(a.length!==18)return null;const out={};for(const x of a){const m=x.match(/^(1[0-8]|[1-9])([ABC])$/);if(!m||out[m[1]])return null;out[m[1]]=m[2]}return Object.keys(out).length===18?out:null};
+ return{validate,start,load,byId,forDate,available,parseAnswers};
+})();
 /* Redazione JH NEWS. Gli orari sono i minuti del giorno italiano; la durata
    riservata è stabile, indipendente dalla rete e dalla durata dei file. */
 const TG_LEGACY_WINDOWS=[{id:"mattina",start:420,min:120,title:"TG Mattina"},{id:"giorno",start:750,min:3,title:"TG Giorno"},{id:"sera",start:1200,min:3,title:"TG Sera"},{id:"riepilogo",start:1380,min:5,title:"TG Riepilogo"}];
@@ -28,7 +50,9 @@ const tgIs=p=>!!p&&String(p[4]||"").startsWith("tg:");
 /* JH TALK SHOW. Le puntate pubblicate prima dell'orario richiesto interrompono
    soltanto le repliche; gli orari dei quattro TG principali non slittano. */
 const talkIs=p=>!!p&&String(p[4]||"").startsWith("talk:");
-const editorialPause=p=>tgIs(p)||talkIs(p);
+const quizIs=p=>!!p&&String(p[4]||"").startsWith("quiz:");
+const nativeOriginalIs=p=>talkIs(p)||quizIs(p);
+const editorialPause=p=>tgIs(p)||nativeOriginalIs(p);
 const talkEpisode=(d)=>typeof JHTalk!=="undefined"?JHTalk.forDate(tgDateKey(d)):null;
 const TALK_PRINCIPAL=[{start:450},{start:753},{start:1203},{start:1385}];
 const talkCanStart=(ep,d,start)=>{
@@ -43,6 +67,21 @@ function talkPrevious(d){const prev=new Date(d);prev.setDate(prev.getDate()-1);c
  if(tgDateKey(prev)<"2026-12-28"||!talkCanStart(e,prev,1385)||e.duration<=3300)return null;
  return talkWindow(e,0,e.duration-3300,3300);
 }
+function quizAfterTalk(d,talks){
+ const e=JHQuiz.forDate(tgDateKey(d)),t=talks.find(x=>x.kind==="talk"&&x.start===1203);if(!e||!t)return null;
+ let start=t.start+t.min;const min=e.duration/60,day=tgDateKey(d),pub=tgRomeDate(new Date(e.publishedAt));
+ // Dec 31 21:00–21:28 is protected (documentary premiere). A collision means the quiz is deferred after it.
+ if(day==="2026-12-31"&&start<1288&&start+min>1260)start=1289;
+ // Do not overlap registered external live broadcasts. Shift only within evening; fixed TG 23:00 is absolute.
+ const lives=typeof DIRS!=="undefined"&&typeof dirDay==="function"?DIRS.filter(x=>dirOn(x,"jhtv")&&dirDay(x.g,d)).sort((a,b)=>a.t-b.t):[];
+ for(const l of lives)if(start<l.t+l.dur/60&&start+min>l.t)start=l.t+l.dur/60;
+ if(start+min>1380||tgDateKey(pub)>day||tgDateKey(pub)===day&&(pub.getHours()*60+pub.getMinutes()+pub.getSeconds()/60)>start)return null;
+ // Published On Demand must not precede the end of the actual first broadcast.
+ const end=tgRomeDate(new Date(e.availableAt));
+ if(tgDateKey(end)<day||tgDateKey(end)===day&&end.getHours()*60+end.getMinutes()+end.getSeconds()/60+0.02<start+min)return null;
+ return{kind:"quiz",id:e.id,start,min,title:"LA SFIDA · "+e.title,episode:e,offset:0}
+}
+function quizEntry(w){const e=w.episode;return[tgClock(w.start),w.title,"LA SFIDA · Puntata "+e.date,e.id,"quiz:"+e.id,w.start,Math.round(w.min*60),0,0]}
 function editorialWindowsFor(d){
  const regular=tgWindowsFor(d),talks=[],previous=talkPrevious(d),ep=talkEpisode(d);
  if(previous)talks.push(previous);
@@ -51,6 +90,7 @@ function editorialWindowsFor(d){
  // Recupero unico della prima puntata, commissionato per il 28 dicembre:
  // dopo tutto il TG Mattina, prima che ricominci il cinema; nessun avvio retroattivo.
  if(tgDateKey(d)==="2026-12-28"&&!talkCanStart(ep,d,450)&&talkCanStart(ep,d,540))talks.push(talkWindow(ep,540));
+ const q=quizAfterTalk(d,talks);if(q)talks.push(q);
  if(!talks.length)return regular;
  const mainStarts=new Set([420,750,1200,1380]);
  const remaining=[];
@@ -78,7 +118,7 @@ function tgInsertWindows(base,windows=TG_WINDOWS){
  const ranges=[];let delay=0,lo=-1440;
  for(const w of windows){const hi=w.start-delay;ranges.push({lo,hi,delay});lo=hi;delay+=w.min}
  ranges.push({lo,hi:2880,delay});
- const out=windows.map(w=>w.kind==="talk"?talkEntry(w):tgEntry(w.id,w.start,w.min,w.title));
+ const out=windows.map(w=>w.kind==="talk"?talkEntry(w):w.kind==="quiz"?quizEntry(w):tgEntry(w.id,w.start,w.min,w.title));
  for(let i=0;i<base.length;i++){
   const p=base[i],st=Number(p[5]);if(!Number.isFinite(st)||p[7])continue;
   const next=base[i+1]?.[5];const en=Math.min(p[6]>0?st+p[6]/60:(Number.isFinite(next)?next:1440),Number.isFinite(next)?next:2880);
