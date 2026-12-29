@@ -101,6 +101,9 @@ with sync_playwright() as p:
   assert page.locator("#wquiz-cta").is_visible()
   page.locator("#wquiz-comment").click()
   assert page.locator("#wctx").evaluate("(e)=>document.activeElement===e")
+  # Anche dopo il timer del focus iniziale del dialogo, non perdere la textarea.
+  page.wait_for_timeout(350)
+  assert page.locator("#wctx").evaluate("(e)=>document.activeElement===e")
   assert page.locator("#wsoc").is_hidden()
   page.goto(base+"/index.html?regia=1#format/la-sfida",wait_until="domcontentloaded")
   # Verifica il deep-link pubblico e il player esistente, incluso il modulo commenti.
