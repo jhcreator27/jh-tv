@@ -9,6 +9,15 @@
       "verifiedAt": "2026-12-29T06:02:37.284361+01:00",
       "title": "TG Mattina · 29 dicembre 2026",
       "includesWeather": true
+    },
+    {
+      "date": "2026-12-29",
+      "slot": "giorno",
+      "file": "2026-12-29-giorno-113909.mp4",
+      "duration": 122.369,
+      "verifiedAt": "2026-12-29T11:39:09.057586+01:00",
+      "title": "TG Giorno · 29 dicembre 2026",
+      "includesWeather": true
     }
   ]
 }
