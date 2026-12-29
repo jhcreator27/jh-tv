@@ -4099,6 +4099,23 @@ document.getElementById("wins").addEventListener("click",e=>{const b=e.target.cl
  if(k==="apri"||k==="no"){giScelta=k==="apri";torna()}else if(k==="5")giAvvia(Date.now()+3e5);else if(k==="sera")giAvvia(new Date().setHours(21,0,0,0));
  else if(k==="ora"){const i=document.getElementById("giQ"),at=new Date(i.value).getTime();if(!(at>Date.now()&&at<Date.now()+30*864e5)){toast(at?"Scegli un orario nei prossimi 30 giorni":"Scegli giorno e ora");i.focus();return}giAvvia(at)}
  else if(k==="manda")giManda();else if(k==="pari"){GI.via=1;giPari()}else if(k==="via"){giSalva(null);torna()}});
+// ---- js/main/18-pubblico.js ----
+/* Misurazione delle riproduzioni: nessuna modifica al player o al palinsesto. */
+if(window.JHTVAudience)window.JHTVAudience.start(()=>{
+ const A=window.JHTVAudience, od=document.getElementById("odm");
+ if(od?.classList.contains("on")){
+  const s=A.native(document.getElementById("odp"))||A.youtube(odPl);
+  return s?{...s,mode:"ondemand",channel:""}:null;
+ }
+ const fp=document.getElementById("fp-player");
+ if(fp&&!fp.hidden&&!document.getElementById("jhformat")?.classList.contains("pgoff")){
+  const s=A.native(document.getElementById("fpvideo"));
+  return s?{...s,mode:"ondemand",channel:""}:null;
+ }
+ if(!playing||!["prog","filler","talk","tg","intro"].includes(mode))return null;
+ const s=A.native(tv.querySelector("video:not(.pbg)"))||A.youtube(player);
+ return s?{...s,mode:"live",channel:CH}:null;
+});
 // ---- js/main/99-interfaccia.js ----
 /* Unica porta verso i moduli esterni (js/jhtv-account.js e gli altri moduli account).
    Le parti di js/main/ condividono i nomi dentro un solo blocco; da fuori si passa SOLO da qui.

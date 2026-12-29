@@ -25,6 +25,7 @@ python3 tests/jh-associazioni.py
 python3 tests/canale-animazione.py
 node tests/libreria-script.test.js
 node tests/apps-script-prepara.test.js
+node tests/audience.test.js
 node tests/main-parti.test.js
 node tests/colonne.test.js
 python3 tests/regia-catalogo.py

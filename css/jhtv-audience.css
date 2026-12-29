@@ -1,0 +1,21 @@
+/* Pannello informativo non modale, prima/dopo il player (mai sovrapposto). */
+.jha-opt[hidden],.jha-opt [hidden]{display:none!important}
+.jha-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:min(100% - 24px,1100px);margin:12px auto;padding:10px 13px;border:1px solid #49515c;border-radius:12px;background:#1a1b20;color:#fff;font:500 13px/1.45 system-ui,sans-serif}
+.jha-opt p{margin:0;flex:1 1 270px}.jha-opt a{color:#ffb77c;text-decoration:underline}
+.jha-opt .jha-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.jha-opt button{color:#fff;background:#343741;border:1px solid #6f737b;min-height:40px;padding:7px 12px;border-radius:8px;cursor:pointer;font:700 13px system-ui}
+.jha-opt button:focus-visible{outline:2px solid #ff8a33;outline-offset:3px}
+/* Regia · dati aggregati, con indicatori espliciti in caso di servizio assente. */
+.aud-channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.aud-channel{border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--card2);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.aud-channel b{font:800 21px Sora,sans-serif}
+.aud-graph{height:185px;display:flex;align-items:flex-end;gap:2px;background:#1a1b22;border:1px solid var(--line);border-radius:10px;padding:8px;overflow:hidden}
+.aud-col{min-width:0;flex:1;background:#ff8a33;border-radius:3px 3px 0 0;height:var(--bar,2px)}
+.aud-col.missing{background:#626773;height:2px}
+.aud-ends{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin:5px 0 10px}
+.aud-table{margin-top:12px;overflow:auto}.aud-table summary{cursor:pointer;font-weight:700;margin-bottom:8px}
+.aud-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.aud-ctrl label{font-size:14px}.aud-ctrl select{color:inherit;background:var(--card2);border:1px solid var(--line);padding:10px;border-radius:8px}
+#p_audience .kpi b{font-variant-numeric:tabular-nums}
+
+#p_audience [hidden]{display:none!important}

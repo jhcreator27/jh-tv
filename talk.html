@@ -14,12 +14,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv-talk-pagina.css?v=6679ce93dd">
+<link rel="stylesheet" href="css/jhtv-talk-pagina.css?v=7e26f64e7c">
+<link rel="stylesheet" href="css/jhtv-audience.css?v=7e26f64e7c">
 </head>
 <body>
 <a class="tk-skip" href="#talk-archive">Vai al contenuto</a>
 <header class="tk-top"><a class="tk-logo" href="./" aria-label="JH TV, Home"><img src="logo-bug.png" width="40" height="40" alt=""></a><p class="tk-brand">JH <em>TALK SHOW</em></p>
   <nav aria-label="Navigazione"><a href="./#top">Diretta TV</a><a href="./#ondemand">On Demand</a><a href="./news.html">JH NEWS</a></nav></header>
+<aside class="jha-opt" data-audience-preferences hidden aria-label="Preferenza misurazione del pubblico">
+ <p><span data-audience-status></span> <a href="./privacy.html#misurazione">Privacy e dettagli</a></p>
+ <div class="jha-actions"><button type="button" data-audience-no>No, grazie</button><button type="button" data-audience-yes>Acconsento</button></div>
+</aside>
 <main id="talk-archive" class="tk" tabindex="-1">
   <h1 class="tk-sr">JH TALK SHOW, l’approfondimento quotidiano</h1>
   <p id="talk-status" class="tk-msg" role="status">Caricamento della puntata…</p>
@@ -38,7 +43,10 @@
 </main>
 <footer class="tk-foot">JH STUDIOS · JH TV, Palermo · <a href="./#originals">JH Originals</a> · <a href="./#jhtv">Guida TV</a> · <a href="./privacy.html">Privacy</a></footer>
 <div class="tk-toast" id="tk-toast" role="status"></div>
-<script src="js/jhtv-talk.js?v=6679ce93dd" defer></script>
-<script src="js/jhtv-talk-pagina.js?v=6679ce93dd" defer></script>
+<script src="js/jhtv-talk.js?v=7e26f64e7c" defer></script>
+<script src="js/jhtv-talk-pagina.js?v=7e26f64e7c" defer></script>
+<script src="js/jhtv-audience-config.js?v=7e26f64e7c"></script>
+<script src="js/jhtv-audience.js?v=7e26f64e7c"></script>
+<script src="js/jhtv-audience-talk.js?v=7e26f64e7c"></script>
 </body>
 </html>
