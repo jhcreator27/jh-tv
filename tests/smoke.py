@@ -21,8 +21,8 @@ def check(name, cond, detail=""):
 
 SHUFFLED = os.path.join(ROOT, "tests", "fixtures", "libreria_colonne_spostate.csv")
 
-def make_ctx(b, w=1280, h=900, csv_text=None):
-    ctx = b.new_context(viewport={"width": w, "height": h}, accept_downloads=True, timezone_id="Europe/Rome")
+def make_ctx(b, w=1280, h=900, csv_text=None, user_agent=None):
+    ctx = b.new_context(viewport={"width": w, "height": h}, accept_downloads=True, timezone_id="Europe/Rome", **({"user_agent":user_agent} if user_agent else {}))
     def route(r):
         u = r.request.url
         if "gviz" in u and "Libreria" in u:
@@ -465,6 +465,31 @@ def check_remote(browser, base):
     pg.evaluate("document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'BrowserSearch', keyCode: 170, bubbles: true}))"); pg.wait_for_timeout(800)
     check("telecomando: il tasto Cerca apre la ricerca con il campo pronto", pg.evaluate("location.hash") == "#ondemand" and pg.evaluate("document.activeElement && document.activeElement.id") == "odq")
     check("telecomando: nessun errore JavaScript", not errs, "; ".join(errs[:2]))
+    ctx.close()
+
+
+def check_tv_auto(browser, base):
+    """Una Samsung apre la Diretta TV al dominio nudo senza il sito desktop."""
+    ua = "Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) AppleWebKit/537.36 SamsungBrowser/5.0 TV Safari/537.36"
+    ctx = make_ctx(browser, 1920, 1080, user_agent=ua)
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(base + "/", wait_until="domcontentloaded")
+    pg.wait_for_selector("#tvrail", timeout=10000)
+    pg.wait_for_timeout(2000)
+    check("TV automatica: home del dominio apre Diretta con telecomando",
+          pg.evaluate("location.hash") == "#top" and pg.locator("#tvrail [data-tvr=top][aria-current=page]").count()==1
+          and pg.locator("body").get_attribute("data-page")=="top")
+    check("TV automatica: niente tutorial né menu desktop", pg.locator("#tvhelp").count()==0 and pg.locator("header#top").is_hidden())
+    pg.locator("#tvrail [data-tvr=jhtv]").click(); pg.wait_for_timeout(800)
+    check("TV automatica: Guida accessibile", pg.locator("body").get_attribute("data-page")=="jhtv")
+    pg.goto(base + "/#ondemand", wait_until="domcontentloaded")
+    pg.wait_for_selector("#tvrail", timeout=10000)
+    check("TV automatica: rispetta collegamento On Demand",
+          pg.locator("body").get_attribute("data-page")=="ondemand" and not errs, errs[:2])
+    ctx.close()
+    ctx = make_ctx(browser, 390, 844, user_agent="Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 SamsungBrowser/23.0 Chrome/115 Mobile Safari/537.36")
+    pg = ctx.new_page(); pg.goto(base + "/", wait_until="domcontentloaded")
+    check("Telefono Samsung: non entra nella modalità TV", pg.locator("body").get_attribute("data-page")=="home" and pg.locator("#tvrail").count()==0)
     ctx.close()
 
 
@@ -1471,6 +1496,7 @@ def main():
             check_insieme(b, base)
             check_remote(b, base)
             check_tv(b, base)
+            check_tv_auto(b, base)
             check_rawffame(b, base)
             check_news(b, base)
             for w in (1280, 390):
