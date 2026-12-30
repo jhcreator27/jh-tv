@@ -4,8 +4,23 @@ const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/st
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8"),date="2026-12-30",day=new Date(2026,11,30);
 const source=read("js/jhtv-talk.js"),ctx=vm.createContext({Date,Intl,Math,Number,Array,Object,Set,console,URL,dnum:d=>Math.floor(d/864e5),window:{},AbortSignal,document:{addEventListener(){}}});
 vm.runInContext(source,ctx);const gate=ctx.window.JHTalk;
-const full=JSON.parse(read("media/talk/episodes.json")),epRaw=full.episodes.find(e=>e.id===date+"-quotidiano"),now=Date.parse(date+"T19:02:55Z");
-assert.equal(epRaw.duration,1986);assert.equal(epRaw.premiereAt,date+"T06:30:00Z");assert.equal(epRaw.recoveryAt,date+"T11:33:00Z");assert.equal(epRaw.recoveryRetryAt,date+"T19:03:00Z");assert.equal(epRaw.firstTvCompletedAt,null);
+const live=JSON.parse(read("media/talk/episodes.json")),actual=live.episodes.find(e=>e.id===date+"-quotidiano"),now=Date.parse(date+"T19:02:55Z");
+assert(actual);assert.equal(actual.duration,1986);assert.equal(actual.premiereAt,date+"T06:30:00Z");assert.equal(actual.recoveryAt,date+"T11:33:00Z");assert.equal(actual.recoveryRetryAt,date+"T19:03:00Z");
+// This regression travels to 20:02:55, before the second recovery. The
+// production manifest may already record completion; never edit it in a test.
+if(actual.firstTvCompletedAt!==null){
+ const t=Date.parse(actual.firstTvCompletedAt),updated=Date.parse(live.updatedAt);
+ assert(Number.isFinite(t)&&Number.isFinite(updated)&&t>=Date.parse(actual.recoveryRetryAt)+actual.duration*1000&&t<=updated);
+ assert.equal(actual.rightsOnDemand,true);assert.equal(actual.indexApproved,true);
+ assert(Number.isFinite(Date.parse(actual.approvedAt))&&Date.parse(actual.approvedAt)<=t);
+ const confirmed=gate.validate(live,updated).episodes.find(e=>e.id===actual.id);assert(confirmed);
+ assert(!gate.canOnDemand(confirmed,t-1));assert(gate.canOnDemand(confirmed,t));
+ assert(gate.canAir(confirmed,date,1203,"jhtv"));assert(gate.canAir(confirmed,date,1385,"jhtv"));
+}
+const epRaw={...actual,firstTvCompletedAt:null};delete epRaw.rightsOnDemand;delete epRaw.indexApproved;delete epRaw.approvedAt;
+const full={...live,updatedAt:new Date(now).toISOString(),episodes:live.episodes.filter(e=>e.date<date).concat(epRaw)};
+assert.deepEqual(live.episodes.filter(e=>e.date<date),full.episodes.filter(e=>e.date<date));
+assert.equal(epRaw.firstTvCompletedAt,null);
 const ep=gate.validate(full,now).episodes.find(e=>e.id===epRaw.id);assert(ep);
 for(const start of [450,753,1203])assert(gate.canAir(ep,date,start,"jhtv"));
 for(const [start,ch] of [[1202,"jhtv"],[1204,"jhtv"],[1260,"news"],[1385,"jhtv"],[1203,"news"],[1203,"azione"]])assert(!gate.canAir(ep,date,start,ch));
