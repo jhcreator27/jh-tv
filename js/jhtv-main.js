@@ -99,7 +99,7 @@ function editorialWindowsFor(d){
  const regular=tgWindowsFor(d),talks=[],previous=talkPrevious(d),ep=talkEpisode(d);
  if(previous)talks.push(previous);
  // Le giornate passate non vengono riscritte: il nuovo servizio parte dal 28 dicembre.
- if(tgDateKey(d)>="2026-12-28")for(const x of TALK_PRINCIPAL)if(talkCanStart(ep,d,x.start))talks.push(talkWindow(ep,x.start));
+ if(tgDateKey(d)>="2026-12-28")for(const x of TALK_PRINCIPAL)if(talkCanStart(ep,d,x.start))talks.push(talkWindow(ep,x.start,ep.duration+(typeof JHTalk.playoutPadding==="function"?JHTalk.playoutPadding(ep,tgDateKey(d),x.start,"jhtv"):0)));
  // Recupero unico della prima puntata, commissionato per il 28 dicembre:
  // dopo tutto il TG Mattina, prima che ricominci il cinema; nessun avvio retroattivo.
  if(tgDateKey(d)==="2026-12-28"&&!talkCanStart(ep,d,450)&&talkCanStart(ep,d,540))talks.push(talkWindow(ep,540));
@@ -2627,6 +2627,12 @@ function talkPlay(s){
  const marker=String(s.p[4]),id=marker.slice(marker.indexOf(":")+1),quiz=quizIs(s.p),format=formatIs(s.p),ep=format?fpById(id):quiz?JHQuiz.byId(id):typeof JHTalk!=="undefined"?JHTalk.byId(id):null;
  const brand=format?"JH ORIGINALS":quiz?"LA SFIDA":"JH TALK SHOW",archive=format?"./#format/sotto-la-stessa-stella":quiz?"./#ondemand":"./talk.html";
  const existing=tv.querySelector("video[data-talk-id]");
+ const padding=!quiz&&!format&&ep&&typeof JHTalk.playoutPadding==="function"?JHTalk.playoutPadding(ep,ep.date,s.p[5],CH):0;
+ // Non ricreare il video già attivo durante il margine tecnico.
+ if(padding&&mode==="talk"&&TALK_CH===CH&&curKey===s.key&&existing?.dataset.talkId===id&&!existing.error){label(s);return}
+ // Chi è già sintonizzato al cambio programma parte dal fotogramma zero anche
+ // se i metadati arrivano dopo; chi entra tardi segue l'offset di palinsesto.
+ const fromStart=padding>0&&s.off<=2&&s.mediaOff<=2;
  // La sola coda della puntata delle 23:05 attraversa mezzanotte. Si conserva
  // l'elemento già in riproduzione se è lo stesso episodio sullo stesso canale.
  if(mode==="talk"&&TALK_CH===CH&&s.p[8]>0&&existing?.dataset.talkId===id){
@@ -2636,12 +2642,20 @@ function talkPlay(s){
  const valid=()=>playing&&mode==="talk"&&TALK_TOKEN===token&&TALK_CH===CH&&nativeOriginalIs(slot().p)&&String(slot().p[4])===marker;
  const fail=()=>{if(!valid())return;tv.innerHTML=`<div class="talk-tv-error" role="status"><strong>${brand}</strong><h2>Puntata temporaneamente non disponibile</h2><p>Il palinsesto resta invariato. La trasmissione riprenderà al termine della finestra riservata.</p><button type="button" class="talk-play" data-talk-retry="1">Riprova</button><a href="${archive}">Archivio delle puntate ›</a></div>`;label(slot())};
  if(!ep||!ep.url){fail();return}
+ const rest=()=>{if(!valid())return;const n=slot();tv.innerHTML=`<div class="talk-tv-error talk-tv-padding" role="status"><strong>JH TV</strong><h2>A seguire</h2><p>${esc(n.next?.[1]||"Riprende la programmazione")}</p></div>${sndBtn()}`;label(n)};
  tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" src="${esc(ep.url)}" playsinline autoplay preload="metadata"${muted?" muted":""}></video><span class="talk-tv-bug">${format?"JH <b>ORIGINALS</b>":quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>${sndBtn()}`;
- label(s);const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
- v.addEventListener("loadedmetadata",()=>{if(!valid())return;const off=slot().mediaOff;if(!Number.isFinite(v.duration)||Math.abs(v.duration-ep.duration)>3||off>=v.duration-.3){fail();return}try{v.currentTime=Math.max(0,off)}catch(e){fail()}},{once:true});
- v.addEventListener("error",fail,{once:true});
- v.addEventListener("ended",()=>{if(valid()&&slot().rem*60>2)fail()},{once:true});
- v.play().catch(()=>{if(!valid())return;if(!v.muted){setMute(true);v.muted=true;v.play().catch(fail)}else fail()});
+ label(s);const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;const active=()=>valid()&&tv.contains(v);
+ v.addEventListener("loadedmetadata",()=>{if(!active())return;const off=slot().mediaOff;if(!Number.isFinite(v.duration)||Math.abs(v.duration-ep.duration)>3){fail();return}
+  if(padding&&off>=v.duration-.3){rest();return}
+  if(off>=v.duration-.3){fail();return}
+  try{v.currentTime=fromStart?0:Math.max(0,off)}catch(e){fail()}},{once:true});
+ v.addEventListener("error",()=>{if(active())fail()},{once:true});
+ v.addEventListener("ended",()=>{
+  // Il fotogramma finale resta visibile fino al prossimo slot; il vero
+  // evento ended è osservabile e non modifica il manifesto/On Demand.
+  if(active()&&slot().rem*60>(padding||0)+2)fail()
+ },{once:true});
+ v.play().catch(()=>{if(!active())return;if(!v.muted){setMute(true);v.muted=true;v.play().catch(()=>{if(active())fail()})}else fail()});
 }
 setInterval(()=>{
  if(!playing||mode==="capo"||(CH!=="jhtv"&&CH!=="news"))return;/* capo: la festa di Capodanno tiene fermo il video */

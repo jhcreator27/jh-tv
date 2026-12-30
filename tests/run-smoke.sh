@@ -19,9 +19,11 @@ node tests/tg-sistema.test.js
 node tests/tg-retry.test.js
 node tests/talk-sistema.test.js
 node tests/talk-embargo.test.js
+node tests/talk-recovery-buffer.test.js
 python3 tests/tg-browser.py
 python3 tests/meteo-browser.py
 python3 tests/talk-browser.py
+python3 tests/talk-recovery-browser.py
 node tests/format-pages.test.js
 node tests/presepe-premiere.test.js
 node tests/quiz-watch-comment.test.js

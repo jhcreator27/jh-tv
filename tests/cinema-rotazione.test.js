@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const file=p=>fs.readFileSync(p,'utf8');
 const context=vm.createContext({Date,Intl,Math,URLSearchParams,console,window:{},location:{search:''},localStorage:{getItem:()=>null},setInterval:()=>{},setTimeout:()=>{},csv:file('tests/fixtures/libreria-reale.csv'),ARTS:[],easter:y=>new Date(y,3,1),stExtra:it=>/document|report/i.test((it.cats||[]).join(',')+' '+(it.f||''))});
 vm.runInContext(file('js/jhtv-talk.js'),context);
-vm.runInContext([`const recoveryEpisodes={};const JHTalk={forDate:d=>recoveryEpisodes[d]||null,canAir:window.JHTalk.canAir};this.recoveryEpisodes=recoveryEpisodes;`,file('js/jhtv-colonne.js'),file('js/main/01-informazione.js'),file('js/main/01-palinsesto.js'),`LIB=parseLib(parseCSV(csv));LIBSIG=JSON.stringify(LIB);AUTO=true;AUTO_NEXT=true;this.lib=LIB;this.build=(d,ch)=>buildToday(new Date(d+'T12:00:00'),ch);this.allowed=jhCinemaAllowed;this.order=jhCinemaGenreOrder;this.insert=tgInsertWindows;`].join('\n'),context);
+vm.runInContext([`const recoveryEpisodes={};const JHTalk={forDate:d=>recoveryEpisodes[d]||null,canAir:window.JHTalk.canAir,playoutPadding:window.JHTalk.playoutPadding};this.recoveryEpisodes=recoveryEpisodes;`,file('js/jhtv-colonne.js'),file('js/main/01-informazione.js'),file('js/main/01-palinsesto.js'),`LIB=parseLib(parseCSV(csv));LIBSIG=JSON.stringify(LIB);AUTO=true;AUTO_NEXT=true;this.lib=LIB;this.build=(d,ch)=>buildToday(new Date(d+'T12:00:00'),ch);this.allowed=jhCinemaAllowed;this.order=jhCinemaGenreOrder;this.insert=tgInsertWindows;`].join('\n'),context);
 const d=new Date(2026,11,30,12),prior=new Date(2026,11,29,12),doc={f:'documentari e report',tipo:'normale',dir:'Da verificare',cats:['Documentari']};
 assert.ok(context.allowed(doc,prior));assert.ok(!context.allowed(doc,d));assert.ok(context.allowed({...doc,tipo:'originals'},d));assert.ok(context.allowed({...doc,dir:'Produzione propria'},d));assert.ok(!context.allowed({f:'ragazzi e giovani',cats:['Documentari']},d));
 assert.equal(new Set(context.order(20820)).size,4);assert.ok(context.order(20820).includes('Film cristiani'));
@@ -22,7 +22,7 @@ console.log('OK cinema: filtro documentari in tutte le fasce, rotazione generi, 
 const data=JSON.parse(file('media/talk/episodes.json'));
 for(const ep of data.episodes)context.recoveryEpisodes[ep.date]=ep;
 const day='2026-12-30',ep3=context.recoveryEpisodes[day];
-delete ep3.recoveryAt;ep3.firstTvCompletedAt=null;
+delete ep3.recoveryAt;delete ep3.recoveryRetryAt;ep3.firstTvCompletedAt=null;
 const snapshot=rows=>JSON.parse(JSON.stringify(rows));
 const prefix=(rows,cut)=>snapshot(rows.filter(p=>Math.round(p[5]*60)<cut).map(p=>[p[1],p[3],Math.round(p[5]*60),Math.min(p[6],cut-Math.round(p[5]*60)),p[8]]));
 const beforeRecovery=context.build(day,'jhtv'),newsBefore=snapshot(context.build(day,'news')),themes=['azione','avventura','commedia','animazione'].map(ch=>snapshot(context.build(day,ch)));
@@ -55,6 +55,20 @@ for(const p of prefix(recovery,end))assert(completedPrefix.includes(JSON.stringi
 assert.deepEqual(Array.from(context.build(day,'news').filter(p=>String(p[4]).startsWith('talk:')),p=>p[5]),[1260]);
 for(const rows of [recovery,completed])assert.deepEqual(Array.from(rows.filter(p=>String(p[4]).startsWith('tg:')&&[420,750,1200,1380].includes(p[5])),p=>p[5]),[420,750,1200,1380]);
 console.log('OK recupero #3 su Libreria reale: pregresso invariato, 12:33, rientro film esatto, nessuna sovrapposizione, TG e canali tematici invariati, repliche dopo conferma.');
+// Il secondo recupero non riscrive il primo e deve conservare il pregresso
+// effettivamente programmato, oltre a riservare 15s senza perdere film.
+ep3.firstTvCompletedAt=null;ep3.recoveryRetryAt='2026-12-30T19:03:00Z';
+const retry=context.build(day,'jhtv'),retryCut=1203*60,retryEnd=retryCut+ep3.duration+15;
+assertContinuousFilms(retry);
+const retryPrefix=prefix(retry,retryCut).map(p=>JSON.stringify(p));
+for(const p of prefix(recovery,retryCut))assert(retryPrefix.includes(JSON.stringify(p)),p[0]+' riga precedente alterata dal secondo recupero');
+assert.deepEqual(Array.from(retry.filter(p=>String(p[4]).startsWith('talk:')),p=>[p[5],p[6],p[8]]),[[450,1986,0],[753,1986,0],[1203,2001,0]]);
+const retrySlot=retry.findIndex(p=>String(p[4]).startsWith('talk:')&&p[5]===1203);
+const oldEvening=recovery.find(p=>p[5]===1203),afterRetry=retry[retrySlot+1];
+assert.equal(afterRetry[3],oldEvening[3]);assert.equal(afterRetry[8],oldEvening[8]);assert.equal(Math.round(afterRetry[5]*60),retryEnd);
+assert.deepEqual(snapshot(context.build(day,'news')),newsBefore);
+['azione','avventura','commedia','animazione'].forEach((ch,i)=>assert.deepEqual(snapshot(context.build(day,ch)),themes[i]));
+console.log('OK secondo recupero #3 su Libreria reale: margine 15s, pregresso preservato e ripresa film esatta, News e tematici invariati.');
 // Regressione sul foglio reale: le intestazioni illustrative contengono la
 // parola «automatico» ma non sono un valore di configurazione.
 const settingsSource=file('js/main/02-community-app.js');
