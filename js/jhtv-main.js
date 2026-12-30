@@ -3795,8 +3795,9 @@ setInterval(updNow,15000);
 // ---- js/main/13-modalita-tv.js ----
 // ================= MODALITÀ TV (Smart TV e telecomando) · riprogetto 24/12/2026 =================
 /* Su un televisore (o con ?tv=1): barra a sinistra, tutto più grande, e il telecomando raggiunge ogni pulsante di ogni pagina. */
-(function(){const ua=navigator.userAgent;const isTV=/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|CrKey|GoogleTV|Android TV|AndroidTV|Viera|Hisense|VIDAA|Philips|TV Safari/i.test(ua)||/[?&]tv=1/.test(location.search);
- if(!isTV)return;const R=document.documentElement,$=i=>document.getElementById(i);R.classList.add("tvmode");
+(function(){const R=document.documentElement,$=i=>document.getElementById(i);
+ /* Il riconoscimento viene eseguito una sola volta da boot-smart-tv, prima del disegno. */
+ if(!R.classList.contains("tvmode"))return;
  /* da lontano si legge come su uno schermo da 1280: più pixel ha il televisore, più ingrandiamo */
  const fit=()=>R.style.setProperty("--tvz",Math.min(3,Math.max(1,innerWidth/1280)).toFixed(3));fit();addEventListener("resize",fit);
  try{if(!localStorage.getItem("jh_theme"))themeApply("dark")}catch(e){}
@@ -3850,7 +3851,7 @@ setInterval(updNow,15000);
   if(pdOpen){const k=pdOpen;pdToggle(k);const b=pdeck.querySelector(`[data-dk="${k}"]`);if(b)to(b);return true}
   if(curPage==="ondemand"&&$("odq").value){$("odqx").click();$("odq").blur();setTimeout(first,200);return true}
   if(curPage!=="home"){location.hash="#home";return true}return false}
- function help(){if($("tvhelp"))return;const au=get("jh_tvauto")==="1",d=document.createElement("div");d.id="tvhelp";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Come si usa il telecomando");
+ function help(){if($("tvhelp"))return;const au=get("jh_tvauto")!=="0",d=document.createElement("div");d.id="tvhelp";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Come si usa il telecomando");
   d.innerHTML=`<div><h2>JH TV con il telecomando</h2><dl><div><dt>Frecce</dt><dd>Ti muovi. A sinistra trovi il menu.</dd></div><div><dt>OK</dt><dd>Apri o guardi.</dd></div><div><dt>Indietro</dt><dd>Chiudi o torni alla Home.</dd></div><div><dt>1 – 5</dt><dd>Cambi canale da qualsiasi pagina. 0 torna al precedente.</dd></div><div><dt>A schermo intero</dt><dd>Su e giù cambiano canale, OK mostra i comandi.</dd></div><div><dt>Tasti colorati</dt><dd><i class="r"></i>Diretta <i class="g"></i>Guida <i class="y"></i>La mia lista <i class="b"></i>Cerca</dd></div></dl><div class="tvhb"><button type="button" data-tvh="ok">Ho capito</button><button type="button" data-tvh="auto" aria-pressed="${au}">${au?"✓ ":""}Apri JH TV già in onda</button></div></div>`;
   document.body.append(d);put("jh_tvh","1");to(d.querySelector("button"));
   d.addEventListener("click",e=>{const b=e.target.closest("[data-tvh]");if(!b)return;if(b.dataset.tvh==="ok"){d.remove();first();return}const on=b.getAttribute("aria-pressed")!=="true";put("jh_tvauto",on?"1":"0");b.setAttribute("aria-pressed",on);b.textContent=(on?"✓ ":"")+"Apri JH TV già in onda"})}
@@ -3873,8 +3874,9 @@ setInterval(updNow,15000);
   if(["MediaPlayPause","MediaPlay","MediaPause","MediaStop"].includes(k)||[10252,415,19,413].includes(c)){eat();if(om)od("#odpp");else{const l=live();if(!l){if(!playing)start();return}try{const want=k==="MediaPlay"||c===415?true:k==="MediaPause"||k==="MediaStop"||c===19||c===413?false:!l.on;want?l.p():l.s()}catch(x){}}return}
   if(om&&(k==="MediaFastForward"||c===417||k==="MediaRewind"||c===412)){eat();od(k==="MediaRewind"||c===412?'[data-odsk="-10"]':'[data-odsk="10"]')}},true);
  const m0=450;
- railPaint();const boot=!location.hash||location.hash==="#home";
- setTimeout(()=>{if(boot&&get("jh_tvauto")==="1"){location.hash="#top";return}if(get("jh_tvh")!=="1")help();else first()},1600)
+ railPaint();
+ /* Entrata automatica: nessun tutorial a bloccare la diretta; Telecomando resta nel menu. */
+ setTimeout(()=>{if(R.getAttribute("data-jh-tv")==="manual"&&!R.hasAttribute("data-jh-tv-start")&&get("jh_tvh")!=="1")help();else first()},1600)
 })();
 
 /* ===== Guida TV v2: In onda adesso, Stasera in TV, I miei promemoria, vista Elenco/Griglia ===== */
