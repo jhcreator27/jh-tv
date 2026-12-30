@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-30T00:27:51Z",
+  "episodes": [
+    {
+      "id": "2026-12-30-quotidiano",
+      "date": "2026-12-30",
+      "title": "Palermo, la città che si prepara al futuro",
+      "description": "Terza puntata del 30 dicembre 2026: il Barbera e la nuova concessione, gli interventi nei quartieri, le indicazioni comunali per Capodanno, le emergenze di Sortino e Sutera, l’iter della manovra 2027 e l’informativa di Tajani su Cuba, con l’agenda Palermo-Empoli. Approfondimento registrato nella notte tra il 29 e il 30 dicembre; fatti datati, fonti e opinioni distinte. Videopodcast originale JH Studios con Marco ed Elena, conduzione virtuale illustrativa, immagini statiche e voci sintetiche; non diretta o lip sync.",
+      "duration": 1986,
+      "status": "published",
+      "url": "./media/talk/2026-12-30-quotidiano.mp4",
+      "verifiedAt": "2026-12-30T00:27:51Z",
+      "publishedAt": "2026-12-30T00:27:51Z",
+      "premiereAt": "2026-12-30T06:30:00Z",
+      "firstTvCompletedAt": null,
+      "sources": [
+        {
+          "title": "Comune Palermo — Barbera: PEF e schema, 29/12",
+          "url": "https://www.comune.palermo.it/novita/approvazione-in-consiglio-comunale-del-piano-economico-finanziario-e-del-nuovo-schema-di-concessione-dello-stadio-renzo-barbera-dichiarazione-del-sindaco-lagalla/"
+        },
+        {
+          "title": "Comune Palermo — dichiarazione M5S: scadenza concessione",
+          "url": "https://www.comune.palermo.it/novita/stadio-renzo-barbera-m5s-una-scelta-di-responsabilit-verso-la-citt-adesso-occorre-rispettare-la-scadenza-del-31-dicembre-per-completare-la-documentazione-necessaria-alla-candidatura/"
+        },
+        {
+          "title": "Comune Palermo — riqualificazione ZEN, Sperone e Borgo Nuovo",
+          "url": "https://www.comune.palermo.it/novita/zen-aggiudicati-15-milioni-di-euro-riqualificazione-infrastrutture-san-filippo-neri-completato-programma-ex-gescal-da-oltre-272-milioni-per-zen-sperone-e-borgo-nuovo/"
+        },
+        {
+          "title": "Comune Palermo — Capodanno: deflusso e varchi, 29/12",
+          "url": "https://www.comune.palermo.it/novita/concerto-di-capodanno-via-xx-settembre-destinata-a-deflusso-pubblico/"
+        },
+        {
+          "title": "Regione Siciliana — Sortino e Sutera",
+          "url": "https://www.regione.sicilia.it/la-regione-informa/giunta-libera-alla-dichiarazione-emergenza-regionale-sortino-sutera"
+        },
+        {
+          "title": "Senato — resoconto della seduta del 28/12",
+          "url": "https://www.senato.it/lavori/assemblea/comunicato-di-seduta?num=489"
+        },
+        {
+          "title": "Senato — archivio notizie 29/12",
+          "url": "https://www.senato.it/view/sen_bulletins/news_archive/printable/print?argument=&nid=84102"
+        },
+        {
+          "title": "Senato — scheda ddl 2132",
+          "url": "https://www.senato.it/leggi-e-documenti/disegni-di-legge/scheda-ddl?did=60681"
+        },
+        {
+          "title": "Camera — dossier Legge di bilancio 2027",
+          "url": "https://documenti.camera.it/leg19/dossier/testi/ID0016i.htm"
+        },
+        {
+          "title": "Euronews — esito del voto riportato dalle testate, 29/12",
+          "url": "https://it.euronews.com/2026/12/29/legge-di-bilancio-2027-approvata-in-senato-ci-sono-il-taglio-irpef-le-pensioni-a-64-anni-e"
+        },
+        {
+          "title": "Gazzetta Ufficiale — aggiornamenti e pubblicazione",
+          "url": "https://www.gazzettaufficiale.it/"
+        },
+        {
+          "title": "Farnesina — informativa Tajani al Senato su Cuba, 29/12",
+          "url": "https://www.esteri.it/it/sala_stampa/archivionotizie/approfondimenti/2026/12/informativa-del-ministro-tajani-al-senato-sulla-situazione-a-cuba/"
+        },
+        {
+          "title": "Farnesina — comunicato Cuba, 28/12",
+          "url": "https://www.esteri.it/it/sala_stampa/archivionotizie/comunicati/2026/12/tajani-su-cuba-litalia-chiede-di-evitare-nuovi-attacchi-e-di-favorire-una-transizione-democratica-pacifica-massima-attenzione-alla-sicurezza-dei-connazionali/"
+        },
+        {
+          "title": "Farnesina — intervista 29/12",
+          "url": "https://www.esteri.it/it/sala_stampa/archivionotizie/interviste/2026/12/tajani-ora-si-tratti-per-la-transizione-a-cuba-ma-linvasione-russa-non-e-paragonabile-la-stampa/"
+        },
+        {
+          "title": "Farnesina — Viaggiare Sicuri",
+          "url": "https://www.viaggiaresicuri.it/"
+        },
+        {
+          "title": "Palermo FC — Palermo-Empoli: accrediti media",
+          "url": "https://www.palermofc.com/it/news/palermo-empoli-accrediti-media-entro-le-12-di-martedi-5-gennaio"
+        },
+        {
+          "title": "Palermo FC — Palermo-Empoli: biglietti",
+          "url": "https://www.palermofc.com/it/news/palermo-empoli-info-biglietti-2"
+        }
+      ],
+      "chapters": [
+        {
+          "t": 0,
+          "title": "Apertura: atti, tempi, risultati"
+        },
+        {
+          "t": 123,
+          "title": "Barbera: PEF e concessione"
+        },
+        {
+          "t": 493,
+          "title": "Quartieri: interventi ex GESCAL"
+        },
+        {
+          "t": 814,
+          "title": "Capodanno: viabilità e accessi"
+        },
+        {
+          "t": 1070,
+          "title": "Sicilia: Sortino e Sutera"
+        },
+        {
+          "t": 1370,
+          "title": "Italia: iter della manovra 2027"
+        },
+        {
+          "t": 1651,
+          "title": "Esteri: Cuba, informativa e assistenza"
+        },
+        {
+          "t": 1867,
+          "title": "Sport: Palermo-Empoli e chiusura"
+        }
+      ]
+    }
+  ]
+}

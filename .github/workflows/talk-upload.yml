@@ -1,0 +1,76 @@
+name: Pubblica puntata JH TALK SHOW 30-12-2026
+on:
+  push:
+    branches: [talk-transfer-2026-12-30]
+    paths:
+      - "talk-transfer/**"
+      - ".github/workflows/talk-upload.yml"
+permissions:
+  contents: write
+concurrency:
+  group: jhtv-talk-pubblicazione
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ricomponi e verifica il file originale
+        run: |
+          set -euo pipefail
+          test "$(wc -c <talk-transfer/part-00)" = 6000000
+          test "$(wc -c <talk-transfer/part-01)" = 6000000
+          test "$(wc -c <talk-transfer/part-02)" = 6000000
+          test "$(wc -c <talk-transfer/part-03)" = 6000000
+          test "$(wc -c <talk-transfer/part-04)" = 6000000
+          test "$(wc -c <talk-transfer/part-05)" = 6000000
+          test "$(wc -c <talk-transfer/part-06)" = 6000000
+          test "$(wc -c <talk-transfer/part-07)" = 6000000
+          test "$(wc -c <talk-transfer/part-08)" = 6000000
+          test "$(wc -c <talk-transfer/part-09)" = 6000000
+          test "$(wc -c <talk-transfer/part-10)" = 6000000
+          test "$(wc -c <talk-transfer/part-11)" = 6000000
+          test "$(wc -c <talk-transfer/part-12)" = 6000000
+          test "$(wc -c <talk-transfer/part-13)" = 3862989
+          cat talk-transfer/part-00 talk-transfer/part-01 talk-transfer/part-02 talk-transfer/part-03 talk-transfer/part-04 talk-transfer/part-05 talk-transfer/part-06 talk-transfer/part-07 talk-transfer/part-08 talk-transfer/part-09 talk-transfer/part-10 talk-transfer/part-11 talk-transfer/part-12 talk-transfer/part-13 > /tmp/2026-12-30-quotidiano.mp4
+          test "$(wc -c </tmp/2026-12-30-quotidiano.mp4)" = 81862989
+          echo "853abd87a99de4c6c1d5fef25bf4f556b9f8b9427adbe74dc45d6a24e0153722  /tmp/2026-12-30-quotidiano.mp4" | sha256sum -c
+          cp talk-transfer/episodes.json /tmp/episode.json
+      - name: Pubblica soltanto puntata e manifest sul main corrente
+        run: |
+          set -euo pipefail
+          git fetch origin main:refs/remotes/origin/main
+          git checkout --detach origin/main
+          test ! -e media/talk/2026-12-30-quotidiano.mp4
+          cp /tmp/2026-12-30-quotidiano.mp4 media/talk/
+          python - <<'PY2'
+          import json, datetime, pathlib
+          dest=pathlib.Path("media/talk/episodes.json")
+          old=json.loads(dest.read_text())
+          incoming=json.loads(pathlib.Path("/tmp/episode.json").read_text())
+          assert old["version"] == incoming["version"] == 1
+          new=[e for e in incoming["episodes"] if e["date"]=="2026-12-30"]
+          assert len(new)==1
+          e=new[0]
+          assert e["id"]=="2026-12-30-quotidiano" and e["url"]=="./media/talk/2026-12-30-quotidiano.mp4"
+          assert e["status"]=="published" and e["duration"]==1986 and e["sources"]
+          assert e["premiereAt"]=="2026-12-30T06:30:00Z" and e["firstTvCompletedAt"] is None
+          assert not any(x["date"]==e["date"] for x in old["episodes"])
+          now=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z")
+          assert e["verifiedAt"]<=now<="2026-12-30T03:15:00Z", "Stop: margine deploy inferiore a 3h15"
+          e["publishedAt"]=now
+          old["updatedAt"]=now
+          old["episodes"].append(e)
+          dest.write_text(json.dumps(old,ensure_ascii=False,indent=2)+"\n")
+          PY2
+          node - <<'JS'
+          const fs=require('fs'),vm=require('vm'),m=JSON.parse(fs.readFileSync('media/talk/episodes.json','utf8')),ctx={window:{},Date,Intl,URL};
+          vm.runInNewContext(fs.readFileSync('js/jhtv-talk.js','utf8'),ctx);
+          const g=ctx.window.JHTalk,e=g.validate(m).episodes.find(x=>x.id==='2026-12-30-quotidiano');
+          if(!e||!g.canAir(e,e.date,450,'jhtv')||g.canOnDemand(e)||g.canAir(e,e.date,753,'jhtv')||g.canAir(e,e.date,1260,'news')||e.firstTvCompletedAt!==null)throw Error('Gate prima TV non valido');
+          JS
+          git add media/talk/2026-12-30-quotidiano.mp4 media/talk/episodes.json
+          test "$(git diff --cached --name-only | sort | tr '\n' ' ')" = "media/talk/2026-12-30-quotidiano.mp4 media/talk/episodes.json "
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "JH TALK SHOW: puntata originale del 30 dicembre 2026, prima TV 07:30"
+          git push origin HEAD:refs/heads/main
