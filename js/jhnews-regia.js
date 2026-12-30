@@ -60,10 +60,15 @@ export function fromCSV(csv, now=Date.now()) {
   const rows=parseCSV(csv);
   if(!rows.length || !/attiva/i.test(rows[0][0]||"") || trim(rows[0][3]).toLowerCase()!=="titolo")throw new Error("Intestazione Notizie non valida");
   return rows.slice(1).flatMap((r,i)=>{
-    const titolo=trim(r[3]), scade=when(r[7],23,59), at=when(r[12])||when(r[1]);
+    const titolo=trim(r[3]), scade=when(r[7],23,59), originalDay=when(r[1]), at=when(r[12])||originalDay;
+    // La data editoriale B non è la verifica M: una rettifica non diventa una nuova pubblicazione.
+    const pubDay=originalDay&&new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(originalDay);
+    const verificationDay=at&&new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(at);
+    const originalPubAt=originalDay && pubDay!==verificationDay ? originalDay : at;
+    const publicationDateOnly=originalDay && (pubDay!==verificationDay || !when(r[12]));
     if(!/^s[iì]$/i.test(trim(r[0])) || !/^verificata$/i.test(trim(r[10])) || !titolo || !at)return [];
     const img=cover(r[15]), rub=trim(r[2]);
-    return [{ id:slug(titolo)||"regia-"+(i+2), vecchioId:"regia-"+(i+2), titolo, sommario:trim(r[4]), testo:trim(r[5]), cat:tagsFor(rub,titolo).find(k=>!["palermo","sicilia","italia","europa","mondo"].includes(k))||tagsFor(rub,titolo)[0], tags:tagsFor(rub,titolo), occhiello:rub, autore:trim(r[6])||"Redazione JH NEWS", img, imgCap:img?"Grafica illustrativa JH NEWS":"", vid:"", fonti:trim(r[8])+(trim(r[9])?" | "+trim(r[9]):""), stato:"pubblicato", evidenza:false, ultimora:/edizione straordinaria|ultim.ora/i.test(rub), sponsor:"", pubAt:timestamp(at), updated:timestamp(at), regia:true, scaduta:!!scade && now>scade }];
+    return [{ id:slug(titolo)||"regia-"+(i+2), vecchioId:"regia-"+(i+2), titolo, sommario:trim(r[4]), testo:trim(r[5]), cat:tagsFor(rub,titolo).find(k=>!["palermo","sicilia","italia","europa","mondo"].includes(k))||tagsFor(rub,titolo)[0], tags:tagsFor(rub,titolo), occhiello:rub, autore:trim(r[6])||"Redazione JH NEWS", img, imgCap:img?"Grafica illustrativa JH NEWS":"", vid:"", fonti:trim(r[8])+(trim(r[9])?" | "+trim(r[9]):""), stato:"pubblicato", evidenza:false, ultimora:/edizione straordinaria|ultim.ora/i.test(rub), sponsor:"", pubAt:timestamp(at), updated:timestamp(at), originalPubAt:timestamp(originalPubAt), publicationDateOnly:publicationDateOnly?pubDay:"", regia:true, scaduta:!!scade && now>scade }];
   });
 }
 export async function fetchRegia() {

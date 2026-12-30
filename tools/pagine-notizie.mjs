@@ -25,11 +25,13 @@ const automatici = file ? R.fromCSV(readFileSync(file, "utf8"), now) : await R.f
 let manuali = [], completo = true;
 if (!file) try { manuali = await redazione(); if (manuali.length >= 500) { completo = false; console.log("::warning::Limite lettura redazione raggiunto: conservo le pagine manuali non lette"); } } catch (e) { completo = false; console.log("::warning::Articoli della redazione non letti (" + e.message + "): pubblico solo le notizie della Regia"); }
 const date = (x) => { const m = N.ms(x); return Number.isFinite(m) && m > 0 && m <= now ? m : 0; };
-const published = (a) => date(a.pubAt), modified = (a) => { const m = date(a.updated); return m && m >= published(a) ? m : 0; };
+const published = (a) => date(a.originalPubAt || a.pubAt), modified = (a) => { const m = date(a.updated); return m && m >= published(a) ? m : 0; };
 const quando = (a) => published(a) || modified(a);
 const iso = (m) => new Date(m).toISOString();
 const time = (m) => h("time", { datetime: iso(m), text: N.dataLunga(m) });
-const byline = (a) => published(a) ? "Pubblicato il " + time(published(a)) + (modified(a) > published(a) ? " · Aggiornato il " + time(modified(a)) : "") : modified(a) ? "Aggiornato il " + time(modified(a)) : "Data di pubblicazione non disponibile";
+const publicationDate = (a) => a.publicationDateOnly || iso(published(a));
+const publicationTime = (a) => a.publicationDateOnly ? h("time", { datetime: a.publicationDateOnly, text: N.dataLunga(published(a)).split(",")[0] }) : time(published(a));
+const byline = (a) => published(a) ? "Pubblicato il " + publicationTime(a) + (modified(a) > published(a) ? " · Aggiornato il " + time(modified(a)) : "") : modified(a) ? "Aggiornato il " + time(modified(a)) : "Data di pubblicazione non disponibile";
 // Noindex solo se la redazione ha impostato una scadenza E il titolo/rubrica indica esplicitamente un servizio operativo temporaneo.
 const service = (a) => a.scaduta && (/\b(?:divieti|divieto|modifiche al traffico|chius[aoie] (?:al traffico|dalle|dal|fino)|erogazione idrica|sospensione (?:idrica|del servizio|dei servizi)|orari (?:dei|del|delle|sui|per)|scadenza (?:domande|iscrizioni|bando|avviso)|pass (?:ordinari|straordinari))\b/.test(R.titleKey(a.titolo)) || /\b(?:oggi|domani|stasera|fino al|fino alle|dalle ore)\b/.test(R.titleKey(a.titolo)) && /\b(?:servizi|viabilita|mobilita|avvisi)\b/.test(R.titleKey(a.occhiello || "")));
 const L = R.mergeNews(manuali, automatici).filter((a) => /^[\w-]+$/.test(a.id) && a.titolo && a.stato === "pubblicato" && !(N.ms(a.pubAt) > now)).sort((a, b) => quando(b) - quando(a) || a.id.localeCompare(b.id));
@@ -43,7 +45,7 @@ for (const a of L) {
   const url = N.urlNotizia(a), articleImage = /^https:\/\//.test(a.img || "") ? a.img : "", img = N.thumb(a) || SITE + "/icon512.png", desc = (a.sommario || String(a.testo || "").replace(/\s+/g, " ")).slice(0, 200);
   const enc = encodeURIComponent, txt = a.titolo + " – JH NEWS", F = N.fonti(a.fonti), poster = a.regia || a.regiaCover;
   const ld = { "@context": "https://schema.org", "@type": "NewsArticle", headline: a.titolo, description: desc,
-    ...(articleImage ? { image: [articleImage] } : {}), ...(published(a) ? { datePublished: iso(published(a)) } : {}), ...(modified(a) ? { dateModified: iso(modified(a)) } : {}),
+    ...(articleImage ? { image: [articleImage] } : {}), ...(published(a) ? { datePublished: publicationDate(a) } : {}), ...(modified(a) ? { dateModified: iso(modified(a)) } : {}),
     articleSection: N.CATN[a.cat], inLanguage: "it", mainEntityOfPage: { "@type": "WebPage", "@id": url },
     ...(!a.autore || /redazione|jh news|jh studios/i.test(a.autore) ? { author: { "@type": "Organization", name: a.autore || "Redazione JH NEWS" } } : {}), publisher: { "@type": "Organization", name: "JH NEWS", url: SITE + "/news.html", logo: { "@type": "ImageObject", url: SITE + "/icon512.png" } } };
   const altre = vive.filter((x) => x !== a).sort((x, y) => (y.cat === a.cat) - (x.cat === a.cat)).slice(0, 5);
@@ -64,7 +66,7 @@ for (const a of L) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${esc(img)}">
-${published(a) ? `<meta property="article:published_time" content="${iso(published(a))}">` : ""}
+${published(a) ? `<meta property="article:published_time" content="${publicationDate(a)}">` : ""}
 ${modified(a) ? `<meta property="article:modified_time" content="${iso(modified(a))}">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/logo-bug.png">
@@ -82,7 +84,7 @@ ${modified(a) ? `<meta property="article:modified_time" content="${iso(modified(
 <h1>${esc(a.titolo)}</h1>
 ${a.sommario ? h("p", { class: "nx-lede", text: a.sommario }) : ""}
 <p class="nx-by"><b>${esc(a.autore || "Redazione JH NEWS")}</b> · ${byline(a)} · ${N.minLettura(a.testo)} min di lettura</p>
-${a.scaduta ? h("p", { class: "nx-vecchia", text: quando(a) ? N.avvisoArchivio(a) : "Notizia in archivio. Date, orari e prezzi possono non valere più." }) : ""}
+${a.scaduta ? h("p", { class: "nx-vecchia", text: quando(a) ? N.avvisoArchivio({...a,pubAt:a.originalPubAt||a.pubAt}) : "Notizia in archivio. Date, orari e prezzi possono non valere più." }) : ""}
 <div class="nx-share" role="group" aria-label="Ascolta e condividi"><button class="nx-listen" type="button" data-ascolta aria-pressed="false" hidden>Ascolta</button><a href="https://wa.me/?text=${enc(txt + " " + url)}" target="_blank" rel="noopener">WhatsApp</a><button type="button" data-condividi hidden>Condividi</button></div>
 <p id="pgsay" class="nx-by" role="status"></p>
 ${a.img ? h("figure", { class: "nx-fig" + (poster ? " nx-grafica-art" : "") }, `<img src="${esc(a.img)}" alt="${esc(a.imgCap || "")}">`, a.imgCap ? h("figcaption", { text: a.imgCap }) : "") : ""}
@@ -121,10 +123,18 @@ ${group("Archivio · notizie con date o informazioni non più attuali", L.filter
 const news = vive.filter(a => published(a) && now - published(a) <= 48 * 60 * 60 * 1000).sort((a,b) => published(b) - published(a) || a.id.localeCompare(b.id)).slice(0,1000);
 writeFileSync(`${dir}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
-${news.map(a => `<url><loc>${esc(N.urlNotizia(a))}</loc><news:news><news:publication><news:name>JH NEWS</news:name><news:language>it</news:language></news:publication><news:publication_date>${iso(published(a))}</news:publication_date><news:title>${esc(a.titolo)}</news:title></news:news></url>`).join("\n")}
+${news.map(a => `<url><loc>${esc(N.urlNotizia(a))}</loc><news:news><news:publication><news:name>JH NEWS</news:name><news:language>it</news:language></news:publication><news:publication_date>${publicationDate(a)}</news:publication_date><news:title>${esc(a.titolo)}</news:title></news:news></url>`).join("\n")}
 </urlset>
 `);
 // Toglie SOLO pagine HTML generate ritirate («Attiva» = NO). Firestore assente: conserva le pagine della redazione.
 const pagine = new Set(["index.html", ...L.map((a) => a.id + ".html")]);
+// Il titolo P.I.P.P.I. è stato rettificato: non lasciare le scadenze errate
+// nel vecchio URL già condiviso. Alias solo per questa correzione verificata.
+const aliases = {"palermo-programma-p-i-p-p-i-domande-per-educatori-e-psicologi-entro-l-11-gennaio":"palermo-programma-p-i-p-p-i-scadenze-distinte-per-educatori-e-psicologi"};
+for (const [oldId,newId] of Object.entries(aliases)) if (pagine.has(newId+".html") && !pagine.has(oldId+".html")) {
+  const target = `/notizie/${newId}.html`;
+  writeFileSync(`${dir}/${oldId}.html`, `<!doctype html>\n<!-- JH NEWS generated -->\n<html lang="it"><head><meta charset="utf-8"><title>Notizia rettificata · JH NEWS</title><link rel="canonical" href="${SITE}${target}"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url=${target}"></head><body><p>La notizia è stata rettificata. <a href="${target}">Leggi la versione aggiornata.</a></p></body></html>\n`);
+  pagine.add(oldId+".html");
+}
 for (const f of readdirSync(dir)) if (/^[\w-]+\.html$/.test(f) && !pagine.has(f) && (completo || !/^[A-Za-z0-9]{20}\.html$/.test(f)) && statSync(`${dir}/${f}`).isFile() && (() => { const html = readFileSync(`${dir}/${f}`, "utf8"); return html.includes("<!-- JH NEWS generated -->") || (html.includes(`<link rel="canonical" href="${SITE}/notizie/${f}">`) && html.includes('"@type":"NewsArticle"')); })()) unlinkSync(`${dir}/${f}`);
 console.log(`${L.length} pagine delle notizie, ${news.length} nella sitemap News`);

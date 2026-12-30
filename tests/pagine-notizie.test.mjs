@@ -8,7 +8,7 @@ import path from "node:path";
 const d = mkdtempSync(tmpdir() + "/pn-");
 const q = (r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",");
 const testa = ["Attiva", "Data", "Rubrica", "Titolo", "Sommario", "Testo", "Firma", "Scade", "Fonte", "Link", "Verifica", "Da", "Quando", "Ticker", "Archivio", "Immagine"];
-const riga = (o) => { const x = { a: "SÌ", t: "Prova", s: "Sommario", b: "Testo", scade: "", v: "Verificata", rubric: "Sport", date: "22 dicembre 2026", stamp: "22/12/2026 10:00", image: "https://jhtv.eu/img/news/prova.webp", ...o }; return [x.a, x.date, x.rubric, x.t, x.s, x.b, "Redazione JH NEWS", x.scade, "Comune", "https://www.comune.it/", x.v, "", x.stamp, "", "", x.image]; };
+const riga = (o) => { const x = { a: "SÌ", t: "Prova", s: "Sommario", b: "Testo", scade: "", v: "Verificata", rubric: "Sport", date: "22 dicembre 2026", stamp: "22/12/2026 10:00", image: "https://jhtv.eu/img/news/prova.webp", ...o }; if (!Object.hasOwn(o,"date") && o.stamp) x.date=o.stamp.split(" ")[0]; return [x.a, x.date, x.rubric, x.t, x.s, x.b, "Redazione JH NEWS", x.scade, "Comune", "https://www.comune.it/", x.v, "", x.stamp, "", "", x.image]; };
 const A = riga({ t: "Città: «prima» <b>notizia</b>", b: "Primo </script> paragrafo.\n\n- uno\n- due\n\nSquadra | Punti\nPalermo | 41\nModena | 39" });
 const gira = (R) => { writeFileSync(d + "/n.csv", [testa, ...R].map(q).join("\n")); execFileSync("node", ["tools/pagine-notizie.mjs", d + "/n.csv", d, "2026-12-30T00:00:00Z"], { stdio: "pipe" }); return readdirSync(d + "/notizie").sort(); };
 const f = "citta-prima-b-notizia-b.html";
@@ -33,6 +33,8 @@ const rows = [
   riga({t:"Notizia ancora valida",stamp:"28/12/2026 02:00",image:""}),
   riga({t:"Notizia vecchia",stamp:"27/12/2026 02:00"}),
   riga({t:"Notizia futura",stamp:"31/12/2026 12:00"}),
+  riga({t:"Rettifica di una notizia",date:"26 dicembre 2026",stamp:"29/12/2026 12:00"}),
+  riga({t:"Palermo, programma P.I.P.P.I.: scadenze distinte per educatori e psicologi",date:"26 dicembre 2026",stamp:"29/12/2026 12:00"}),
   riga({t:"Da non pubblicare",stamp:"29/12/2026 12:00",a:"NO"}),
 ];
 writeFileSync(d+"/notizie/keep.txt","unrelated");
@@ -48,6 +50,13 @@ assert.equal(structured.headline,"Notizia nuova & verificata");assert(!("image" 
 assert(index.includes('rel="canonical" href="https://jhtv.eu/notizie/"')&&index.includes('href="/notizie/notizia-nuova-verificata.html"')&&index.includes('href="/notizie/alcamo-divieti-di-vetro-e-lattine.html"'));
 assert(sitemap.includes("notizia-nuova-verificata.html")&&sitemap.includes("notizia-ancora-valida.html")&&sitemap.includes("<news:title>Notizia nuova &amp; verificata</news:title>"));
 for(const x of ["alcamo-divieti","memoria-di-un-evento","notizia-vecchia","notizia-futura","da-non-pubblicare","index.html"])assert(!sitemap.includes(x));
+const rettifica=get("rettifica-di-una-notizia.html");
+const rd=JSON.parse(rettifica.match(/ld\+json">(.*?)<\/script>/s)[1]);
+assert.equal(rd.datePublished,"2026-12-26");assert.equal(rd.dateModified,"2026-12-29T11:00:00.000Z");
+assert(!sitemap.includes("rettifica-di-una-notizia.html"));
+const alias=get("palermo-programma-p-i-p-p-i-domande-per-educatori-e-psicologi-entro-l-11-gennaio.html");
+assert(alias.includes('content="noindex,follow"')&&alias.includes('palermo-programma-p-i-p-p-i-scadenze-distinte-per-educatori-e-psicologi.html'));
+assert(!sitemap.includes("domande-per-educatori-e-psicologi-entro-l-11-gennaio.html"));
 assert(existsSync(d+"/notizie/keep.txt")&&existsSync(d+"/notizie/keep.html"));assert(!existsSync(d+"/notizie/notizia-futura.html"));
 const home=readFileSync("news.html","utf8");assert(home.includes('rel="canonical" href="https://jhtv.eu/news.html"')&&home.includes('href="/notizie/"'));
 // Stable generation: same input/clock produces byte-identical index/sitemap; empty fresh sitemap is valid.
