@@ -59,14 +59,24 @@
   }
   function pannello() {
     var s = el("section", "cpp"); s.id = "capo"; s.setAttribute("aria-labelledby", "capoh");
-    s.innerHTML = '<canvas aria-hidden="true"></canvas>' + palermo + '<div class="cpt"><h2 id="capoh"></h2><p class="cpv"><span></span><span class="cpsr"></span></p></div><div class="cpd" aria-hidden="true">' + ["g", "h", "m", "s"].map(function (k) { return '<span><b data-c="' + k + '"></b><small data-e="' + k + '"></small></span>'; }).join("") + '</div><div class="cpb"><a href="#jhtv">Guida TV</a><button type="button">Condividi gli auguri</button></div>';
-    s.querySelector("button").onclick = function () { condividi(this); };
+    s.innerHTML = '<canvas aria-hidden="true"></canvas>' + palermo + '<div class="cpt"><h2 id="capoh"></h2><p class="cpv"><span></span><span class="cpsr"></span></p></div><div class="cpd" aria-hidden="true">' + ["g", "h", "m", "s"].map(function (k) { return '<span><b data-c="' + k + '"></b><small data-e="' + k + '"></small></span>'; }).join("") + '</div><ol class="cpo" aria-label="La notte su JH TV" hidden></ol><div class="cpb"><button type="button" class="pri" data-pa="live" data-ch="jhtv" hidden>Guarda in diretta</button><button type="button" data-cal hidden>Salva la data</button><button type="button" data-aug>Condividi gli auguri</button><a href="#jhtv">Guida TV</a></div>';
+    s.querySelector("[data-aug]").onclick = function () { condividi(this); }; s.querySelector("[data-cal]").onclick = function () { window.jhCapoTv.calendario(); };
     metti(s, home, home.querySelector(R.classList.contains("nuovo") && !tvm() ? "#phwel + *" : ".phhero")); /* alla prima visita viene prima il benvenuto */ tit = s.querySelector("h2"); voce = s.querySelector(".cpv"); cifre = {}; eti = {};
     ["g", "h", "m", "s"].forEach(function (k) { cifre[k] = s.querySelector('[data-c="' + k + '"]'); eti[k] = s.querySelector('[data-e="' + k + '"]'); });
     fuochiP = new Fuochi(s.querySelector("canvas"), { scoppi: 1.05, coriandoli: 0, punti: 40, max: 200, tratto: 2, lento: true });
     var vede = false, regola = function () { vede && !document.hidden && !festa ? fuochiP.via() : fuochiP.stop(); };
     if ("IntersectionObserver" in window) { io = new IntersectionObserver(function (e) { vede = e[e.length - 1].isIntersecting; regola(); }); io.observe(s); }
     document.addEventListener("visibilitychange", regola); fuochiP.regola = regola;
+  }
+  /* la scaletta: si rilegge ogni dieci secondi, così segue il palinsesto appena arriva o cambia */
+  var minuto = -1, scritta = "", ore = function (t) { return new Date(t).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }); };
+  function scaletta(t, dopo) {
+    var q = Math.floor(t / 1e4), s = tit && tit.closest(".cpp"); if (!s || (q === minuto && scritta)) return; minuto = q;
+    var L = []; try { L = window.jhCapoTv.notte(t); } catch (e) {}
+    var o = s.querySelector(".cpo"), g = s.querySelector("[data-pa]"), c = s.querySelector("[data-cal]"), ora21 = t >= MEZZA - 108e5;
+    var h = L.length + "|" + L.map(function (r) { return r.at + r.t + (r.at <= t && t < r.end); }).join(); if (h === scritta || L.length < 2) return; scritta = h;
+    o.textContent = ""; L.forEach(function (r) { var on = r.at <= t && t < r.end, li = el("li", on ? "on" : r.at === MEZZA ? "mz" : ""); if (on) li.setAttribute("aria-current", "true"); li.appendChild(el("time", "", on ? "In onda fino alle " + ore(Math.round(r.end / 6e4) * 6e4) : ore(r.at))); li.appendChild(el("b", "", r.t)); li.appendChild(el("small", "", r.s)); o.appendChild(li); });
+    o.hidden = false; s.classList.add("notte"); g.hidden = !ora21; c.hidden = dopo || ora21;
   }
   function avvia() {
     R.classList.add("capo");
@@ -88,9 +98,10 @@
     if (cifre) {
       set(tit, dopo ? MSG : s <= 600 ? "Ci siamo quasi: arriva il 2027" : "Il 2027 arriva tra");
       if (dopo) { set(voce.firstChild, "Grazie di aver festeggiato con noi."); set(voce.lastChild, ""); fuochiP.coriandoli = innerWidth < 760 || tvm() ? 22 : 40; }
-      else { set(cifre.g, String(g)); set(cifre.h, due(h)); set(cifre.m, due(m)); set(cifre.s, due(x)); set(eti.g, g === 1 ? "giorno" : "giorni"); set(eti.h, h === 1 ? "ora" : "ore"); set(eti.m, m === 1 ? "minuto" : "minuti"); set(eti.s, x === 1 ? "secondo" : "secondi");
-        set(voce.firstChild, "Mezzanotte del 31 dicembre, ora italiana."); set(voce.lastChild, " Mancano " + g + (g === 1 ? " giorno" : " giorni") + " e " + h + (h === 1 ? " ora." : " ore.")); }
+      else { cifre.g.parentNode.hidden = !g; set(cifre.g, String(g)); set(cifre.h, due(h)); set(cifre.m, due(m)); set(cifre.s, due(x)); set(eti.g, g === 1 ? "giorno" : "giorni"); set(eti.h, h === 1 ? "ora" : "ore"); set(eti.m, m === 1 ? "minuto" : "minuti"); set(eti.s, x === 1 ? "secondo" : "secondi");
+        set(voce.firstChild, "Mezzanotte del 31 dicembre, ora italiana."); set(voce.lastChild, " Mancano " + (g ? g + (g === 1 ? " giorno" : " giorni") + " e " : "") + h + (h === 1 ? " ora." : " ore.")); }
     }
+    scaletta(t, dopo);
     var rail = tvm() && document.getElementById("tvrail");
     if (rail && !railc) { railc = el("div", "cpc cpr"); railc.innerHTML = "<span></span> <b></b>"; metti(railc, rail); }
     [chip, railc].forEach(function (c) { if (c) { set(c.firstChild, dopo ? "Buon" : "2027 tra"); set(c.lastChild, dopo ? "2027!" : (g ? g + " g " : "") + due(h) + ":" + due(m) + (g ? "" : ":" + due(x))); } });

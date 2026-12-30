@@ -236,7 +236,8 @@ def check_palinsesto(browser, base):
     check("Guida TV: JH NEWS è un blocco solo, non 96 caselle, e il nome del canale si tocca", nw == "1:1", nw)
     # Un film interrotto dal TG è una riga sola; i brevi in fila si raccolgono; la ricerca dà un titolo con i suoi orari; tutti i promemoria in un file
     pg.locator("#gview [data-gv=list]").click(); pg.locator("#days [data-day='1']").click(); pg.locator("[data-pch=jhtv]").click(); pg.wait_for_timeout(300)
-    rip = pg.evaluate("[...document.querySelectorAll('#sl li[data-ch]')].filter(x=>x.textContent.includes('Ripresa ·')).length")
+    rip = pg.evaluate("(()=>{const A=[...document.querySelectorAll('#sl li[data-ch]')],T=x=>x.querySelector('.gli b').textContent,R=A.filter(x=>x.textContent.includes('Ripresa ·'));return R.filter(r=>A.some(x=>!R.includes(x)&&T(x)===T(r))).length})()")
+    # resta «Ripresa» solo il film cominciato la sera prima, che oggi non ha un'altra riga
     pausa = pg.locator("#sl .gli small", has_text="pausa TG alle").count()
     check("Guida TV: nessuna riga «Ripresa», il film interrotto dal TG è uno solo", rip == 0 and pausa >= 1, f"{rip} riprese, {pausa} pause")
     pg.locator("#gview [data-gv=grid]").click(); br = pg.locator("#egrid [data-brevi]"); nb = 0
@@ -1036,6 +1037,18 @@ def check_capodanno(browser, base):
     pg.click(".cps button >> nth=0"); pg.wait_for_selector(".cpg:visible"); check("Capodanno: «Festeggia» apre la festa quando lo scegli tu", pg.locator(".cps").count() == 0 and not errs, errs); ctx.close()
     ctx, pg, errs = apri(1280, 900, "10", calmo=True); pg.wait_for_selector(".cpg:visible", timeout=9000); x = pg.evaluate("(() => { const c = document.querySelector('.cpf canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return d.some(v => v) })()")
     check("Capodanno: con «meno movimento» niente fuochi, solo il messaggio", not x and not errs, errs); ctx.close()
+    # la scaletta della notte viene dal palinsesto: lo Speciale è un appuntamento solo, poi mezzanotte e il primo film
+    for w, h, q in ((1280, 900, "2026-12-31T18:00:00+01:00"), (390, 844, "2026-12-31T22:30:00+01:00"), (1280, 900, "2027-01-01T01:00:00+01:00")):
+        ctx = make_ctx(browser, w, h, real); ctx.route("**/gviz/tq?*sheet=Impostazioni*", lambda r: r.fulfill(status=200, body="Impostazione,Valore\nPalinsesto automatico,SÌ", content_type="text/csv")); ctx.route("**/robots.txt*", lambda r: r.abort())
+        pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.clock.install(time=datetime.datetime.fromisoformat(q)); pg.goto(f"{base}/index.html#home"); pg.wait_for_function("document.querySelectorAll('.cpo li').length > 2", timeout=20000)
+        T = pg.locator(".cpo li b").all_inner_texts(); O = pg.locator(".cpo li time").all_inner_texts(); diretta = pg.locator(".cpb [data-pa=live]").is_visible(); prima = q.startswith("2026")
+        check(f"[{w}] Capodanno: scaletta della notte ({q[11:16]})", (T.count("Speciale 2026") == 1 and "Buon 2027!" in T and T[-1] != "Buon 2027!" if prima else "Speciale 2026" not in T and O[0].startswith("In onda")) and diretta == (q[11:13] != "18") and pg.evaluate("document.documentElement.scrollWidth") <= w and not errs, [T, O, diretta, errs])
+        if "18:00" in q:
+            with pg.expect_download() as dl: pg.locator(".cpb [data-cal]").click()
+            ics = open(dl.value.path(), encoding="utf-8").read(); check("Capodanno: «Salva la data» mette Speciale e mezzanotte nel calendario", ics.count("BEGIN:VEVENT") == 2 and "20261231T230000Z" in ics, ics[:300])
+        elif w == 390:
+            pg.locator(".cpb [data-pa=live]").click(); pg.wait_for_timeout(800); check("Capodanno: «Guarda in diretta» porta a JH TV", pg.evaluate("document.body.dataset.page") == "top", pg.evaluate("location.hash"))
+        ctx.close()
     for pag in ("news.html", "live.html", "canale.html"):
         w = 390 if pag == "news.html" else 1280; ctx, pg, errs = apri(w, 844, "-90000", "", pag); pg.wait_for_selector(".cpc", timeout=9000)
         check(f"Capodanno: conto alla rovescia in {pag}", pg.locator(".cpc").is_visible() and pg.evaluate("document.documentElement.scrollWidth") <= w); ctx.close()

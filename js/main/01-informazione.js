@@ -108,7 +108,7 @@ const sp2026ById=id=>SP2026_DATA?.chapters.find(c=>c.id===id)||null;
 const special2026Is=p=>!!p&&String(p[4]||"").startsWith("sp2026:");
 function sp2026Windows(d,fw){
  if(tgDateKey(d)!==SP2026_DAY||!SP2026_DATA||fw?.id!=="sotto-la-stessa-stella-2026-12-31"||fw.start!==1260||Math.round(fw.min*60)!==1674)return [];
- const chapters=SP2026_DATA.chapters.map(e=>({kind:"speciale2026",id:e.id,title:"SPECIALE 2026 · "+e.title,episode:e,start:e.start/60,min:(e.duration+e.padding)/60}));
+ const chapters=SP2026_DATA.chapters.map(e=>({kind:"speciale2026",id:e.id,title:"SPECIALE 2026 · "+e.title.replace(/^speciale 2026 · /i,""),episode:e,start:e.start/60,min:(e.duration+e.padding)/60}));
  // The final ten seconds belong to the authentic system countdown, not another film.
  return chapters.concat([{kind:"speciale2026",id:"countdown",title:"Conto alla rovescia 2027",start:SP2026_END/60,min:(86400-SP2026_END)/60}]);
 }
