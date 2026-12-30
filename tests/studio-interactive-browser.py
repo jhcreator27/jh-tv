@@ -19,10 +19,12 @@ const stamp=s=>({toMillis:()=>Date.parse(s)});
 const gate={startAt:stamp('2026-12-30T19:36:06Z'),endAt:stamp('2026-12-30T19:51:19Z'),availableAt:stamp('2026-12-30T20:00:00Z'),cutoffAt:stamp('2026-12-31T16:00:00Z'),enabled:true,mode:'choices',overlayEnabled:true};
 const nt=x=>({toMillis:()=>x});
 let newsGate={format:'jh-news',startAt:nt(0),endAt:nt(4102444800000),enabled:true,overlayEnabled:false,selected:'',selectedAt:null};
-let newsGateListener=null,newsFeedListener=null;
+const newsGateListeners=new Set(),newsFeedListeners=new Set();let newsMembers=[];
 const newsSnap=()=>({exists:()=>true,data:()=>newsGate,metadata:{fromCache:false,hasPendingWrites:false}});
-window.__newsRevoke=()=>{newsGate={...newsGate,enabled:false};newsGateListener?.(newsSnap())};
-window.__newsEmit=()=>newsFeedListener?.({docs:[data('newsapproved',{nickname:'Redazione',text:'Commento approvato',city:'',session:nt(0),at:ts()}),data('newspending',{nickname:'Fake',text:'Commento non approvato',city:'',session:nt(0),at:ts()},true)],metadata:{fromCache:false}});
+window.__newsRevoke=()=>{newsGate={...newsGate,enabled:false};for(const f of newsGateListeners)f(newsSnap())};
+const newsFeedSnap=()=>({docs:newsMembers,metadata:{fromCache:false}});
+window.__newsEmit=()=>{newsMembers=[data('newsapproved',{nickname:'Redazione',text:'Commento approvato',city:'',session:nt(0),at:nt(Date.now())}),data('newspending',{nickname:'Fake',text:'Commento non approvato',city:'',session:nt(0),at:nt(Date.now())},true)];for(const f of newsFeedListeners)f(newsFeedSnap())};
+window.__newsState=()=>({gate:newsGateListeners.size,feed:newsFeedListeners.size,approved:newsMembers.length});
 let members=[],listener=null;const records=new Map(),ts=()=>({toMillis:()=>Date.now()});
 const data=(id,v,pending=false)=>({id,data:()=>v,metadata:{hasPendingWrites:pending}});
 const gateSnap={exists:()=>true,data:()=>gate,metadata:{fromCache:false}};
@@ -30,8 +32,8 @@ window.__studioWrites=[];window.__studioEmit=(nick,letter,pending)=>{members.pus
 const fs={doc:(b,...p)=>p.length?{path:p.join('/')}:{id:'AbCdEfGhIjKlMnOpQrSt',path:b.path+'/AbCdEfGhIjKlMnOpQrSt'},collection:(b,...p)=>({path:p.join('/')}),query:r=>r,where:()=>0,limit:()=>0,orderBy:()=>0,limitToLast:()=>0,
 getDocFromServer:async r=>r.path==='studioLive/jhnews'?newsSnap():r.path==='quizLive/qz_20261230'?gateSnap:{exists:()=>records.has(r.path),data:()=>records.get(r.path)},
 Timestamp:{fromMillis:nt},serverTimestamp:()=>ts(),onSnapshot:(r,o,f)=>{
-if(r.path==='studioLive/jhnews'){newsGateListener=f;setTimeout(()=>f(newsSnap()),0);return()=>{newsGateListener=null}}
-if(r.path==='studioLive/jhnews/approved'){newsFeedListener=f;setTimeout(()=>f({docs:[],metadata:{fromCache:false}}),0);return()=>{newsFeedListener=null}}
+if(r.path==='studioLive/jhnews'){newsGateListeners.add(f);setTimeout(()=>{if(newsGateListeners.has(f))f(newsSnap())},0);return()=>newsGateListeners.delete(f)}
+if(r.path==='studioLive/jhnews/approved'){newsFeedListeners.add(f);setTimeout(()=>{if(newsFeedListeners.has(f))f(newsFeedSnap())},0);return()=>newsFeedListeners.delete(f)}
 if(r.path.endsWith('/votes')){listener=f;setTimeout(()=>f({docs:members,metadata:{fromCache:false}}),0)}else if(r.path.endsWith('/quizVotes'))setTimeout(()=>f({docs:[],metadata:{fromCache:false}}),0);else setTimeout(()=>f(gateSnap),0);return()=>{}},
 writeBatch:()=>{const ops=[];return{set:(r,d)=>ops.push([r,d]),commit:async()=>{if(window.__studioReject)throw Error('offline');for(const [r,d] of ops){records.set(r.path,d);window.__studioWrites.push(r.path);if(r.path.includes('/votes/'))members.push(data(r.path.split('/').pop(),d))}listener?.({docs:members,metadata:{fromCache:false}})}}}};
 const h=(tag,p={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(p||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)};e.append(...kids.flat().filter(x=>x!=null));return e};
@@ -118,8 +120,13 @@ with sync_playwright() as p:
   page.locator("#studio-interactive button",has_text="Invia alla redazione").click()
   page.wait_for_function("window.__studioWrites.some(x=>x.startsWith('studioLive/jhnews/studioSubmissions/'))")
   assert page.locator("#studio-interactive .studio-news-feed").inner_text()==""
+  page.wait_for_function("window.__newsState().feed === 1",timeout=5000)
   page.evaluate("window.__newsEmit()")
-  page.wait_for_function("document.querySelector('#studio-interactive .studio-news-feed').innerText.includes('Commento approvato')")
+  try:
+   page.wait_for_function("document.querySelector('#studio-interactive .studio-news-feed').innerText.includes('Commento approvato')",timeout=5000)
+  except Exception:
+   print("NEWS_FIXTURE_DIAGNOSTIC",page.evaluate("""()=>({context:window.jhStudioLiveContext?.(),state:window.__newsState(),note:document.querySelector('#studio-interactive').innerText,feed:document.querySelector('#studio-interactive .studio-news-feed').outerHTML,now:Date.now()})"""))
+   raise
   assert "non approvato" not in page.locator("#studio-interactive .studio-news-feed").inner_text()
   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
   page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T07:01:00+01:00"))
