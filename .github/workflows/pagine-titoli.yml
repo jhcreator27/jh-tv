@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/pagine-*.mjs", ".github/workflows/pagine-titoli.yml"]
+    paths: ["tools/pagine-*.mjs", "media/talk/episodes.json", ".github/workflows/pagine-titoli.yml"]
 permissions:
   contents: write
   pages: write
@@ -27,7 +27,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add guarda notizie sitemap.xml
+          git add guarda notizie originals sitemap.xml
           if git diff --cached --quiet; then echo "Nessuna novità"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Pagine dei titoli e delle notizie aggiornate"
           git pull -q --rebase && git push -q

@@ -14,12 +14,21 @@ CSV=(ROOT/"tests/fixtures/libreria-reale.csv").read_text().rstrip()+"\n"+"\n".jo
 # Manteniamo il manifest pubblicato di Talk e Quiz per testare gli asset effettivi,
 # iniettando soltanto un episodio Talk in bozza o in futuro e un manifest di sviluppo sintetico.
 T=json.loads((ROOT/"media/talk/episodes.json").read_text())
-T["episodes"]=[e for e in T["episodes"] if e["date"]<="2026-12-29"];T["updatedAt"]="2026-12-29T16:00:00Z"  # la prova simula il 29/12: le puntate vere dei giorni dopo non c'entrano
+# Il browser viaggia al 29/12: il manifest reale può essere aggiornato
+# il giorno successivo. Ricostruisci lo snapshot disponibile a quell'ora,
+# senza allentare validate() né modificare i manifest di produzione.
+T["episodes"]=[e for e in T["episodes"] if e["id"] in {"2026-12-28-quotidiano","2026-12-29-quotidiano"}]
+assert len(T["episodes"])==2, "Fixture: mancano gli episodi storici autorizzati"
+T["updatedAt"]="2026-12-29T19:00:00Z"
+T["episodes"].sort(key=lambda e:e["date"])
 T["episodes"].extend([
   {**T["episodes"][-1],"id":"2026-12-29-bozza","title":"TALK NON PUBBLICATO","status":"draft"},
   {**T["episodes"][-1],"id":"2026-12-30-futuro","date":"2026-12-30","title":"TALK FUTURO","publishedAt":"2026-12-30T00:00:00Z","verifiedAt":"2026-12-30T00:00:00Z"}
 ])
 Q=json.loads((ROOT/"media/quiz/episodes.json").read_text())
+Q["episodes"]=[e for e in Q["episodes"] if e["id"]=="qz_20261229"]
+assert len(Q["episodes"])==1, "Fixture: manca la puntata storica del quiz"
+Q["updatedAt"]="2026-12-29T19:00:00Z"
 future=dict(id="jh-wrestling-show-test",format="jh-wrestling-show",date="2026-12-29",title="EPISODIO FUTURO DA NON MOSTRARE",description="Da non mostrare",status="published",approvedAt="2026-12-29T15:00:00Z",verifiedAt="2026-12-29T14:00:00Z",publishedAt="2026-12-29T16:00:00Z",availableAt="2026-12-30T08:00:00Z",duration=120,url="media/formats/jh-wrestling-show/jh-wrestling-show-test.mp4")
 N={"version":1,"updatedAt":"2026-12-29T16:00:00Z","episodes":[
  future,

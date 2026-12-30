@@ -8,9 +8,14 @@ const testa = "Titolo,Sottotitolo e canale,Video YouTube (link),Durata,Fascia,Ti
 const riga = (n, id, attivo, diritti, titolo) => `"${titolo || "Film " + n}",Prova · da Canale,https://youtu.be/${id},1:30:05,Film,${n % 7 === 6 ? "Adulti" : "Normale"},${attivo},,Azione,${diritti},,,05/11/2026,,,`;
 const id = n => "TESTvideo" + String(n).padStart(2, "0");
 const righe = [testa, riga(0, id(0), "SÌ", "Proprio", 'Il <b>""re""</b> & la </script>'), riga(1, id(1), "SÌ", "Da verificare"), riga(2, id(2), "NO", "Proprio"), riga(3, id(3), "SÌ", "Bloccato"), riga(4, id(4), "SÌ", "Solo diretta")];
-for (let i = 5; i < 30; i++) righe.push(riga(i, id(i), "SÌ", "Da verificare"));
+for (let i = 5; i < 30; i++) righe.push(riga(i, id(i), "SÌ", i===5?"Licenza da verificare":i===6?"Autorizzazione richiesta":"Da verificare"));
 writeFileSync(d + "/l.csv", righe.join("\n"));
 mkdirSync(d + "/guarda"); writeFileSync(d + "/guarda/VECCHIOfilm.html", "x");
+mkdirSync(d + "/notizie");
+writeFileSync(d + "/notizie/index.html", '<link rel="canonical" href="https://jhtv.eu/notizie/"><meta name="robots" content="index,follow">');
+writeFileSync(d + "/notizie/news.html", '<link rel="canonical" href="https://jhtv.eu/notizie/news.html"><meta name="robots" content="index,follow">');
+writeFileSync(d + "/notizie/expired.html", '<link rel="canonical" href="https://jhtv.eu/notizie/expired.html"><meta name="robots" content="noindex,follow">');
+writeFileSync(d + "/notizie/unrelated.html", "<p>Not a canonical article</p>");
 const gira = f => execFileSync("node", ["tools/pagine-titoli.mjs", f, d], { stdio: "pipe" });
 gira(d + "/l.csv");
 const leggi = n => readFileSync(`${d}/guarda/${id(n)}.html`, "utf8"), p = leggi(0);
@@ -22,6 +27,9 @@ assert(!p.includes("noindex") && leggi(1).includes('content="noindex,'));
 for (const n of [2, 3, 4]) assert(!existsSync(`${d}/guarda/${id(n)}.html`), "titolo escluso con una pagina: " + n);
 assert(!existsSync(d + "/guarda/VECCHIOfilm.html"));
 const sm = readFileSync(d + "/sitemap.xml", "utf8"); assert(sm.includes("/guarda/" + id(0)) && !sm.includes(id(1)));
+for(const n of [5,6]){assert(leggi(n).includes('content="noindex,'));assert(!sm.includes(id(n)));}
+assert(sm.includes("/talk.html") && sm.includes("/meteo.html"));
+assert(sm.includes("<loc>https://jhtv.eu/notizie/</loc>")&&sm.includes("/notizie/news.html")&&!sm.includes("/notizie/index.html")&&!sm.includes("/notizie/expired.html")&&!sm.includes("/notizie/unrelated.html"));
 // il video parte nella pagina; un film VM 14 non si propone dalle pagine degli altri
 assert(p.includes(`data-video="${id(0)}"`) && p.includes("BreadcrumbList") && /jhtv-pagine\.js\?v=[0-9a-f]{8}/.test(p));
 assert(!p.split('id="anche"')[1].includes("VM 14") && leggi(6).split('id="anche"')[1].includes("VM 14"));

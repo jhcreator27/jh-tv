@@ -3,3 +3,4 @@ Allow: /
 Disallow: /regia.html
 Disallow: /studio.html
 Sitemap: https://jhtv.eu/sitemap.xml
+Sitemap: https://jhtv.eu/notizie/sitemap.xml

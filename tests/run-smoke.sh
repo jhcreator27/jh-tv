@@ -10,6 +10,7 @@ node tests/hourly-spot.test.js
 node tests/datasaver-fixture.test.js
 node tests/ondemand-focus.test.js
 node tests/smart-tv-auto.test.js
+node tests/seo-brand.test.js
 python3 tests/smoke.py
 node tests/palinsesto.test.js
 node tests/cinema-rotazione.test.js
@@ -37,4 +38,7 @@ node tests/push.test.mjs
 node tests/errori.test.js
 node tests/pagine-titoli.test.mjs
 node tests/pagine-notizie.test.mjs
+node tests/originals-seo.test.mjs
+node tests/quiz-originals-seo.test.mjs
+node tests/seo-sitemap.test.mjs
 node tests/social-lingua.test.mjs
