@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T12:08:18Z",
+  "updatedAt": "2026-12-30T19:37:14.469Z",
   "episodes": [
     {
       "id": "2026-12-28-quotidiano",
@@ -479,7 +479,7 @@
       "verifiedAt": "2026-12-30T00:27:51Z",
       "publishedAt": "2026-12-30T00:33:52Z",
       "premiereAt": "2026-12-30T06:30:00Z",
-      "firstTvCompletedAt": null,
+      "firstTvCompletedAt": "2026-12-30T19:36:10.737Z",
       "sources": [
         {
           "title": "Comune Palermo — Barbera: PEF e schema, 29/12",
@@ -585,7 +585,10 @@
         }
       ],
       "recoveryAt": "2026-12-30T11:33:00Z",
-      "recoveryRetryAt": "2026-12-30T19:03:00Z"
+      "recoveryRetryAt": "2026-12-30T19:03:00Z",
+      "rightsOnDemand": true,
+      "indexApproved": true,
+      "approvedAt": "2026-12-30T00:29:33Z"
     }
   ]
 }
