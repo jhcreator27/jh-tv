@@ -104,6 +104,25 @@ def zap_click(page,channel):
  page.wait_for_function("(ch)=>document.documentElement.classList.contains('ch-'+ch)",arg=channel,timeout=5000)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or None,args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"])
+ # Diagnostic A/B for the exact failed smoke viewport and time. Only this
+ # temporary fixture swaps old source files; both variants use identical data.
+ from smoke import make_ctx
+ diag=(ROOT/"tests/fixtures/cls-diagnostic")
+ basejs=(diag/"baseline.js").read_text();basecss=(diag/"baseline.css").read_text();oldep=(diag/"episodes.json").read_text()
+ for variant in ["baseline","candidate"]:
+  dc=make_ctx(b,390,844,CSV)
+  dc.route("**/media/talk/episodes.json*",lambda r:r.fulfill(status=200,content_type="application/json",body=oldep))
+  if variant=="baseline":
+   dc.route("**/js/jhtv-originals-interactive.js*",lambda r:r.fulfill(status=200,content_type="application/javascript",body=basejs))
+   dc.route("**/css/jhtv-talk.css*",lambda r:r.fulfill(status=200,content_type="text/css",body=basecss))
+  dc.add_init_script("""window.__shifts=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>{
+   if(!e.hadRecentInput)__shifts.push({value:e.value,time:e.startTime,sources:e.sources.map(s=>({node:s.node?.tagName+"#"+s.node?.id+"."+s.node?.className,previous:s.previousRect.toJSON(),current:s.currentRect.toJSON()}))})
+  })).observe({type:'layout-shift',buffered:true})""")
+  for routehash in ["home","top"]:
+   dp=dc.new_page();dp.clock.set_fixed_time(datetime.fromisoformat(DAY+"T20:25:00+01:00"));dp.goto(f"http://localhost:{server.server_port}/index.html#{routehash}");dp.wait_for_timeout(2500)
+   print("CLS_DIAG",variant,routehash,dp.evaluate("""()=>({total:__shifts.reduce((a,b)=>a+b.value,0),shifts:__shifts,channel:document.documentElement.className,context:window.jhStudioLiveContext?.(),title:document.querySelector('#oaT')?.textContent,panel:document.querySelector('#studio-interactive')?.innerText})"""),flush=True);dp.close()
+  dc.close()
+
  for w,h in [(1280,900),(390,844)]:
   ctx=b.new_context(viewport={"width":w,"height":h},timezone_id="Europe/Rome",service_workers="block")
   ctx.add_init_script(F)
