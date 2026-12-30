@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T08:23:05Z",
+  "updatedAt": "2026-12-30T12:08:18Z",
   "episodes": [
     {
       "id": "2026-12-28-quotidiano",
@@ -584,7 +584,8 @@
           "title": "Sport: Palermo-Empoli e chiusura"
         }
       ],
-      "recoveryAt": "2026-12-30T11:33:00Z"
+      "recoveryAt": "2026-12-30T11:33:00Z",
+      "recoveryRetryAt": "2026-12-30T19:03:00Z"
     }
   ]
 }

@@ -46,7 +46,7 @@ const source=read("js/main/06-tg-diffusione.js");
 const body=source.slice(source.indexOf("let TALK_CH="),source.indexOf("setInterval(()=>{",source.indexOf("let TALK_CH=")));
 let markup="",events={},started=0,labels=0;
 const video={duration:1673.65,currentTime:0,volume:0,muted:false,readyState:1,dataset:{talkId:id},addEventListener:(name,fn)=>{events[name]=fn},play:()=>{started++;return Promise.resolve()}};
-const tv={classList:{remove(){}},querySelector:q=>q==="video"?video:null,get innerHTML(){return markup},set innerHTML(x){markup=x}};
+const tv={classList:{remove(){}},querySelector:q=>q==="video"?video:null,contains:x=>x===video,get innerHTML(){return markup},set innerHTML(x){markup=x}};
 const row=f[0],slot={p:row,key:"doc",mediaOff:42,gap:false,rem:27};
 const playerCtx=vm.createContext({tv,CH:"jhtv",playing:true,mode:"off",curKey:"",TgTimer:null,TG_TIMER:null,HOLD:null,muted:true,VOL:100,clearTimeout(){},killPlayer(){},label(){labels++},slot:()=>slot,esc:s=>s,sndBtn:()=>"",setMute(){},fpById:x=>x===id?{...doc,url:"./"+doc.url}:null,formatIs:fmt,quizIs:isQuiz,nativeOriginalIs:p=>fmt(p)||isTalk(p)||isQuiz(p)});
 vm.runInContext(body+"\nthis.play=talkPlay;",playerCtx);

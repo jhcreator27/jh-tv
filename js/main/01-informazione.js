@@ -85,7 +85,7 @@ function editorialWindowsFor(d){
  const regular=tgWindowsFor(d),talks=[],previous=talkPrevious(d),ep=talkEpisode(d);
  if(previous)talks.push(previous);
  // Le giornate passate non vengono riscritte: il nuovo servizio parte dal 28 dicembre.
- if(tgDateKey(d)>="2026-12-28")for(const x of TALK_PRINCIPAL)if(talkCanStart(ep,d,x.start))talks.push(talkWindow(ep,x.start));
+ if(tgDateKey(d)>="2026-12-28")for(const x of TALK_PRINCIPAL)if(talkCanStart(ep,d,x.start))talks.push(talkWindow(ep,x.start,ep.duration+(typeof JHTalk.playoutPadding==="function"?JHTalk.playoutPadding(ep,tgDateKey(d),x.start,"jhtv"):0)));
  // Recupero unico della prima puntata, commissionato per il 28 dicembre:
  // dopo tutto il TG Mattina, prima che ricominci il cinema; nessun avvio retroattivo.
  if(tgDateKey(d)==="2026-12-28"&&!talkCanStart(ep,d,450)&&talkCanStart(ep,d,540))talks.push(talkWindow(ep,540));
