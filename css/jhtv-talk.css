@@ -37,3 +37,5 @@
 .studio-news-feed[hidden]{display:none!important}
 .studio-news-feed li{padding:.5rem .65rem;background:#222;border-left:2px solid #e8ad45;border-radius:4px;overflow-wrap:anywhere}
 .studio-news-feed b{color:#ffd47d}.studio-news-feed li p{margin:.25rem 0 0}
+/* The compact hero normally hides paragraphs; live comments/status must remain readable. */
+.hero .studio-interactive p,.hero .studio-overlay p{display:block}
