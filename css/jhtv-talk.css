@@ -2,3 +2,34 @@
 .talk-play,.talk-odlink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#ff7418;color:#111!important;border:0;border-radius:6px;padding:10px 15px;font:bold 15px Arial,sans-serif;cursor:pointer;text-decoration:none}
 .talk-odlink{margin:0 0 14px}.talk-tv-bug{position:absolute;top:3%;left:3%;padding:5px 9px;background:#111b;color:#fff;font:bold clamp(9px,1.6vw,22px) Arial,sans-serif;z-index:3;pointer-events:none}.talk-tv-bug b{color:#ff8730}
 .talk-tv-error{position:absolute;inset:0;background:#121212;color:white;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:6%;text-align:center;overflow:auto}.talk-tv-error strong,.talk-tv-error a{color:#ff8730}.talk-tv-error h2{font-size:clamp(12px,2.4vw,27px);margin:0}.talk-tv-error p{margin:0;font-size:clamp(9px,1.3vw,16px)}.talk-tv-error .talk-play{min-height:26px;padding:7px 12px;font-size:clamp(9px,1vw,14px)}
+
+/* LA SFIDA: riquadro a comparsa ripiegabile, sotto i controlli, mai sopra il video. */
+.quiz-live-panel{margin:.5rem .65rem;padding:0;border:1px solid #e9782780;border-radius:12px;max-width:100%;overflow:hidden;background:#171717;color:#fff}
+.quiz-live-panel[hidden],.quiz-live-panel [hidden]{display:none!important}
+.quiz-live-panel summary{display:flex;align-items:center;gap:.45rem;min-height:44px;padding:.6rem .8rem;cursor:pointer;list-style:none}
+.quiz-live-panel summary::after{content:"＋";margin-left:auto;font-size:1.15rem}.quiz-live-panel[open] summary::after{content:"−"}
+.quiz-live-dot{width:.55rem;height:.55rem;border-radius:50%;background:#ff8733;flex:none}
+.quiz-live-body{display:grid;gap:.6rem;padding:0 .8rem .8rem;font-size:.88rem}
+.quiz-live-body p{margin:0}.quiz-live-body small{color:#ddd}.quiz-live-body ol{margin:0;padding:0;list-style:none;max-height:160px;overflow:auto;overscroll-behavior:contain}
+.quiz-live-body li{padding:.35rem 0;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}.quiz-live-body li b{color:#ff994c}
+.quiz-live-body form{display:grid;gap:.35rem}.quiz-live-body input,.quiz-live-body textarea{width:100%;box-sizing:border-box;font:inherit;color:#fff;background:#101010;border:1px solid #555;border-radius:8px;padding:.55rem;min-height:44px}
+.quiz-live-body button{min-height:44px;justify-self:start}.quiz-live-panel :focus-visible{outline:2px solid #ff994c;outline-offset:3px}
+.quiz-live-panel summary:focus-visible{outline-offset:-3px}
+@media(min-width:900px){.quiz-live-panel{max-width:520px;margin-left:auto;margin-right:.8rem}.quiz-live-body ol{max-height:180px}}
+
+/* Interazione Originals studio: nessuna sovrapposizione ai sottopancia, UI scollegata dal video. */
+.studio-interactive[hidden],.studio-overlay[hidden]{display:none!important}
+.studio-interactive{margin:.5rem .65rem;padding:.65rem .8rem;border:1px solid #e9782780;border-radius:12px;background:#171717;color:#fff;display:grid;gap:.45rem}
+.studio-interactive p{margin:0}.studio-interactive input,.studio-interactive textarea{font:inherit;color:#fff;background:#101010;border:1px solid #555;border-radius:8px;min-height:44px;padding:.45rem;width:100%;box-sizing:border-box}
+.studio-interactive button{min-height:44px;padding:.45rem .8rem;border-radius:8px;background:#222;color:#fff;border:1px solid #f98b3f}
+.studio-interactive button:disabled{opacity:.55}
+.studio-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.studio-choices button{font:bold 1.15rem Arial;background:#282828;color:#fff}
+.studio-choices button[aria-pressed=true]{background:#e97827;color:#111}
+.studio-interactive label{font-size:.85rem}.studio-interactive .studio-consent{display:flex;align-items:center;gap:.5rem}.studio-consent input{width:auto;min-height:0}
+.studio-overlay{position:absolute;top:3%;right:2%;max-width:22%;padding:.4em .6em;border-left:3px solid #ff8b38;background:#101010e8;color:#fff;font:600 clamp(10px,1.3vw,16px)/1.2 Arial,sans-serif;pointer-events:none;z-index:4;border-radius:5px;overflow-wrap:anywhere;animation:studio-in .2s ease-out}
+.studio-overlay b{color:#ffa35f}.studio-overlay p{margin:.2em 0;max-height:3.6em;overflow:hidden}
+@keyframes studio-in{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
+.studio-interactive :focus-visible{outline:2px solid #ff9a4f;outline-offset:2px}
+@media(max-width:600px){.studio-overlay{max-width:30%;font-size:10px;padding:.25em .4em}.studio-interactive{margin:.35rem .4rem}.studio-choices{gap:.35rem}}
+@media(prefers-reduced-motion:reduce){.studio-overlay{animation:none}}

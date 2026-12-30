@@ -219,6 +219,223 @@ service cloud.firestore {
       }
     }
 
+    // LA SFIDA: programma separato dalla chat dei creator e dai commenti della Community.
+    // Nessun UID/email/foto nei documenti pubblici. Un lotto atomico per messaggio e quota privata.
+    function quizId(id) { return id.matches('^qz_[0-9]{8}$'); }
+    function quizGate(id) { return get(/databases/$(database)/documents/quizLive/$(id)).data; }
+    function quizOpen(id) {
+      return quizId(id) && exists(/databases/$(database)/documents/quizLive/$(id))
+        && quizGate(id).enabled == true && quizGate(id).startAt <= request.time && request.time < quizGate(id).cutoffAt
+        && (request.time < quizGate(id).endAt || request.time >= quizGate(id).availableAt);
+    }
+    function quizNick(n) {
+      return str(n, 2, 30) && n.matches('^[A-Za-zÀ-ÖØ-öø-ÿ _-]+$')
+        && !n.matches('(?i).*(cazz|stronz|vaffanc|merd|puttan|coglion|minchi|troi|bastard|froci|negr|fottut).*');
+    }
+    function quizText(t) {
+      return str(t, 3, 240)
+        && !t.matches('(?is).*(https?|www|[.@][a-z]+|cazz|stronz|vaffanc|merd|puttan|coglion|minchi|troi|bastard|froci|negr|fottut).*')
+        && !t.matches('(?s).*[0-9@<>].*') && !t.matches('(?i)^ *[abc] *$');
+    }
+    match /quizLive/{id} {
+      allow get: if quizId(id);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && quizId(id)
+        && onlyKeys(request.resource.data, ['startAt','endAt','availableAt','cutoffAt','enabled','mode','overlayEnabled'])
+        && request.resource.data.startAt is timestamp && request.resource.data.endAt is timestamp
+        && request.resource.data.availableAt is timestamp && request.resource.data.cutoffAt is timestamp && request.resource.data.enabled is bool
+        && request.resource.data.get('mode','legacy') in ['legacy','choices'] && request.resource.data.get('overlayEnabled',false) is bool
+        && request.resource.data.endAt > request.resource.data.startAt
+        && request.resource.data.endAt <= request.resource.data.startAt + duration.value(25,'m')
+        && request.resource.data.availableAt >= request.resource.data.endAt
+        && request.resource.data.cutoffAt >= request.resource.data.availableAt
+        && request.resource.data.cutoffAt <= request.resource.data.startAt + duration.value(26,'h');
+      allow delete: if isAdmin();
+      match /questions/{q} {
+        allow get, list: if quizId(id) && exists(/databases/$(database)/documents/quizLive/$(id));
+        allow create, update: if isAdmin() && q.matches('^(0[1-9]|1[0-8])$')
+          && onlyKeys(request.resource.data, ['startAt','endAt','letters'])
+          && request.resource.data.startAt is timestamp && request.resource.data.endAt is timestamp
+          && request.resource.data.startAt >= getAfter(/databases/$(database)/documents/quizLive/$(id)).data.startAt
+          && request.resource.data.endAt <= getAfter(/databases/$(database)/documents/quizLive/$(id)).data.endAt
+          && request.resource.data.endAt > request.resource.data.startAt
+          && request.resource.data.endAt <= request.resource.data.startAt + duration.value(45,'s')
+          && request.resource.data.letters in [['A','B','C'],['A','B','C','D']];
+        allow delete: if isAdmin();
+      }
+      match /votes/{mid} {
+        function claim() { return /databases/$(database)/documents/quizUsers/$(me())/quizVotes/$(id + '_' + request.resource.data.question); }
+        function choice() { return getAfter(claim()).data; }
+        allow get: if isAdmin() || (quizOpen(id) && request.time < quizGate(id).endAt);
+        allow list: if (isAdmin() || (quizOpen(id) && request.time < quizGate(id).endAt)) && request.query.limit <= 30;
+        allow create: if active() && quizOpen(id) && quizGate(id).get('mode','legacy') == 'choices'
+          && request.time < quizGate(id).endAt && mid.matches('^[A-Za-z0-9]{20}$')
+          && onlyKeys(request.resource.data, ['question','nickname','letter','at'])
+          && request.resource.data.at == request.time && quizNick(request.resource.data.nickname)
+          && !exists(claim()) && existsAfter(claim()) && choice().at == request.time
+          && choice().publicId == mid && choice().nickname == request.resource.data.nickname
+          && choice().letter == request.resource.data.letter && choice().episode == id && choice().question == request.resource.data.question;
+        allow delete: if isAdmin() || (signedIn() && exists(/databases/$(database)/documents/quizUsers/$(me())/quizVotes/$(id + '_' + resource.data.question)) && get(/databases/$(database)/documents/quizUsers/$(me())/quizVotes/$(id + '_' + resource.data.question)).data.publicId == mid);
+      }
+      match /messages/{mid} {
+        function writer() { return /databases/$(database)/documents/quizUsers/$(me())/quizQuota/$(id); }
+        function quota() { return getAfter(writer()).data; }
+        allow get: if quizId(id) && exists(/databases/$(database)/documents/quizLive/$(id));
+        allow list: if quizId(id) && exists(/databases/$(database)/documents/quizLive/$(id))
+          && request.query.limit <= 50;
+        allow create: if active() && quizOpen(id) && mid.matches('^[A-Za-z0-9]{20}$')
+          && onlyKeys(request.resource.data, ['nickname','text','at'])
+          && quizNick(request.resource.data.nickname) && quizText(request.resource.data.text)
+          && quizGate(id).get('mode','legacy') == 'legacy' && request.resource.data.at == request.time && existsAfter(writer())
+          && quota().at == request.time && quota().last == mid;
+        allow delete: if isAdmin() || (signedIn() && exists(writer()) && mid in get(writer()).data.ids);
+      }
+    }
+    match /quizUsers/{u} {
+      match /quizVotes/{key} {
+        function qdoc(e,q) { return get(/databases/$(database)/documents/quizLive/$(e)/questions/$(q)).data; }
+        function v() { return request.resource.data; }
+        function liveQuestion(e,q) { return quizGate(e).startAt <= request.time && request.time < quizGate(e).endAt && qdoc(e,q).startAt <= request.time && request.time < qdoc(e,q).endAt; }
+        allow read: if signedIn() && (me() == u || isAdmin());
+        allow create: if active() && me() == u
+          && onlyKeys(v(), ['episode','question','nickname','letter','publicId','at'])
+          && quizId(v().episode) && v().question.matches('^(0[1-9]|1[0-8])$')
+          && key == v().episode + '_' + v().question && quizOpen(v().episode)
+          && quizGate(v().episode).get('mode','legacy') == 'choices'
+          && quizNick(v().nickname) && v().letter in qdoc(v().episode,v().question).letters
+          && v().at == request.time
+          && ((liveQuestion(v().episode,v().question) && v().publicId.matches('^[A-Za-z0-9]{20}$')
+               && !exists(/databases/$(database)/documents/quizLive/$(v().episode)/votes/$(v().publicId))
+               && existsAfter(/databases/$(database)/documents/quizLive/$(v().episode)/votes/$(v().publicId))
+               && getAfter(/databases/$(database)/documents/quizLive/$(v().episode)/votes/$(v().publicId)).data.question == v().question
+               && getAfter(/databases/$(database)/documents/quizLive/$(v().episode)/votes/$(v().publicId)).data.nickname == v().nickname
+               && getAfter(/databases/$(database)/documents/quizLive/$(v().episode)/votes/$(v().publicId)).data.letter == v().letter
+               && getAfter(/databases/$(database)/documents/quizLive/$(v().episode)/votes/$(v().publicId)).data.at == request.time)
+            || (request.time >= quizGate(v().episode).availableAt && v().publicId == ''));
+        // Withdrawal clears personal text and vote, leaving only a minimal claim until cutoff.
+        allow update: if signedIn() && me() == u && changed().hasOnly(['nickname','letter','publicId'])
+          && request.resource.data.nickname == '' && request.resource.data.letter == '' && request.resource.data.publicId == '';
+        allow delete: if isAdmin() || (signedIn() && me() == u && !quizOpen(resource.data.episode));
+      }
+      match /quizQuota/{id} {
+        function msg(mid) { return /databases/$(database)/documents/quizLive/$(id)/messages/$(mid); }
+        function writeQuota() {
+          return active() && me() == u && quizOpen(id) && quizGate(id).get('mode','legacy') == 'legacy'
+            && onlyKeys(request.resource.data, ['episode','ids','last','at'])&&request.resource.data.episode == id
+            && request.resource.data.ids is list && request.resource.data.ids.size() >= 1
+            && request.resource.data.ids.size() <= 8 && request.resource.data.last is string
+            && request.resource.data.last.matches('^[A-Za-z0-9]{20}$')
+            && request.resource.data.ids[request.resource.data.ids.size()-1] == request.resource.data.last
+            && request.resource.data.at == request.time
+            && !exists(msg(request.resource.data.last)) && existsAfter(msg(request.resource.data.last))
+            && getAfter(msg(request.resource.data.last)).data.at == request.time;
+        }
+        allow read: if signedIn() && (me() == u || isAdmin());
+        allow create: if writeQuota() && request.resource.data.ids.size() == 1;
+        allow update: if writeQuota() && request.time >= resource.data.at + duration.value(20,'s')
+          && request.resource.data.ids == resource.data.ids.concat([request.resource.data.last]);
+        allow delete: if isAdmin() || (signedIn() && me() == u && !quizOpen(id));
+      }
+      match /quizAnswers/{id} {
+        allow read: if signedIn() && (me() == u || isAdmin());
+        allow create: if active() && me() == u && quizOpen(id) && quizGate(id).get('mode','legacy') == 'legacy'
+          && onlyKeys(request.resource.data, ['episode','nickname','answers','at'])&&request.resource.data.episode == id
+          && quizNick(request.resource.data.nickname)
+          && request.resource.data.answers is string
+          && request.resource.data.answers.matches('^1[ABC],2[ABC],3[ABC],4[ABC],5[ABC],6[ABC],7[ABC],8[ABC],9[ABC],10[ABC],11[ABC],12[ABC],13[ABC],14[ABC],15[ABC],16[ABC],17[ABC],18[ABC]$')
+          && request.resource.data.at == request.time
+          && !exists(/databases/$(database)/documents/quizUsers/$(u)/quizClaims/$(id))
+          && existsAfter(/databases/$(database)/documents/quizUsers/$(u)/quizClaims/$(id))
+          && getAfter(/databases/$(database)/documents/quizUsers/$(u)/quizClaims/$(id)).data.at == request.time;
+        allow delete: if isAdmin() || (signedIn() && me() == u);
+      }
+      match /quizClaims/{id} {
+        allow read: if signedIn() && (me() == u || isAdmin());
+        allow create: if active() && me() == u && quizOpen(id) && quizGate(id).get('mode','legacy') == 'legacy'
+          && onlyKeys(request.resource.data, ['episode','at']) && request.resource.data.episode == id && request.resource.data.at == request.time
+          && !exists(/databases/$(database)/documents/quizUsers/$(u)/quizAnswers/$(id))
+          && existsAfter(/databases/$(database)/documents/quizUsers/$(u)/quizAnswers/$(id))
+          && getAfter(/databases/$(database)/documents/quizUsers/$(u)/quizAnswers/$(id)).data.at == request.time;
+        allow delete: if isAdmin() || (signedIn() && me() == u && !quizOpen(id));
+      }
+    }
+
+    // SOLO format studio interattivi in whitelist, non film/fiction/documentari narrativi.
+    function studioFormat(id,f) {
+      return (f == 'jh-talk-show' && id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}-quotidiano$'))
+        || (f == 'jh-wrestling-show' && id.matches('^jh-wrestling-show-[a-z0-9-]+$'))
+        || (f == 'batticuore-rosanero' && id.matches('^batticuore-rosanero-[a-z0-9-]+$'))
+        || (f == 'jh-nerdverse' && id.matches('^jh-nerdverse-[a-z0-9-]+$'));
+    }
+    function studioGate(id) { return get(/databases/$(database)/documents/studioLive/$(id)).data; }
+    function studioOpen(id) { return exists(/databases/$(database)/documents/studioLive/$(id))
+      && studioFormat(id,studioGate(id).format) && studioGate(id).enabled == true
+      && studioGate(id).startAt <= request.time && request.time < studioGate(id).endAt; }
+    function cityOk(d) { return (d.consent == false && d.city == '') ||
+      (d.consent == true && str(d.city,2,48) && d.city.matches('^[A-Za-zÀ-ÖØ-öø-ÿ -]+$') && quizNick(d.city)); }
+    match /studioLive/{id} {
+      allow get: if true;
+      allow list: if isAdmin() && request.query.limit <= 50;
+      allow create, update: if isAdmin()
+        && onlyKeys(request.resource.data,['format','startAt','endAt','enabled','overlayEnabled','selected','selectedAt'])
+        && studioFormat(id,request.resource.data.format)
+        && request.resource.data.startAt is timestamp && request.resource.data.endAt is timestamp
+        && request.resource.data.endAt > request.resource.data.startAt
+        && request.resource.data.endAt <= request.resource.data.startAt + duration.value(4,'h')
+        && request.resource.data.enabled is bool && request.resource.data.overlayEnabled is bool
+        && (request.resource.data.selected == '' ||
+          (request.resource.data.selected.matches('^[A-Za-z0-9]{20}$')
+           && existsAfter(/databases/$(database)/documents/studioLive/$(id)/approved/$(request.resource.data.selected))
+           && getAfter(/databases/$(database)/documents/studioLive/$(id)/approved/$(request.resource.data.selected)).data.session == request.resource.data.startAt))
+        && (request.resource.data.selectedAt == request.time || request.resource.data.selectedAt == null
+          || (resource != null && request.resource.data.selectedAt == resource.data.selectedAt));
+      allow delete: if isAdmin();
+      match /studioSubmissions/{mid} {
+        function quota() { return /databases/$(database)/documents/studioUsers/$(me())/studioQuota/$(id); }
+        allow get: if isAdmin() || (signedIn() && resource.data.uid == me());
+        allow list: if isAdmin() && request.query.limit <= 50;
+        allow create: if active() && studioOpen(id) && mid.matches('^[A-Za-z0-9]{20}$')
+          && onlyKeys(request.resource.data,['uid','nickname','text','city','consent','session','at'])
+          && request.resource.data.uid == me() && quizNick(request.resource.data.nickname) && quizText(request.resource.data.text)
+          && cityOk(request.resource.data) && request.resource.data.session == studioGate(id).startAt
+          && request.resource.data.at == request.time && existsAfter(quota())
+          && getAfter(quota()).data.last == mid && getAfter(quota()).data.at == request.time;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == me());
+      }
+      match /approved/{mid} {
+        function src() { return get(/databases/$(database)/documents/studioLive/$(id)/studioSubmissions/$(mid)).data; }
+        allow get: if isAdmin() || studioOpen(id);
+        allow list: if (isAdmin() || studioOpen(id)) && request.query.limit <= 30;
+        allow create: if isAdmin() && studioOpen(id)
+          && onlyKeys(request.resource.data,['nickname','text','city','session','at'])
+          && request.resource.data.nickname == src().nickname && request.resource.data.text == src().text
+          && request.resource.data.city == src().city && request.resource.data.session == src().session
+          && request.resource.data.session == studioGate(id).startAt && request.resource.data.at == request.time;
+        allow delete: if isAdmin() || (signedIn() && src().uid == me());
+      }
+    }
+    match /studioUsers/{u}/studioQuota/{id} {
+      function source(mid) { return /databases/$(database)/documents/studioLive/$(id)/studioSubmissions/$(mid); }
+      function v() { return request.resource.data; }
+      function quotaWrite() { return active() && me() == u && studioOpen(id)
+        && onlyKeys(v(),['session','ids','last','at']) && v().session == studioGate(id).startAt
+        && v().ids is list && v().ids.size() >= 1 && v().ids.size() <= 8 && v().last.matches('^[A-Za-z0-9]{20}$')
+        && v().ids[v().ids.size()-1] == v().last && v().at == request.time
+        && !exists(source(v().last)) && existsAfter(source(v().last)); }
+      allow read: if signedIn() && (me() == u || isAdmin());
+      allow create: if quotaWrite() && v().ids.size() == 1;
+      allow update: if quotaWrite() && ((v().session == resource.data.session && request.time >= resource.data.at + duration.value(20,'s') && v().ids == resource.data.ids.concat([v().last])) || (v().session > resource.data.session && v().ids.size() == 1));
+      allow delete: if isAdmin() || (signedIn() && me() == u && !studioOpen(id));
+    }
+    match /{path=**}/studioSubmissions/{id} { allow list: if signedIn() && resource.data.uid == me(); }
+    match /{path=**}/quizVotes/{id} { allow list: if isAdmin() && request.query.limit <= 100; }
+
+    // Esportazione privata per punteggio e manutenzione, solo amministrazione.
+    // Le query devono essere paginate (massimo 100 record) e filtrate per episodio.
+    match /{path=**}/quizAnswers/{id} { allow list: if isAdmin() && request.query.limit <= 100; }
+    match /{path=**}/quizQuota/{id} { allow list: if isAdmin() && request.query.limit <= 100; }
+    match /{path=**}/quizClaims/{id} { allow list: if isAdmin() && request.query.limit <= 100; }
+
     // Link pubblici dei creator: jhtv.eu/@nome → il documento con quel nome dice di chi è (uno solo per nome)
     // Dirette annunciate: la prossima di ogni creator, entro due mesi. Legge chiunque.
     match /programmate/{u} {

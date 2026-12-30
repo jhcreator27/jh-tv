@@ -1,0 +1,73 @@
+"""Actual live page fixture, no real Firebase or JHTV traffic; verify choice placement."""
+import functools,http.server,os,threading
+from datetime import datetime
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parents[1]
+CSV=(ROOT/"tests/fixtures/libreria-reale.csv").read_text()
+DAY="2026-12-30"
+EP={"id":DAY+"-quotidiano","date":DAY,"title":"Test Talk","duration":1986,"status":"published","url":"https://jhtv.eu/media/talk/"+DAY+"-quotidiano.mp4","publishedAt":DAY+"T03:00:00Z","verifiedAt":DAY+"T03:00:00Z","premiereAt":DAY+"T06:30:00Z","firstTvCompletedAt":DAY+"T07:04:00Z","sources":[{"title":"Test","url":"https://example.test/"}]}
+SNAP={"version":1,"updatedAt":DAY+"T07:04:00Z","episodes":[EP]}
+Q={"id":"qz_20261230","date":DAY,"title":"La Sfida prova","duration":913,"status":"published","url":"media/quiz/"+DAY+".mp4","poster":"media/quiz/"+DAY+".jpg","publishedAt":DAY+"T16:00:00Z","verifiedAt":DAY+"T15:59:00Z","availableAt":DAY+"T20:00:00Z","cutoffAt":"2026-12-31T16:00:00Z"}
+QS={"version":1,"updatedAt":DAY+"T16:00:00Z","episodes":[Q]}
+# Media file in this fixture is existing user-provided #01; override only declared duration
+# so the browser exercises the real linear player and timed controls without the unreleased #02 asset.
+F="""(()=>{
+const duration=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,"duration");
+Object.defineProperty(HTMLMediaElement.prototype,"duration",{configurable:true,get(){return this.dataset?.talkId==="qz_20261230"?913:duration.get.call(this)}});
+const stamp=s=>({toMillis:()=>Date.parse(s)});
+const gate={startAt:stamp('2026-12-30T19:36:06Z'),endAt:stamp('2026-12-30T19:51:19Z'),availableAt:stamp('2026-12-30T20:00:00Z'),cutoffAt:stamp('2026-12-31T16:00:00Z'),enabled:true,mode:'choices',overlayEnabled:true};
+let members=[],listener=null;const records=new Map(),ts=()=>({toMillis:()=>Date.now()});
+const data=(id,v,pending=false)=>({id,data:()=>v,metadata:{hasPendingWrites:pending}});
+const gateSnap={exists:()=>true,data:()=>gate,metadata:{fromCache:false}};
+window.__studioWrites=[];window.__studioEmit=(nick,letter,pending)=>{members.push(data('other'+members.length,{nickname:nick,letter,question:'01',at:ts()},pending));listener?.({docs:members,metadata:{fromCache:false}})};
+const fs={doc:(b,...p)=>p.length?{path:p.join('/')}:{id:'AbCdEfGhIjKlMnOpQrSt',path:b.path+'/AbCdEfGhIjKlMnOpQrSt'},collection:(b,...p)=>({path:p.join('/')}),query:r=>r,where:()=>0,limit:()=>0,orderBy:()=>0,limitToLast:()=>0,
+getDocFromServer:async r=>r.path==='quizLive/qz_20261230'?gateSnap:{exists:()=>records.has(r.path),data:()=>records.get(r.path)},
+serverTimestamp:()=>ts(),onSnapshot:(r,o,f)=>{if(r.path.endsWith('/votes')){listener=f;setTimeout(()=>f({docs:members,metadata:{fromCache:false}}),0)}else if(r.path.endsWith('/quizVotes'))setTimeout(()=>f({docs:[],metadata:{fromCache:false}}),0);else setTimeout(()=>f(gateSnap),0);return()=>{}},
+writeBatch:()=>{const ops=[];return{set:(r,d)=>ops.push([r,d]),commit:async()=>{if(window.__studioReject)throw Error('offline');for(const [r,d] of ops){records.set(r.path,d);window.__studioWrites.push(r.path);if(r.path.includes('/votes/'))members.push(data(r.path.split('/').pop(),d))}listener?.({docs:members,metadata:{fromCache:false}})}}}};
+const h=(tag,p={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(p||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)};e.append(...kids.flat().filter(x=>x!=null));return e};
+window.__studioFixture={h,fill:(e,...a)=>e.replaceChildren(...a.filter(x=>x!=null)),fb:async()=>({fs,db:{},auth:{currentUser:{uid:'Alice'}},au:{onAuthStateChanged:(a,f)=>{setTimeout(()=>f(a.currentUser),0);return()=>{}}}}),signInButton:()=>h("button",{},'Accedi')};
+})();"""
+class Quiet(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(ROOT)));threading.Thread(target=server.serve_forever,daemon=True).start()
+base=f"http://127.0.0.1:{server.server_port}"
+module=(ROOT/"js/jhtv-originals-interactive.js").read_text().replace('const F=await import("./jhtv-fb.js"+new URL(import.meta.url).search);','const F=window.__studioFixture;')
+assert "const F=window.__studioFixture;" in module
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or None,args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"])
+ for w,h in [(1280,900),(390,844)]:
+  ctx=b.new_context(viewport={"width":w,"height":h},timezone_id="Europe/Rome",service_workers="block")
+  ctx.add_init_script(F)
+  def route(r):
+   u=r.request.url
+   if "js/jhtv-originals-interactive.js" in u:return r.fulfill(status=200,body=module,content_type="application/javascript")
+   if "media/quiz/episodes.json" in u:return r.fulfill(json=QS)
+   if "media/talk/episodes.json" in u:return r.fulfill(json=SNAP)
+   if "gviz" in u and "sheet=Libreria" in u:return r.fulfill(status=200,body=CSV,headers={"content-type":"text/csv"})
+   if "media/tg/editions.json" in u:return r.fulfill(json={"version":1,"editions":[]})
+   if u.startswith(base+"/media/quiz/"+DAY+".mp4"):return r.continue_(url=base+"/media/quiz/2026-12-29-dinamica.mp4")
+   if u.startswith(base):return r.continue_()
+   return r.fulfill(status=404,body="")
+  ctx.route("**/*",route)
+  page=ctx.new_page();page.clock.set_fixed_time(datetime.fromisoformat(DAY+"T20:38:31+01:00"))
+  page.goto(base+"/index.html?ch=jhtv&regia=1#top",wait_until="domcontentloaded")
+  page.wait_for_function("window.__regia.lib()?.length>15 && window.__regia.build(new Date(2026,11,30,20),'jhtv').some(x=>String(x[4]).startsWith('quiz:'))")
+  assert page.locator("#studio-interactive").is_hidden()
+  page.evaluate("document.querySelector('[data-go]')?.click()")
+  page.wait_for_selector("video[data-talk-id='qz_20261230']",timeout=15000)
+  page.wait_for_selector("#studio-interactive .studio-choices button",timeout=12000)
+  assert page.locator("#studio-interactive .studio-choices button").all_text_contents()==["A","B","C"]
+  assert page.locator("#studio-interactive").bounding_box()["y"]>=page.locator("#tvbox").bounding_box()["y"]+page.locator("#tvbox").bounding_box()["height"]-1
+  page.locator('#studio-interactive input[placeholder="Il tuo nickname"]').fill("Alice")
+  page.locator("#studio-interactive .studio-choices button").first.click()
+  page.wait_for_function("window.__studioWrites.includes('quizUsers/Alice/quizVotes/qz_20261230_01')")
+  page.wait_for_selector("#studio-overlay",timeout=5000)
+  assert "Alice" in page.locator("#studio-overlay").inner_text() and "A" in page.locator("#studio-overlay").inner_text()
+  assert page.locator("video[data-talk-id='qz_20261230']").count()==1
+  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+  page.clock.set_fixed_time(datetime.fromisoformat(DAY+"T21:05:00+01:00"))
+  page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000);assert page.locator("#studio-overlay").is_hidden()
+  ctx.close();print(f"OK studio interactive {w}px: scelte sotto video, overlay confermato, tre lettere reali, nessuna pausa e rimozione alla fine del gioco")
+ b.close()
+server.shutdown()

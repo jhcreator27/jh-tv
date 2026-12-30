@@ -1065,7 +1065,7 @@ if(!COMM.form){const b=document.getElementById("csend");b.disabled=true;b.textCo
 document.getElementById("cform").addEventListener("submit",async e=>{e.preventDefault();
  const nome=document.getElementById("cnome").value.trim(),tipo=document.querySelector('input[name=ctipo]:checked').value,ok=document.getElementById("cok").checked;let msg=cmsg.value.trim();const rawMsg=msg;
  if(tipo==="Dedica"){const per=document.getElementById("cdper").value.trim(),pr=document.getElementById("cdprog").value;if(per.length<2)return cNote("Scrivi per chi è la dedica.",false,"cdper");if(!pr)return cNote("Scegli il programma della dedica.",false,"cdprog");if(BAD.test(per)||LINKY.test(per))return cNote("Controlla il nome della dedica.",false,"cdper");msg="[Dedica per "+per+" · "+pr+"] "+msg}
- const cv=document.getElementById("ccprog").value;if(/^qz_\d{8}$/.test(cv)||/^\[Video qz_\d{8}(?:\s|\])/i.test(rawMsg))return cNote("Partecipa alla sfida solo dai commenti della puntata in On Demand.",false,"cmsg");if(tipo==="Commento a un programma"&&cv)msg="[Video "+cv+"] "+msg;if(tipo==="Risposta alla domanda")msg="[Risposta a «"+cQ+"»] "+msg;
+ const cv=document.getElementById("ccprog").value;if(/^qz_\d{8}$/.test(cv)||/^\[Video qz_\d{8}(?:\s|\])/i.test(rawMsg))return cNote("Partecipa alla sfida solo dal riquadro dedicato in Diretta o dalla puntata in On Demand.",false,"cmsg");if(tipo==="Commento a un programma"&&cv)msg="[Video "+cv+"] "+msg;if(tipo==="Risposta alla domanda")msg="[Risposta a «"+cQ+"»] "+msg;
  if(document.getElementById("chp").value)return;if(rawMsg)document.getElementById("cfirma").hidden=false;
  if(!COMM.form){cNote("L'invio dei messaggi apre a breve. Torna a trovarci!");return}
  if(rawMsg.length<5)return cNote(rawMsg?"Il messaggio è troppo corto.":"Scrivi il messaggio, poi lo firmi.",false,"cmsg");
@@ -1430,7 +1430,7 @@ function wpComments(){const v=WP.vid;if(!v)return;const q=WP.it?.quiz;const P=(t
  const n=visible.length+visible.filter(p=>p.rep).length;document.getElementById("wcn").textContent=n||"";document.getElementById("wch2").lastChild.textContent=n===1?" commento":n?" commenti":"Commenti";
  document.getElementById("wcl").innerHTML=html||'<p class="wcempty">Com’era? Scrivi il primo commento.</p>';wpFormState()}
 function wpQuizAvailable(q,now=Date.now()){return !!q&&JHQuiz.available(now).some(e=>e.id===q.id&&e.cutoffAt===q.cutoffAt)}
-function wpFormState(){const b=document.getElementById("wcsend");if(!b)return;const q=WP.it?.quiz,available=!q||wpQuizAvailable(q),closed=q&&Date.now()>=q.cutoffAt;const ok=!!(typeof COMM!=="undefined"&&COMM.form)&&available&&!closed;b.disabled=!ok;b.textContent=!available?"Puntata non disponibile":closed?"Sfida conclusa":ok?(q?"Invia le 18 risposte":"Commenta"):"Commenti in arrivo a breve";
+function wpFormState(){const b=document.getElementById("wcsend");if(!b)return;const q=WP.it?.quiz,available=!q||wpQuizAvailable(q),closed=q&&Date.now()>=q.cutoffAt;if(q&&window.jhQuizInteractiveRequired?.(q.id)){b.disabled=true;document.getElementById("wcom").hidden=true;document.getElementById("wquiz-cta").hidden=true;return;}const ok=!!(typeof COMM!=="undefined"&&COMM.form)&&available&&!closed;b.disabled=!ok;b.textContent=!available?"Puntata non disponibile":closed?"Sfida conclusa":ok?(q?"Invia le 18 risposte":"Commenta"):"Commenti in arrivo a breve";
  document.getElementById("wquiz-cta").hidden=!q||!available;document.getElementById("wcom").hidden=!available;
  document.getElementById("wquiz-note").textContent=q?(closed?"La partecipazione è conclusa. Puoi rivedere la puntata e leggere i commenti approvati.":"Partecipa nei commenti entro "+new Date(q.cutoffAt).toLocaleString("it-IT",{timeZone:"Europe/Rome"})+". Invia tutte le 18 risposte in un unico commento. Le risposte non sono pubbliche prima della chiusura."):"";
  document.getElementById("wquiz-comment").textContent=closed?"Leggi i commenti della puntata":"Vai ai commenti e partecipa";
@@ -1446,8 +1446,14 @@ function wpCheck(nome,msg){if(nome.length<2)return"Scrivi un nome o un nickname 
  if(LINKY.test(msg)||LINKY.test(nome))return"Niente link o indirizzi email nei commenti, per favore.";if(PHONE.test(msg))return"Sembra che ci sia un numero di telefono: toglilo per la tua privacy.";
  const last=+(wpLS("jh_wc_last",0))||0;if(Date.now()-last<45000)return"Hai appena commentato: aspetta qualche secondo prima del prossimo.";return""}
 async function wpPost(msg,par,note){const nome=document.getElementById("wcnome").value.trim();const err=wpCheck(nome,msg);const say=(t,c)=>{note.textContent=t;note.className=c||""};
- const q=WP.it?.quiz;if(q){if(!wpQuizAvailable(q)){say("La puntata non è ancora disponibile in On Demand.","err");return false}if(Date.now()>=q.cutoffAt){say("Scadenza della sfida superata.","err");return false}if(par){say("Invia un solo commento principale con tutte le risposte.","err");return false}if(!JHQuiz.parseAnswers(msg)){say("Formato: 18 risposte numerate una sola volta, da 1A a 18C, separate da virgole.","err");return false}if(wpMine().some(m=>cnorm(m.nome)===cnorm(nome))||(typeof CPOSTS!=="undefined"&&CPOSTS.some(p=>p.vid===WP.vid&&cnorm(p.nome)===cnorm(nome)))){say("Questo nickname ha già inviato una risposta.","err");return false}}
+ const q=WP.it?.quiz;if(q&&window.jhQuizInteractiveRequired?.(q.id)){say("Scegli le risposte sotto il video, durante ciascuna domanda.","err");return false}if(q){if(!wpQuizAvailable(q)){say("La puntata non è ancora disponibile in On Demand.","err");return false}if(Date.now()>=q.cutoffAt){say("Scadenza della sfida superata.","err");return false}if(par){say("Invia un solo commento principale con tutte le risposte.","err");return false}if(!JHQuiz.parseAnswers(msg)){say("Formato: 18 risposte numerate una sola volta, da 1A a 18C, separate da virgole.","err");return false}if(wpMine().some(m=>cnorm(m.nome)===cnorm(nome))||(typeof CPOSTS!=="undefined"&&CPOSTS.some(p=>p.vid===WP.vid&&cnorm(p.nome)===cnorm(nome)))){say("Questo nickname ha già inviato una risposta.","err");return false}}
  if(err){say(err,"err");if(/nome/.test(err)){document.getElementById("wcf").classList.add("open");document.getElementById("wcnome").focus()}return false}
+ if(q&&q.id!=="qz_20261229"){
+  if(!window.JHQuizLive?.submitAnswer){say("Partecipazione in verifica: riprova fra poco.","err");return false}
+  try{await window.JHQuizLive.submitAnswer(q,nome,msg);say("Risposte ricevute in privato dalla redazione.","ok");return true}
+  catch(e){say(e.message||"Risposte non confermate.","err");return false}
+ }
+
  if(!COMM.form){say("I commenti si attivano a breve: torna a trovarci!","err");return false}
  const v=WP.vid,body="[Video "+v+(par?" · risposta a "+par:"")+"] "+msg;const fd=new URLSearchParams();fd.append(COMM.nome,nome);fd.append(COMM.tipo,"commento");fd.append(COMM.msg,body);if(COMM.ok)fd.append(COMM.ok,COMM_OK);
  try{await fetch("https://docs.google.com/forms/d/e/"+COMM.form+"/formResponse",{method:"POST",mode:"no-cors",body:fd})}catch(e){say("Invio non riuscito: controlla la connessione e riprova.","err");return false}
@@ -4184,4 +4190,30 @@ function setCreatorVideos(list){EXTRA_LIB=(list||[]).filter(v=>/^[\w-]{11}$/.tes
 /* Capodanno (js/jhtv-capodanno.js): alla mezzanotte la Diretta lascia il video alla festa e poi riprende da sola, come un'interruzione di rete */
 window.jhCapoTv={ferma(){if(!playing||mode==="off")return false;killPlayer();clearTimeout(gfxT);clearTimeout(promoT);GFXCUR=0;mode="capo";tv.classList.remove("yt","hasbrk");tv.innerHTML='<div class="idn"></div>';updNow();return true},
  riprendi(){if(playing&&mode==="capo"){mode="prog";prog()}}};
+
+/* Solo la finestra effettiva di La Sfida sul canale generalista. */
+window.jhQuizLiveContext=()=>{try{const s=slot();if(!playing||CH!=="jhtv"||s.gap||!quizIs(s.p))return null;const e=JHQuiz.byId(String(s.p[4]).slice(5));return e&&e.id<"qz_20261230"?{id:e.id,title:e.title,date:e.date,cutoffAt:e.cutoffAt,availableAt:e.availableAt}:null}catch(e){return null}};
+window.jhQuizParseAnswers=s=>JHQuiz.parseAnswers(s);
+window.jhQuizArchiveContext=()=>{try{const q=WP.it?.quiz;return WP.vid===q?.id&&q.id<"qz_20261230"&&wpQuizAvailable(q)&&!document.getElementById("wpg").hidden?q:null}catch(e){return null}};
+
+/* Interazione solo per produzioni studio esplicitamente autorizzate e realmente in onda.
+   Nessun fallback al catalogo, tag Originals o titolo YouTube. Regia può leggere la
+   stessa finestra senza accendere il video. */
+window.jhQuizInteractiveRequired=id=>typeof id==="string"&&/^qz_\d{8}$/.test(id)&&id>="qz_20261230";
+window.jhStudioLiveContext=(idle=false)=>{try{
+ const s=slot();if((!playing&&!idle)||s.gap||!["jhtv","news"].includes(CH))return null;
+ const mark=String(s.p[4]||""),id=mark.slice(mark.indexOf(":")+1),v=tv.querySelector("video[data-talk-id]");let e,format,kind;
+ if(talkIs(s.p)){e=JHTalk.byId(id);format="jh-talk-show";kind="studio"}
+ else if(CH==="jhtv"&&quizIs(s.p)&&window.jhQuizInteractiveRequired(id)){e=JHQuiz.byId(id);format="la-sfida";kind="quiz"}
+ else if(formatIs(s.p)){e=fpById(id);format=e?.format;kind="studio";if(!["jh-wrestling-show","batticuore-rosanero","jh-nerdverse"].includes(format))return null}
+ else return null;
+ if(!e||!e.url||(!idle&&(!v||v.dataset.talkId!==id)))return null;
+ const now=Date.now(),rome=tgRomeDate(new Date(now)),mid=now-now%1000-(rome.getHours()*3600+rome.getMinutes()*60+rome.getSeconds())*1000;
+ const startAt=mid+Math.round(s.p[5]*60000),endAt=startAt+s.p[6]*1000;
+ if(now<startAt||now>=endAt)return null;
+ return{id,format,kind,title:e.title,date:e.date,channel:CH,duration:e.duration,startAt,endAt,cutoffAt:e.cutoffAt,availableAt:e.availableAt,videoTime:v?.currentTime??null};
+ }catch(e){return null}};
+window.jhChoiceArchiveContext=()=>{try{const e=WP.it?.quiz,v=document.getElementById("odp");if(!e||!window.jhQuizInteractiveRequired(e.id)||WP.vid!==e.id||!wpQuizAvailable(e)||!v||document.getElementById("wpg").hidden)return null;
+ return{id:e.id,kind:"quiz",format:"la-sfida",title:e.title,duration:e.duration,cutoffAt:e.cutoffAt,availableAt:e.availableAt,videoTime:v.currentTime,archive:true};
+ }catch(e){return null}};
 }
