@@ -1,41 +1,4 @@
 {
   "version": 1,
-  "editions": [
-    {
-      "date": "2026-12-30",
-      "slot": "mattina",
-      "file": "2026-12-30-mattina-061520.mp4",
-      "duration": 111.21,
-      "verifiedAt": "2026-12-30T06:15:20.719134+01:00",
-      "title": "TG Mattina · 30 dicembre 2026",
-      "includesWeather": true
-    },
-    {
-      "date": "2026-12-30",
-      "slot": "giorno",
-      "file": "2026-12-30-giorno-112349.mp4",
-      "duration": 121.2,
-      "verifiedAt": "2026-12-30T10:23:49Z",
-      "title": "TG Giorno · 30 dicembre 2026",
-      "includesWeather": true
-    },
-    {
-      "date": "2026-12-30",
-      "slot": "sera",
-      "file": "2026-12-30-sera-181249.mp4",
-      "duration": 162.688,
-      "verifiedAt": "2026-12-30T18:12:49Z",
-      "title": "TG Sera · 30 dicembre 2026",
-      "includesWeather": true
-    },
-    {
-      "date": "2026-12-30",
-      "slot": "riepilogo",
-      "file": "2026-12-30-riepilogo-204425.mp4",
-      "duration": 147.1,
-      "verifiedAt": "2026-12-30T20:44:25.004154Z",
-      "title": "TG Riepilogo · 30 dicembre 2026",
-      "includesWeather": true
-    }
-  ]
+  "editions": []
 }
