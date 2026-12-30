@@ -127,6 +127,10 @@ function mount(root,archive){
  }
  function draw(){
   if(!q)return;const open=gateOk(g,q),a=current(archive),point=q.kind==="quiz"?questionAt(w,a?.videoTime):null;
+  // A studio programme with no confirmed Regia gate must not insert a
+  // non-interactive placeholder into the live screen (especially on mobile).
+  // Continuous JH News keeps its independently requested 24h disclosure.
+  if(q.kind==="studio"&&!isNews(q))root.hidden=!open;
   feed.hidden=!isNews(q)||!open;
   const fresh=feed.hidden?[]:newsComments.filter(x=>Date.now()-ts(x.at)<86400000);
   const fk=fresh.map(x=>x.id).join(",");
@@ -154,7 +158,7 @@ function mount(root,archive){
  }
  send.addEventListener("click",async()=>{if(!q||busy)return;busy=true;draw();const t=token;try{await comment(q,nick.value.trim(),text.value.trim(),consent.checked?city.value.trim():"",consent.checked);if(t===token){text.value="";notice("Commento ricevuto. La redazione decide se mostrarlo in onda.")}}catch(e){if(t===token)notice(e.message||"Commento non confermato.")}finally{if(t===token){busy=false;draw()}}});
  async function start(next){
-  stop();q=next;if(isNews(q))newsPresentation(true);root.hidden=false;title.textContent=next.kind==="quiz"?"LA SFIDA · Interazione":"Commenti in diretta";notice("Interazione in verifica…");const t=token;
+  stop();q=next;if(isNews(q))newsPresentation(true);root.hidden=q.kind==="studio"&&!isNews(q);title.textContent=next.kind==="quiz"?"LA SFIDA · Interazione":"Commenti in diretta";notice("Interazione in verifica…");const t=token;
   try{
    if(q.kind==="quiz"){w=await windowsFor(q);if(t!==token)return;if(!w){notice("Interazione non disponibile: domande non verificate.");return}}
    const m=await backend();if(t!==token)return;const {fs,db,au,auth:account}=m;

@@ -20,6 +20,11 @@ const gate={startAt:stamp('2026-12-30T19:36:06Z'),endAt:stamp('2026-12-30T19:51:
 const nt=x=>({toMillis:()=>x});
 let newsGate={format:'jh-news',startAt:nt(0),endAt:nt(4102444800000),enabled:true,overlayEnabled:false,selected:'',selectedAt:null};
 const newsGateListeners=new Set(),newsFeedListeners=new Set();let newsMembers=[];
+const talkId='2026-12-30-quotidiano';
+let talkGate={format:'jh-talk-show',startAt:stamp('2026-12-30T19:03:00Z'),endAt:stamp('2026-12-30T19:36:21Z'),enabled:true,overlayEnabled:false,selected:'',selectedAt:null};
+const talkListeners=new Set();
+const talkSnap=()=>({exists:()=>true,data:()=>talkGate,metadata:{fromCache:false,hasPendingWrites:false}});
+window.__talkGate=enabled=>{talkGate={...talkGate,enabled};for(const f of talkListeners)f(talkSnap())};
 const newsSnap=()=>({exists:()=>true,data:()=>newsGate,metadata:{fromCache:false,hasPendingWrites:false}});
 window.__newsRevoke=()=>{newsGate={...newsGate,enabled:false};for(const f of newsGateListeners)f(newsSnap())};
 const newsFeedSnap=()=>({docs:newsMembers,metadata:{fromCache:false}});
@@ -30,8 +35,9 @@ const data=(id,v,pending=false)=>({id,data:()=>v,metadata:{hasPendingWrites:pend
 const gateSnap={exists:()=>true,data:()=>gate,metadata:{fromCache:false}};
 window.__studioWrites=[];window.__studioEmit=(nick,letter,pending)=>{members.push(data('other'+members.length,{nickname:nick,letter,question:'01',at:ts()},pending));listener?.({docs:members,metadata:{fromCache:false}})};
 const fs={doc:(b,...p)=>p.length?{path:p.join('/')}:{id:'AbCdEfGhIjKlMnOpQrSt',path:b.path+'/AbCdEfGhIjKlMnOpQrSt'},collection:(b,...p)=>({path:p.join('/')}),query:r=>r,where:()=>0,limit:()=>0,orderBy:()=>0,limitToLast:()=>0,
-getDocFromServer:async r=>r.path==='studioLive/jhnews'?newsSnap():r.path==='quizLive/qz_20261230'?gateSnap:{exists:()=>records.has(r.path),data:()=>records.get(r.path)},
+getDocFromServer:async r=>r.path==='studioLive/'+talkId?talkSnap():r.path==='studioLive/jhnews'?newsSnap():r.path==='quizLive/qz_20261230'?gateSnap:{exists:()=>records.has(r.path),data:()=>records.get(r.path)},
 Timestamp:{fromMillis:nt},serverTimestamp:()=>ts(),onSnapshot:(r,o,f)=>{
+if(r.path==='studioLive/'+talkId){talkListeners.add(f);setTimeout(()=>{if(talkListeners.has(f))f(talkSnap())},0);return()=>talkListeners.delete(f)}
 if(r.path==='studioLive/jhnews'){newsGateListeners.add(f);setTimeout(()=>{if(newsGateListeners.has(f))f(newsSnap())},0);return()=>newsGateListeners.delete(f)}
 if(r.path==='studioLive/jhnews/approved'){newsFeedListeners.add(f);setTimeout(()=>{if(newsFeedListeners.has(f))f(newsFeedSnap())},0);return()=>newsFeedListeners.delete(f)}
 if(r.path.endsWith('/votes')){listener=f;setTimeout(()=>f({docs:members,metadata:{fromCache:false}}),0)}else if(r.path.endsWith('/quizVotes'))setTimeout(()=>f({docs:[],metadata:{fromCache:false}}),0);else setTimeout(()=>f(gateSnap),0);return()=>{}},
@@ -104,25 +110,43 @@ def zap_click(page,channel):
  page.wait_for_function("(ch)=>document.documentElement.classList.contains('ch-'+ch)",arg=channel,timeout=5000)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or None,args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"])
- # Diagnostic A/B for the exact failed smoke viewport and time. Only this
- # temporary fixture swaps old source files; both variants use identical data.
+ # Regression for a real baseline layout shift while Talk has no active
+ # Regia gate. Pin the date and retry slot rather than depending on CI clock.
  from smoke import make_ctx
- diag=(ROOT/"tests/fixtures/cls-diagnostic")
- basejs=(diag/"baseline.js").read_text();basecss=(diag/"baseline.css").read_text();oldep=(diag/"episodes.json").read_text()
- for variant in ["baseline","candidate"]:
-  dc=make_ctx(b,390,844,CSV)
-  dc.route("**/media/talk/episodes.json*",lambda r:r.fulfill(status=200,content_type="application/json",body=oldep))
-  if variant=="baseline":
-   dc.route("**/js/jhtv-originals-interactive.js*",lambda r:r.fulfill(status=200,content_type="application/javascript",body=basejs))
-   dc.route("**/css/jhtv-talk.css*",lambda r:r.fulfill(status=200,content_type="text/css",body=basecss))
-  dc.add_init_script("""window.__shifts=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>{
-   if(!e.hadRecentInput)__shifts.push({value:e.value,time:e.startTime,sources:e.sources.map(s=>({node:s.node?.tagName+"#"+s.node?.id+"."+s.node?.className,previous:s.previousRect.toJSON(),current:s.currentRect.toJSON()}))})
-  })).observe({type:'layout-shift',buffered:true})""")
-  for routehash in ["home","top"]:
-   dp=dc.new_page();dp.clock.set_fixed_time(datetime.fromisoformat(DAY+"T20:25:00+01:00"));dp.goto(f"http://localhost:{server.server_port}/index.html#{routehash}");dp.wait_for_timeout(2500)
-   print("CLS_DIAG",variant,routehash,dp.evaluate("""()=>({total:__shifts.reduce((a,b)=>a+b.value,0),shifts:__shifts,channel:document.documentElement.className,context:window.jhStudioLiveContext?.(),title:document.querySelector('#oaT')?.textContent,panel:document.querySelector('#studio-interactive')?.innerText})"""),flush=True);dp.close()
-  dc.close()
-
+ dc=make_ctx(b,390,844,CSV)
+ CLS_EP={**EP,"title":"Palermo, la città che si prepara al futuro","url":"./media/talk/"+DAY+"-quotidiano.mp4","firstTvCompletedAt":None,"recoveryAt":DAY+"T11:33:00Z","recoveryRetryAt":DAY+"T19:03:00Z"}
+ dc.route("**/media/talk/episodes.json*",lambda r:r.fulfill(json={**SNAP,"episodes":[CLS_EP]}))
+ dc.add_init_script("""window.__studioCLS=0;new PerformanceObserver(l=>l.getEntries().forEach(e=>{
+  if(!e.hadRecentInput)__studioCLS+=e.value
+ })).observe({type:'layout-shift',buffered:true})""")
+ vals=[]
+ for routehash in ["home","top"]:
+  dp=dc.new_page();dp.clock.set_fixed_time(datetime.fromisoformat(DAY+"T20:25:00+01:00"));dp.goto(f"http://localhost:{server.server_port}/index.html#{routehash}");dp.wait_for_timeout(2500)
+  if routehash=="top":
+   assert dp.evaluate("window.jhStudioLiveContext()?.id==='2026-12-30-quotidiano'"),"fixture must actually play Talk"
+   assert dp.locator("#studio-interactive").is_hidden(),"inactive studio gate must not expand the live screen"
+  vals.append(dp.evaluate("__studioCLS"));dp.close()
+ assert max(vals)<.1,vals
+ print("OK CLS Talk inactive: 390px home and actual native Talk",vals,flush=True)
+ dc.close()
+ # In contrast, an actually enabled studio gate must still show comments on
+ # Talk. The gate can change without replacing, seeking or pausing the video.
+ active=make_ctx(b,390,844,CSV)
+ active.add_init_script(F)
+ active.route("**/media/talk/episodes.json*",lambda r:r.fulfill(json={**SNAP,"episodes":[CLS_EP]}))
+ active.route("**/js/jhtv-originals-interactive.js*",lambda r:r.fulfill(status=200,content_type="application/javascript",body=module))
+ ap=active.new_page();ap.clock.set_fixed_time(datetime.fromisoformat(DAY+"T20:25:00+01:00"));ap.goto(f"http://localhost:{server.server_port}/index.html#top")
+ video=ap.locator('video[data-talk-id="2026-12-30-quotidiano"]')
+ video.wait_for(timeout=15000)
+ ap.wait_for_selector('#studio-interactive input[placeholder="Scrivi un commento"]',timeout=5000)
+ ap.wait_for_function("()=>{const v=document.querySelector('video[data-talk-id]');return !!v&&v.readyState>=2&&!v.paused&&!v.error}")
+ before=video.evaluate("v=>{v.__gateTestIdentity=true;return v.currentTime}")
+ ap.evaluate("window.__talkGate(false)");ap.wait_for_selector("#studio-interactive",state="hidden",timeout=5000)
+ ap.evaluate("window.__talkGate(true)");ap.wait_for_selector('#studio-interactive input[placeholder="Scrivi un commento"]',timeout=5000)
+ v=video.evaluate("v=>({same:v.__gateTestIdentity===true,paused:v.paused,time:v.currentTime,error:!!v.error})")
+ assert v["same"] and not v["paused"] and not v["error"] and v["time"]>=before,v
+ print("OK Talk active gate visible, revoke/restored, native playback uninterrupted",v,flush=True)
+ active.close()
  for w,h in [(1280,900),(390,844)]:
   ctx=b.new_context(viewport={"width":w,"height":h},timezone_id="Europe/Rome",service_workers="block")
   ctx.add_init_script(F)
