@@ -17,7 +17,7 @@ function route(){const h=decodeURIComponent((location.hash||"#home").slice(1));i
  document.querySelectorAll(".dnav a").forEach(a=>{const on=a.dataset.pg===navPage;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  document.querySelectorAll(".tabbar [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===navPage));
  document.body.classList.remove("hsearching");if(pg==="home"){setTimeout(()=>{phHH();phRender();if(changed)phRestore()},20)}if(pg==="profilo")setTimeout(renderProfile,20);if(pg==="ondemand")setTimeout(()=>{try{odRefresh3()}catch(e){}},20);
- document.title=(pg==="top"||pg==="home"?"":format?format.name+" · JH Originals · ":PAGES[pg].t+" · ")+(CH==="jhtv"?(pg==="home"?"JH TV · Film, programmi e diretta TV gratis":"JH TV"):CHS[CH].name+" · JH TV");
+ document.title=(pg==="top"||pg==="home"?"":format?format.name+" · JH Originals · ":PAGES[pg].t+" · ")+(CH==="jhtv"?(pg==="home"?"JHTV – La web TV di JH Studios | Diretta, film e programmi":"JH TV"):CHS[CH].name+" · JH TV");
  closeDrawer(true);if(pg==="associazioni")window.scrollTo(0,0);if(changed&&pg!=="jhtv-ufficiale")document.getElementById("jhoffspot")?.pause();if(changed&&pg!=="top"){window.scrollTo(0,0)}else if(changed){window.scrollTo(0,0)}
  if(changed)setTimeout(()=>{try{curPage==="top"?tvAuto():tvLeave()}catch(e){}},pg==="top"?400:0);
  if(h==="rimozione")ctSet("rimozione");

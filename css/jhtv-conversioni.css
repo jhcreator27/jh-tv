@@ -92,3 +92,9 @@ html.light .colab em{color:var(--jhd,#b34100)}
 .adslot b{color:var(--or,var(--jh,#ff6600))}
 .adslot:hover span,.adslot:focus-visible span{text-decoration:underline}
 html.simple .adslot,.pfs .adslot{display:none!important}
+
+/* Descrizione pubblica e collegamenti del sito, leggibili anche senza JavaScript. */
+.phbrandinfo{padding-block:18px;border-top:1px solid var(--line);margin-top:24px}
+.phbrandinfo h2{margin:0 0 8px;font:700 22px/1.2 Sora,Inter,sans-serif}
+.phbrandinfo p{max-width:76ch;color:var(--mute);line-height:1.55;margin:0 0 12px}
+.phbrandinfo nav{display:flex;flex-wrap:wrap;gap:8px 18px}.phbrandinfo nav a{color:inherit;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
