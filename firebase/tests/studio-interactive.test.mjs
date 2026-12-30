@@ -55,3 +55,46 @@ test("Regia: attiva atomicamente 18 finestre verificate, non una quarta opzione 
  await assertFails(setDoc(doc(db(admin),"quizLive",id,"questions","01"),{startAt:g.startAt,endAt:Timestamp.fromMillis(g.startAt.toMillis()+28000),letters:["A","B","C","E"]}));
  await assertFails(setDoc(doc(db(alice),"quizLive",id,"questions","01"),{startAt:g.startAt,endAt:Timestamp.fromMillis(g.startAt.toMillis()+28000),letters:["A","B","C"]}));
 });
+
+test("JH News: continuous channel gate, 20 per rolling 24-hour window, moderation and revocation",async()=>{
+ const id="jhnews",start=Timestamp.fromMillis(0),end=Timestamp.fromMillis(4102444800000);
+ const d=db(admin),gate={format:"jh-news",startAt:start,endAt:end,enabled:true,overlayEnabled:false,selected:"",selectedAt:null};
+ const g=doc(d,"studioLive",id),quota=u=>doc(db(u),"studioUsers",u,"studioQuota",id);
+ const submit=(u,m,ids,windowStart=serverTimestamp(),extra={})=>{
+   const s=db(u),b=writeBatch(s);
+   b.set(doc(s,"studioUsers",u,"studioQuota",id),{session:start,ids,last:m,at:serverTimestamp(),windowStart});
+   b.set(doc(s,"studioLive",id,"studioSubmissions",m),{uid:u,nickname:"Nick",text:"Bel programma!",city:"",consent:false,session:start,at:serverTimestamp(),...extra});
+   return b.commit();
+ };
+ await assertFails(setDoc(doc(db(alice),"studioLive",id),gate));
+ await assertFails(setDoc(g,{...gate,format:"jh-talk-show"}));
+ await assertFails(setDoc(g,{...gate,endAt:t(60000)}));
+ await assertFails(setDoc(doc(d,"studioLive","jhnews-fake"),gate));
+ await assertSucceeds(setDoc(g,gate));
+ await assertFails(submit(sus,mid("s"),[mid("s")]));
+ await assertFails(submit(alice,mid("x"),[mid("x")],serverTimestamp(),{city:"Palermo",consent:false}));
+ await assertSucceeds(submit(alice,mid("a"),[mid("a")]));
+ const q0=(await getDoc(quota(alice))).data();
+ await assertFails(submit(alice,mid("b"),[mid("a"),mid("b")],q0.windowStart)); // 20 seconds
+ await assertFails(getDoc(doc(db(bob),"studioLive",id,"studioSubmissions",mid("a"))));
+ const pub=doc(d,"studioLive",id,"approved",mid("a"));
+ await assertFails(setDoc(doc(db(alice),"studioLive",id,"approved",mid("a")),{nickname:"Nick",text:"Bel programma!",city:"",session:start,at:serverTimestamp()}));
+ await assertSucceeds(setDoc(pub,{nickname:"Nick",text:"Bel programma!",city:"",session:start,at:serverTimestamp()}));
+ const read=await assertSucceeds(getDocs(query(collection(db(),"studioLive",id,"approved"),orderBy("at","desc"),limit(20))));
+ assert.equal(read.size,1);assert.deepEqual(Object.keys(read.docs[0].data()).sort(),["at","city","nickname","session","text"]);
+ await assertFails(getDocs(query(collection(db(),"studioLive",id,"approved"),limit(31))));
+ const ids=Array.from({length:19},(_,i)=>String(i).padStart(20,"z")),window=t(-3600000);
+ const seed=(list,windowStart)=>env.withSecurityRulesDisabled(c=>setDoc(doc(c.firestore(),"studioUsers",alice,"studioQuota",id),{session:start,ids:list,last:list.at(-1),at:t(-21000),windowStart}));
+ await seed(ids,window);
+ await assertFails(submit(alice,mid("b"),[mid("b")])); // reset before window expiry
+ await assertSucceeds(submit(alice,mid("b"),ids.concat(mid("b")),window));
+ await seed(ids.concat(mid("b")),window);
+ await assertFails(submit(alice,mid("c"),ids.concat(mid("b"),mid("c")),window)); // 21
+ await seed(ids.concat(mid("b")),t(-86400001));
+ await assertSucceeds(submit(alice,mid("c"),[mid("c")])); // new window
+ await assertSucceeds(updateDoc(g,{enabled:false,overlayEnabled:false}));
+ await assertFails(submit(bob,mid("d"),[mid("d")]));
+ await assertFails(getDocs(query(collection(db(),"studioLive",id,"approved"),limit(20))));
+ await assertFails(deleteDoc(quota(alice))); // revoke/reopen can't reset anti-spam
+ await assertSucceeds(deleteDoc(pub)); // moderator can remove while disabled
+});
