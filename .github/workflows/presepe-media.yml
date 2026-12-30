@@ -1,0 +1,45 @@
+name: Ricomponi master Presepe in staging
+on:
+  push:
+    branches: [codex/presepe-media-20261231]
+    paths:
+      - "presepe-transfer/**"
+      - ".github/workflows/presepe-media.yml"
+permissions:
+  contents: write
+concurrency:
+  group: presepe-media-staging-20261231
+  cancel-in-progress: false
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/presepe-media-20261231
+      - name: Ricomponi e verifica il solo master approvato
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/codex/presepe-media-20261231
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          target=media/formats/sotto-la-stessa-stella/sotto-la-stessa-stella-2026-12-31.mp4
+          test ! -e "$target"
+          test "$(find presepe-transfer -maxdepth 1 -type f | wc -l)" = 7
+          for i in 00 01 02 03 04 05; do
+            test "$(wc -c <presepe-transfer/part-$i)" = 6000000
+          done
+          test "$(wc -c <presepe-transfer/part-06)" = 5731412
+          mkdir -p "$(dirname "$target")"
+          cat presepe-transfer/part-00 presepe-transfer/part-01 presepe-transfer/part-02 presepe-transfer/part-03 presepe-transfer/part-04 presepe-transfer/part-05 presepe-transfer/part-06 > "$target"
+          test "$(wc -c <"$target")" = 41731412
+          echo "a7c148a5dc547cfea7491b6d587f65e9ae868ff43a3e51a1162d7a810d4ad8c1  $target" | sha256sum -c
+          test "$(git hash-object "$target")" = 74260fc48ae03b7478b85616cddbd38ee97a5341
+          git rm -r -- presepe-transfer .github/workflows/presepe-media.yml
+          git add -- "$target"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Presepe: master verificato in staging, nessuna pubblicazione"
+          test "$(git rev-parse HEAD:$target)" = 74260fc48ae03b7478b85616cddbd38ee97a5341
+          git push origin HEAD:refs/heads/codex/presepe-media-20261231
+          git rev-parse HEAD
