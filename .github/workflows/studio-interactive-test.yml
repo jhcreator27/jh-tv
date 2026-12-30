@@ -1,0 +1,25 @@
+name: Prova browser interazione studio
+on:
+  pull_request:
+    paths:
+      - "tests/studio-interactive-browser.py"
+      - "js/jhtv-originals-interactive.js"
+      - "js/main/99-interfaccia.js"
+      - "index.html"
+      - "css/jhtv-talk.css"
+      - ".github/workflows/studio-interactive-test.yml"
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium
+      - run: python tests/studio-interactive-browser.py

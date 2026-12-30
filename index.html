@@ -34,7 +34,7 @@
 })();
 </script>
 <script>(function(){var t=document.documentElement.classList.contains("tvmode")?"dark":"light";try{t=localStorage.getItem("jh_theme")||t}catch(e){}var d=t==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;if(d==="light"){document.documentElement.classList.add("light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#ffffff"}document.documentElement.dataset.jhtheme=t;/* prima visita: nessun dato di JH TV sul dispositivo → benvenuto nella Home (senza spostare la pagina dopo) */try{if(!Object.keys(localStorage).some(function(k){return/^jh_/.test(k)}))document.documentElement.classList.add("nuovo")}catch(e){}})()</script>
-<script src="js/jhtv-temi.js?v=037ad32e45"></script>
+<script src="js/jhtv-temi.js?v=2942374639"></script>
 <link rel="canonical" href="https://jhtv.eu/">
 <meta property="og:site_name" content="JHTV">
 <meta property="og:type" content="website">
@@ -51,11 +51,11 @@
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jhtv.css?v=037ad32e45">
-<link rel="stylesheet" href="css/jhmeteo.css?v=037ad32e45">
-<link rel="stylesheet" href="css/jhtv-talk.css?v=037ad32e45">
-<link rel="stylesheet" href="css/jhtv-formats.css?v=037ad32e45">
-<link rel="stylesheet" href="css/jhtv-account.css?v=037ad32e45">
+<link rel="stylesheet" href="css/jhtv.css?v=2942374639">
+<link rel="stylesheet" href="css/jhmeteo.css?v=2942374639">
+<link rel="stylesheet" href="css/jhtv-talk.css?v=2942374639">
+<link rel="stylesheet" href="css/jhtv-formats.css?v=2942374639">
+<link rel="stylesheet" href="css/jhtv-account.css?v=2942374639">
 <style id="a11y">
 .skip{position:fixed;left:12px;top:12px;z-index:999;background:#0b0b0b;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none;transform:translateY(-200%);opacity:0;pointer-events:none}.skip:focus{transform:none;opacity:1;pointer-events:auto}
 .a11yb{display:inline-flex!important;align-items:center;gap:6px}
@@ -125,14 +125,14 @@ html.ch-animazione .tv.yt .tnum{background:#7c3aed;color:#fff}
 html.ch-animazione .tv.yt .tfas{color:#c4b5fd}
 html.ch-animazione .oalab,html.ch-animazione .kick{background:#7c3aed}
 </style>
-<script src="js/jhtv-errori.js?v=037ad32e45"></script>
-<link rel="stylesheet" href="css/jhtv-2.css?v=037ad32e45">
-<link rel="stylesheet" href="css/jhtv-profilo.css?v=037ad32e45">
-<link rel="stylesheet" href="css/jhtv-conversioni.css?v=037ad32e45">
-<link rel="stylesheet" href="css/jhtv-live.css?v=037ad32e45">
-<link rel="stylesheet" href="css/rosanero.css?v=037ad32e45">
-<link rel="stylesheet" href="css/jhtv-temi.css?v=037ad32e45">
-<link rel="stylesheet" href="css/jhtv-a11y.css?v=037ad32e45">
+<script src="js/jhtv-errori.js?v=2942374639"></script>
+<link rel="stylesheet" href="css/jhtv-2.css?v=2942374639">
+<link rel="stylesheet" href="css/jhtv-profilo.css?v=2942374639">
+<link rel="stylesheet" href="css/jhtv-conversioni.css?v=2942374639">
+<link rel="stylesheet" href="css/jhtv-live.css?v=2942374639">
+<link rel="stylesheet" href="css/rosanero.css?v=2942374639">
+<link rel="stylesheet" href="css/jhtv-temi.css?v=2942374639">
+<link rel="stylesheet" href="css/jhtv-a11y.css?v=2942374639">
 <style id="boot-pagine">/* Le pagine non attive restano nascoste fin dal primo disegno (come la classe .pgoff di route()). */
 body:not([data-page=home]) #phome{display:none!important}
 body:not([data-page=profilo]) #profilo{display:none!important}
@@ -302,7 +302,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
 <div class="wrap hero">
   <div class="screen glass">
     <div class="brkbar" id="brkbar" role="status"><b><i></i>ULTIM'ORA</b><span></span><time></time><a target="_blank" rel="noopener" hidden>Approfondisci ›</a></div>
-    <div class="tvbox" id="tvbox"><div class="tv" id="tv"></div></div>
+    <div class="tvbox" id="tvbox"><div class="tv" id="tv"></div><div class="studio-overlay" id="studio-overlay" hidden aria-live="polite"></div></div>
     <div class="ctl">
       <button class="ib" id="mute" aria-label="Attiva audio">🔇</button>
       <div class="nowbox"><span class="now" id="now" aria-live="polite">JH TV</span><span class="nowsub" id="nowsub"></span><div class="pbar"><i id="pbar"></i></div></div>
@@ -310,6 +310,7 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
     </div>
     <a class="adslot" id="adslot" href="#pubblicita" hidden><b>Il tuo spot qui</b><span>Pubblicità su JH TV →</span></a>
 
+    <section id="studio-interactive" class="studio-interactive" hidden aria-label="Interazione in diretta"></section>
     <div class="pdeck jhbar" id="pdeck" role="toolbar" aria-label="Comandi del televisore">
       <div class="jbg">
         <button type="button" data-dk="info" aria-expanded="false" aria-controls="pdpanel" title="Informazioni (I)"><svg><use href="#i-info"/></svg><span>Info</span></button>
@@ -329,6 +330,24 @@ if(/[?&]embed=1\b/.test(location.search)){document.documentElement.classList.add
     <div class="pdpanel" id="pdpanel" hidden aria-live="polite"></div>
     <div class="hint" id="hint" hidden></div>
     <div class="cticker" id="cticker" hidden><span class="ctl">👋 Saluti in diretta</span><div class="ctm"><div class="ctt" id="ctt"></div></div><a class="ctb" href="#community" id="ctbtn">Manda il tuo</a></div>
+    <details class="quiz-live-panel glass" id="quiz-live-panel" hidden>
+      <summary><span class="quiz-live-dot" aria-hidden="true"></span><b>LA SFIDA · Commenti in diretta</b><span id="quiz-live-count"></span></summary>
+      <div class="quiz-live-body">
+        <p id="quiz-live-status" role="status">Collegamento ai commenti…</p>
+        <ol id="quiz-live-list" role="log" aria-label="Commenti della puntata" aria-live="polite"></ol>
+        <div id="quiz-live-auth"></div>
+        <form id="quiz-live-form" hidden>
+          <label for="quiz-live-nick">Nickname</label><input id="quiz-live-nick" maxlength="30" autocomplete="nickname" required>
+          <label for="quiz-live-message">Commento pubblico (senza soluzioni o dati personali)</label><input id="quiz-live-message" maxlength="240" required autocomplete="off">
+          <button type="submit" class="fp-play">Invia commento</button>
+        </form>
+        <form id="quiz-live-answers" hidden>
+          <label for="quiz-live-response">Le tue 18 risposte private alla redazione</label><textarea id="quiz-live-response" rows="2" maxlength="120" placeholder="1A, 2B… 18C"></textarea>
+          <button type="submit" class="fp-play">Invia le 18 risposte</button>
+        </form>
+        <p id="quiz-live-result" role="status"></p><small>Commenti pubblici immediati con filtri automatici e rimozione redazionale. Le risposte restano private; le soluzioni nella prossima puntata.</small>
+      </div>
+    </details>
     <div class="credit" id="credit">I diritti di video e film appartengono ai rispettivi canali.</div>
   </div>
   <div class="chq" id="chQ" role="group" aria-label="Cambia canale"></div>
@@ -555,6 +574,25 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
       <small class="wrights">I diritti del video appartengono al rispettivo canale o casa di produzione. JH TV lo propone dal player ufficiale di YouTube.</small>
       <a class="wsoc" id="wsoc" href="./social.html">Parlane su JH Social</a>
     </div>
+    <details class="quiz-live-panel glass" id="quiz-archive-panel" hidden>
+      <summary><span class="quiz-live-dot" aria-hidden="true"></span><b>LA SFIDA · Commenti della puntata</b><span id="quiz-archive-count"></span></summary>
+      <div class="quiz-live-body">
+        <p id="quiz-archive-status" role="status">Collegamento ai commenti…</p>
+        <ol id="quiz-archive-list" role="log" aria-label="Commenti della puntata" aria-live="polite"></ol>
+        <div id="quiz-archive-auth"></div>
+        <form id="quiz-archive-form" hidden>
+          <label for="quiz-archive-nick">Nickname</label><input id="quiz-archive-nick" maxlength="30" autocomplete="nickname" required>
+          <label for="quiz-archive-message">Commento pubblico (senza soluzioni o dati personali)</label><input id="quiz-archive-message" maxlength="240" required autocomplete="off">
+          <button type="submit" class="fp-play">Invia commento</button>
+        </form>
+        <form id="quiz-archive-answers" hidden>
+          <label for="quiz-archive-response">Le tue 18 risposte private alla redazione</label><textarea id="quiz-archive-response" rows="2" maxlength="120" placeholder="1A, 2B… 18C"></textarea>
+          <button type="submit" class="fp-play">Invia le 18 risposte</button>
+        </form>
+        <p id="quiz-archive-result" role="status"></p><small>Commenti pubblici immediati con filtri automatici e rimozione redazionale. Le risposte restano private; le soluzioni nella prossima puntata.</small>
+      </div>
+    </details>
+    <section id="studio-interactive-archive" class="studio-interactive" hidden aria-label="Rispondi alle domande della puntata"></section>
     <section class="wcom" id="wcom" aria-labelledby="wch2">
       <h2 id="wch2"><span id="wcn">0</span> commenti</h2>
       <form class="wcf" id="wcf" novalidate>
@@ -906,13 +944,13 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 </div></section>
 <footer class="ft"><nav class="fcolab" aria-label="Tutte le pagine"><div><h2>Guarda</h2><ul><li><a href="#top">Diretta TV</a></li><li><a href="#jhtv">Guida TV</a></li><li><a href="#ondemand">On Demand</a></li><li><a href="#originals">JH Originals</a></li><li><a href="./guarda/">Tutti i film e i programmi</a></li><li><a href="./news.html">JH NEWS, il quotidiano</a></li><li><a href="./talk.html">JH TALK SHOW</a></li></ul></div><div><h2>Partecipa</h2><ul><li><a href="./social.html">JH Social</a></li><li><a href="#associazioni">JH Associazioni</a></li><li><a href="#community">Community</a></li><li><a href="#proponi">Proponi il tuo programma</a></li><li><a href="#lavora">Lavora con noi</a></li><li><a href="#pubblicita">Pubblicità su JH TV</a></li></ul></div><div><h2>JH TV</h2><ul><li><a href="#chisiamo">Chi siamo</a></li><li><a href="#contatti">Contatti</a></li><li><a href="https://t.me/jh_television" target=_blank rel=noopener>Telegram</a></li><li><a href="https://whatsapp.com/channel/0029VbEWqcyDeOMyDoRgsE3H" target=_blank rel=noopener>WhatsApp</a></li></ul></div><div><h2>Diritti</h2><ul><li><a href="#legale">Note legali</a></li><li><a href="./privacy.html">Privacy</a></li><li><a href="#rimozione">Chiedi la rimozione di un video</a></li></ul></div></nav><p class="rights">I video appartengono ai rispettivi canali e titolari. JH TV li mostra con il player ufficiale di YouTube, indicando il canale di origine: le visualizzazioni restano ai loro autori.</p><p class="fsign">Un progetto <b>JH STUDIOS</b> · JH NETWORK · Palermo</p></footer>
 
-<script src="gfx.js?v=037ad32e45" defer></script>
-<script src="cr.js?v=037ad32e45" defer></script>
-<script src="js/jhtv-colonne.js?v=037ad32e45"></script>
-<script src="js/jhtv-associazioni-data.js?v=037ad32e45"></script>
-<script src="js/jhtv-talk.js?v=037ad32e45"></script>
-<script src="js/jhmeteo.js?v=037ad32e45"></script>
-<script src="js/jhtv-main.js?v=037ad32e45"></script>
+<script src="gfx.js?v=2942374639" defer></script>
+<script src="cr.js?v=2942374639" defer></script>
+<script src="js/jhtv-colonne.js?v=2942374639"></script>
+<script src="js/jhtv-associazioni-data.js?v=2942374639"></script>
+<script src="js/jhtv-talk.js?v=2942374639"></script>
+<script src="js/jhmeteo.js?v=2942374639"></script>
+<script src="js/jhtv-main.js?v=2942374639"></script>
 
 
 
@@ -923,14 +961,16 @@ window.JHTV_CAMPAIGNS=window.JHTV_CAMPAIGNS||{apexframe:{url:"",title:"",desc:""
 
 <button type="button" class="jtop" id="jtop" aria-label="Torna in cima alla pagina">↑</button>
 
-<script src="js/jhtv-capodanno.js?v=037ad32e45" defer></script>
-<script src="js/jhtv-extras.js?v=037ad32e45"></script>
-<script src="js/rosanero.js?v=037ad32e45" defer></script>
-<script src="js/rosanero-channel.js?v=037ad32e45" defer></script>
-<script src="js/jhtv-firebase-config.js?v=037ad32e45"></script>
-<script type="module" src="js/jhtv-account.js?v=037ad32e45"></script>
-<script type="module" src="js/jhtv-contatti.js?v=037ad32e45"></script>
-<script type="module" src="js/jhtv-push.js?v=037ad32e45"></script>
-<script type="module" src="js/jhtv-live-list.js?v=037ad32e45"></script>
+<script src="js/jhtv-capodanno.js?v=2942374639" defer></script>
+<script src="js/jhtv-extras.js?v=2942374639"></script>
+<script src="js/rosanero.js?v=2942374639" defer></script>
+<script src="js/rosanero-channel.js?v=2942374639" defer></script>
+<script src="js/jhtv-firebase-config.js?v=2942374639"></script>
+<script type="module" src="js/jhtv-account.js?v=2942374639"></script>
+<script type="module" src="js/jhtv-quiz-live.js?v=2942374639"></script>
+<script type="module" src="js/jhtv-originals-interactive.js?v=2942374639"></script>
+<script type="module" src="js/jhtv-contatti.js?v=2942374639"></script>
+<script type="module" src="js/jhtv-push.js?v=2942374639"></script>
+<script type="module" src="js/jhtv-live-list.js?v=2942374639"></script>
 </body>
 </html>
