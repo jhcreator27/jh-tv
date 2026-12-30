@@ -8,7 +8,7 @@ CSV=(ROOT/"tests/fixtures/libreria-reale.csv").read_text()
 DAY="2026-12-30"
 EP={"id":DAY+"-quotidiano","date":DAY,"title":"Test Talk","duration":1986,"status":"published","url":"https://jhtv.eu/media/talk/"+DAY+"-quotidiano.mp4","publishedAt":DAY+"T03:00:00Z","verifiedAt":DAY+"T03:00:00Z","premiereAt":DAY+"T06:30:00Z","firstTvCompletedAt":DAY+"T07:04:00Z","sources":[{"title":"Test","url":"https://example.test/"}]}
 SNAP={"version":1,"updatedAt":DAY+"T07:04:00Z","episodes":[EP]}
-Q={"id":"qz_20261230","date":DAY,"title":"La Sfida prova","duration":913,"status":"published","url":"media/quiz/"+DAY+".mp4","poster":"media/quiz/"+DAY+".jpg","publishedAt":DAY+"T16:00:00Z","verifiedAt":DAY+"T15:59:00Z","availableAt":DAY+"T20:00:00Z","cutoffAt":"2026-12-31T16:00:00Z"}
+Q={"id":"qz_20261230","date":DAY,"title":"La Sfida prova","duration":913,"status":"published","url":"media/quiz/"+DAY+".mp4","poster":"media/quiz/"+DAY+".jpg","publishedAt":DAY+"T16:00:00Z","verifiedAt":DAY+"T15:59:00Z","approvedAt":DAY+"T16:00:00Z","premiereAt":DAY+"T18:40:00Z","mediaDurationMs":913000,"rightsLinear":True,"rightsOnDemand":True,"indexApproved":True,"firstTvCompletedAt":None,"availableAt":DAY+"T18:55:28Z","cutoffAt":"2026-12-31T16:00:00Z"}
 QS={"version":1,"updatedAt":DAY+"T16:00:00Z","episodes":[Q]}
 # Media file in this fixture is existing user-provided #01; override only declared duration
 # so the browser exercises the real linear player and timed controls without the unreleased #02 asset.
@@ -16,7 +16,7 @@ F="""(()=>{
 const duration=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,"duration");
 Object.defineProperty(HTMLMediaElement.prototype,"duration",{configurable:true,get(){return this.dataset?.talkId==="qz_20261230"?913:duration.get.call(this)}});
 const stamp=s=>({toMillis:()=>Date.parse(s)});
-const gate={startAt:stamp('2026-12-30T19:36:06Z'),endAt:stamp('2026-12-30T19:51:19Z'),availableAt:stamp('2026-12-30T20:00:00Z'),cutoffAt:stamp('2026-12-31T16:00:00Z'),enabled:true,mode:'choices',overlayEnabled:true};
+const gate={startAt:stamp('2026-12-30T18:40:00Z'),endAt:stamp('2026-12-30T18:55:28Z'),availableAt:stamp('2026-12-30T18:55:28Z'),cutoffAt:stamp('2026-12-31T16:00:00Z'),enabled:true,mode:'choices',overlayEnabled:true};
 const nt=x=>({toMillis:()=>x});
 let newsGate={format:'jh-news',startAt:nt(0),endAt:nt(4102444800000),enabled:true,overlayEnabled:false,selected:'',selectedAt:null};
 const newsGateListeners=new Set(),newsFeedListeners=new Set();let newsMembers=[];
@@ -161,9 +161,12 @@ with sync_playwright() as p:
    if u.startswith(base):return r.continue_()
    return r.fulfill(status=404,body="")
   ctx.route("**/*",route)
-  page=ctx.new_page();page.clock.set_fixed_time(datetime.fromisoformat(DAY+"T20:38:31+01:00"))
+  page=ctx.new_page();page.clock.set_fixed_time(datetime.fromisoformat(DAY+"T19:42:25+01:00"))
   page.goto(base+"/index.html?ch=jhtv&regia=1#top",wait_until="domcontentloaded")
   page.wait_for_function("window.__regia.lib()?.length>15 && window.__regia.build(new Date(2026,11,30,20),'jhtv').some(x=>String(x[4]).startsWith('quiz:'))")
+  plan=page.evaluate("window.__regia.build(new Date(2026,11,30,20),'jhtv')")
+  qrow=next(x for x in plan if x[4]=="quiz:qz_20261230");assert qrow[5:7]==[1180,928]
+  assert all(x[5]+x[6]/60<=1200 for x in plan if x[4]=="quiz:qz_20261230")
   # The real page may already auto-start the generalist channel at this URL.
   # A visible panel is only valid if the matching native quiz is playing now.
   if page.locator("#studio-interactive").is_visible():
@@ -174,7 +177,7 @@ with sync_playwright() as p:
   try:
    page.wait_for_selector("#studio-interactive .studio-choices button",timeout=12000)
   except Exception:
-   print("FIXTURE_DIAGNOSTIC",page.evaluate("""()=>({context:window.jhStudioLiveContext?.(),now:Date.now(),panel:document.querySelector('#studio-interactive').innerText,video:[...document.querySelectorAll('video[data-talk-id]')].map(v=>({id:v.dataset.talkId,t:v.currentTime,d:v.duration,ready:v.readyState,network:v.networkState,paused:v.paused,error:v.error?.message})),expected:[Date.parse('2026-12-30T19:36:06Z'),Date.parse('2026-12-30T19:51:19Z'),Date.parse('2026-12-30T20:00:00Z'),Date.parse('2026-12-31T16:00:00Z')]})"""))
+   print("FIXTURE_DIAGNOSTIC",page.evaluate("""()=>({context:window.jhStudioLiveContext?.(),now:Date.now(),panel:document.querySelector('#studio-interactive').innerText,video:[...document.querySelectorAll('video[data-talk-id]')].map(v=>({id:v.dataset.talkId,t:v.currentTime,d:v.duration,ready:v.readyState,network:v.networkState,paused:v.paused,error:v.error?.message})),expected:[Date.parse('2026-12-30T18:40:00Z'),Date.parse('2026-12-30T18:55:28Z'),Date.parse('2026-12-30T18:55:28Z'),Date.parse('2026-12-31T16:00:00Z')]})"""))
    raise
   assert page.locator("#studio-interactive .studio-choices button").all_text_contents()==["A","B","C"]
   assert page.locator("#studio-interactive").bounding_box()["y"]>=page.locator("#tvbox").bounding_box()["y"]+page.locator("#tvbox").bounding_box()["height"]-1

@@ -52,10 +52,10 @@ assert.deepEqual(starts(main,x=>ctx.isTG(x)&&[420,750,1200,1380].includes(x[5]))
 for(const ch of ["azione","avventura","commedia","animazione"])assert.deepEqual(serialize(ctx.build(day,ch)),serialize(ctx.base(day,ch)));
 for(let i=0;i<main.length;i++){if(!ctx.isTalk(main[i]))continue;const a=main.slice(0,i).reverse().find(x=>x[3]),b=main.slice(i+1).find(x=>x[3]);if(a&&b&&a[3]===b[3])assert.equal(b[8],a[8]+a[6])}
 const tomorrow=ctx.build(new Date(2026,11,31),"jhtv");assert.equal(tomorrow.find(x=>x[4]==="fmt:presepe")[5],1260);noOverlap(tomorrow);
-// If a later daily quiz is validly published after this recovery, it simply follows the reserved end.
-ctx.quiz({id:"qz_20261230",date,title:"Quiz",duration:904,publishedAt:date+"T14:00:00Z",availableAt:date+"T19:52:00Z"});
+// Preserale is independent of the reserved Talk recovery.
+ctx.quiz({id:"qz_20261230",date,title:"Quiz",duration:914,mediaDurationMs:913208,rightsLinear:true,premiereAt:Date.parse(date+"T18:40:00Z"),publishedAt:date+"T14:00:00Z",availableAt:Date.parse(date+"T18:55:29Z")});
 main=ctx.build(day,"jhtv");const q=main.find(x=>x[4]==="quiz:qz_20261230");
-assert(q);assert.ok(Math.abs(q[5]-(1203+2001/60))<1e-8);assert.equal(q[6],904);noOverlap(main);
+assert(q);assert.equal(q[5],1180);assert.equal(q[6],929);noOverlap(main);
 // Player timeline: mock HTML video, real talkPlay and editorial interval.
 const src=read("js/main/06-tg-diffusione.js"),code=src.slice(src.indexOf('let TALK_CH='),src.indexOf('tv.addEventListener("click",e=>{if(e.target.closest("[data-talk-retry]")'));
 function player(startOffset=0,channel="jhtv",reserved=15){

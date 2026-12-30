@@ -74,11 +74,23 @@ function tgPlay(s){
   if(media&&media.file!==failed&&pos<d-.25){
    tv.innerHTML=`<video class="tg-news-video" src="./media/tg/${esc(media.file)}" playsinline autoplay preload="auto"${muted?" muted":""}></video><span class="tg-news-bug">JH NEWS</span>${sndBtn()}`;
    label(live);if(media.slot==="straordinaria")now.textContent="● EDIZIONE STRAORDINARIA · "+media.title;else if(media.slot!==id&&id!=="news")now.textContent="● IN ONDA · "+media.title+" · replica";const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
-   v.addEventListener("loadedmetadata",()=>{if(valid())try{v.currentTime=Math.max(0,Math.min(v.duration-.2,pos))}catch(e){}},{once:true});
-   const next=()=>{if(valid()){failed=media.file;update()}};
+   let done=false;const active=()=>!done&&valid()&&tv.contains(v);
+   const next=()=>{if(!active())return;done=true;clearTimeout(TG_TIMER);failed=rolling&&Math.floor(slot().off/cycle)!==block?"":media.file;update()};
+   v.addEventListener("loadedmetadata",()=>{if(active()&&(!rolling||Math.floor(slot().off/cycle)===block))try{v.currentTime=Math.max(0,Math.min(v.duration-.2,pos))}catch(e){}},{once:true});
    v.addEventListener("error",next,{once:true});v.addEventListener("ended",next,{once:true});
-   v.play().catch(()=>{if(!v.muted){setMute(true);v.muted=true;v.play().catch(next)}else next()});
-   clearTimeout(TG_TIMER);TG_TIMER=setTimeout(()=>{if(valid()){failed=media.file;update()}},Math.max(300,(d-pos)*1000));return;
+   // La durata in manifesto indica quando controllare il video, non quando
+   // tagliarlo: caricamento e buffering possono ritardare la fine reale.
+   // Restiamo tassativamente nello slot/ciclo prenotato. Se il media non
+   // avanza per 5s oltre il controllo nominale, tornano schede/meteo/spot.
+   const left=()=>{const n=slot();return Math.max(0,Math.min((block+1)*cycle-n.off,n.p[6]-n.off,n.rem*60))};
+   let last=null,advancedAt=0;
+   const check=()=>{if(!active())return;const remaining=left();if(v.ended||v.error||remaining<=0)return next();
+    const t=v.currentTime,at=Date.now();if(last===null||t>last+.05){last=t;advancedAt=at}
+    if(at-advancedAt>=5000)return next();
+    TG_TIMER=setTimeout(check,Math.min(500,remaining*1000));
+   };
+   clearTimeout(TG_TIMER);TG_TIMER=setTimeout(check,Math.min(Math.max(300,(d-pos)*1000),left()*1000));
+   v.play().catch(()=>{if(!active())return;if(!v.muted){setMute(true);v.muted=true;v.play().catch(next)}else next()});return;
   }
   const elapsed=Math.max(0,pos-d),n=Math.floor(elapsed/20)+block*7;
   const weatherAllowed=!!window.JHWeather&&!media?.includesWeather&&cycle-d>=20;
@@ -110,14 +122,25 @@ setInterval(()=>{
 
 /* Puntata originale JH TALK SHOW: il player rispetta la durata effettiva
    verificata, senza playlist di rimpiazzo o replay automatico del giorno prima. */
-let TALK_CH="",TALK_TOKEN=0;
+let TALK_CH="",TALK_TOKEN=0,SP2026_NEXT=null;
+// Warm only the next chapter (never the full programme or another channel).
+function sp2026ClearNext(){if(!SP2026_NEXT)return;try{SP2026_NEXT.video.removeAttribute("src");SP2026_NEXT.video.load()}catch(e){}SP2026_NEXT=null}
+function sp2026WarmNext(p,rem){
+ if(typeof special2026Is!=="function"||CH!=="jhtv"||!special2026Is(p)){sp2026ClearNext();return}
+ const id=String(p[4]).slice(7),e=sp2026ById(id);if(!e){sp2026ClearNext();return}
+ if(SP2026_NEXT?.id!==id){sp2026ClearNext();try{const v=document.createElement("video");v.preload="metadata";v.src=e.url;SP2026_NEXT={id,video:v};v.load()}catch(e){SP2026_NEXT=null;return}}
+ if(rem*60<=20&&!document.documentElement.classList.contains("risp")&&SP2026_NEXT.video.preload!=="auto")SP2026_NEXT.video.preload="auto";
+}
+function sp2026TakeNext(id){if(SP2026_NEXT?.id!==id){sp2026ClearNext();return null}const v=SP2026_NEXT.video;SP2026_NEXT=null;return v.error?null:v}
 function talkPlay(s){
- const marker=String(s.p[4]),id=marker.slice(marker.indexOf(":")+1),quiz=quizIs(s.p),format=formatIs(s.p),ep=format?fpById(id):quiz?JHQuiz.byId(id):typeof JHTalk!=="undefined"?JHTalk.byId(id):null;
- const brand=format?"JH ORIGINALS":quiz?"LA SFIDA":"JH TALK SHOW",archive=format?"./#format/sotto-la-stessa-stella":quiz?"./#ondemand":"./talk.html";
+ const marker=String(s.p[4]),id=marker.slice(marker.indexOf(":")+1),quiz=quizIs(s.p),format=formatIs(s.p),special=typeof special2026Is==="function"&&special2026Is(s.p),ep=special?sp2026ById(id):format?fpById(id):quiz?JHQuiz.byId(id):typeof JHTalk!=="undefined"?JHTalk.byId(id):null;
+ const brand=special?"JH TV · SPECIALE 2026":format?"JH ORIGINALS":quiz?"LA SFIDA":"JH TALK SHOW",archive=special?"./#jhtv":format?"./#format/sotto-la-stessa-stella":quiz?"./#ondemand":"./talk.html";
  const existing=tv.querySelector("video[data-talk-id]");
- const padding=!quiz&&!format&&ep&&typeof JHTalk.playoutPadding==="function"?JHTalk.playoutPadding(ep,ep.date,s.p[5],CH):0;
+ const padding=special?ep?.padding||0:format&&ep?Math.max(0,s.p[6]-ep.duration):quiz&&ep?JHQuiz.playoutPadding(ep,ep.date,s.p[5],CH):!quiz&&ep&&typeof JHTalk!=="undefined"&&typeof JHTalk.playoutPadding==="function"?JHTalk.playoutPadding(ep,ep.date,s.p[5],CH):0;
+ const warmAfter=format&&padding>0&&typeof special2026Is==="function"&&special2026Is(s.next);
+ if(!special&&!warmAfter)sp2026ClearNext();
  // Non ricreare il video già attivo durante il margine tecnico.
- if(padding&&mode==="talk"&&TALK_CH===CH&&curKey===s.key&&existing?.dataset.talkId===id&&!existing.error){label(s);return}
+ if(padding&&mode==="talk"&&TALK_CH===CH&&curKey===s.key&&existing?.dataset.talkId===id&&!existing.error){label(s);if(special||warmAfter)sp2026WarmNext(s.next,s.rem);return}
  // Chi è già sintonizzato al cambio programma parte dal fotogramma zero anche
  // se i metadati arrivano dopo; chi entra tardi segue l'offset di palinsesto.
  const fromStart=padding>0&&s.off<=2&&s.mediaOff<=2;
@@ -126,17 +149,27 @@ function talkPlay(s){
  if(mode==="talk"&&TALK_CH===CH&&s.p[8]>0&&existing?.dataset.talkId===id){
   curKey=s.key;label(s);if(existing.readyState>=1&&Math.abs(existing.currentTime-s.mediaOff)>3)try{existing.currentTime=s.mediaOff}catch(e){}return;
  }
+ if(special||warmAfter||existing?.dataset?.talkId?.startsWith("sp2026-"))try{existing?.pause?.()}catch(e){}
  killPlayer();clearTimeout(TG_TIMER);HOLD=null;mode="talk";curKey=s.key;TALK_CH=CH;const token=++TALK_TOKEN;tv.classList.remove("yt","hasbrk","idle");
  const valid=()=>playing&&mode==="talk"&&TALK_TOKEN===token&&TALK_CH===CH&&nativeOriginalIs(slot().p)&&String(slot().p[4])===marker;
- const fail=()=>{if(!valid())return;tv.innerHTML=`<div class="talk-tv-error" role="status"><strong>${brand}</strong><h2>Puntata temporaneamente non disponibile</h2><p>Il palinsesto resta invariato. La trasmissione riprenderà al termine della finestra riservata.</p><button type="button" class="talk-play" data-talk-retry="1">Riprova</button><a href="${archive}">Archivio delle puntate ›</a></div>`;label(slot())};
+ const fail=()=>{if(!valid())return;tv.innerHTML=`<div class="talk-tv-error" role="status"><strong>${brand}</strong><h2>Puntata temporaneamente non disponibile</h2><p>Il palinsesto resta invariato. La trasmissione riprenderà al termine della finestra riservata.</p><button type="button" class="talk-play" data-talk-retry="1">Riprova</button><a href="${archive}">${special?"Torna alla Diretta":"Archivio delle puntate"} ›</a></div>`;label(slot())};
+ if(special&&id==="countdown"){
+  // Existing Capodanno celebration takes over at 23:59:50; if its UI
+  // is unavailable this truthful clock avoids inserting a new film.
+  const seconds=Math.max(0,Math.ceil((Date.parse("2026-12-31T23:00:00Z")-Date.now())/1000));
+  tv.innerHTML=`<div class="talk-tv-error talk-tv-padding" role="status"><strong>JH TV · SPECIALE 2026</strong><h2>Conto alla rovescia</h2><p id="sp2026-countdown">${seconds} secondi al 2027</p></div>`;label(s);return
+ }
  if(!ep||!ep.url){fail();return}
  const rest=()=>{if(!valid())return;const n=slot();tv.innerHTML=`<div class="talk-tv-error talk-tv-padding" role="status"><strong>JH TV</strong><h2>A seguire</h2><p>${esc(n.next?.[1]||"Riprende la programmazione")}</p></div>${sndBtn()}`;label(n)};
- tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" src="${esc(ep.url)}" playsinline autoplay preload="metadata"${muted?" muted":""}></video><span class="talk-tv-bug">${format?"JH <b>ORIGINALS</b>":quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>${sndBtn()}`;
- label(s);const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;const active=()=>valid()&&tv.contains(v);
- v.addEventListener("loadedmetadata",()=>{if(!active())return;const off=slot().mediaOff;if(!Number.isFinite(v.duration)||Math.abs(v.duration-ep.duration)>3){fail();return}
+ const warmed=special?sp2026TakeNext(id):null;
+ tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" ${warmed?"":`src="${esc(ep.url)}"`} playsinline autoplay preload="metadata"${muted?" muted":""}></video><span class="talk-tv-bug">${special?"JH <b>SPECIALE 2026</b>":format?"JH <b>ORIGINALS</b>":quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>${sndBtn()}`;
+ label(s);let v=tv.querySelector("video");if(warmed){warmed.className=v.className;warmed.dataset.talkId=id;warmed.playsInline=true;warmed.autoplay=true;v.replaceWith(warmed);v=warmed}
+ v.muted=muted;v.volume=(VOL||100)/100;const active=()=>valid()&&tv.contains(v);
+ const metadata=()=>{if(!active())return;const off=slot().mediaOff,expected=special?ep.durationMs/1000:quiz&&ep.mediaDurationMs?ep.mediaDurationMs/1000:ep.duration;if(!Number.isFinite(v.duration)||Math.abs(v.duration-expected)>(special?0.4:quiz&&ep.mediaDurationMs?1.5:3)){fail();return}
   if(padding&&off>=v.duration-.3){rest();return}
   if(off>=v.duration-.3){fail();return}
-  try{v.currentTime=fromStart?0:Math.max(0,off)}catch(e){fail()}},{once:true});
+  try{v.currentTime=fromStart?0:Math.max(0,off)}catch(e){fail()}};
+ v.addEventListener("loadedmetadata",metadata,{once:true});if(warmed&&v.readyState>=1)metadata();
  v.addEventListener("error",()=>{if(active())fail()},{once:true});
  v.addEventListener("ended",()=>{
   // Il fotogramma finale resta visibile fino al prossimo slot; il vero
@@ -144,15 +177,21 @@ function talkPlay(s){
   if(active()&&slot().rem*60>(padding||0)+2)fail()
  },{once:true});
  v.play().catch(()=>{if(!active())return;if(!v.muted){setMute(true);v.muted=true;v.play().catch(()=>{if(active())fail()})}else fail()});
+ if(special||warmAfter)sp2026WarmNext(s.next,s.rem);
 }
 setInterval(()=>{
- if(!playing||mode==="capo"||(CH!=="jhtv"&&CH!=="news"))return;/* capo: la festa di Capodanno tiene fermo il video */
- const s=slot();if(nativeOriginalIs(s.p)&&!s.gap){if(mode!=="talk"||curKey!==s.key)talkPlay(s)}
- else if(mode==="talk"){++TALK_TOKEN;prog()}
+ if(!playing||mode==="capo"||(CH!=="jhtv"&&CH!=="news")){sp2026ClearNext();return}/* capo: la festa di Capodanno tiene fermo il video */
+ const s=slot();if(nativeOriginalIs(s.p)&&!s.gap){if(mode!=="talk"||curKey!==s.key)talkPlay(s);else if(typeof special2026Is==="function"){
+  if(String(s.p[4])==="sp2026:countdown"){const e=tv.querySelector("#sp2026-countdown");if(e)e.textContent=Math.max(0,Math.ceil((Date.parse("2026-12-31T23:00:00Z")-Date.now())/1000))+" secondi al 2027"}
+  else if(special2026Is(s.p)||formatIs(s.p)&&special2026Is(s.next))sp2026WarmNext(s.next,s.rem)
+ }}
+ else if(mode==="talk"){sp2026ClearNext();++TALK_TOKEN;prog()}
 },500);
 tv.addEventListener("click",e=>{if(e.target.closest("[data-talk-retry]")&&playing&&nativeOriginalIs(slot().p))talkPlay(slot())});
 document.addEventListener("jh-talk-update",()=>{try{refreshPal()}catch(e){}});
 document.addEventListener("jh-format-update",()=>{try{refreshPal()}catch(e){}});
+document.addEventListener("jh-speciale2026-update",()=>{try{refreshPal()}catch(e){}});
+setTimeout(()=>sp2026Load().catch(()=>{}),0);setInterval(()=>sp2026Load().catch(()=>{}),60000);
 if(typeof JHTalk!=="undefined")JHTalk.start();
 
 setTimeout(()=>{document.addEventListener("jh-quiz-update",()=>{try{refreshPal();odxRefresh();renderOD()}catch(e){}});JHQuiz.start()},0);

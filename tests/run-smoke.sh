@@ -26,6 +26,10 @@ python3 tests/talk-browser.py
 python3 tests/talk-recovery-browser.py
 node tests/format-pages.test.js
 node tests/presepe-premiere.test.js
+node tests/speciale2026.test.js
+node tests/speciale2026-bootstrap.test.mjs
+node tests/quiz-sistema.test.js
+node tests/quiz-preserale-player.test.js
 node tests/quiz-watch-comment.test.js
 node tests/quiz-live-ui.test.js
 node tests/studio-interactive-ui.test.js
