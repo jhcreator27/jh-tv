@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T19:37:14.469Z",
+  "updatedAt": "2026-12-30T23:44:49Z",
   "episodes": [
     {
       "id": "2026-12-28-quotidiano",
@@ -589,6 +589,127 @@
       "rightsOnDemand": true,
       "indexApproved": true,
       "approvedAt": "2026-12-30T00:29:33Z"
+    },
+    {
+      "id": "2026-12-31-quotidiano",
+      "date": "2026-12-31",
+      "title": "La città che festeggia, il mondo che chiede pace",
+      "description": "Quarta puntata di JH TALK SHOW, edizione del 31 dicembre 2026. Palermo e il Capodanno accessibile, Alcamo e Corleone, Lungoreto e Spazio Giovani, servizi e lavoro, manovra 2027, crisi Cuba–USA con prospettiva cubana e appelli al dialogo, cinema, cultura, Palermo Calcio e tecnologia. Approfondimento registrato con notizie verificate fino alle prime ore del 31 dicembre, fatti e opinioni distinti. Produzione originale JH Studios: Marco ed Elena sono conduttori virtuali illustrativi con voci sintetiche, non una diretta né una simulazione di labiale.",
+      "duration": 2043,
+      "status": "published",
+      "url": "./media/talk/2026-12-31-quotidiano.mp4",
+      "verifiedAt": "2026-12-30T23:42:15Z",
+      "publishedAt": "2026-12-30T23:44:49Z",
+      "premiereAt": "2026-12-31T06:30:00Z",
+      "firstTvCompletedAt": null,
+      "sources": [
+        {
+          "title": "Comune Palermo, accessi Capodanno",
+          "url": "https://www.comune.palermo.it/novita/concerto-di-capodanno-via-xx-settembre-destinata-a-deflusso-pubblico/"
+        },
+        {
+          "title": "Comune Palermo, aree accessibili",
+          "url": "https://www.comune.palermo.it/novita/concertone-di-capodanno-nuovi-posti-per-persone-con-disabilit/"
+        },
+        {
+          "title": "Comune Palermo, dichiarazione Bonanno e Raja",
+          "url": "https://www.comune.palermo.it/novita/concertone-di-capodanno-zone-riservate-persone-con-disabilit-dichiarazione-di-bonanno-e-raja/"
+        },
+        {
+          "title": "Comune Palermo, ordinanza botti",
+          "url": "https://www.comune.palermo.it/novita/capodanno-sindaco-firma-ordinanza-divieto-botti/"
+        },
+        {
+          "title": "Comune Alcamo, ordinanza divieti",
+          "url": "https://www.comune.alcamo.tp.it/it/news/ordinanza-divieto-vendita-bottiglie-di-vetro"
+        },
+        {
+          "title": "Comune Corleone, portale ufficiale",
+          "url": "https://comune.corleone.pa.it/"
+        },
+        {
+          "title": "Comune Palermo, Lungoreto",
+          "url": "https://www.comune.palermo.it/novita/presentato-il-parco-di-sculture-lungo-il-fiume-oreto-lungoreto-resistenza-fluviale/"
+        },
+        {
+          "title": "Comune Palermo, Spazio Giovani",
+          "url": "https://www.comune.palermo.it/novita/spazio-giovani-in-comune-da-domani-via-alle-iscrizioni/"
+        },
+        {
+          "title": "Comune Palermo, Piazza della Pace",
+          "url": "https://www.comune.palermo.it/novita/lavori-pubblici-piazza-della-pace-restituita-dopo-i-lavori-dellanello-ferroviario/"
+        },
+        {
+          "title": "Regione Siciliana, Anello ferroviario",
+          "url": "https://www.regione.sicilia.it/la-regione-informa/anello-ferroviario-palermo-inaugurate-nuove-stazioni-politeama-porto"
+        },
+        {
+          "title": "Senato, DDL 2132",
+          "url": "https://www.senato.it/leggi-e-documenti/disegni-di-legge/scheda-ddl?did=60681&tab=datiGenerali"
+        },
+        {
+          "title": "Senato, seduta 490",
+          "url": "https://www.senato.it/lavori/assemblea/comunicato-di-seduta?num=490"
+        },
+        {
+          "title": "Istat, prezzi al consumo novembre",
+          "url": "https://www.istat.it/comunicato-stampa/prezzi-al-consumo-novembre-2026/"
+        },
+        {
+          "title": "ONU, briefing Khiari 29/12",
+          "url": "https://dppa.un.org/en/speeches-and-statements/remarks-by-assistant-secretary-general-at-the-security-council-on-threats-to-international-peace-and-security-cuba-as-delivered"
+        },
+        {
+          "title": "ONU, dichiarazione Segretario generale",
+          "url": "https://www.un.org/es/cuba-guterres-condena-el-ataque-militar-de-estados-unidos-y-afirma-que-viola-el-derecho"
+        },
+        {
+          "title": "Santa Sede, udienza 30/12",
+          "url": "https://www.vatican.va/content/leo-xiv/it/audiences/2026/documents/20261230-udienza-generale.html"
+        },
+        {
+          "title": "Fondazione Teatro Massimo, Concerto",
+          "url": "https://www.teatromassimo.it/event/concerto-di-capodanno-3/"
+        },
+        {
+          "title": "Palermo FC, Palermo–Empoli",
+          "url": "https://www.palermofc.com/it/news/palermo-empoli-accrediti-media-entro-le-12-di-martedi-5-gennaio"
+        }
+      ],
+      "chapters": [
+        {
+          "t": 4,
+          "title": "Palermo: la festa e il diritto di partecipare"
+        },
+        {
+          "t": 254,
+          "title": "Botti, Alcamo e Corleone"
+        },
+        {
+          "t": 498,
+          "title": "La città dopo le feste: lavoro, spazi e servizi"
+        },
+        {
+          "t": 749,
+          "title": "Italia, legge di bilancio 2027: che cosa è definitivo?"
+        },
+        {
+          "t": 1014,
+          "title": "Cuba e Stati Uniti: che cosa ha detto l'ONU"
+        },
+        {
+          "t": 1277,
+          "title": "Papa Leone, dialogo e responsabilità"
+        },
+        {
+          "t": 1536,
+          "title": "Cultura e cinema: storie, appuntamenti, pubblico"
+        },
+        {
+          "t": 1796,
+          "title": "Sport, tecnologia e buon anno"
+        }
+      ]
     }
   ]
 }
