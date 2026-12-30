@@ -2,9 +2,10 @@
 process.env.TZ="Europe/Rome";
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),path=require("node:path");
 const base=path.join(__dirname,".."),read=f=>fs.readFileSync(path.join(base,f),"utf8");
-const ctx=vm.createContext({Date,Intl,Math,Number,Array,Object,Set,console,isSpot:()=>false,dnum:d=>Math.floor(d/864e5),URL});
+const ctx=vm.createContext({Date,Intl,Math,Number,Array,Object,Set,console,isSpot:()=>false,dnum:d=>Math.floor(d/864e5),URL,window:{}});
+vm.runInContext(read("js/jhtv-talk.js"),ctx);
 vm.runInContext(`
-const episodes={},quizzes={},DIRS=[];const JHTalk={forDate:d=>episodes[d]||null};const CH="jhtv";
+const episodes={},quizzes={},DIRS=[];const JHTalk={forDate:d=>episodes[d]||null,canAir:window.JHTalk.canAir};const CH="jhtv";
 const specialName=()=>"";const dirOn=(x,ch)=>ch==="jhtv";const dirDay=(g,d)=>g===tgDateKey(d);
 const buildTodayBase=(d,ch)=>Array.from({length:12},(_,i)=>["",ch+" film "+i,"",ch+"-video"+i,"",i*120,7200,0]);`+read("js/main/01-informazione.js")+`
 this.validate=JHQuiz.validate;this.parse=JHQuiz.parseAnswers;this.ep=episodes;this.q=quizzes;this.live=DIRS;JHQuiz.forDate=d=>quizzes[d]||null;this.build=buildToday;this.windows=editorialWindowsFor;this.isQuiz=quizIs;this.isTG=tgIs;this.isTalk=talkIs;`,ctx);
@@ -27,6 +28,6 @@ continuous(list);
 let n=list.indexOf(q[0]);const a=list.slice(0,n).reverse().find(x=>x[3]&&!ctx.isQuiz(x)),b=list.slice(n+1).find(x=>x[3]&&!ctx.isQuiz(x));if(a&&b&&a[3]===b[3])assert.equal(b[8],a[8]+a[6]);
 ctx.q[day]={...quiz(day),publishedAt:"2026-12-29T22:00:00Z"};assert.equal(ctx.build(t,"jhtv").filter(ctx.isQuiz).length,0);
 ctx.q[day]=quiz(day,{availableAt:Date.parse("2026-12-29T19:10:00Z")});assert.equal(ctx.build(t,"jhtv").filter(ctx.isQuiz).length,0);
-const d31="2026-12-31",t31=new Date(2026,11,31);ctx.ep[d31]={...ep(d31,3600),publishedAt:"2026-12-31T03:00:00Z"};ctx.q[d31]=quiz(d31,{publishedAt:"2026-12-31T16:00:00Z",availableAt:Date.parse("2026-12-31T21:50:00Z"),cutoffAt:Date.parse("2027-01-01T19:00:00Z")});
+const d31="2026-12-31",t31=new Date(2026,11,31);ctx.ep[d31]={...ep(d31,3600),publishedAt:"2026-12-31T03:00:00Z",premiereAt:"2026-12-31T06:30:00Z",firstTvCompletedAt:"2026-12-31T07:31:00Z"};ctx.q[d31]=quiz(d31,{publishedAt:"2026-12-31T16:00:00Z",availableAt:Date.parse("2026-12-31T21:50:00Z"),cutoffAt:Date.parse("2027-01-01T19:00:00Z")});
 const special=ctx.build(t31,"jhtv");assert.equal(special.filter(ctx.isQuiz)[0][5],1289);continuous(special);
 console.log("OK LA SFIDA: manifest strict, no answers exposed, 18 unique responses, post-Talk only JHTV, TG unchanged, no overlap, 31 Dec premiere protected, late/unready excluded");

@@ -23,7 +23,7 @@ const pag=JSON.parse(/ORARI=(\[\[.*?\]\])/.exec(read("js/jhtv-talk-pagina.js"))[
 assert.deepEqual(pag.filter(x=>x[1]==="jhtv").map(x=>x[0]),[.../TALK_PRINCIPAL=\[(.*?)\]/.exec(inf)[1].matchAll(/start:(\d+)/g)].map(x=>+x[1]));
 assert.deepEqual(pag.filter(x=>x[1]==="news").map(x=>x[0]),[1260]);}
 vm.runInContext(`
-const episodes={};const JHTalk={forDate:d=>episodes[d]||null};const CH="jhtv";
+const episodes={};const JHTalk={forDate:d=>episodes[d]||null,canAir:window.JHTalk.canAir};const CH="jhtv";
 let holiday=false;const specialName=(d,ch)=>holiday&&d.getDate()===29?"Speciale":""; 
 const buildTodayBase=(d,ch)=>Array.from({length:12},(_,i)=>["",ch+" film "+i,"",ch+"-video"+i,"",i*120,7200,0]);
 `+read("js/main/01-informazione.js")+"\nthis.ep=episodes;this.build=buildToday;this.windows=editorialWindowsFor;this.base=buildTodayBase;this.news=tgNewsSchedule;this.isTalk=talkIs;this.isTG=tgIs;this.film=tgFilm;this.setHoliday=v=>holiday=v;",ctx);

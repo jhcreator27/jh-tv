@@ -56,7 +56,7 @@ async function fpLoad(){
 }
 function fpEpisodes(f,now=Date.now()){
  if(!f)return[];
- if(f.kind==="talk")return(typeof JHTalk!=="undefined"?JHTalk.snapshot():[]).filter(e=>Date.parse(e.publishedAt)<=now).map(e=>({...e,poster:f.image,kind:"native"}));
+ if(f.kind==="talk")return(typeof JHTalk!=="undefined"&&typeof JHTalk.available==="function"?JHTalk.available(now):[]).map(e=>({...e,poster:f.image,kind:"native"}));
  if(f.kind==="quiz")return JHQuiz.available(now).filter(e=>odFind(e.id)).map(e=>({...e,kind:"catalog",vid:e.id,description:now<e.cutoffAt?"Rispondi nei commenti entro "+new Date(e.cutoffAt).toLocaleString("it-IT",{timeZone:"Europe/Rome"})+".":"Termine di partecipazione concluso. Puoi rivedere la puntata."}));
  if(f.kind==="native")return FP_DATA.filter(e=>e.format===f.slug&&e.publishedAt<=now&&e.availableAt<=now).map(e=>({...e,kind:"native"}));
  /* Si conserva il medesimo ID video della Libreria: nessuna seconda copia.

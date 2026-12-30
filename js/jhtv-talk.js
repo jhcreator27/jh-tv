@@ -6,8 +6,37 @@ const dateRE=/^\d{4}-\d{2}-\d{2}$/,idRE=/^\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,60}$/;
 const validDate=d=>typeof d==="string"&&dateRE.test(d)&&Number.isFinite(Date.parse(d+"T00:00:00Z"))&&new Date(d+"T00:00:00Z").toISOString().slice(0,10)===d;
 const clean=(s,max)=>String(s||"").trim().slice(0,max);
 function videoURL(raw){try{const input=String(raw);if(/^(?:\.\/)?media\/talk\/[a-zA-Z0-9_-]+\.mp4$/.test(input))return "./"+input.replace(/^\.\//,"");const u=new URL(input);if(u.protocol!=="https:"||!["jhtv.eu","www.jhtv.eu"].includes(u.hostname)||u.username||u.password||u.port||u.hash||!/^\/(?:media\/talk|talk-archive)\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.mp4$/.test(u.pathname))return "";return u.href}catch(e){return ""}}
+// Dal 30/12 la prima TV generalista e l'archivio sono indipendenti.
+const PREMIERE_START= "2026-12-30", PREMIERE_SLOTS=new Set([450,753,1203,1385]);
+const gated=e=>!!e&&(e.date>=PREMIERE_START||Object.prototype.hasOwnProperty.call(e,"premiereAt")||Object.prototype.hasOwnProperty.call(e,"firstTvCompletedAt"));
+function utcStamp(value){
+ if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value))return NaN;
+ const t=Date.parse(value);return Number.isFinite(t)&&new Date(t).toISOString()===(value.includes(".")?value:value.replace(/Z$/,".000Z"))?t:NaN;
+}
+function romeStamp(t){
+ if(!Number.isFinite(t))return null;
+ const x=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t)).map(p=>[p.type,p.value]));
+ return {date:x.year+"-"+x.month+"-"+x.day,minutes:+x.hour*60 + +x.minute + +x.second/60+(t%1000)/60000};
+}
+function atOrBefore(t,date,start){const p=romeStamp(t);return !!p&&(p.date<date||p.date===date&&p.minutes<=start)}
+function canAir(ep,date,start,channel="jhtv"){
+ if(!ep||date!==ep.date||!Number.isInteger(ep.duration)||ep.duration<1800||ep.duration>3600||!atOrBefore(Date.parse(ep.publishedAt),date,start))return false;
+ if(!gated(ep))return true;
+ const p=romeStamp(utcStamp(ep.premiereAt));
+ if(!p||p.date!==date||!PREMIERE_SLOTS.has(p.minutes))return false;
+ if(channel==="jhtv"&&!PREMIERE_SLOTS.has(start)||channel==="news"&&start!==1260||channel!=="jhtv"&&channel!=="news")return false;
+ if(channel==="jhtv"&&start===p.minutes)return true;
+ const c=utcStamp(ep.firstTvCompletedAt);
+ return Number.isFinite(c)&&c>=utcStamp(ep.premiereAt)+ep.duration*1000&&atOrBefore(c,date,start);
+}
+function canOnDemand(ep,now=Date.now()){
+ if(!ep||!(Date.parse(ep.publishedAt)<=now))return false;
+ if(!gated(ep))return true;
+ const p=utcStamp(ep.premiereAt),c=utcStamp(ep.firstTvCompletedAt);
+ return Number.isFinite(p)&&Number.isFinite(c)&&c>=p+ep.duration*1000&&c<=now;
+}
 function validate(m,now=Date.now()){
- if(!m||m.version!==1||!Array.isArray(m.episodes)||!Number.isFinite(Date.parse(m.updatedAt))||Date.parse(m.updatedAt)>now+300000)return null;
+ if(!Number.isFinite(now)||!m||m.version!==1||!Array.isArray(m.episodes)||!Number.isFinite(Date.parse(m.updatedAt))||Date.parse(m.updatedAt)>now+300000)return null;
  const byDate=new Map(),ids=new Set();
  for(const x of m.episodes){
   if(!x||x.status!=="published"||!validDate(x.date)||!idRE.test(x.id)||!x.id.startsWith(x.date+"-")||ids.has(x.id)||!Number.isInteger(x.duration)||x.duration<1800||x.duration>3600||!videoURL(x.url))continue;
@@ -18,6 +47,13 @@ function validate(m,now=Date.now()){
   // Capitoli facoltativi: secondi crescenti dentro la durata. Se uno è sbagliato si scarta solo quello.
   let last=-1;const chapters=(Array.isArray(x.chapters)?x.chapters:[]).slice(0,80).filter(c=>c&&Number.isInteger(c.t)&&c.t>last&&c.t<x.duration&&clean(c.title,120)&&((last=c.t),true)).map(c=>({t:c.t,title:clean(c.title,120)}));
   const ep={id:x.id,date:x.date,title:clean(x.title,140),description:clean(x.description,1200),duration:x.duration,url:videoURL(x.url),publishedAt:new Date(published).toISOString(),verifiedAt:new Date(verified).toISOString(),sources,chapters};
+  if(gated(x)){
+   const p=utcStamp(x.premiereAt),r=romeStamp(p),c=utcStamp(x.firstTvCompletedAt);
+   if(!r||r.date!==x.date||!PREMIERE_SLOTS.has(r.minutes)||published>p||published>now)continue;
+   // NULL esplicito fino a riscontro operativo. Un orario teorico non sblocca alcun archivio.
+   if(x.firstTvCompletedAt!==null&&(!Number.isFinite(c)||c<p+x.duration*1000||c>now||c>Date.parse(m.updatedAt)))continue;
+   ep.premiereAt=new Date(p).toISOString();ep.firstTvCompletedAt=x.firstTvCompletedAt===null?null:new Date(c).toISOString();
+  }
   // Una sola puntata per data: conserva la prima pubblicata, non sostituisce retroattivamente una puntata già trasmessa.
   const current=byDate.get(ep.date);
   if(!current||Date.parse(ep.publishedAt)<Date.parse(current.publishedAt)){byDate.set(ep.date,ep);ids.add(ep.id)}
@@ -26,6 +62,7 @@ function validate(m,now=Date.now()){
 }
 let data=null,pending=false,timer=null,attempted=false;
 function snapshot(){return data?data.episodes.slice():[]}
+function available(now=Date.now()){return snapshot().filter(e=>canOnDemand(e,now))}
 function forDate(date){return snapshot().find(x=>x.date===date)||null}
 function byId(id){return snapshot().find(x=>x.id===id)||null}
 async function load(){
@@ -38,5 +75,5 @@ async function load(){
  }finally{pending=false}
 }
 function start(){if(!data&&!pending)load();if(!timer)timer=setInterval(load,60000)}
-window.JHTalk={validate,snapshot,forDate,byId,start,load,tried:()=>attempted};
+window.JHTalk={validate,snapshot,available,canAir,canOnDemand,forDate,byId,start,load,tried:()=>attempted};
 })();
