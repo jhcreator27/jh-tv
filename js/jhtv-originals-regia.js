@@ -4,11 +4,14 @@ const I=await import("./jhtv-originals-interactive.js"+new URL(import.meta.url).
 const root=document.getElementById("studio-regia-content");
 if(root){
  const h=F.h;
- const current=()=>{try{return document.getElementById("eng")?.contentWindow?.jhStudioLiveContext?.(true)||null}catch{return null}};
+ let newsMode=false;
+ const news=()=>({id:"jhnews",format:"jh-news",kind:"studio",title:"JH NEWS · Diretta 24h",channel:"news",startAt:0,endAt:4102444800000,continuous:true});
+ const current=()=>{try{return newsMode?news():document.getElementById("eng")?.contentWindow?.jhStudioLiveContext?.(true)||null}catch{return null}};
  let account=null,m=null,admin=false,q=null,g=null,stopGate=null,stopQueue=null,queue=[],busy=false,tok=0;
  const ts=x=>x?.toMillis?.()??NaN;
  const status=h("p",{role:"status"}),heading=h("b"),buttons=h("div"),list=h("ol");
- root.replaceChildren(heading,status,buttons,list);
+ const switchMode=h("button",{type:"button",text:"Gestisci JH NEWS 24h",onclick:()=>{newsMode=!newsMode;switchMode.textContent=newsMode?"Segui canale della Regia":"Gestisci JH NEWS 24h";clear();tick()}});
+ root.replaceChildren(switchMode,heading,status,buttons,list);
  function say(t){status.textContent=t}
  function button(t,fn,disabled=false){return h("button",{type:"button",text:t,disabled,onclick:async()=>{if(busy)return;busy=true;paint();try{await fn()}catch(e){say(e.message||"Operazione non confermata.")}finally{busy=false;paint()}}})}
  function clear(){++tok;stopGate?.();stopQueue?.();stopGate=stopQueue=null;g=null;queue=[];q=null;paint()}
@@ -56,7 +59,7 @@ if(root){
   if(!admin)return;const next=current();if(!I.approvedContext(next)){if(q){clear();say("Nessuna interazione fuori dai format studio autorizzati.")}return}
   if(q?.id===next.id&&q.startAt===next.startAt)return;
   clear();q=next;const t=tok,{fs,db}=m,c=q.kind==="quiz"?"quizLive":"studioLive";say("Controllo stato…");paint();
-  stopGate=fs.onSnapshot(fs.doc(db,c,q.id),{includeMetadataChanges:true},s=>{if(t!==tok)return;g=s.exists()&&!s.metadata.fromCache?s.data():null;paint()},()=>{if(t===tok){g=null;say("Stato non confermato.");paint()}});
+  stopGate=fs.onSnapshot(fs.doc(db,c,q.id),{includeMetadataChanges:true},s=>{if(t!==tok)return;g=s.exists()&&!s.metadata.fromCache&&!s.metadata.hasPendingWrites?s.data():null;paint()},()=>{if(t===tok){g=null;say("Stato non confermato.");paint()}});
   if(q.kind==="studio")stopQueue=fs.onSnapshot(fs.query(fs.collection(db,c,q.id,"studioSubmissions"),fs.orderBy("at","desc"),fs.limit(50)),{includeMetadataChanges:true},s=>{if(t!==tok)return;queue=s.metadata.fromCache?[]:s.docs.filter(x=>!x.metadata.hasPendingWrites).map(x=>({id:x.id,...x.data()}));paint()},()=>{if(t===tok){queue=[];say("Coda non disponibile.");paint()}});
  }
  try{m=await F.fb();if(!m)throw Error("Firebase non disponibile");

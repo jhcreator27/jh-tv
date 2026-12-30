@@ -15,7 +15,7 @@ class Node{constructor(t,p={},...kids){this.tagName=t;this.props=p;Object.assign
 const nodes={"studio-interactive":new Node("root"),"studio-overlay":new Node("overlay"),"studio-interactive-archive":new Node("root"),"tv":new Node("tv")};
 const snap=path=>({id:path.split("/").pop(),exists:()=>records.has(path),data:()=>records.get(path),metadata:{fromCache:false,hasPendingWrites:false}});
 const doc=(b,...p)=>p.length?{path:p.join("/")}:{path:b.path+"/"+String(++seq).padStart(20,"a"),id:String(seq).padStart(20,"a")};
-const fsMock={doc,collection:(b,...p)=>({path:p.join("/")}),query:r=>r,where:()=>0,orderBy:()=>0,limitToLast:()=>0,limit:()=>0,Timestamp:{fromMillis:ts},serverTimestamp:()=>ts(now),getDocFromServer:async r=>snap(r.path),onSnapshot:(r,o,f)=>{listeners.set(r.path,f);if(r.path.endsWith("/votes")||r.path.endsWith("/quizVotes"))f({docs:[],metadata:{fromCache:false}});else f(snap(r.path));return()=>listeners.delete(r.path)},writeBatch:()=>{const ops=[];return{set:(r,d)=>ops.push([r,d]),commit:async()=>{if(fail)throw Error("offline");for(const [r,d] of ops){records.set(r.path,d);written.push(r.path)}}}}};
+const fsMock={doc,collection:(b,...p)=>({path:p.join("/")}),query:r=>r,where:()=>0,orderBy:()=>0,limitToLast:()=>0,limit:()=>0,Timestamp:{fromMillis:ts},serverTimestamp:()=>ts(now),getDocFromServer:async r=>snap(r.path),onSnapshot:(r,o,f)=>{listeners.set(r.path,f);if(r.path.endsWith("/votes")||r.path.endsWith("/quizVotes")||r.path.endsWith("/approved"))f({docs:[],metadata:{fromCache:false}});else f(snap(r.path));return()=>listeners.delete(r.path)},writeBatch:()=>{const ops=[];return{set:(r,d)=>ops.push([r,d]),commit:async()=>{if(fail)throw Error("offline");for(const [r,d] of ops){records.set(r.path,d);written.push(r.path)}}}}};
 const F={h:(...a)=>new Node(...a),fill:(n,...a)=>n.replaceChildren(...a),fb:async()=>({fs:fsMock,db:{},auth:{currentUser:{uid:"A"}},au:{onAuthStateChanged:(a,f)=>{f(a.currentUser);return()=>{}}}}),signInButton:()=>new Node("button")};
 const window={fixture:F,jhStudioLiveContext:()=>ctxLive,jhChoiceArchiveContext:()=>ctxArchive,addEventListener(){}};
 const c=vm.createContext({window,document:{getElementById:id=>nodes[id]||null,addEventListener(){}},Date:D,Promise,Set,Map,console,fetch:async()=>({ok:true,json:async()=>meta}),setTimeout,clearTimeout,setInterval:f=>timers.push(f),MutationObserver:class{constructor(f){}observe(){}}});
@@ -44,6 +44,23 @@ const wait=()=>new Promise(r=>setTimeout(r,0)),tick=()=>timers.forEach(f=>f());
  records.set("studioLive/"+talk.id,selected);records.set("studioLive/"+talk.id+"/approved/"+selected.selected,approved);
  listeners.get("studioLive/"+talk.id)(snap("studioLive/"+talk.id));assert(!nodes["studio-overlay"].hidden);
  ctxLive={...talk,format:"francesco"};tick();assert(nodes["studio-overlay"].hidden);assert(nodes["studio-interactive"].hidden);assert.equal(listeners.size,0);
+ const news={id:"jhnews",format:"jh-news",kind:"studio",title:"JH News",channel:"news",continuous:true,startAt:0,endAt:4102444800000};
+ const ng={format:news.format,startAt:ts(0),endAt:ts(news.endAt),enabled:true,overlayEnabled:false,selected:"",selectedAt:null};
+ assert(A.approvedContext(news));assert(!A.approvedContext({...news,channel:"jhtv"}));assert(!A.approvedContext({...news,archive:true}));
+ records.set("studioLive/jhnews",ng);ctxLive=news;tick();await wait();await wait();
+ const feed=nodes["studio-interactive"].children.at(-1);assert(!feed.hidden);assert.equal(feed.children.length,0);
+ const oldTime=now;await A.comment(news,"Nick","Bel programma","Palermo",false);
+ const qpath="studioUsers/A/studioQuota/jhnews";assert.equal(records.get(qpath).windowStart.toMillis(),oldTime);
+ assert.equal(records.get(written.at(-1)).city,"");await assert.rejects(A.comment(news,"Nick","Altro messaggio","",false));
+ now+=21000;await A.comment(news,"Nick","Secondo commento","Palermo",true);assert.equal(records.get(qpath).ids.length,2);
+ const feedPath="studioLive/jhnews/approved";
+ listeners.get(feedPath)({metadata:{fromCache:false},docs:[{id:"pending",metadata:{hasPendingWrites:true},data:()=>({nickname:"Nick",text:"Non approvato",session:ts(0),at:ts(now)})},{id:"real",metadata:{hasPendingWrites:false},data:()=>({nickname:"Nick",text:"Approvato",city:"Palermo",session:ts(0),at:ts(now)})}]});
+ assert.equal(feed.children.length,1);const listener= listeners.get("studioLive/jhnews");
+ now+=86400000;tick();assert.equal(feed.children.length,0);assert.equal(listeners.get("studioLive/jhnews"),listener);
+ await A.comment(news,"Nick","Giorno nuovo","",false);assert.equal(records.get(qpath).ids.length,1);assert.equal(records.get(qpath).windowStart.toMillis(),now);
+ records.set("studioLive/jhnews",{...ng,enabled:false});listener(snap("studioLive/jhnews"));assert(feed.hidden);assert.equal(feed.children.length,0);assert(!listeners.has(feedPath));await assert.rejects(A.comment(news,"Nick","Revocato","",false));
+ ctxLive=null;tick();assert.equal(listeners.size,0);
+ console.log("PASS JH News: persistent channel, moderation, 20s throttle, 24h renewal, no location without consent, revocation and cleanup.");
  console.log("PASS studio interactive module: timing/no keys, 3/4 options, public ACK vs private archive, moderation/consent, strict whitelist and immediate transition teardown.");
 })().catch(e=>{console.error(e);process.exitCode=1});
 /* Verify the actual bridge evaluates the live marker and matching native video, not catalogue title. */
@@ -60,3 +77,11 @@ video=null;assert.equal(bctx.window.jhStudioLiveContext(),null);assert(bctx.wind
 video={dataset:{talkId:"sotto-la-stessa-stella-2026-12-31"},currentTime:5};row={p:["","","","","fmt:sotto-la-stessa-stella-2026-12-31",1236.1,1674,0,0],gap:false};assert.equal(bctx.window.jhStudioLiveContext(),null);
 row={p:["","Terra di promesse","","abcdefghijk","",1236.1,1674,0,0],gap:false};assert.equal(bctx.window.jhStudioLiveContext(),null);
 console.log("PASS actual bridge: scheduled marker + matching video required; narrative doc and ordinary catalogue rejected.");
+
+ch="news";row={gap:true,p:[]};video=null;playingNow=true;
+const n1=bctx.window.jhStudioLiveContext();assert.equal(n1.id,"jhnews");assert.equal(n1.channel,"news");
+row={gap:false,p:["","TG Riepilogo","","","tg",0,180]};assert.deepEqual(bctx.window.jhStudioLiveContext(),n1);
+playingNow=false;assert.equal(bctx.window.jhStudioLiveContext(),null);assert.deepEqual(bctx.window.jhStudioLiveContext(true),n1);
+ch="azione";playingNow=true;assert.equal(bctx.window.jhStudioLiveContext(),null);
+ch="jhtv";assert.equal(bctx.window.jhStudioLiveContext(),null);
+console.log("PASS bridge JH News: gap/edition change, only news, stop and idle Regia.");

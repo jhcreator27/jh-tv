@@ -4214,8 +4214,12 @@ window.jhQuizArchiveContext=()=>{try{const q=WP.it?.quiz;return WP.vid===q?.id&&
    Nessun fallback al catalogo, tag Originals o titolo YouTube. Regia può leggere la
    stessa finestra senza accendere il video. */
 window.jhQuizInteractiveRequired=id=>typeof id==="string"&&/^qz_\d{8}$/.test(id)&&id>="qz_20261230";
+// Stable channel context, independent of every News bulletin, Talk or day.
+window.jhNewsLiveContext=()=>({id:"jhnews",format:"jh-news",kind:"studio",title:"JH NEWS · Diretta 24h",channel:"news",startAt:0,endAt:4102444800000,continuous:true});
 window.jhStudioLiveContext=(idle=false)=>{try{
- const s=slot();if((!playing&&!idle)||s.gap||!["jhtv","news"].includes(CH))return null;
+ if(!playing&&!idle)return null;
+ if(CH==="news")return window.jhNewsLiveContext();
+ const s=slot();if(s.gap||CH!=="jhtv")return null;
  const mark=String(s.p[4]||""),id=mark.slice(mark.indexOf(":")+1),v=tv.querySelector("video[data-talk-id]");let e,format,kind;
  if(talkIs(s.p)){e=JHTalk.byId(id);format="jh-talk-show";kind="studio"}
  else if(CH==="jhtv"&&quizIs(s.p)&&window.jhQuizInteractiveRequired(id)){e=JHQuiz.byId(id);format="la-sfida";kind="quiz"}

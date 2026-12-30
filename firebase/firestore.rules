@@ -365,7 +365,8 @@ service cloud.firestore {
       return (f == 'jh-talk-show' && id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}-quotidiano$'))
         || (f == 'jh-wrestling-show' && id.matches('^jh-wrestling-show-[a-z0-9-]+$'))
         || (f == 'batticuore-rosanero' && id.matches('^batticuore-rosanero-[a-z0-9-]+$'))
-        || (f == 'jh-nerdverse' && id.matches('^jh-nerdverse-[a-z0-9-]+$'));
+        || (f == 'jh-nerdverse' && id.matches('^jh-nerdverse-[a-z0-9-]+$'))
+        || (id == 'jhnews' && f == 'jh-news');
     }
     function studioGate(id) { return get(/databases/$(database)/documents/studioLive/$(id)).data; }
     function studioOpen(id) { return exists(/databases/$(database)/documents/studioLive/$(id))
@@ -381,7 +382,8 @@ service cloud.firestore {
         && studioFormat(id,request.resource.data.format)
         && request.resource.data.startAt is timestamp && request.resource.data.endAt is timestamp
         && request.resource.data.endAt > request.resource.data.startAt
-        && request.resource.data.endAt <= request.resource.data.startAt + duration.value(4,'h')
+        && ((id != 'jhnews' && request.resource.data.endAt <= request.resource.data.startAt + duration.value(4,'h'))
+          || (id == 'jhnews' && request.resource.data.startAt == timestamp.date(1970,1,1) && request.resource.data.endAt == timestamp.date(2100,1,1)))
         && request.resource.data.enabled is bool && request.resource.data.overlayEnabled is bool
         && (request.resource.data.selected == '' ||
           (request.resource.data.selected.matches('^[A-Za-z0-9]{20}$')
@@ -418,14 +420,18 @@ service cloud.firestore {
       function source(mid) { return /databases/$(database)/documents/studioLive/$(id)/studioSubmissions/$(mid); }
       function v() { return request.resource.data; }
       function quotaWrite() { return active() && me() == u && studioOpen(id)
-        && onlyKeys(v(),['session','ids','last','at']) && v().session == studioGate(id).startAt
-        && v().ids is list && v().ids.size() >= 1 && v().ids.size() <= 8 && v().last.matches('^[A-Za-z0-9]{20}$')
+        && ((id != 'jhnews' && onlyKeys(v(),['session','ids','last','at'])) || (id == 'jhnews' && onlyKeys(v(),['session','ids','last','at','windowStart']) && v().windowStart is timestamp)) && v().session == studioGate(id).startAt
+        && v().ids is list && v().ids.size() >= 1 && v().ids.size() <= (id == 'jhnews' ? 20 : 8) && v().last.matches('^[A-Za-z0-9]{20}$')
         && v().ids[v().ids.size()-1] == v().last && v().at == request.time
         && !exists(source(v().last)) && existsAfter(source(v().last)); }
       allow read: if signedIn() && (me() == u || isAdmin());
-      allow create: if quotaWrite() && v().ids.size() == 1;
-      allow update: if quotaWrite() && ((v().session == resource.data.session && request.time >= resource.data.at + duration.value(20,'s') && v().ids == resource.data.ids.concat([v().last])) || (v().session > resource.data.session && v().ids.size() == 1));
-      allow delete: if isAdmin() || (signedIn() && me() == u && !studioOpen(id));
+      allow create: if quotaWrite() && v().ids.size() == 1 && (id != 'jhnews' || v().windowStart == request.time);
+      allow update: if quotaWrite() && ((id != 'jhnews' && ((v().session == resource.data.session && request.time >= resource.data.at + duration.value(20,'s') && v().ids == resource.data.ids.concat([v().last])) || (v().session > resource.data.session && v().ids.size() == 1)))
+        || (id == 'jhnews' && request.time >= resource.data.at + duration.value(20,'s') &&
+          ((request.time < resource.data.windowStart + duration.value(24,'h') && v().windowStart == resource.data.windowStart && v().ids == resource.data.ids.concat([v().last]))
+          || (request.time >= resource.data.windowStart + duration.value(24,'h') && v().windowStart == request.time && v().ids.size() == 1))));
+
+      allow delete: if isAdmin() || (signedIn() && me() == u && ((id != 'jhnews' && !studioOpen(id)) || (id == 'jhnews' && request.time >= resource.data.windowStart + duration.value(24,'h'))));
     }
     match /{path=**}/studioSubmissions/{id} { allow list: if signedIn() && resource.data.uid == me(); }
     match /{path=**}/quizVotes/{id} { allow list: if isAdmin() && request.query.limit <= 100; }

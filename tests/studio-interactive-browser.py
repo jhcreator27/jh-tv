@@ -17,13 +17,22 @@ const duration=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,"durat
 Object.defineProperty(HTMLMediaElement.prototype,"duration",{configurable:true,get(){return this.dataset?.talkId==="qz_20261230"?913:duration.get.call(this)}});
 const stamp=s=>({toMillis:()=>Date.parse(s)});
 const gate={startAt:stamp('2026-12-30T19:36:06Z'),endAt:stamp('2026-12-30T19:51:19Z'),availableAt:stamp('2026-12-30T20:00:00Z'),cutoffAt:stamp('2026-12-31T16:00:00Z'),enabled:true,mode:'choices',overlayEnabled:true};
+const nt=x=>({toMillis:()=>x});
+let newsGate={format:'jh-news',startAt:nt(0),endAt:nt(4102444800000),enabled:true,overlayEnabled:false,selected:'',selectedAt:null};
+let newsGateListener=null,newsFeedListener=null;
+const newsSnap=()=>({exists:()=>true,data:()=>newsGate,metadata:{fromCache:false,hasPendingWrites:false}});
+window.__newsRevoke=()=>{newsGate={...newsGate,enabled:false};newsGateListener?.(newsSnap())};
+window.__newsEmit=()=>newsFeedListener?.({docs:[data('newsapproved',{nickname:'Redazione',text:'Commento approvato',city:'',session:nt(0),at:ts()}),data('newspending',{nickname:'Fake',text:'Commento non approvato',city:'',session:nt(0),at:ts()},true)],metadata:{fromCache:false}});
 let members=[],listener=null;const records=new Map(),ts=()=>({toMillis:()=>Date.now()});
 const data=(id,v,pending=false)=>({id,data:()=>v,metadata:{hasPendingWrites:pending}});
 const gateSnap={exists:()=>true,data:()=>gate,metadata:{fromCache:false}};
 window.__studioWrites=[];window.__studioEmit=(nick,letter,pending)=>{members.push(data('other'+members.length,{nickname:nick,letter,question:'01',at:ts()},pending));listener?.({docs:members,metadata:{fromCache:false}})};
 const fs={doc:(b,...p)=>p.length?{path:p.join('/')}:{id:'AbCdEfGhIjKlMnOpQrSt',path:b.path+'/AbCdEfGhIjKlMnOpQrSt'},collection:(b,...p)=>({path:p.join('/')}),query:r=>r,where:()=>0,limit:()=>0,orderBy:()=>0,limitToLast:()=>0,
-getDocFromServer:async r=>r.path==='quizLive/qz_20261230'?gateSnap:{exists:()=>records.has(r.path),data:()=>records.get(r.path)},
-serverTimestamp:()=>ts(),onSnapshot:(r,o,f)=>{if(r.path.endsWith('/votes')){listener=f;setTimeout(()=>f({docs:members,metadata:{fromCache:false}}),0)}else if(r.path.endsWith('/quizVotes'))setTimeout(()=>f({docs:[],metadata:{fromCache:false}}),0);else setTimeout(()=>f(gateSnap),0);return()=>{}},
+getDocFromServer:async r=>r.path==='studioLive/jhnews'?newsSnap():r.path==='quizLive/qz_20261230'?gateSnap:{exists:()=>records.has(r.path),data:()=>records.get(r.path)},
+Timestamp:{fromMillis:nt},serverTimestamp:()=>ts(),onSnapshot:(r,o,f)=>{
+if(r.path==='studioLive/jhnews'){newsGateListener=f;setTimeout(()=>f(newsSnap()),0);return()=>{newsGateListener=null}}
+if(r.path==='studioLive/jhnews/approved'){newsFeedListener=f;setTimeout(()=>f({docs:[],metadata:{fromCache:false}}),0);return()=>{newsFeedListener=null}}
+if(r.path.endsWith('/votes')){listener=f;setTimeout(()=>f({docs:members,metadata:{fromCache:false}}),0)}else if(r.path.endsWith('/quizVotes'))setTimeout(()=>f({docs:[],metadata:{fromCache:false}}),0);else setTimeout(()=>f(gateSnap),0);return()=>{}},
 writeBatch:()=>{const ops=[];return{set:(r,d)=>ops.push([r,d]),commit:async()=>{if(window.__studioReject)throw Error('offline');for(const [r,d] of ops){records.set(r.path,d);window.__studioWrites.push(r.path);if(r.path.includes('/votes/'))members.push(data(r.path.split('/').pop(),d))}listener?.({docs:members,metadata:{fromCache:false}})}}}};
 const h=(tag,p={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(p||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)};e.append(...kids.flat().filter(x=>x!=null));return e};
 window.__studioFixture={h,fill:(e,...a)=>e.replaceChildren(...a.filter(x=>x!=null)),fb:async()=>({fs,db:{},auth:{currentUser:{uid:'Alice'}},au:{onAuthStateChanged:(a,f)=>{setTimeout(()=>f(a.currentUser),0);return()=>{}}}}),signInButton:()=>h("button",{},'Accedi')};
@@ -99,6 +108,25 @@ with sync_playwright() as p:
   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
   page.clock.set_fixed_time(datetime.fromisoformat(DAY+"T21:05:00+01:00"))
   page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000);assert page.locator("#studio-overlay").is_hidden()
+  page.evaluate("document.querySelector('.chsw [data-ch=news]').click()")
+  page.wait_for_function("window.jhStudioLiveContext()?.id === 'jhnews'")
+  page.wait_for_selector("#studio-interactive .studio-news-feed",timeout=5000)
+  page.locator('#studio-interactive input[placeholder="Il tuo nickname"]').fill("Alice")
+  page.locator('#studio-interactive input[placeholder="Scrivi un commento"]').fill("Bel programma")
+  page.locator("#studio-interactive button",has_text="Invia alla redazione").click()
+  page.wait_for_function("window.__studioWrites.some(x=>x.startsWith('studioLive/jhnews/studioSubmissions/'))")
+  assert page.locator("#studio-interactive .studio-news-feed").inner_text()==""
+  page.evaluate("window.__newsEmit()")
+  page.wait_for_function("document.querySelector('.studio-news-feed').innerText.includes('Commento approvato')")
+  assert "non approvato" not in page.locator(".studio-news-feed").inner_text()
+  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+  page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T07:01:00+01:00"))
+  assert page.evaluate("window.jhStudioLiveContext()?.id === 'jhnews'")
+  assert page.locator("#studio-interactive").is_visible()
+  page.evaluate("window.__newsRevoke()")
+  page.wait_for_selector("#studio-interactive .studio-news-feed",state="hidden",timeout=3000)
+  page.evaluate("document.querySelector('.chsw [data-ch=azione]').click()")
+  page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000)
   ctx.close();print(f"OK studio interactive {w}px: scelte sotto video, overlay confermato, tre lettere reali, nessuna pausa e rimozione alla fine del gioco")
  b.close()
 server.shutdown()
