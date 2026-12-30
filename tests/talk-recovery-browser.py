@@ -6,8 +6,16 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 CSV=(ROOT/"tests/fixtures/libreria-reale.csv").read_text()
 import json
-SNAP=json.loads((ROOT/"media/talk/episodes.json").read_text())
+LIVE=json.loads((ROOT/"media/talk/episodes.json").read_text())
 EP="2026-12-30-quotidiano"
+# Snapshot for the historic recovery before first TV was confirmed; the
+# production manifest can (and must) retain the actual completion afterward.
+actual=next(e for e in LIVE["episodes"] if e["id"]==EP)
+pending={**actual,"firstTvCompletedAt":None}
+for key in ("rightsOnDemand","indexApproved","approvedAt"):pending.pop(key,None)
+legacy=[e for e in LIVE["episodes"] if e["date"]<actual["date"]]
+SNAP={**LIVE,"updatedAt":"2026-12-30T12:08:18Z","episodes":[*legacy,pending]}
+assert len(legacy)==2 and SNAP["episodes"][:2]==legacy
 # Original silent test fixture: 32x32 black, 5 frames, generated locally.
 TEST_VIDEO=base64.b64decode("GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwH/////////EU2bdKtNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEj7AEAAAAAAABoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAaQAAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WI7K4/W3MabwucgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QCYloA4JCwgSC6gSCagQJVsIRVuYEBElTDZ9dzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3OyY8CLY8WI7K4/W3MabwtnyKFFo4dFTkNPREVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHgfQ7Z1QIXngQCjpIEAAIAwAgCdASogACAAAEcIhYWIhYSIAgIAB5DzycD+/6tQgKOVgQAoALEBAAUQrAAYABhYL/QACHAAo5WBAFAAsQEABRCsABgAGFgv9AAIcACjlYEAeACxAQAFEKwAGAAYWC/0AAhwAKOVgQCgALEBAAUQrAAYABhYL/QACHAA")
 class Quiet(http.server.SimpleHTTPRequestHandler):
