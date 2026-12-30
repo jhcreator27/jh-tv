@@ -10,6 +10,7 @@ const FP_PROJECTS=[
  {slug:"terra-di-promesse",name:"Terra di promesse",category:"Serie originale",desc:"Una nuova serie originale ambientata in Sicilia.",kind:"native"},
  {slug:"atlante-delle-maree",name:"L’Atlante delle Maree",category:"Serie originale",desc:"Una serie fantasy originale di JH STUDIOS.",kind:"native"},
  {slug:"jh-review-harry-potter",name:"JH REVIEW – Harry Potter",category:"Cinema e serie TV",desc:"Recensioni, analisi e approfondimenti dedicati al mondo di Harry Potter.",kind:"native"},
+ {slug:"sotto-la-stessa-stella",name:"Sotto la stessa stella",category:"Documentario originale",desc:"Un viaggio nelle tradizioni del presepe siciliano.",kind:"native"},
  {slug:"sicilia-storia",name:"Sicilia, una storia da riscoprire",category:"Storia e cultura",desc:"Un format originale dedicato alla storia e alla cultura della Sicilia.",kind:"native"}
 ];
 const FP_LEGACY_SLUGS={"dentro la creatività":"dentro-la-creativita","captain sicilia":"captain-sicilia","officina mente":"officina-mente","cos'è l'amore":"cos-e-l-amore","il vespro":"il-vespro"};
@@ -28,6 +29,11 @@ function fpAsset(value,slug,id,ext){
  const path="media/formats/"+slug+"/"+id+"."+ext;
  return s===path||s==="./"+path||s==="https://jhtv.eu/"+path?"./"+path:"";
 }
+/* Prima TV e recupero: il documentario di Capodanno è l'unico nuovo formato
+   lineare abilitato. Una conferma effettiva non è dedotta dal semplice orario. */
+const FP_PRESEPE="sotto-la-stessa-stella-2026-12-31",FP_PREMIERE=Date.parse("2026-12-31T20:00:00Z"),
+ FP_ROTATION=Date.parse("2027-01-03T20:00:00Z");
+function fpUtc(s){if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(s))return NaN;const t=Date.parse(s);return Number.isFinite(t)&&new Date(t).toISOString()===(s.includes(".")?s:s.replace(/Z$/,".000Z"))?t:NaN}
 function fpValidate(m,now=Date.now()){
  const stamp=Date.parse(m?.updatedAt);if(m?.version!==1||!Number.isFinite(stamp)||stamp>now+300000||!Array.isArray(m.episodes))return null;
  const eps=[],seen=new Set();
@@ -36,8 +42,18 @@ function fpValidate(m,now=Date.now()){
   if(!f||x.status!=="published"||!fpCalendarDate(x.date)||typeof x.id!=="string"||!x.id.startsWith(f.slug+"-")||!/^[a-z0-9-]{1,100}$/.test(x.id)||seen.has(x.id)||!Number.isInteger(x.duration)||x.duration<1||x.duration>14400)continue;
   const title=fpText(x.title,140),description=fpText(x.description,1500),url=fpAsset(x.url,f.slug,x.id,"mp4"),poster=fpAsset(x.poster,f.slug,x.id,"jpg");
   const a=Date.parse(x.approvedAt),v=Date.parse(x.verifiedAt),p=Date.parse(x.publishedAt),av=Date.parse(x.availableAt);
-  if(!title||!url||![a,v,p,av].every(Number.isFinite)||a>p||v>p||p>stamp+300000||p>now+300000||p>av)continue;
-  seen.add(x.id);eps.push({id:x.id,format:f.slug,title,description,date:x.date,duration:x.duration,url,poster,availableAt:av,publishedAt:p});
+  if(!title||!url||![a,v,p].every(Number.isFinite)||a>p||v>p||p>stamp+300000||p>now+300000)continue;
+  const e={id:x.id,format:f.slug,title,description,date:x.date,duration:x.duration,url,poster,availableAt:av,publishedAt:p};
+  if(f.slug==="sotto-la-stessa-stella"){
+   const premiere=fpUtc(x.premiereAt),done=fpUtc(x.firstTvCompletedAt),rotation=fpUtc(x.rotationAt);
+   if(x.id!==FP_PRESEPE||x.date!=="2026-12-31"||x.duration!==1674||premiere!==FP_PREMIERE||
+    rotation!==FP_ROTATION||x.rightsLinear!==true||p>premiere||p>now||p>stamp)continue;
+   if(x.firstTvCompletedAt===null){if(x.availableAt!==null)continue}
+   else if(!Number.isFinite(done)||done<premiere+x.duration*1000||done>now||done>stamp||
+    (x.availableAt!==null&&(!Number.isFinite(av)||av<done||x.rightsOnDemand!==true)))continue;
+   Object.assign(e,{premiereAt:premiere,firstTvCompletedAt:x.firstTvCompletedAt===null?null:done,rotationAt:rotation,rightsOnDemand:x.rightsOnDemand===true});
+  }else if(!Number.isFinite(av)||p>av||"premiereAt" in x||"firstTvCompletedAt" in x||"rotationAt" in x)continue;
+  seen.add(x.id);eps.push(e);
  }
  return{stamp,episodes:eps.sort((a,b)=>b.date.localeCompare(a.date)||b.publishedAt-a.publishedAt)};
 }
@@ -51,14 +67,27 @@ async function fpLoad(){
   for(const answer of answers){
    const x=fpValidate(answer.value);if(x&&x.stamp>fpStamp){FP_DATA=x.episodes;fpStamp=x.stamp;changed=true}
   }
-  if(changed||!fpLoaded){fpLoaded=true;fpRefresh()}
+  if(changed||!fpLoaded){fpLoaded=true;document.dispatchEvent(new CustomEvent("jh-format-update"));fpRefresh()}
  }finally{fpPending=false}
+}
+function fpById(id){return FP_DATA.find(e=>e.id===id)||null}
+function fpCanArchive(e,now){
+ return e.publishedAt<=now&&e.availableAt<=now&&
+  (e.id!==FP_PRESEPE||(e.rightsOnDemand&&e.firstTvCompletedAt!==null&&e.firstTvCompletedAt<=now));
+}
+function fpLinearWindow(d){
+ const day=tgDateKey(d),e=fpById(FP_PRESEPE);
+ if(!e)return null;
+ const first=day==="2026-12-31"&&e.premiereAt===FP_PREMIERE;
+ const replay=day==="2027-01-03"&&e.rotationAt===FP_ROTATION&&e.firstTvCompletedAt!==null&&e.firstTvCompletedAt<=e.rotationAt;
+ if(!first&&!replay)return null;
+ return{kind:"format",id:e.id,start:1260,min:e.duration/60,title:(replay?"Replica · ":"Prima TV · ")+e.title,episode:e,offset:0};
 }
 function fpEpisodes(f,now=Date.now()){
  if(!f)return[];
  if(f.kind==="talk")return(typeof JHTalk!=="undefined"&&typeof JHTalk.available==="function"?JHTalk.available(now):[]).map(e=>({...e,poster:f.image,kind:"native"}));
  if(f.kind==="quiz")return JHQuiz.available(now).filter(e=>odFind(e.id)).map(e=>({...e,kind:"catalog",vid:e.id,description:now<e.cutoffAt?"Rispondi nei commenti entro "+new Date(e.cutoffAt).toLocaleString("it-IT",{timeZone:"Europe/Rome"})+".":"Termine di partecipazione concluso. Puoi rivedere la puntata."}));
- if(f.kind==="native")return FP_DATA.filter(e=>e.format===f.slug&&e.publishedAt<=now&&e.availableAt<=now).map(e=>({...e,kind:"native"}));
+ if(f.kind==="native")return FP_DATA.filter(e=>e.format===f.slug&&fpCanArchive(e,now)).map(e=>({...e,kind:"native"}));
  /* Si conserva il medesimo ID video della Libreria: nessuna seconda copia.
     Non mostrare titoli sospesi, trailer privati/senza diritti o con pubblicazione futura. */
  return (LIB||[]).filter(it=>{
@@ -66,7 +95,18 @@ function fpEpisodes(f,now=Date.now()){
   return officialOwn(it)&&ogO(it)===f.original&&!/\b(?:promo|trailer|teaser|anteprima)\b/i.test(it.title||"")&&it.on&&!odNoOD(it.dir)&&odFind(it.vid)&&!BLOCKVID.has(it.vid)&&/\b(?:propri[oaie]?|autorizzazione|licenza|creative commons)\b/i.test(it.dir||"")&&(!date||date<=now);
  }).map(it=>({id:it.vid,vid:it.vid,title:ogShort(it,f.original),date:it.pub,description:it.plot||stSub(it),duration:it.dur,poster:ogImg(it.vid,"hqdefault"),kind:"catalog"})).sort((a,b)=>{const aT=ogPub({pub:a.date}),bT=ogPub({pub:b.date});return bT-aT});
 }
-function fpStatus(f,eps){return eps.length?(eps.length===1?"1 puntata disponibile":eps.length+" puntate disponibili"):f.kind==="library"?"Promo ufficiale":f.kind==="talk"||f.kind==="quiz"?"Archivio in aggiornamento":"In preparazione"}
+function fpStatus(f,eps){
+ if(eps.length)return eps.length===1?"1 puntata disponibile":eps.length+" puntate disponibili";
+ const doc=f.slug==="sotto-la-stessa-stella"?fpById(FP_PRESEPE):null;
+ if(doc){
+  if(Date.now()<doc.premiereAt){
+   const planned=typeof editorialWindowsFor==="function"&&editorialWindowsFor(new Date(2026,11,31,12)).some(w=>w.kind==="format"&&w.id===doc.id);
+   return planned?"Prima TV · 31 dicembre, 21:00":"Prima TV da confermare";
+  }
+  return doc.firstTvCompletedAt===null?"Prima TV da verificare":"Archivio non disponibile";
+ }
+ return f.kind==="library"?"Promo ufficiale":f.kind==="talk"||f.kind==="quiz"?"Archivio in aggiornamento":"In preparazione"
+}
 function fpCard(f){
  const eps=fpEpisodes(f);
  return '<a class="fpcard" data-format-card="'+esc(f.slug)+'" href="'+fpHref(f)+'">'+
@@ -137,7 +177,7 @@ function fpRenderPage(f){
  document.getElementById("fp-talk-link").hidden=f.kind!=="talk";fpFollowPaint(f);
  const box=document.getElementById("fp-episodes"),title=document.getElementById("fp-episodes-heading");
  title.textContent=eps.length?"Puntate pubblicate":"Archivio delle puntate";
- const empty=f.kind==="native"?"Questo format è in preparazione. Le puntate compariranno qui soltanto quando saranno pubblicate.":f.kind==="quiz"?"Le puntate compariranno qui dopo l’orario di disponibilità. Non vengono mostrate le domande o le risposte prima della pubblicazione.":f.kind==="talk"?"Nessuna puntata disponibile al momento. L’archivio si aggiorna automaticamente.":"Non sono disponibili puntate complete. Puoi già guardare il promo ufficiale.";
+ const empty=f.slug==="sotto-la-stessa-stella"?"Il documentario sarà disponibile qui soltanto dopo la prima TV verificata e con i diritti On Demand confermati.":f.kind==="native"?"Questo format è in preparazione. Le puntate compariranno qui soltanto quando saranno pubblicate.":f.kind==="quiz"?"Le puntate compariranno qui dopo l’orario di disponibilità. Non vengono mostrate le domande o le risposte prima della pubblicazione.":f.kind==="talk"?"Nessuna puntata disponibile al momento. L’archivio si aggiorna automaticamente.":"Non sono disponibili puntate complete. Puoi già guardare il promo ufficiale.";
  const html=eps.length?eps.map(e=>fpEpisodeMarkup(e,f)).join(""):'<div class="fp-empty"><strong>Nessuna puntata disponibile</strong><p>'+esc(empty)+'</p></div>';
  if(box.dataset.html!==html){box.dataset.html=html;box.innerHTML=html}
  /* Se il manifest ritira una puntata, si chiude anche quella eventualmente in riproduzione. */

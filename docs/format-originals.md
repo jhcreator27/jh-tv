@@ -14,9 +14,22 @@ Il file è pubblico; NON aggiungere bozze, trailer privati, URL con credenziali,
 - `episodes`: array, ciascun record con `format` (slug), `id` univoco prefissato dallo slug, `date` AAAA-MM-GG, `title`, `description` opzionale, `duration` intero in secondi, `status: "published"`.
 - `approvedAt` e `verifiedAt` ISO antecedenti o coincidenti con `publishedAt`, `availableAt` ISO almeno pari a `publishedAt`; l'archivio mostra l'episodio solo quando entrambi gli orari di pubblicazione e disponibilità sono trascorsi.
 - `url` esatto `media/formats/<slug>/<id>.mp4`; `poster` facoltativo `media/formats/<slug>/<id>.jpg`. I link con altri domini, query, frammenti o percorsi non previsti non sono ammessi.
-- Non sono previsti né autorizzati automatismi di messa in onda: il palinsesto è separato. Non aggiungere record in Libreria o ai calendari senza il flusso concordato per il format. Il nuovo manifest serve esclusivamente alle pagine archivio.
+- Salvo l’eccezione documentario riportata qui sotto, non sono previsti né autorizzati automatismi di messa in onda: il palinsesto è separato. Non aggiungere record in Libreria o ai calendari senza il flusso concordato per il format. Per gli altri format il manifest serve esclusivamente alle pagine archivio.
 
 Percorsi progetto: `jh-wrestling-show`, `batticuore-rosanero`, `terra-di-promesse`, `atlante-delle-maree`, `sicilia-storia`, `jh-review-harry-potter`.
+
+## Eccezione editoriale: Sotto la stessa stella (31 dicembre 2026)
+
+La modifica del codice **non pubblica né programma da sola il film**: il manifest resta vuoto/invariato. Solo dopo verifica integrale del master, diritti e autorizzazione effettiva, inserire un record (con timestamp reali non retrodatati):
+
+- `format: "sotto-la-stessa-stella"`, `id: "sotto-la-stessa-stella-2026-12-31"`, `date: "2026-12-31"`, `duration: 1674` (master 1673,65 s arrotondato), titolo «Sotto la stessa stella».
+- `url: "media/formats/sotto-la-stessa-stella/sotto-la-stessa-stella-2026-12-31.mp4"`. Poster opzionale, stesso percorso con estensione JPG.
+- `premiereAt: "2026-12-31T20:00:00Z"` (21:00 italiane), `rotationAt: "2027-01-03T20:00:00Z"` (prima replica generalista 21:00 del 3 gennaio, solo se la prima TV è verificata), `rightsLinear: true`, `firstTvCompletedAt: null`, `availableAt: null`. Aggiungere `rightsOnDemand: true` **solo** se i diritti sono verificati anche per quel servizio.
+- `approvedAt`, `verifiedAt`, `publishedAt`, manifest `updatedAt`, tutti timestamp UTC effettivi. Pubblicazione prima dell'orario di première; nessuna bozza, credenziale o risorsa privata.
+- Prima della fine effettivamente verificata, il documentario non compare nelle vetrine Home/On Demand, né nell'archivio della pagina, neppure dopo l'orario teorico delle 21:27:54.
+- Solo dopo osservazione effettiva della prima TV completa, registrare `firstTvCompletedAt` reale (non prima del 31/12 20:27:54 UTC); impostare `availableAt` almeno pari a tale conferma, se i diritti On Demand sono confermati. Aggiornare `updatedAt` all'ora della modifica. In assenza di prova lasciare entrambi nulli.
+- Se il Talk della sera oltrepassa le 21:00, un altro evento live è in conflitto, il master manca o il test di riproduzione fallisce, **non forzare la messa in onda né tagliare un format**. Risolvere il conflitto prima del rilascio; il quiz, se collide, è rinviato dopo il documentario. Confermare disponibilità del file via HTTPS e richieste HTTP Range, durata e codec sul player reale; verificare Guida TV e Regia nelle fasce 20:00–23:00 e altri canali invariati.
+- La Regia mostra il documentario come programma JH ORIGINALS, non riempitivo; il record è la stessa fonte di player lineare e archivio. Questa eccezione non abilita automaticamente altri format o repliche sui canali tematici; ulteriori rotazioni richiedono programmazione esplicita.
 
 ## Test
 

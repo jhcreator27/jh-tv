@@ -58,8 +58,8 @@ with sync_playwright() as p:
   page=ctx.new_page();errs=[];page.on("pageerror",lambda e:errs.append(str(e)))
   page.clock.set_fixed_time(datetime.fromisoformat("2026-12-29T20:30:00+01:00"))
   page.goto(base+"/index.html?regia=1#originals",wait_until="domcontentloaded")
-  page.wait_for_function("window.__regia.lib()?.length>15 && window.JHTalk.byId('2026-12-29-quotidiano') && document.querySelectorAll('#og-formats [data-format-card]').length===13")
-  assert page.locator("#og-formats [data-format-card]").count()==13
+  page.wait_for_function("window.__regia.lib()?.length>15 && window.JHTalk.byId('2026-12-29-quotidiano') && document.querySelectorAll('#og-formats [data-format-card]').length===14")
+  assert page.locator("#og-formats [data-format-card]").count()==14
   assert page.locator('#og-formats a[data-format-card="sicilia-storia"]').count()==1
   page.locator('#og-formats a[data-format-card="jh-talk-show"]').click()
   page.wait_for_selector("#jhformat:not(.pgoff)")
@@ -81,7 +81,7 @@ with sync_playwright() as p:
   assert page.locator("#fpvideo").get_attribute("src") is None
   page.goto(base+"/index.html?regia=1#ondemand",wait_until="domcontentloaded")
   page.wait_for_selector('#od-format-shelf [data-format-card="la-sfida"]')
-  assert page.locator("#od-format-shelf [data-format-card]").count()==13
+  assert page.locator("#od-format-shelf [data-format-card]").count()==14
   page.locator('#od-format-shelf [data-format-card="la-sfida"]').click()
   page.wait_for_selector("#jhformat:not(.pgoff)")
   assert page.locator("#fp-name").inner_text()=="LA SFIDA"
