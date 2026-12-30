@@ -77,6 +77,7 @@ def assert_news_layout(page,mobile):
  if mobile:
   assert toggle.is_visible() and toggle.get_attribute("aria-expanded")=="false"
   assert editor.is_hidden()
+  assert page.evaluate("getComputedStyle(document.querySelector('#studio-interactive').parentElement).position === 'relative'")
   assert panel.bounding_box()["height"]<=72
   assert page.evaluate("!!(document.querySelector('#pdeck').compareDocumentPosition(document.querySelector('#studio-interactive')) & Node.DOCUMENT_POSITION_FOLLOWING)")
   # Keyboard activation and a touch/click close/reopen; neither steals focus or
@@ -172,7 +173,7 @@ with sync_playwright() as p:
   if w<=760:zap_click(page,"azione")
   else:page.keyboard.press("2")
   page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000)
-  assert page.evaluate("!document.querySelector('.screen').classList.contains('studio-news-open')")
+  assert page.evaluate("!document.querySelector('.screen').classList.contains('studio-news-open') && !document.querySelector('.screen').classList.contains('studio-news-active')")
   ctx.close();print(f"OK studio interactive {w}px: scelte sotto video, overlay confermato, tre lettere reali, nessuna pausa e rimozione alla fine del gioco; JH NEWS invio moderato, giorno nuovo, revoca e uscita canale")
  # Direct, normal JH News URL (not the internal Regia mode), compact phones.
  # Guest and signed-in UI both use the same user-facing controls.
@@ -205,7 +206,7 @@ with sync_playwright() as p:
   assert toggle.get_attribute("aria-expanded")=="false"
   zap_click(page,"avventura")
   page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000)
-  assert page.evaluate("!document.querySelector('.screen').classList.contains('studio-news-open')")
+  assert page.evaluate("!document.querySelector('.screen').classList.contains('studio-news-open') && !document.querySelector('.screen').classList.contains('studio-news-active')")
   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
   ctx.close();print(f"OK JH NEWS {w}x{h}: compact disclosure, keyboard/touch, 20 comments, zap expanded and collapsed; guest={guest}")
  b.close()

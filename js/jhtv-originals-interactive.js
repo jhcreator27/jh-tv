@@ -107,6 +107,7 @@ function mount(root,archive){
   root.parentElement?.classList.toggle("studio-news-open",newsExpanded);
  }
  function newsPresentation(news){
+  root.parentElement?.classList.toggle("studio-news-active",news);
   if(news){
    root.setAttribute("data-news-panel","");
    newsBody.replaceChildren(note,auth,nick,choices,box,feed);

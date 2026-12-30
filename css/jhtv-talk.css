@@ -54,9 +54,10 @@
   #studio-interactive[data-news-panel][data-news-expanded="false"] .studio-news-mobile-body{display:none!important}
   #studio-interactive[data-news-panel][data-news-expanded="true"] .studio-news-mobile-body{display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem;min-width:0}
   #studio-interactive[data-news-panel] .studio-news-feed{max-height:9rem;max-height:min(9rem,25dvh);overscroll-behavior-y:auto}
-  /* Expanded comments are ordinary page content, not an overlay/full-screen
-     sticky block. Controls and channel list remain operable and scrollable. */
-  body[data-page="top"] .herov2 .screen.studio-news-open{position:relative;top:auto;z-index:auto}
+  /* Keep the channel menu scrollable even when comments are closed: the
+     menu itself may be taller than a short phone viewport. This applies only
+     while the continuous News comments are mounted, never on desktop. */
+  body[data-page="top"] .herov2 .screen.studio-news-active{position:relative;top:auto;z-index:auto}
 }
 @media (max-width:760px) and (max-height:520px){
   html.ch-news body[data-page="top"] .herov2 .screen{position:relative;top:auto;z-index:auto}
