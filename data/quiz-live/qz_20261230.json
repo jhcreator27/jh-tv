@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "episode": "qz_20261230",
+  "durationMs": 913208,
+  "questions": [
+    {
+      "n": 1,
+      "startMs": 139542,
+      "endMs": 167542,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 2,
+      "startMs": 179917,
+      "endMs": 207917,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 3,
+      "startMs": 220792,
+      "endMs": 248792,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 4,
+      "startMs": 261417,
+      "endMs": 289417,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 5,
+      "startMs": 305458,
+      "endMs": 333458,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 6,
+      "startMs": 347583,
+      "endMs": 375583,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 7,
+      "startMs": 399625,
+      "endMs": 427625,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 8,
+      "startMs": 441375,
+      "endMs": 469375,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 9,
+      "startMs": 481417,
+      "endMs": 509417,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 10,
+      "startMs": 521917,
+      "endMs": 549917,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 11,
+      "startMs": 564125,
+      "endMs": 592125,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 12,
+      "startMs": 605292,
+      "endMs": 633292,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 13,
+      "startMs": 656375,
+      "endMs": 684375,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 14,
+      "startMs": 699167,
+      "endMs": 727167,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 15,
+      "startMs": 743625,
+      "endMs": 771625,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 16,
+      "startMs": 784292,
+      "endMs": 812292,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 17,
+      "startMs": 826625,
+      "endMs": 854625,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "n": 18,
+      "startMs": 867500,
+      "endMs": 895500,
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ]
+}

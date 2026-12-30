@@ -103,6 +103,30 @@ export async function deleteAccount(m, user, step = () => {}) {
   await deleteSocial(m, uid).catch((e) => { if (e.code !== "permission-denied") throw e; }); // regole nuove non ancora pubblicate: non c'è niente da cancellare
   step("Commenti e «mi piace»…");
   for (const g of ["comments", "likes"]) { const s = await fs.getDocs(fs.query(fs.collectionGroup(db, g), fs.where("uid", "==", uid))); await Promise.all(s.docs.map(d => fs.deleteDoc(d.ref))); }
+  // LA SFIDA: i commenti pubblici non contengono UID; il registro privato
+  // consente a chi li ha scritti di cancellarli e di rimuovere le risposte.
+  try {
+    const Q=await fs.getDocs(fs.collection(db,"quizUsers",uid,"quizQuota"));
+    for(const x of Q.docs){
+      for(const mid of x.data().ids||[])await fs.deleteDoc(fs.doc(db,"quizLive",x.id,"messages",mid));
+      // Durante una sfida aperta resta solo il registro anti-spam senza testo:
+      // rimuoverlo prima del cutoff consentirebbe di aggirare il limite.
+      await fs.deleteDoc(x.ref).catch(e=>{if(e.code!=="permission-denied")throw e;});
+    }
+    const A=await fs.getDocs(fs.collection(db,"quizUsers",uid,"quizAnswers"));
+    for(const x of A.docs)await fs.deleteDoc(x.ref);
+    const claims=await fs.getDocs(fs.collection(db,"quizUsers",uid,"quizClaims"));
+    for(const x of claims.docs)await fs.deleteDoc(x.ref).catch(e=>{if(e.code!=="permission-denied")throw e;});
+  } catch(e){if(e.code!=="permission-denied")throw e;} // rules not installed: no quiz data in old deployment
+  try {
+    const votes=await fs.getDocs(fs.collection(db,"quizUsers",uid,"quizVotes"));
+    for(const x of votes.docs){const d=x.data();if(d.publicId)await fs.deleteDoc(fs.doc(db,"quizLive",d.episode,"votes",d.publicId)).catch(e=>{if(e.code!=="permission-denied")throw e;});
+      await fs.deleteDoc(x.ref).catch(async e=>{if(e.code!=="permission-denied")throw e;await fs.updateDoc(x.ref,{nickname:"",letter:"",publicId:""})});}
+    const comments=await fs.getDocs(fs.query(fs.collectionGroup(db,"studioSubmissions"),fs.where("uid","==",uid)));
+    for(const x of comments.docs){const id=x.ref.parent.parent.id,b=fs.writeBatch(db);b.delete(fs.doc(db,"studioLive",id,"approved",x.id));b.delete(x.ref);await b.commit();}
+    const quotas=await fs.getDocs(fs.collection(db,"studioUsers",uid,"studioQuota"));
+    for(const x of quotas.docs)await fs.deleteDoc(x.ref).catch(e=>{if(e.code!=="permission-denied")throw e});
+  }catch(e){if(e.code!=="permission-denied")throw e;}
   step("Profilo, lista e cronologia…");
   for (const c of ["creatorRequests", "userdata", "users", "accounts"]) await fs.deleteDoc(fs.doc(db, c, uid));
   step("Accesso con Google…");

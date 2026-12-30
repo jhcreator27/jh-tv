@@ -27,6 +27,9 @@ python3 tests/talk-recovery-browser.py
 node tests/format-pages.test.js
 node tests/presepe-premiere.test.js
 node tests/quiz-watch-comment.test.js
+node tests/quiz-live-ui.test.js
+node tests/studio-interactive-ui.test.js
+python3 tests/studio-interactive-browser.py
 python3 tests/format-pages-browser.py
 python3 tests/apex-campagna.py
 python3 tests/jhtv-ufficiale.py

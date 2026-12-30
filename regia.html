@@ -212,6 +212,7 @@ h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.015em}h2::before{display:no
     <div class="qa" id="qa"><a class="qb" id="qaLive" target="_blank" rel="noopener">Programma una diretta</a><a class="qb" id="qaSheet" target="_blank" rel="noopener">Apri la Libreria</a><button type="button" class="qb" id="qaCopy">Copia il link del sito</button><button type="button" class="qb" id="rfb" title="Aggiorna tutto (tasto R)">Aggiorna</button><span class="sync" id="sync" role="status">Aggiornamento…</span></div>
     <div id="livebox" class="livebox" hidden></div>
     <div class="grid2" id="multi"><div class="load card">Collegamento al palinsesto in corso…</div></div>
+    <section class="card" id="studio-regia" aria-label="Interazione Originals e JH News"><h3>Interazione Originals e JH NEWS · controllo Regia</h3><div id="studio-regia-content"><p>Collegamento al controllo riservato…</p></div></section>
     <h2 style="margin-top:22px">Prossimi appuntamenti</h2>
     <div class="events" id="events"></div>
   </section>
@@ -354,7 +355,7 @@ h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.015em}h2::before{display:no
 </dialog>
 <iframe id="eng" src="index.html?regia=1" title="Motore del palinsesto" tabindex="-1" aria-hidden="true"></iframe>
 <div id="yt"></div><div class="toast" id="toast"></div>
-<script src="js/jhtv-colonne.js?v=037ad32e45"></script>
+<script src="js/jhtv-colonne.js?v=2942374639"></script>
 <script>
 {
 const SHEET="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
@@ -1040,5 +1041,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  });
 })();
 </script>
+<script src="js/jhtv-firebase-config.js?v=2942374639"></script>
+<script type="module" src="js/jhtv-originals-regia.js?v=2942374639"></script>
 </body>
 </html>
