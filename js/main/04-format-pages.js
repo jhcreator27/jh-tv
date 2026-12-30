@@ -58,6 +58,11 @@ function fpValidate(m,now=Date.now()){
  return{stamp,episodes:eps.sort((a,b)=>b.date.localeCompare(a.date)||b.publishedAt-a.publishedAt)};
 }
 let FP_DATA=[],fpStamp=-1,fpPending=false,fpLoaded=false;
+// The separately verified Speciale bootstrap seeds only the existing documentary
+// row; the full manifest still updates normally, even with the same timestamp.
+if(typeof sp2026BootData!=="undefined"&&sp2026BootData&&SP2026_BOOT?.presepe){
+ const seed=fpValidate(SP2026_BOOT.presepe);if(seed)FP_DATA=seed.episodes.filter(e=>e.id===FP_PRESEPE);
+}
 async function fpLoad(){
  if(fpPending)return;fpPending=true;
  try{

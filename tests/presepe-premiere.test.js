@@ -24,20 +24,20 @@ ctx.setData(valid(aired,done));assert.equal(ctx.archive(Date.parse(done)-1).leng
 ctx.setData(valid({...aired,rightsOnDemand:false,availableAt:null},done));assert.equal(ctx.archive(Date.parse(rotation)).length,0);assert(ctx.rows("2027-01-03"));
 const day="2026-12-31";const talk={id:day+"-quotidiano",date:day,title:"Talk",duration:1986,publishedAt:"2026-12-31T05:30:00Z",premiereAt:"2026-12-31T06:30:00Z",firstTvCompletedAt:"2026-12-31T07:04:00Z"};
 ctx.ep[day]=talk;
-ctx.q[day]={id:"qz_20261231",title:"Quiz",date:day,duration:965,publishedAt:"2026-12-31T16:00:00Z",availableAt:Date.parse("2026-12-31T21:00:00Z")};
+ctx.q[day]={id:"qz_20261231",title:"Quiz",date:day,duration:965,mediaDurationMs:964500,rightsLinear:true,premiereAt:Date.parse("2026-12-31T18:40:00Z"),publishedAt:"2026-12-31T16:00:00Z",availableAt:Date.parse("2026-12-31T18:56:20Z")};
 const fmt=p=>String(p[4]).startsWith("fmt:"),isTalk=p=>String(p[4]).startsWith("talk:"),isQuiz=p=>String(p[4]).startsWith("quiz:");
 const noOverlap=rows=>{for(let i=1;i<rows.length;i++)assert(rows[i-1][5]+rows[i-1][6]/60<=rows[i][5]+.02,rows[i][1]+" overlap")};
 const principal=rows=>plain(rows.filter(p=>String(p[4]).startsWith("tg:")&&[420,750,1200,1380].includes(p[5])).map(p=>p[5]));
 ctx.setData([]);const base=ctx.build(day,"jhtv"),others=["news","azione","avventura","animazione","commedia"].map(ch=>plain(ctx.build(day,ch)));
 ctx.setData(valid(doc));const main=ctx.build(day,"jhtv"),f=main.filter(fmt);assert.equal(f.length,1);assert.deepEqual(plain(f[0].slice(4,9)),["fmt:"+id,1260,1674,0,0]);assert.equal(f[0][0],"21:00");
-assert.equal(main.filter(isTalk).length,4);assert(main.filter(isTalk).every(p=>p[6]===talk.duration));assert.equal(main.filter(isQuiz).length,1);assert.equal(main.filter(isQuiz)[0][5],1203+1986/60);
+assert.equal(main.filter(isTalk).length,4);assert(main.filter(isTalk).every(p=>p[6]===talk.duration));assert.equal(main.filter(isQuiz).length,1);assert.equal(main.filter(isQuiz)[0][5],1180);
 assert.deepEqual(principal(main),[420,750,1200,1380]);noOverlap(main);
 ["news","azione","avventura","animazione","commedia"].forEach((ch,i)=>assert.deepEqual(plain(ctx.build(day,ch)),others[i]));
 const index=main.indexOf(f[0]),filmBefore=main.slice(0,index).reverse().find(p=>p[3]&&!isQuiz(p)),filmAfter=main.slice(index+1).find(p=>p[3]&&!isQuiz(p));
 if(filmBefore&&filmAfter&&filmBefore[3]===filmAfter[3])assert.equal(filmAfter[8],filmBefore[8]+filmBefore[6]);
 const last=new Map();for(const p of main.filter(p=>p[3]&&p[1]!=="Pubblicità"&&!p[7]&&!isQuiz(p))){if(p[8]&&last.has(p[3]))assert.equal(p[8],last.get(p[3]),p[1]+" offset");last.set(p[3],(p[8]||0)+p[6])}
 ctx.ep[day]={...talk,duration:3600,firstTvCompletedAt:"2026-12-31T07:31:00Z"};const conflict=ctx.build(day,"jhtv");assert.equal(conflict.filter(fmt).length,0,"non troncare Talk");assert(conflict.filter(isTalk).every(p=>p[6]===3600));noOverlap(conflict);
-ctx.ep[day]={...talk,duration:2700,firstTvCompletedAt:"2026-12-31T07:16:00Z"};const early=ctx.build(day,"jhtv");assert.equal(early.filter(isQuiz)[0][5],1289,"quiz conflittuale dopo documentario");noOverlap(early);
+ctx.ep[day]={...talk,duration:2700,firstTvCompletedAt:"2026-12-31T07:16:00Z"};const early=ctx.build(day,"jhtv");assert.equal(early.filter(isQuiz)[0][5],1180,"preserale indipendente dal documentario");noOverlap(early);
 ctx.setData(valid(aired,done));const replay=ctx.build("2027-01-03","jhtv");assert.equal(replay.filter(fmt).length,1);assert.equal(replay.filter(fmt)[0][5],1260);noOverlap(replay);assert.deepEqual(principal(replay),[420,750,1200,1380]);
 assert.equal(ctx.build("2027-01-03","news").filter(fmt).length,0);
 console.log("PASS documentario: prima TV 21:00, durata 27:54, archivio confermato, replica 3 gennaio, quiz e Talk interi, TG e canali invariati, nessuna sovrapposizione");
