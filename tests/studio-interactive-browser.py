@@ -1,5 +1,5 @@
 """Actual live page fixture, no real Firebase or JHTV traffic; verify choice placement."""
-import functools,http.server,os,threading
+import functools,http.server,os,threading,re
 from datetime import datetime
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -30,6 +30,29 @@ window.__studioFixture={h,fill:(e,...a)=>e.replaceChildren(...a.filter(x=>x!=nul
 })();"""
 class Quiet(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
+ def send_head(self):
+  # GitHub Pages supports HTTP Range; SimpleHTTPRequestHandler does not.
+  # A real native seek requires range support in this isolated media fixture.
+  self.range_len=None
+  path=self.translate_path(self.path)
+  header=self.headers.get("Range","")
+  m=re.fullmatch(r"bytes=(\d+)-(\d*)",header)
+  if not (m and path.endswith(".mp4") and os.path.isfile(path)):
+   return super().send_head()
+  f=open(path,"rb");size=os.fstat(f.fileno()).st_size
+  start=int(m.group(1));end=min(size-1,int(m.group(2))) if m.group(2) else size-1
+  if start>end:
+   f.close();self.send_response(416);self.send_header("Content-Range",f"bytes */{size}");self.end_headers();return None
+  f.seek(start);self.range_len=end-start+1
+  self.send_response(206);self.send_header("Content-Type","video/mp4")
+  self.send_header("Accept-Ranges","bytes");self.send_header("Content-Range",f"bytes {start}-{end}/{size}")
+  self.send_header("Content-Length",str(self.range_len));self.end_headers();return f
+ def copyfile(self,source,outputfile):
+  if self.range_len is None:return super().copyfile(source,outputfile)
+  while self.range_len:
+   data=source.read(min(65536,self.range_len))
+   if not data:return
+   outputfile.write(data);self.range_len-=len(data)
 server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(ROOT)));threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f"http://127.0.0.1:{server.server_port}"
 module=(ROOT/"js/jhtv-originals-interactive.js").read_text().replace('const F=await import("./jhtv-fb.js"+new URL(import.meta.url).search);','const F=window.__studioFixture;')
