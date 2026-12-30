@@ -23,7 +23,7 @@ const newsGateListeners=new Set(),newsFeedListeners=new Set();let newsMembers=[]
 const newsSnap=()=>({exists:()=>true,data:()=>newsGate,metadata:{fromCache:false,hasPendingWrites:false}});
 window.__newsRevoke=()=>{newsGate={...newsGate,enabled:false};for(const f of newsGateListeners)f(newsSnap())};
 const newsFeedSnap=()=>({docs:newsMembers,metadata:{fromCache:false}});
-window.__newsEmit=()=>{newsMembers=[data('newsapproved',{nickname:'Redazione',text:'Commento approvato',city:'',session:nt(0),at:nt(Date.now())}),data('newspending',{nickname:'Fake',text:'Commento non approvato',city:'',session:nt(0),at:nt(Date.now())},true)];for(const f of newsFeedListeners)f(newsFeedSnap())};
+window.__newsEmit=(count=1)=>{newsMembers=[...Array.from({length:count},(_,i)=>data('newsapproved'+i,{nickname:'Redazione',text:'Commento approvato',city:'',session:nt(0),at:nt(Date.now())})),data('newspending',{nickname:'Fake',text:'Commento non approvato',city:'',session:nt(0),at:nt(Date.now())},true)];for(const f of newsFeedListeners)f(newsFeedSnap())};
 window.__newsState=()=>({gate:newsGateListeners.size,feed:newsFeedListeners.size,approved:newsMembers.length});
 let members=[],listener=null;const records=new Map(),ts=()=>({toMillis:()=>Date.now()});
 const data=(id,v,pending=false)=>({id,data:()=>v,metadata:{hasPendingWrites:pending}});
@@ -37,7 +37,7 @@ if(r.path==='studioLive/jhnews/approved'){newsFeedListeners.add(f);setTimeout(()
 if(r.path.endsWith('/votes')){listener=f;setTimeout(()=>f({docs:members,metadata:{fromCache:false}}),0)}else if(r.path.endsWith('/quizVotes'))setTimeout(()=>f({docs:[],metadata:{fromCache:false}}),0);else setTimeout(()=>f(gateSnap),0);return()=>{}},
 writeBatch:()=>{const ops=[];return{set:(r,d)=>ops.push([r,d]),commit:async()=>{if(window.__studioReject)throw Error('offline');for(const [r,d] of ops){records.set(r.path,d);window.__studioWrites.push(r.path);if(r.path.includes('/votes/'))members.push(data(r.path.split('/').pop(),d))}listener?.({docs:members,metadata:{fromCache:false}})}}}};
 const h=(tag,p={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(p||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)};e.append(...kids.flat().filter(x=>x!=null));return e};
-window.__studioFixture={h,fill:(e,...a)=>e.replaceChildren(...a.filter(x=>x!=null)),fb:async()=>({fs,db:{},auth:{currentUser:{uid:'Alice'}},au:{onAuthStateChanged:(a,f)=>{setTimeout(()=>f(a.currentUser),0);return()=>{}}}}),signInButton:()=>h("button",{},'Accedi')};
+window.__studioFixture={h,fill:(e,...a)=>e.replaceChildren(...a.filter(x=>x!=null)),fb:async()=>({fs,db:{},auth:{currentUser:window.__studioGuest?null:{uid:'Alice'}},au:{onAuthStateChanged:(a,f)=>{setTimeout(()=>f(a.currentUser),0);return()=>{}}}}),signInButton:()=>h("button",{},'Accedi')};
 })();"""
 class Quiet(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
@@ -68,6 +68,39 @@ server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,d
 base=f"http://127.0.0.1:{server.server_port}"
 module=(ROOT/"js/jhtv-originals-interactive.js").read_text().replace('const F=await import("./jhtv-fb.js"+new URL(import.meta.url).search);','const F=window.__studioFixture;')
 assert "const F=window.__studioFixture;" in module
+def assert_news_layout(page,mobile):
+ panel=page.locator("#studio-interactive")
+ toggle=panel.locator(".studio-news-mobile-toggle")
+ editor=panel.locator('input[placeholder="Scrivi un commento"]')
+ page.wait_for_selector("#studio-interactive[data-news-panel]")
+ assert panel.get_attribute("data-news-expanded")=="false"
+ if mobile:
+  assert toggle.is_visible() and toggle.get_attribute("aria-expanded")=="false"
+  assert editor.is_hidden()
+  assert panel.bounding_box()["height"]<=72
+  assert page.evaluate("!!(document.querySelector('#pdeck').compareDocumentPosition(document.querySelector('#studio-interactive')) & Node.DOCUMENT_POSITION_FOLLOWING)")
+  # Keyboard activation and a touch/click close/reopen; neither steals focus or
+  # moves the controls into a modal. The full form stays in normal document flow.
+  toggle.press("Enter")
+  assert toggle.get_attribute("aria-expanded")=="true"
+  assert page.evaluate("getComputedStyle(document.querySelector('#studio-interactive').parentElement).position === 'relative'")
+  toggle.click();assert toggle.get_attribute("aria-expanded")=="false";assert editor.is_hidden()
+  toggle.click();assert toggle.get_attribute("aria-expanded")=="true"
+  assert page.evaluate("document.querySelector('#pdeck').getBoundingClientRect().bottom<=document.querySelector('#studio-interactive').getBoundingClientRect().top+1")
+ else:
+  assert toggle.is_hidden()
+  assert page.evaluate("!!(document.querySelector('#studio-interactive').compareDocumentPosition(document.querySelector('#pdeck')) & Node.DOCUMENT_POSITION_FOLLOWING)")
+ assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+def zap_click(page,channel):
+ # Click the actual toolbar button and actual channel choice. No forced clicks:
+ # a full-page sticky comments panel would intercept these at mobile widths.
+ toolbar=page.locator("#dkzap")
+ toolbar.scroll_into_view_if_needed()
+ if toolbar.get_attribute("aria-expanded")!="true":toolbar.click(timeout=5000)
+ choice=page.locator(f'#pdpanel [data-zapto="{channel}"]')
+ choice.scroll_into_view_if_needed()
+ choice.click(timeout=5000)
+ page.wait_for_function("(ch)=>document.documentElement.classList.contains('ch-'+ch)",arg=channel,timeout=5000)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or None,args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"])
  for w,h in [(1280,900),(390,844)]:
@@ -114,6 +147,7 @@ with sync_playwright() as p:
   page.keyboard.press("3")
   page.wait_for_function("window.jhStudioLiveContext()?.id === 'jhnews'")
   page.wait_for_function("!document.querySelector('#studio-interactive .studio-news-feed').hidden && !document.querySelector('#studio-interactive').hidden",timeout=5000)
+  assert_news_layout(page,w<=760)
   page.wait_for_selector('#studio-interactive input[placeholder="Scrivi un commento"]',timeout=5000)
   page.locator('#studio-interactive input[placeholder="Il tuo nickname"]').fill("Alice")
   page.locator('#studio-interactive input[placeholder="Scrivi un commento"]').fill("Bel programma")
@@ -135,8 +169,44 @@ with sync_playwright() as p:
   page.evaluate("window.__newsRevoke()")
   page.wait_for_function("document.querySelector('#studio-interactive .studio-news-feed').hidden",timeout=3000)
   page.evaluate("document.activeElement?.blur()")
-  page.keyboard.press("2")
+  if w<=760:zap_click(page,"azione")
+  else:page.keyboard.press("2")
   page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000)
+  assert page.evaluate("!document.querySelector('.screen').classList.contains('studio-news-open')")
   ctx.close();print(f"OK studio interactive {w}px: scelte sotto video, overlay confermato, tre lettere reali, nessuna pausa e rimozione alla fine del gioco; JH NEWS invio moderato, giorno nuovo, revoca e uscita canale")
+ # Direct, normal JH News URL (not the internal Regia mode), compact phones.
+ # Guest and signed-in UI both use the same user-facing controls.
+ for w,h,guest in [(320,568,False),(430,932,True)]:
+  ctx=b.new_context(viewport={"width":w,"height":h},timezone_id="Europe/Rome",service_workers="block")
+  ctx.add_init_script(F)
+  if guest:ctx.add_init_script("window.__studioGuest=true")
+  ctx.route("**/*",route)
+  page=ctx.new_page();page.clock.set_fixed_time(datetime.fromisoformat(DAY+"T21:05:00+01:00"))
+  page.goto(base+"/index.html?ch=news#top",wait_until="domcontentloaded")
+  page.wait_for_function("document.documentElement.classList.contains('ch-news')")
+  if not page.evaluate("window.jhStudioLiveContext?.()?.id==='jhnews'"):
+   play=page.locator("#tv [data-go]")
+   if play.is_visible():play.click()
+  page.wait_for_function("window.jhStudioLiveContext()?.id === 'jhnews'")
+  page.wait_for_function("window.__newsState().feed === 1",timeout=5000)
+  assert_news_layout(page,True)
+  page.evaluate("window.__newsEmit(20)")
+  feed=page.locator("#studio-interactive .studio-news-feed")
+  page.wait_for_function("document.querySelectorAll('#studio-interactive .studio-news-feed li').length===20")
+  assert feed.bounding_box()["height"]<=145
+  assert page.evaluate("document.querySelector('#studio-interactive .studio-news-feed').scrollHeight>document.querySelector('#studio-interactive .studio-news-feed').clientHeight")
+  # Expanded: actual touch/click channel switching succeeds. Re-entering resets
+  # comments to a compact state; switch out again without ever opening them.
+  zap_click(page,"azione")
+  page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000)
+  zap_click(page,"news")
+  page.wait_for_selector("#studio-interactive[data-news-panel]")
+  toggle=page.locator("#studio-interactive .studio-news-mobile-toggle")
+  assert toggle.get_attribute("aria-expanded")=="false"
+  zap_click(page,"avventura")
+  page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000)
+  assert page.evaluate("!document.querySelector('.screen').classList.contains('studio-news-open')")
+  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+  ctx.close();print(f"OK JH NEWS {w}x{h}: compact disclosure, keyboard/touch, 20 comments, zap expanded and collapsed; guest={guest}")
  b.close()
 server.shutdown()

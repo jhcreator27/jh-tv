@@ -11,7 +11,7 @@ const talk={id:"2026-12-30-quotidiano",kind:"studio",format:"jh-talk-show",title
 const qgate={enabled:true,mode:"choices",overlayEnabled:true,startAt:ts(quiz.startAt),endAt:ts(quiz.endAt),availableAt:ts(quiz.availableAt),cutoffAt:ts(quiz.cutoffAt)};
 const sgate={enabled:true,overlayEnabled:false,format:talk.format,startAt:ts(talk.startAt),endAt:ts(talk.endAt),selected:"",selectedAt:null};
 records.set("quizLive/"+quiz.id,qgate);records.set("studioLive/"+talk.id,sgate);
-class Node{constructor(t,p={},...kids){this.tagName=t;this.props=p;Object.assign(this,p);this.children=kids.flat().filter(x=>x!=null);this.hidden=false;this.value="";this.checked=false;this.handlers={}}append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x.flat().filter(y=>y!=null)}addEventListener(k,f){this.handlers[k]=f}get firstChild(){return this.children[0]}}
+class Node{constructor(t,p={},...kids){this.tagName=t;this.props=p;Object.assign(this,p);this.children=kids.flat().filter(x=>x!=null);this.hidden=false;this.value="";this.checked=false;this.handlers={}}append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x.flat().filter(y=>y!=null)}addEventListener(k,f){this.handlers[k]=f}setAttribute(k,v){this[k]=String(v)}removeAttribute(k){delete this[k]}get firstChild(){return this.children[0]}}
 const nodes={"studio-interactive":new Node("root"),"studio-overlay":new Node("overlay"),"studio-interactive-archive":new Node("root"),"tv":new Node("tv")};
 const snap=path=>({id:path.split("/").pop(),exists:()=>records.has(path),data:()=>records.get(path),metadata:{fromCache:false,hasPendingWrites:false}});
 const doc=(b,...p)=>p.length?{path:p.join("/")}:{path:b.path+"/"+String(++seq).padStart(20,"a"),id:String(seq).padStart(20,"a")};
@@ -48,7 +48,11 @@ const wait=()=>new Promise(r=>setTimeout(r,0)),tick=()=>timers.forEach(f=>f());
  const ng={format:news.format,startAt:ts(0),endAt:ts(news.endAt),enabled:true,overlayEnabled:false,selected:"",selectedAt:null};
  assert(A.approvedContext(news));assert(!A.approvedContext({...news,channel:"jhtv"}));assert(!A.approvedContext({...news,archive:true}));
  records.set("studioLive/jhnews",ng);ctxLive=news;tick();await wait();await wait();
- const feed=nodes["studio-interactive"].children.at(-1);assert(!feed.hidden);assert.equal(feed.children.length,0);
+ const nroot=nodes["studio-interactive"],toggle=nroot.children[1],newsBody=nroot.children[2],feed=newsBody.children.at(-1);
+ assert.equal(nroot["data-news-expanded"],"false");assert.equal(toggle["aria-expanded"],"false");
+ toggle.handlers.click();assert.equal(nroot["data-news-expanded"],"true");assert.equal(toggle["aria-expanded"],"true");
+ toggle.handlers.click();assert.equal(nroot["data-news-expanded"],"false");assert.equal(toggle["aria-expanded"],"false");
+ assert(!feed.hidden);assert.equal(feed.children.length,0);
  const oldTime=now;await A.comment(news,"Nick","Bel programma","Palermo",false);
  const qpath="studioUsers/A/studioQuota/jhnews";assert.equal(records.get(qpath).windowStart.toMillis(),oldTime);
  assert.equal(records.get(written.at(-1)).city,"");await assert.rejects(A.comment(news,"Nick","Altro messaggio","",false));
@@ -59,7 +63,9 @@ const wait=()=>new Promise(r=>setTimeout(r,0)),tick=()=>timers.forEach(f=>f());
  now+=86400000;tick();assert.equal(feed.children.length,0);assert.equal(listeners.get("studioLive/jhnews"),listener);
  await A.comment(news,"Nick","Giorno nuovo","",false);assert.equal(records.get(qpath).ids.length,1);assert.equal(records.get(qpath).windowStart.toMillis(),now);
  records.set("studioLive/jhnews",{...ng,enabled:false});listener(snap("studioLive/jhnews"));assert(feed.hidden);assert.equal(feed.children.length,0);assert(!listeners.has(feedPath));await assert.rejects(A.comment(news,"Nick","Revocato","",false));
- ctxLive=null;tick();assert.equal(listeners.size,0);
+ toggle.handlers.click();assert.equal(nroot["data-news-expanded"],"true");
+ ctxLive=null;tick();assert.equal(listeners.size,0);assert.equal(nroot["data-news-panel"],undefined);assert.equal(nroot["data-news-expanded"],undefined);
+ ctxLive=news;tick();await wait();await wait();assert.equal(nroot["data-news-expanded"],"false");ctxLive=null;tick();
  console.log("PASS JH News: persistent channel, moderation, 20s throttle, 24h renewal, no location without consent, revocation and cleanup.");
  console.log("PASS studio interactive module: timing/no keys, 3/4 options, public ACK vs private archive, moderation/consent, strict whitelist and immediate transition teardown.");
 })().catch(e=>{console.error(e);process.exitCode=1});

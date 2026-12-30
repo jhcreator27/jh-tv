@@ -83,9 +83,46 @@ function mount(root,archive){
  const box=F.h("div"),title=F.h("b"),note=F.h("p",{role:"status"}),auth=F.h("div"),nick=F.h("input",{maxlength:"30",placeholder:"Il tuo nickname","aria-label":"Nickname"}),choices=F.h("div",{class:"studio-choices",role:"group","aria-label":"Risposte"}),text=F.h("input",{maxlength:"240",placeholder:"Scrivi un commento","aria-label":"Commento"}),city=F.h("input",{maxlength:"30",placeholder:"Città o regione (facoltativa)","aria-label":"Località",hidden:true}),consent=F.h("input",{type:"checkbox","aria-label":"Mostra la mia località"}),consentLabel=F.h("label",{class:"studio-consent"},consent," Mostra la mia città/regione (facoltativo)"),send=F.h("button",{type:"button",text:"Invia alla redazione"});
  consent.addEventListener("change",()=>{city.hidden=!consent.checked;if(!consent.checked)city.value=""});
  const feed=F.h("ol",{class:"studio-news-feed","aria-label":"Commenti approvati JH News"});feed.hidden=true;root.replaceChildren(title,note,auth,nick,choices,box,feed);box.replaceChildren(text,consentLabel,city,send);
+ // Only continuous JH News gets a compact, non-modal disclosure. Desktop keeps
+ // the original inline form. Reset on exit; never retain an expanded sticky screen.
+ const newsBody=F.h("div",{class:"studio-news-mobile-body",id:archive?"studio-news-mobile-body-archive":"studio-news-mobile-body"});
+ const newsToggle=F.h("button",{type:"button",class:"studio-news-mobile-toggle","aria-controls":newsBody.id,"aria-expanded":"false",text:"Apri commenti JH News"});
+ let newsExpanded=false;
+ const newsMedia=!archive&&window.matchMedia?.("(max-width:760px), (min-width:761px) and (max-width:1050px) and (orientation:portrait), (max-width:1050px) and (max-height:520px) and (orientation:landscape)");
+ const originalNext=root.nextElementSibling;
+ function placeNewsPanel(){
+  const screen=root.parentElement;
+  if(!screen||!originalNext||originalNext.parentElement!==screen)return;
+  // Real DOM order, not CSS order: touch, keyboard and screen-reader users
+  // reach all channel controls before the disclosure.
+  const controls=isNews(q)&&newsMedia?.matches?screen.querySelector("#pdpanel"):null;
+  if(controls){if(controls.nextElementSibling!==root)controls.after(root)}
+  else if(root.nextElementSibling!==originalNext)screen.insertBefore(root,originalNext);
+ }
+ newsMedia?.addEventListener?.("change",placeNewsPanel);
+ function setNewsExpanded(open){
+  newsExpanded=!!open;root.setAttribute("data-news-expanded",String(newsExpanded));
+  newsToggle.setAttribute("aria-expanded",String(newsExpanded));
+  newsToggle.textContent=newsExpanded?"Chiudi commenti JH News":"Apri commenti JH News";
+  root.parentElement?.classList.toggle("studio-news-open",newsExpanded);
+ }
+ function newsPresentation(news){
+  if(news){
+   root.setAttribute("data-news-panel","");
+   newsBody.replaceChildren(note,auth,nick,choices,box,feed);
+   root.replaceChildren(title,newsToggle,newsBody);
+   setNewsExpanded(false);
+  }else{
+   setNewsExpanded(false);root.removeAttribute("data-news-panel");root.removeAttribute("data-news-expanded");
+   root.replaceChildren(title,note,auth,nick,choices,box,feed);
+  }
+  placeNewsPanel();
+ }
+ newsToggle.addEventListener("click",()=>{if(isNews(q))setNewsExpanded(!newsExpanded)});
+
  function notice(t){note.textContent=t}
  function stop(){
-  ++token;for(const f of stops)try{f()}catch{}stops=[];q=g=w=user=null;busy=false;activeKey=lastVote=overlayQuestion="";votes=[];selected=null;chosen=new Map();newsComments=[];feedKey="";feed.hidden=true;feed.replaceChildren();root.hidden=true;if(!archive)hideOverlay();choices.replaceChildren();box.hidden=true;nick.value=text.value=city.value="";consent.checked=false;city.hidden=true;auth.replaceChildren();
+  ++token;for(const f of stops)try{f()}catch{}stops=[];q=g=w=user=null;busy=false;activeKey=lastVote=overlayQuestion="";votes=[];selected=null;chosen=new Map();newsComments=[];feedKey="";feed.hidden=true;feed.replaceChildren();root.hidden=true;newsPresentation(false);if(!archive)hideOverlay();choices.replaceChildren();box.hidden=true;nick.value=text.value=city.value="";consent.checked=false;city.hidden=true;auth.replaceChildren();
  }
  function draw(){
   if(!q)return;const open=gateOk(g,q),a=current(archive),point=q.kind==="quiz"?questionAt(w,a?.videoTime):null;
@@ -116,7 +153,7 @@ function mount(root,archive){
  }
  send.addEventListener("click",async()=>{if(!q||busy)return;busy=true;draw();const t=token;try{await comment(q,nick.value.trim(),text.value.trim(),consent.checked?city.value.trim():"",consent.checked);if(t===token){text.value="";notice("Commento ricevuto. La redazione decide se mostrarlo in onda.")}}catch(e){if(t===token)notice(e.message||"Commento non confermato.")}finally{if(t===token){busy=false;draw()}}});
  async function start(next){
-  stop();q=next;root.hidden=false;title.textContent=next.kind==="quiz"?"LA SFIDA · Interazione":"Commenti in diretta";notice("Interazione in verifica…");const t=token;
+  stop();q=next;if(isNews(q))newsPresentation(true);root.hidden=false;title.textContent=next.kind==="quiz"?"LA SFIDA · Interazione":"Commenti in diretta";notice("Interazione in verifica…");const t=token;
   try{
    if(q.kind==="quiz"){w=await windowsFor(q);if(t!==token)return;if(!w){notice("Interazione non disponibile: domande non verificate.");return}}
    const m=await backend();if(t!==token)return;const {fs,db,au,auth:account}=m;
