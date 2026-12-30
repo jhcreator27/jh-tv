@@ -23,6 +23,7 @@ python3 tests/tg-browser.py
 python3 tests/meteo-browser.py
 python3 tests/talk-browser.py
 node tests/format-pages.test.js
+node tests/presepe-premiere.test.js
 node tests/quiz-watch-comment.test.js
 python3 tests/format-pages-browser.py
 python3 tests/apex-campagna.py

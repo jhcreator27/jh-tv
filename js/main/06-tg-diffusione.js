@@ -112,7 +112,8 @@ setInterval(()=>{
    verificata, senza playlist di rimpiazzo o replay automatico del giorno prima. */
 let TALK_CH="",TALK_TOKEN=0;
 function talkPlay(s){
- const id=String(s.p[4]).slice(5),quiz=quizIs(s.p),ep=quiz?JHQuiz.byId(id):typeof JHTalk!=="undefined"?JHTalk.byId(id):null;
+ const marker=String(s.p[4]),id=marker.slice(marker.indexOf(":")+1),quiz=quizIs(s.p),format=formatIs(s.p),ep=format?fpById(id):quiz?JHQuiz.byId(id):typeof JHTalk!=="undefined"?JHTalk.byId(id):null;
+ const brand=format?"JH ORIGINALS":quiz?"LA SFIDA":"JH TALK SHOW",archive=format?"./#format/sotto-la-stessa-stella":quiz?"./#ondemand":"./talk.html";
  const existing=tv.querySelector("video[data-talk-id]");
  // La sola coda della puntata delle 23:05 attraversa mezzanotte. Si conserva
  // l'elemento già in riproduzione se è lo stesso episodio sullo stesso canale.
@@ -120,10 +121,10 @@ function talkPlay(s){
   curKey=s.key;label(s);if(existing.readyState>=1&&Math.abs(existing.currentTime-s.mediaOff)>3)try{existing.currentTime=s.mediaOff}catch(e){}return;
  }
  killPlayer();clearTimeout(TG_TIMER);HOLD=null;mode="talk";curKey=s.key;TALK_CH=CH;const token=++TALK_TOKEN;tv.classList.remove("yt","hasbrk","idle");
- const valid=()=>playing&&mode==="talk"&&TALK_TOKEN===token&&TALK_CH===CH&&nativeOriginalIs(slot().p)&&String(slot().p[4]).slice(5)===id;
- const fail=()=>{if(!valid())return;tv.innerHTML=`<div class="talk-tv-error" role="status"><strong>${quiz?"LA SFIDA":"JH TALK SHOW"}</strong><h2>Puntata temporaneamente non disponibile</h2><p>Il palinsesto resta invariato. La trasmissione riprenderà al termine della finestra riservata.</p><button type="button" class="talk-play" data-talk-retry="1">Riprova</button><a href="${quiz?"./#ondemand":"./talk.html"}">Archivio delle puntate ›</a></div>`;label(slot())};
+ const valid=()=>playing&&mode==="talk"&&TALK_TOKEN===token&&TALK_CH===CH&&nativeOriginalIs(slot().p)&&String(slot().p[4])===marker;
+ const fail=()=>{if(!valid())return;tv.innerHTML=`<div class="talk-tv-error" role="status"><strong>${brand}</strong><h2>Puntata temporaneamente non disponibile</h2><p>Il palinsesto resta invariato. La trasmissione riprenderà al termine della finestra riservata.</p><button type="button" class="talk-play" data-talk-retry="1">Riprova</button><a href="${archive}">Archivio delle puntate ›</a></div>`;label(slot())};
  if(!ep||!ep.url){fail();return}
- tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" src="${esc(ep.url)}" playsinline autoplay preload="metadata"${muted?" muted":""}></video><span class="talk-tv-bug">${quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>${sndBtn()}`;
+ tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" src="${esc(ep.url)}" playsinline autoplay preload="metadata"${muted?" muted":""}></video><span class="talk-tv-bug">${format?"JH <b>ORIGINALS</b>":quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>${sndBtn()}`;
  label(s);const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
  v.addEventListener("loadedmetadata",()=>{if(!valid())return;const off=slot().mediaOff;if(!Number.isFinite(v.duration)||Math.abs(v.duration-ep.duration)>3||off>=v.duration-.3){fail();return}try{v.currentTime=Math.max(0,off)}catch(e){fail()}},{once:true});
  v.addEventListener("error",fail,{once:true});
@@ -137,6 +138,7 @@ setInterval(()=>{
 },500);
 tv.addEventListener("click",e=>{if(e.target.closest("[data-talk-retry]")&&playing&&nativeOriginalIs(slot().p))talkPlay(slot())});
 document.addEventListener("jh-talk-update",()=>{try{refreshPal()}catch(e){}});
+document.addEventListener("jh-format-update",()=>{try{refreshPal()}catch(e){}});
 if(typeof JHTalk!=="undefined")JHTalk.start();
 
 setTimeout(()=>{document.addEventListener("jh-quiz-update",()=>{try{refreshPal();odxRefresh();renderOD()}catch(e){}});JHQuiz.start()},0);

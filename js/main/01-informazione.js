@@ -51,7 +51,8 @@ const tgIs=p=>!!p&&String(p[4]||"").startsWith("tg:");
    soltanto le repliche; gli orari dei quattro TG principali non slittano. */
 const talkIs=p=>!!p&&String(p[4]||"").startsWith("talk:");
 const quizIs=p=>!!p&&String(p[4]||"").startsWith("quiz:");
-const nativeOriginalIs=p=>talkIs(p)||quizIs(p);
+const formatIs=p=>!!p&&String(p[4]||"").startsWith("fmt:");
+const nativeOriginalIs=p=>talkIs(p)||quizIs(p)||formatIs(p);
 const editorialPause=p=>tgIs(p)||nativeOriginalIs(p);
 const talkEpisode=(d)=>typeof JHTalk!=="undefined"?JHTalk.forDate(tgDateKey(d)):null;
 const TALK_PRINCIPAL=[{start:450},{start:753},{start:1203},{start:1385}];
@@ -67,6 +68,8 @@ function quizAfterTalk(d,talks){
  let start=t.start+t.min;const min=e.duration/60,day=tgDateKey(d),pub=tgRomeDate(new Date(e.publishedAt));
  // Dec 31 21:00–21:28 is protected (documentary premiere). A collision means the quiz is deferred after it.
  if(day==="2026-12-31"&&start<1288&&start+min>1260)start=1289;
+ // Anche l'eventuale replica autorizzata del documentario deve restare intera.
+ for(const w of talks.filter(x=>x.kind==="format"))if(start<w.start+w.min&&start+min>w.start)start=Math.ceil(w.start+w.min)+1;
  // Do not overlap registered external live broadcasts. Shift only within evening; fixed TG 23:00 is absolute.
  const lives=typeof DIRS!=="undefined"&&typeof dirDay==="function"?DIRS.filter(x=>dirOn(x,"jhtv")&&dirDay(x.g,d)).sort((a,b)=>a.t-b.t):[];
  for(const l of lives)if(start<l.t+l.dur/60&&start+min>l.t)start=l.t+l.dur/60;
@@ -77,6 +80,7 @@ function quizAfterTalk(d,talks){
  return{kind:"quiz",id:e.id,start,min,title:"LA SFIDA · "+e.title,episode:e,offset:0}
 }
 function quizEntry(w){const e=w.episode;return[tgClock(w.start),w.title,"LA SFIDA · Puntata "+e.date,e.id,"quiz:"+e.id,w.start,Math.round(w.min*60),0,0]}
+function formatEntry(w){const e=w.episode;return[tgClock(w.start),w.title,"JH ORIGINALS · Documentario","","fmt:"+e.id,w.start,Math.round(w.min*60),0,0]}
 function editorialWindowsFor(d){
  const regular=tgWindowsFor(d),talks=[],previous=talkPrevious(d),ep=talkEpisode(d);
  if(previous)talks.push(previous);
@@ -85,6 +89,15 @@ function editorialWindowsFor(d){
  // Recupero unico della prima puntata, commissionato per il 28 dicembre:
  // dopo tutto il TG Mattina, prima che ricominci il cinema; nessun avvio retroattivo.
  if(tgDateKey(d)==="2026-12-28"&&!talkCanStart(ep,d,450)&&talkCanStart(ep,d,540))talks.push(talkWindow(ep,540));
+ // Le quattro edizioni principali e il Talk integrale hanno precedenza:
+ // un conflitto non autorizza a tagliare il documentario o l'altro format.
+ const fw=typeof fpLinearWindow==="function"?fpLinearWindow(d):null;
+ if(fw){
+  const live=typeof DIRS!=="undefined"&&typeof dirDay==="function"?DIRS.filter(x=>dirOn(x,"jhtv")&&dirDay(x.g,d)):[];
+  if(!talks.some(w=>w.start<fw.start+fw.min&&w.start+w.min>fw.start)&&
+   !live.some(w=>w.t<fw.start+fw.min&&w.t+w.dur/60>fw.start)&&
+   !regular.some(w=>[420,750,1200,1380].includes(w.start)&&w.start<fw.start+fw.min&&w.start+w.min>fw.start))talks.push(fw);
+ }
  const q=quizAfterTalk(d,talks);if(q)talks.push(q);
  if(!talks.length)return regular;
  const mainStarts=new Set([420,750,1200,1380]);
@@ -124,7 +137,7 @@ function tgInsertWindows(base,windows=TG_WINDOWS,preserveLive=false){
  const ranges=[];let delay=0,lo=-1440;
  for(const w of windows){const hi=w.start-delay;ranges.push({lo,hi,delay});lo=hi;delay+=w.min}
  ranges.push({lo,hi:2880,delay});
- const out=windows.map(w=>w.kind==="live"?tgSegment(w.entry,w.start,Math.round(w.min*60),0):w.kind==="talk"?talkEntry(w):w.kind==="quiz"?quizEntry(w):tgEntry(w.id,w.start,w.min,w.title));
+ const out=windows.map(w=>w.kind==="live"?tgSegment(w.entry,w.start,Math.round(w.min*60),0):w.kind==="talk"?talkEntry(w):w.kind==="quiz"?quizEntry(w):w.kind==="format"?formatEntry(w):tgEntry(w.id,w.start,w.min,w.title));
  for(let i=0;i<base.length;i++){
   const p=base[i],st=Number(p[5]);if(!Number.isFinite(st)||p[7])continue;
   const next=base[i+1]?.[5];const en=Math.min(p[6]>0?st+p[6]/60:(Number.isFinite(next)?next:1440),Number.isFinite(next)?next:2880);

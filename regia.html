@@ -354,7 +354,7 @@ h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.015em}h2::before{display:no
 </dialog>
 <iframe id="eng" src="index.html?regia=1" title="Motore del palinsesto" tabindex="-1" aria-hidden="true"></iframe>
 <div id="yt"></div><div class="toast" id="toast"></div>
-<script src="js/jhtv-colonne.js?v=e8d41a38a2"></script>
+<script src="js/jhtv-colonne.js?v=1790fcfec8"></script>
 <script>
 {
 const SHEET="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
@@ -387,10 +387,11 @@ const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()+n.get
 function libByVid(){const m={};(R.lib()||[]).forEach(it=>{if(it.vid)m[it.vid]=it});return m}
 function waitEngine(){return new Promise(res=>{let n=0;const iv=setInterval(()=>{n++;try{const w=$("eng").contentWindow;const r=w&&w.__regia;if(r&&r.lib()&&r.lib().length&&(r.auto()||n>16)){clearInterval(iv);res(r)}}catch(e){}if(n>80){clearInterval(iv);res(null)}},500)})}
 
+const isNativeFormat=p=>String(p?.[4]||"").startsWith("fmt:");
 const isPub=p=>p[1]==="Pubblicità";/* i nostri spot non sono programmi */
 function renderAir(){const box=$("multi");const nm=nowMin();const LB=libByVid();let html="";const evs=[];
  for(const ch of CHL){let L=[];try{L=R.build(null,ch)}catch(e){}if(!L.length)continue;const E=ends(L);let i=-1;L.forEach((p,j)=>{if(p[5]<=nm&&E[j]>nm)i=j});
-  const cur=i>=0?L[i]:null,gap=!cur||!cur[3];const nx=L.slice(i+1).filter(p=>!isPub(p)).slice(0,3);
+  const cur=i>=0?L[i]:null,gap=!cur||(!cur[3]&&!isNativeFormat(cur));const nx=L.slice(i+1).filter(p=>!isPub(p)).slice(0,3);
   const rem=cur?(E[i]-nm)*60:0,pct=cur?Math.min(100,(nm-cur[5])/(E[i]-cur[5])*100):0;
   const vm=cur&&LB[cur[3]]&&LB[cur[3]].tipo==="adulti";
   html+=`<div class="card mon"><div class="mhead"><span class="ch ${CHT[ch][0]}">${CHT[ch][1]}</span><b>${CHN[ch]}</b><a href="${CHT[ch][2]}" target="_blank">Apri ↗</a></div>
@@ -409,8 +410,8 @@ setInterval(tickEv,1000);
 function renderPal(){const LB=libByVid();let rows="",warns=[];const today=new Date();
  for(let k=0;k<7;k++){const d=new Date(today);d.setDate(d.getDate()+k);d.setHours(12,0,0,0);const lab=k===0?"Oggi":k===1?"Domani":GG[d.getDay()][0].toUpperCase()+GG[d.getDay()].slice(1,3)+" "+d.getDate();
   const cells=CHL.map(ch=>{let L=[];try{L=R.build(d,ch).filter(p=>p[5]>=0)}catch(e){}const E=ends(L);let prog=0,fill=0,rep=0,early=0;const seen={};let dup=0;
-   L.forEach((p,j)=>{const len=Math.max(0,Math.min(E[j],1440)-p[5]);if(isPub(p))return;if(p[3]){prog++;if(/^Replica/.test(p[1]))rep++;const it=LB[p[3]];if(it&&it.tipo==="adulti"&&p[5]>=420&&p[5]<1350){early++;warns.push({lv:"bad",t:`${lab} · ${CHN[ch]}: «${p[1]}» (Adulti) alle ${p[0]}, prima delle 22:30`})}
-    if(seen[p[3]]!=null&&p[5]-seen[p[3]]<240){dup++}seen[p[3]]=p[5]}else fill+=len});
+   L.forEach((p,j)=>{const len=Math.max(0,Math.min(E[j],1440)-p[5]);if(isPub(p))return;if(p[3]||isNativeFormat(p)){prog++;if(/^Replica/.test(p[1]))rep++;const it=LB[p[3]];if(it&&it.tipo==="adulti"&&p[5]>=420&&p[5]<1350){early++;warns.push({lv:"bad",t:`${lab} · ${CHN[ch]}: «${p[1]}» (Adulti) alle ${p[0]}, prima delle 22:30`})}
+    if(p[3]){if(seen[p[3]]!=null&&p[5]-seen[p[3]]<240){dup++}seen[p[3]]=p[5]}}else fill+=len});
    const prime=L.find(p=>p[5]>=(ch!=="jhtv"?1260:1200)&&p[3]&&!isPub(p));if(!prime)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: nessun programma in prima serata`});
    if(fill>240)warns.push({lv:"warn",t:`${lab} · ${CHN[ch]}: ${Math.round(fill/60)} ore di riempitivo con la playlist`});
    return{prog,fill,rep,prime:prime?prime[0]+" "+prime[1]:"—",dup}});
@@ -549,7 +550,7 @@ let DAYK=0,DAYC="jhtv";
 function dayView(){const d=new Date();d.setDate(d.getDate()+DAYK);d.setHours(12,0,0,0);const lab=DAYK===0?"Oggi":DAYK===1?"Domani":GG[d.getDay()];$("dayh").textContent=lab[0].toUpperCase()+lab.slice(1)+" "+d.getDate()+" "+MM[d.getMonth()];
  $("dayprev").disabled=DAYK<=0;$("daynext").disabled=DAYK>=6;$("daych").innerHTML=CHL.map(c=>`<button type="button" role="tab" data-dc="${c}" aria-selected="${c===DAYC}">${CHN[c]}</button>`).join("");
  const LB=libByVid();let L=[];try{L=R.build(d,DAYC).filter(p=>p[5]>=0)}catch(e){}const E=ends(L);const nm=nowMin();
- $("daylist").innerHTML=L.length?L.map((p,j)=>{const on=DAYK===0&&p[5]<=nm&&E[j]>nm;const it=LB[p[3]];const fl=[];if(!p[3])fl.push(["warn","riempitivo"]);if(it&&it.tipo==="adulti")fl.push(["bad","VM 14"]);if(/^Replica/.test(p[1]))fl.push(["mute","replica"]);if(p[7])fl.push(["ok","diretta"]);
+ $("daylist").innerHTML=L.length?L.map((p,j)=>{const on=DAYK===0&&p[5]<=nm&&E[j]>nm;const it=LB[p[3]];const fl=[];if(isNativeFormat(p))fl.push(["ok","JH ORIGINALS"]);else if(!p[3])fl.push(["warn","riempitivo"]);if(it&&it.tipo==="adulti")fl.push(["bad","VM 14"]);if(/^Replica/.test(p[1]))fl.push(["mute","replica"]);if(p[7])fl.push(["ok","diretta"]);
   return`<div class="dl${on?" on":""}${DAYK===0&&E[j]<=nm?" past":""}"><span class="dt">${p[0]}<small>${hhmm(E[j])}</small></span><span class="dx"><b>${esc(p[1])}</b><small>${esc(p[2]||"")}</small></span><span class="dfl">${on?'<span class="pill ok">IN ONDA</span>':""}${fl.map(f=>`<span class="pill ${f[0]}">${f[1]}</span>`).join("")}</span></div>`}).join(""):'<div class="load">Nessun programma.</div>';
  const o=$("daylist").querySelector(".dl.on");if(o)setTimeout(()=>o.scrollIntoView({block:"center"}),30)}
 function dayOpen(k){DAYK=k;dayView();$("daydlg").showModal()}
