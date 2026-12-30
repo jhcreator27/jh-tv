@@ -1636,21 +1636,6 @@ html.light .tdf ul{border-top:1px solid var(--line,rgba(0,0,0,.08))}
 html.light .tdp-tv li.now{background:color-mix(in srgb,var(--ac) 22%,rgba(0,0,0,0.06))}
 html.light .esrch{border:1px solid var(--line,rgba(0,0,0,.1))}
 html.light .esres{border:1px solid var(--line,rgba(0,0,0,.1));box-shadow:0 18px 50px rgba(0,0,0,0.113)}
-html.light .epgd{color:#0f0f0f}
-html.light .epgd::backdrop{background:rgba(255,255,255,.72)}
-html.light .epgdw{background:#ffffff;border:1px solid rgba(0,0,0,.1);box-shadow:0 30px 80px rgba(0,0,0,0.15)}
-html.light .epgx{background:rgba(255,255,255,.6);color:#0f0f0f}
-html.light .epgdv{background:#ffffff center/cover}
-html.light .epgdv::after{background:linear-gradient(180deg,transparent 45%,rgba(255,255,255,.95))}
-html.light .epgdv.nov{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--ac) 35%,#ffffff),#ffffff)}
-html.light .epgpv{background:rgba(255,255,255,.62);color:#0f0f0f}
-html.light .epgpv:hover{background:rgba(255,255,255,.8)}
-html.light .epgdw.az .epgch{color:#0f0f0f}
-html.light .epgdv.pv .epgch{background:rgba(255,255,255,.7);color:#0f0f0f}
-html.light .epgdb .lp{background:rgba(0,0,0,0.12)}
-html.light .epgtags em{background:rgba(0,0,0,0.08)}
-html.light .epgact .ea{border:1px solid rgba(0,0,0,.18);color:#0f0f0f}
-html.light .epgdw.az .epgact .ea.main{color:#0f0f0f}
 html.light #pdflt .gflab{color:var(--mute,#606060)}
 html.light.ch-news body{background:radial-gradient(1100px 520px at 70% -12%,rgba(212,175,55,.2),transparent 62%),#ffffff}
 html.light .art{color:#0f0f0f;background:#ffffff}
@@ -1660,8 +1645,6 @@ html.light .alist li{background:rgba(0,0,0,0.06)}
 html.light .atab td{border-bottom:1px solid rgba(0,0,0,.08)}
 html.light .nwa{border:1px solid var(--line,rgba(0,0,0,.08))}
 html.light.ch-avventura body{background:radial-gradient(1100px 520px at 70% -12%,rgba(23,138,75,.24),transparent 62%),radial-gradient(700px 500px at -8% 18%,rgba(233,180,76,.07),transparent 60%),#ffffff}
-html.light .epgdw.av .epgch{color:#0f0f0f}
-html.light .epgdw.av .epgact .ea.main{color:#0f0f0f}
 
 /* ===== blocco «onair2» (spostato dal fondo della pagina) ===== */
 /* ===== Ora in onda v2: scheda cinematografica (sempre scura, come una TV) ===== */
