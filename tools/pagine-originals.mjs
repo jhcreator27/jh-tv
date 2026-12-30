@@ -36,10 +36,15 @@ export function eligibleTalk(e,now,assetExists) {
  if(e.availableAt!=null&&(!epoch(e.availableAt)||utc(e.availableAt)>now||utc(e.availableAt)<utc(e.publishedAt)))return false;
  if(e.withdrawnAt!=null||e.rightsOnDemand===false||e.indexApproved===false)return false;
  const old=LEGACY[e.id];
- if(old&&!('premiereAt' in e)&&!('firstTvCompletedAt' in e)&&Object.entries(old).every(([k,v])=>e[k]===v))return true;
+ if(old&&!('premiereAt' in e)&&!('firstTvCompletedAt' in e)&&!('recoveryAt' in e)&&Object.entries(old).every(([k,v])=>e[k]===v))return true;
+ // Same one-off recovery gate as the live/On Demand runtime.
+ const recovery='recoveryAt' in e;
+ if(recovery&&!(e.id==='2026-12-30-quotidiano'&&e.date==='2026-12-30'&&
+  epoch(e.premiereAt)&&utc(e.premiereAt)===Date.parse('2026-12-30T06:30:00Z')&&
+  epoch(e.recoveryAt)&&utc(e.recoveryAt)===Date.parse('2026-12-30T11:33:00Z')))return false;
  return e.indexApproved===true&&e.rightsOnDemand===true&&epoch(e.approvedAt)&&
  utc(e.approvedAt)<=now&&epoch(e.premiereAt)&&epoch(e.firstTvCompletedAt)&&
- utc(e.firstTvCompletedAt)>=utc(e.premiereAt)+e.duration*1000&&utc(e.firstTvCompletedAt)<=now;
+ utc(e.firstTvCompletedAt)>=(recovery?utc(e.recoveryAt):utc(e.premiereAt))+e.duration*1000&&utc(e.firstTvCompletedAt)<=now;
 }
 const series={'@type':'TVSeries','@id':SITE+TALK+'#serie',name:'JH TALK SHOW',url:SITE+TALK,inLanguage:'it',
  description:'Il videopodcast originale JHTV di attualità e approfondimento, condotto da Marco ed Elena, conduttori virtuali.',

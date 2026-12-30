@@ -10,6 +10,14 @@ assert(!check({...first,status:'draft'}));assert(!check({...first,rightsOnDemand
 assert(!check({...third,firstTvCompletedAt:'2026-12-30T07:05:00Z'}));
 assert(!check({...third,firstTvCompletedAt:'2026-12-30T06:45:00Z',indexApproved:true,rightsOnDemand:true,approvedAt:'2026-12-30T00:25:00Z'}));
 assert(check({...third,firstTvCompletedAt:'2026-12-30T07:05:00Z',indexApproved:true,rightsOnDemand:true,approvedAt:'2026-12-30T00:25:00Z'}));
+const rec={...third,recoveryAt:'2026-12-30T11:33:00Z',indexApproved:true,rightsOnDemand:true,approvedAt:'2026-12-30T00:25:00Z'};
+const afterRecovery=Date.parse('2026-12-30T12:07:00Z');
+assert(!eligibleTalk(rec,afterRecovery,()=>true));
+assert(!eligibleTalk({...rec,firstTvCompletedAt:'2026-12-30T07:05:00Z'},afterRecovery,()=>true));
+assert(!eligibleTalk({...rec,firstTvCompletedAt:'2026-12-30T12:06:05Z'},afterRecovery,()=>true));
+assert(eligibleTalk({...rec,firstTvCompletedAt:'2026-12-30T12:06:06Z'},afterRecovery,()=>true));
+assert(!eligibleTalk({...rec,recoveryAt:null,firstTvCompletedAt:'2026-12-30T12:06:06Z'},afterRecovery,()=>true));
+assert(!eligibleTalk({...rec,recoveryAt:'2026-12-30T11:30:00Z',firstTvCompletedAt:'2026-12-30T12:06:06Z'},afterRecovery,()=>true));
 assert(!eligibleTalk(first,now,()=>false));
 const render=(es,links=[])=>renderOriginals({manifest:{version:1,updatedAt:'2026-12-30T07:05:00Z',episodes:es},now,assetExists:p=>p.endsWith('.mp4')||es.some(e=>e.poster===p&&p.endsWith('.jpg')),originalLinks:links});
 const pages=render([first,second,third],[{title:'L’ultima brace',id:'CWWNIP4W-Wc',indexApproved:true},{title:'NON AUTORIZZATO',id:'abcdefghijk'}]);

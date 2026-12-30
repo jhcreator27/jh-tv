@@ -48,7 +48,7 @@ function orari(){
  const n=roma(new Date()),oggi=JHTalk.forDate(n.data),dur=oggi?oggi.duration/60:35;let primo=true;
  $("tk-onmsg").textContent=oggi?"«"+oggi.title+"»":"La puntata di oggi non è ancora uscita. Questi sono gli orari di ogni giorno.";
  $("tk-on").innerHTML=ORARI.map(([m,c])=>{const h=String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0"),pronta=oggi&&typeof JHTalk.canAir==="function"&&JHTalk.canAir(oggi,n.data,m,c),ora=pronta&&n.min>=m&&n.min<m+dur,pas=n.min>=m&&!ora,poi=!pas&&!ora&&primo&&(!oggi||pronta);if(ora||poi)primo=false;
-  const q=m-n.min,pend=oggi?.premiereAt&&!oggi.firstTvCompletedAt,st=ora?"In onda adesso":pend&&pas&&pronta?"Prima TV da verificare":!pronta&&oggi?.premiereAt?(pas?"Non trasmessa":"In attesa della prima TV"):pas?"Già andata in onda":poi&&oggi?"Tra "+(q>=60?(q/60|0)+" h"+(q%60?" "+q%60+" min":""):q+" min"):"Più tardi";
+  const q=m-n.min,pend=oggi?.premiereAt&&!oggi.firstTvCompletedAt,rec=oggi?.recoveryAt&&c==="jhtv"&&m===753,st=ora?(rec?"Recupero in onda":"In onda adesso"):pend&&pas&&pronta?(rec?"Recupero da verificare":"Prima TV da verificare"):rec&&pronta&&!pas?"Recupero programmato":!pronta&&oggi?.premiereAt?(pas?"Non trasmessa":"In attesa della prima TV"):pas?"Già andata in onda":poi&&oggi?"Tra "+(q>=60?(q/60|0)+" h"+(q%60?" "+q%60+" min":""):q+" min"):"Più tardi";
   return`<li class="${ora?"ora":pas?"pas":poi?"poi":""}"><a href="./?ch=${c}#top"><time>${h}</time><b>${c==="news"?"JH NEWS":"JH TV"}</b><small>${pas&&!pronta&&!oggi?.premiereAt?"Passata":st}</small></a></li>`}).join("")}
 function calendario(){
  const d=roma(new Date()).data.replace(/-/g,"");

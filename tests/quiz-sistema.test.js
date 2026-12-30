@@ -28,6 +28,18 @@ continuous(list);
 let n=list.indexOf(q[0]);const a=list.slice(0,n).reverse().find(x=>x[3]&&!ctx.isQuiz(x)),b=list.slice(n+1).find(x=>x[3]&&!ctx.isQuiz(x));if(a&&b&&a[3]===b[3])assert.equal(b[8],a[8]+a[6]);
 ctx.q[day]={...quiz(day),publishedAt:"2026-12-29T22:00:00Z"};assert.equal(ctx.build(t,"jhtv").filter(ctx.isQuiz).length,0);
 ctx.q[day]=quiz(day,{availableAt:Date.parse("2026-12-29T19:10:00Z")});assert.equal(ctx.build(t,"jhtv").filter(ctx.isQuiz).length,0);
+// Il recupero unico delle 12:33 non anticipa né genera il quiz: dopo la
+// conferma resta legato esclusivamente alla finestra Talk serale.
+const d30="2026-12-30",t30=new Date(2026,11,30);
+ctx.ep[d30]={...ep(d30,1986),publishedAt:"2026-12-30T00:33:52Z",premiereAt:"2026-12-30T06:30:00Z",recoveryAt:"2026-12-30T11:33:00Z",firstTvCompletedAt:null};
+ctx.q[d30]=quiz(d30,{publishedAt:"2026-12-30T11:00:00Z",availableAt:Date.parse("2026-12-30T20:00:00Z"),cutoffAt:Date.parse("2026-12-31T19:00:00Z")});
+const pendingRecovery=ctx.build(t30,"jhtv");continuous(pendingRecovery);
+assert.deepEqual(Array.from(pendingRecovery.filter(ctx.isTalk),x=>x[5]),[450,753]);
+assert.equal(pendingRecovery.filter(ctx.isQuiz).length,0);
+ctx.ep[d30].firstTvCompletedAt="2026-12-30T12:06:07Z";
+const finishedRecovery=ctx.build(t30,"jhtv");continuous(finishedRecovery);
+assert.deepEqual(Array.from(finishedRecovery.filter(ctx.isTalk),x=>x[5]),[450,753,1203,1385]);
+assert.equal(finishedRecovery.filter(ctx.isQuiz).length,1);assert.equal(finishedRecovery.filter(ctx.isQuiz)[0][5],1203+1986/60);
 const d31="2026-12-31",t31=new Date(2026,11,31);ctx.ep[d31]={...ep(d31,3600),publishedAt:"2026-12-31T03:00:00Z",premiereAt:"2026-12-31T06:30:00Z",firstTvCompletedAt:"2026-12-31T07:31:00Z"};ctx.q[d31]=quiz(d31,{publishedAt:"2026-12-31T16:00:00Z",availableAt:Date.parse("2026-12-31T21:50:00Z"),cutoffAt:Date.parse("2027-01-01T19:00:00Z")});
 const special=ctx.build(t31,"jhtv");assert.equal(special.filter(ctx.isQuiz)[0][5],1289);continuous(special);
 console.log("OK LA SFIDA: manifest strict, no answers exposed, 18 unique responses, post-Talk only JHTV, TG unchanged, no overlap, 31 Dec premiere protected, late/unready excluded");
