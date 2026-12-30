@@ -234,6 +234,30 @@ def check_palinsesto(browser, base):
     check("Guida TV: nella griglia si aprono anche i programmi di JH Animazione", pg.locator("#epgd[open]").count() == 1); pg.keyboard.press("Escape")
     nw = pg.evaluate("[...document.querySelectorAll('#egrid .echc')].filter(e=>e.dataset.gnw==='news').length+':'+document.querySelectorAll('#jhtv .eb[data-dch=news]').length")
     check("Guida TV: JH NEWS è un blocco solo, non 96 caselle, e il nome del canale si tocca", nw == "1:1", nw)
+    # Un film interrotto dal TG è una riga sola; i brevi in fila si raccolgono; la ricerca dà un titolo con i suoi orari; tutti i promemoria in un file
+    pg.locator("#gview [data-gv=list]").click(); pg.locator("#days [data-day='1']").click(); pg.locator("[data-pch=jhtv]").click(); pg.wait_for_timeout(300)
+    rip = pg.evaluate("[...document.querySelectorAll('#sl li[data-ch]')].filter(x=>x.textContent.includes('Ripresa ·')).length")
+    pausa = pg.locator("#sl .gli small", has_text="pausa TG alle").count()
+    check("Guida TV: nessuna riga «Ripresa», il film interrotto dal TG è uno solo", rip == 0 and pausa >= 1, f"{rip} riprese, {pausa} pause")
+    pg.locator("#gview [data-gv=grid]").click(); br = pg.locator("#egrid [data-brevi]"); nb = 0
+    for k in range(1, 7):  # non tutti i giorni del catalogo di prova hanno brevi in fila
+        pg.locator(f"#days [data-day='{k}']").click(); pg.wait_for_timeout(150); nb = br.count()
+        if nb: break
+    if nb: br.first.evaluate("e=>e.click()"); pg.wait_for_timeout(300)
+    check("Guida TV: i programmi brevi raccolti nella griglia si aprono nell'elenco", nb > 0 and pg.locator("#jhtv").get_attribute("data-gv") == "list" and pg.evaluate("!!document.activeElement.closest('#sl')"), str(nb))
+    pg.locator("#esq").fill("film"); pg.wait_for_timeout(400)
+    tt = pg.evaluate("[...document.querySelectorAll('#esres .esg')].map(x=>x.getAttribute('aria-label'))")
+    check("Guida TV: la ricerca mostra ogni titolo una volta sola con i suoi orari", len(tt) > 3 and len(tt) == len(set(tt)) and pg.locator("#esres .esr").count() > len(tt), f"{len(tt)} titoli")
+    pg.locator("#esres .esr").nth(1).click(); alt = pg.locator("#epgd [data-ealt]"); na = alt.count()
+    prima = pg.locator("#epgd .epgwhen").inner_text()
+    if na: alt.first.click()
+    check("Guida TV: dalla scheda si passa agli altri orari del titolo", na > 0 and pg.locator("#epgd .epgwhen").inner_text() != prima)
+    pg.keyboard.press("Escape"); pg.locator("#esq").fill(""); pg.locator("#days [data-day='1']").click(); pg.wait_for_timeout(200)
+    for k in (0, 1): pg.locator("#sl [data-prem][aria-pressed=false]").nth(3).click()
+    with pg.expect_download() as dl: pg.locator("#gmine [data-gics]").click()
+    ics = open(dl.value.path(), encoding="utf-8").read()
+    check("Guida TV: tutti i promemoria in un solo file per il calendario", ics.count("BEGIN:VEVENT") == 2 and ics.count("BEGIN:VCALENDAR") == 1 and ics.endswith("END:VCALENDAR"), ics[:80])
+    while pg.locator("#gmine [data-gmx]").count(): pg.locator("#gmine [data-gmx]").first.click()
     # La tua serata: programmi in fila senza sovrapposizioni, promemoria con cambio canale automatico
     pg.locator("#jhtv [data-serata]").click(); pg.locator("#seD [data-se=dd][data-v='1']").click(); pg.wait_for_timeout(200)
     se = pg.evaluate("[...document.querySelectorAll('#seD .seL time')].map(x=>x.textContent)")

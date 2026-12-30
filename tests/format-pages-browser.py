@@ -14,6 +14,7 @@ CSV=(ROOT/"tests/fixtures/libreria-reale.csv").read_text().rstrip()+"\n"+"\n".jo
 # Manteniamo il manifest pubblicato di Talk e Quiz per testare gli asset effettivi,
 # iniettando soltanto un episodio Talk in bozza o in futuro e un manifest di sviluppo sintetico.
 T=json.loads((ROOT/"media/talk/episodes.json").read_text())
+T["episodes"]=[e for e in T["episodes"] if e["date"]<="2026-12-29"];T["updatedAt"]="2026-12-29T16:00:00Z"  # la prova simula il 29/12: le puntate vere dei giorni dopo non c'entrano
 T["episodes"].extend([
   {**T["episodes"][-1],"id":"2026-12-29-bozza","title":"TALK NON PUBBLICATO","status":"draft"},
   {**T["episodes"][-1],"id":"2026-12-30-futuro","date":"2026-12-30","title":"TALK FUTURO","publishedAt":"2026-12-30T00:00:00Z","verifiedAt":"2026-12-30T00:00:00Z"}

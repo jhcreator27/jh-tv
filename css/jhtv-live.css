@@ -759,3 +759,24 @@ body[data-page="top"] #onair .oatg, body[data-page="top"] #onair .oatg p, body[d
 @media (max-width: 600px) { .wins .winb, .winb :is(label, input) { width: 100%; } .winb button { flex: 1 1 auto; } .odm.watch .wrelc { padding: 0 6px; } }
 .wdesc.wtrama { margin-top: 16px; } .wdesc.wtrama p:last-child { margin-bottom: 0; }
 @media (max-width: 600px) { #odnext { display: none; } } /* gli episodi sono già sotto i comandi */
+/* Guida TV: film in evidenza, programmi brevi compatti, ricerca per titolo con tutti gli orari */
+#jhtv .gl > li.film .gli b { font-size: 18px; }
+#jhtv .gl > li.breve .glb { grid-template-columns: 58px 72px minmax(0, 1fr); padding-block: 6px; }
+#jhtv .gl > li.breve .gli b { font-size: 15px; font-weight: 600; -webkit-line-clamp: 1; } #jhtv .gl > li.breve .glt { border-radius: 7px; }
+#jhtv .eb.brevi { background: repeating-linear-gradient(90deg, #1b1b22 0 10px, #222229 10px 12px); }
+#jhtv .gics { margin-left: auto; }
+.esg { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 10px; border-radius: 14px; } .esg + .esg { border-top: 1px solid #26262f; border-radius: 0; }
+.esg img { width: 96px; aspect-ratio: 16 / 9; border-radius: 8px; object-fit: cover; background: #1a1a21; } .esg img.elg { object-fit: contain; padding: 8px; }
+.esg b { display: block; font: 700 15px/1.3 Inter, sans-serif; } .esw { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; } .esw span { color: #b7b3b0; font-size: 13px; }
+.esw .esr, .epgalt button { display: inline-flex; width: auto; min-height: 44px; align-items: center; padding: 0 13px; border: 1px solid #35353f; border-radius: 999px; background: #1b1b22; color: #f1ede8; font: 600 13.5px Inter, sans-serif; cursor: pointer; }
+.esw .esr:hover, .epgalt button:hover { border-color: #fff; background: #1b1b22; } .esw .esr:focus-visible { outline: 2px solid #fff; outline-offset: 2px; } .esw .esr.on { border-color: var(--jh, #ff6600); }
+.epgalt { display: grid; gap: 8px; margin-top: 8px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .12); } .epgalt > div { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 1051px) { #jhtv .esres { left: auto; width: 480px; } }
+@media (max-width: 760px) {
+  #jhtv .esrch { order: 1; } #jhtv .gserb { order: 2; min-height: 48px; padding: 6px 18px; } #jhtv .gserb span { display: none; } #jhtv .gserb { place-content: center; }
+  #jhtv .gl > li.film .gli b { font-size: 15.5px; font-weight: 800; } #jhtv .gl > li.breve .glb { grid-template-columns: 48px 56px minmax(0, 1fr); }
+  #jhtv #gmine .gsh { flex-wrap: wrap; } #jhtv #gmine .gsh span { order: 1; width: 100%; } #jhtv #gmine h3 { font-size: 19px; } #jhtv .gics { padding: 0 12px; font-size: 13px; }
+  .esg { grid-template-columns: 76px minmax(0, 1fr); padding: 10px 6px; } .esg img { width: 76px; }
+}
+/* la scheda del programma è scura come la pagina, anche con il tema chiaro */
+.epgd { color-scheme: dark; } #epgd .epgact .ea:not(.main) { background: #1f1f27 !important; border-color: #3a3a46 !important; color: #f4f1ed !important; } #epgd .epgact .ea.bell.on { border-color: var(--jh2, #ff813b) !important; color: var(--jh2, #ff9a52) !important; } #epgd .epgwhen b { color: var(--jh2, #ff9a52); }
