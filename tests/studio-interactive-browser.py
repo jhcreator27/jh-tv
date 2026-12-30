@@ -60,7 +60,11 @@ with sync_playwright() as p:
   if page.locator("video[data-talk-id='qz_20261230']").count()==0:
    page.evaluate("document.querySelector('[data-go]')?.click()")
   page.wait_for_selector("video[data-talk-id='qz_20261230']",timeout=15000)
-  page.wait_for_selector("#studio-interactive .studio-choices button",timeout=12000)
+  try:
+   page.wait_for_selector("#studio-interactive .studio-choices button",timeout=12000)
+  except Exception:
+   print("FIXTURE_DIAGNOSTIC",page.evaluate("""()=>({context:window.jhStudioLiveContext?.(),now:Date.now(),panel:document.querySelector('#studio-interactive').innerText,video:[...document.querySelectorAll('video[data-talk-id]')].map(v=>({id:v.dataset.talkId,t:v.currentTime,d:v.duration,ready:v.readyState,network:v.networkState,paused:v.paused,error:v.error?.message})),expected:[Date.parse('2026-12-30T19:36:06Z'),Date.parse('2026-12-30T19:51:19Z'),Date.parse('2026-12-30T20:00:00Z'),Date.parse('2026-12-31T16:00:00Z')]})"""))
+   raise
   assert page.locator("#studio-interactive .studio-choices button").all_text_contents()==["A","B","C"]
   assert page.locator("#studio-interactive").bounding_box()["y"]>=page.locator("#tvbox").bounding_box()["y"]+page.locator("#tvbox").bounding_box()["height"]-1
   page.locator('#studio-interactive input[placeholder="Il tuo nickname"]').fill("Alice")
