@@ -9,6 +9,15 @@
       "verifiedAt": "2026-12-30T06:15:20.719134+01:00",
       "title": "TG Mattina · 30 dicembre 2026",
       "includesWeather": true
+    },
+    {
+      "date": "2026-12-30",
+      "slot": "giorno",
+      "file": "2026-12-30-giorno-112349.mp4",
+      "duration": 121.2,
+      "verifiedAt": "2026-12-30T10:23:49Z",
+      "title": "TG Giorno · 30 dicembre 2026",
+      "includesWeather": true
     }
   ]
 }
