@@ -53,8 +53,12 @@ with sync_playwright() as p:
   page=ctx.new_page();page.clock.set_fixed_time(datetime.fromisoformat(DAY+"T20:38:31+01:00"))
   page.goto(base+"/index.html?ch=jhtv&regia=1#top",wait_until="domcontentloaded")
   page.wait_for_function("window.__regia.lib()?.length>15 && window.__regia.build(new Date(2026,11,30,20),'jhtv').some(x=>String(x[4]).startsWith('quiz:'))")
-  assert page.locator("#studio-interactive").is_hidden()
-  page.evaluate("document.querySelector('[data-go]')?.click()")
+  # The real page may already auto-start the generalist channel at this URL.
+  # A visible panel is only valid if the matching native quiz is playing now.
+  if page.locator("#studio-interactive").is_visible():
+   assert page.evaluate("window.jhStudioLiveContext()?.id === 'qz_20261230' && !!document.querySelector(\"video[data-talk-id='qz_20261230']\")")
+  if page.locator("video[data-talk-id='qz_20261230']").count()==0:
+   page.evaluate("document.querySelector('[data-go]')?.click()")
   page.wait_for_selector("video[data-talk-id='qz_20261230']",timeout=15000)
   page.wait_for_selector("#studio-interactive .studio-choices button",timeout=12000)
   assert page.locator("#studio-interactive .studio-choices button").all_text_contents()==["A","B","C"]
