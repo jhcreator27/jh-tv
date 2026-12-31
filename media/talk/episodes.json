@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T12:10:20.536Z",
+  "updatedAt": "2026-12-31T23:48:16Z",
   "episodes": [
     {
       "id": "2026-12-28-quotidiano",
@@ -715,6 +715,144 @@
       "rightsOnDemand": true,
       "indexApproved": true,
       "approvedAt": "2026-12-31T07:59:59Z"
+    },
+    {
+      "id": "2027-01-01-quotidiano",
+      "date": "2027-01-01",
+      "title": "Il nuovo anno, le scelte di ogni giorno",
+      "description": "Quinta puntata di JH TALK SHOW. Marco ed Elena discutono Palermo dopo il Capodanno, servizi, Super ZES, giovani e Dammusi della Zisa, lavoro e prezzi, messaggio di fine anno, Cuba e dialogo internazionale, media literacy, cultura e sport. Approfondimento originale registrato nelle prime ore del 1 gennaio 2027, con conduzione virtuale assistita da IA e notizie verificate; il bilancio completo della notte è ancora in aggiornamento.",
+      "duration": 2784,
+      "status": "published",
+      "url": "./media/talk/2027-01-01-quotidiano.mp4",
+      "verifiedAt": "2026-12-31T23:44:34Z",
+      "publishedAt": "2026-12-31T23:48:16Z",
+      "premiereAt": "2027-01-01T06:30:00Z",
+      "firstTvCompletedAt": null,
+      "rightsLinear": true,
+      "sources": [
+        {
+          "title": "Comune Palermo: illuminazione Acqua Corsari",
+          "url": "https://www.comune.palermo.it/novita/via-ambrosoli-rovella-e-cristodulo-impianti-di-illuminazione-danneggiati-e-spenti-dopo-un-tentativo-di-furto-di-cavi/"
+        },
+        {
+          "title": "Comune Palermo: Spazio Giovani",
+          "url": "https://www.comune.palermo.it/novita/spazio-giovani-in-comune-da-domani-via-alle-iscrizioni/"
+        },
+        {
+          "title": "Regione: Super ZES aggiornamento 31 dicembre",
+          "url": "https://regione.sicilia.it/la-regione-informa/super-zes-credito-d-imposta-al-100-209-milioni-alle-imprese-schifani-promessa-mantenuta"
+        },
+        {
+          "title": "Regione: norme 2027",
+          "url": "https://regione.sicilia.it/la-regione-informa/libera-alle-norme-super-zes-schifani-dagnino-consolidiamo-competitivita"
+        },
+        {
+          "title": "Regione: investimenti e variazioni",
+          "url": "https://regione.sicilia.it/la-regione-informa/variazioni-bilancio-super-zes-oltre-200-milioni-sostenere-imprese"
+        },
+        {
+          "title": "Istat",
+          "url": "https://www.istat.it/comunicato-stampa/il-mercato-del-lavoro-iii-trimestre-2026/"
+        },
+        {
+          "title": "Istat",
+          "url": "https://www.istat.it/comunicato-stampa/prezzi-al-consumo-novembre-2026/"
+        },
+        {
+          "title": "Messaggio 31/12/26 RaiPlay",
+          "url": "https://www.raiplay.it/video/2026/12/Messaggio-di-fine-anno-del-Presidente-della-Repubblica-Sergio-Mattarella---31122026-4b473bc8-74f9-45e6-b9f1-5fa431e5802f.html"
+        },
+        {
+          "title": "Testo pubblicato",
+          "url": "https://www.editorialedomani.it/politica/italia/mattarella-messaggio-fine-anno-testo-integrale-cosa-ha-detto-gg6lcq2p"
+        },
+        {
+          "title": "Reuters 31/12",
+          "url": "https://www.reuters.com/world/us/trumps-cuba-strikes-open-new-chapter-with-no-clear-endgame-2026-12-31/"
+        },
+        {
+          "title": "Reuters 30/12",
+          "url": "https://www.reuters.com/world/americas/trump-vows-free-cuba-he-defends-attack-summit-latin-american-allies-2026-12-30/"
+        },
+        {
+          "title": "AP",
+          "url": "https://apnews.com/article/923b16829c5e6d42dd30a79a810ef895"
+        },
+        {
+          "title": "ANSA",
+          "url": "https://www.ansa.it/sito/notizie/mondo/americalatina/2026/12/31/il-presidente-diaz-canel-divergenze-con-gli-usa-possono-essere-trattate_1846689f-4ff6-4796-8c5f-03fd625bd38d.html"
+        },
+        {
+          "title": "Reuters appello Papa",
+          "url": "https://www.reuters.com/world/americas/pope-leo-calls-sincere-constructive-us-cuba-talks-after-airstrikes-2026-12-30/"
+        },
+        {
+          "title": "ONU moderazione",
+          "url": "https://www.internazionale.it/ultime-notizie-reuters/2026/12/29/un-chief-calls-for-restraint-at-security-council-meeting-on-cuba-strikes"
+        },
+        {
+          "title": "ONU transizione",
+          "url": "https://caribbean.un.org/en/328080-un-general-assembly-appoints-catherine-pollard-caretaker-secretary-general"
+        },
+        {
+          "title": "Vaticano",
+          "url": "https://www.vatican.va/content/leo-xiv/it/messages/peace/documents/20261208-messaggio-pace.html"
+        },
+        {
+          "title": "Comune/Teatro Massimo",
+          "url": "https://www.comune.palermo.it/vivere-il-comune/eventi/due-concerti-per-festeggiare-il-nuovo-anno-la-teatro-massimo-di-palermo/"
+        },
+        {
+          "title": "Palermo FC",
+          "url": "https://www.palermofc.com/it/2627/stagione"
+        },
+        {
+          "title": "Palermo FC",
+          "url": "https://www.palermofc.com/it/news/palermo-empoli-info-biglietti-2"
+        }
+      ],
+      "chapters": [
+        {
+          "t": 4,
+          "title": "Un anno non è un interruttore"
+        },
+        {
+          "t": 179,
+          "title": "Palermo, il giorno dopo"
+        },
+        {
+          "t": 430,
+          "title": "Imprese, credito e continuità"
+        },
+        {
+          "t": 701,
+          "title": "Giovani e spazio reale"
+        },
+        {
+          "t": 951,
+          "title": "Il lavoro e il prezzo della vita"
+        },
+        {
+          "t": 1297,
+          "title": "Il discorso di fine anno"
+        },
+        {
+          "t": 1662,
+          "title": "Cuba, le famiglie e il dialogo"
+        },
+        {
+          "t": 1945,
+          "title": "Tecnologia e responsabilità"
+        },
+        {
+          "t": 2198,
+          "title": "Cultura e sport"
+        },
+        {
+          "t": 2548,
+          "title": "Il nostro taccuino del 2027"
+        }
+      ]
     }
   ]
 }
