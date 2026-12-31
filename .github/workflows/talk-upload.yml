@@ -1,0 +1,56 @@
+name: Pubblica puntata JH TALK SHOW 01-01-2027
+on:
+  push:
+    branches: [talk-transfer-2027-01-01]
+    paths:
+      - "talk-transfer/**"
+      - ".github/workflows/talk-upload.yml"
+permissions:
+  contents: write
+concurrency:
+  group: jhtv-talk-pubblicazione
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ricomponi e verifica il file originale
+        run: |
+          set -euo pipefail
+          cat talk-transfer/part-00 talk-transfer/part-01 talk-transfer/part-02 talk-transfer/part-03 talk-transfer/part-04 talk-transfer/part-05 > /tmp/2027-01-01-quotidiano.mp4
+          test "$(wc -c </tmp/2027-01-01-quotidiano.mp4)" = 47971316
+          echo "d6e371ebbc4f9898b75918d8f97735e02faa757428b084aada355025d4e41506  /tmp/2027-01-01-quotidiano.mp4" | sha256sum -c
+          cp talk-transfer/episodes.json /tmp/episode.json
+      - name: Pubblica soltanto puntata e manifest sul main corrente
+        run: |
+          set -euo pipefail
+          git fetch origin main:refs/remotes/origin/main
+          git checkout --detach origin/main
+          test ! -e media/talk/2027-01-01-quotidiano.mp4
+          cp /tmp/2027-01-01-quotidiano.mp4 media/talk/
+          python - <<'PYTHON'
+          import json, datetime, pathlib
+          dest=pathlib.Path("media/talk/episodes.json")
+          old=json.loads(dest.read_text())
+          incoming=json.loads(pathlib.Path("/tmp/episode.json").read_text())
+          assert old["version"] == incoming["version"] == 1
+          new=[e for e in incoming["episodes"] if e["date"]=="2027-01-01"]
+          assert len(new)==1
+          e=new[0]
+          assert e["id"]=="2027-01-01-quotidiano" and e["url"]=="./media/talk/2027-01-01-quotidiano.mp4"
+          assert e["status"]=="published" and e["duration"]==2784 and e["sources"]
+          assert e["firstTvCompletedAt"] is None and e["premiereAt"]=="2027-01-01T06:30:00Z"
+          assert not any(x["date"]==e["date"] for x in old["episodes"])
+          now=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z")
+          assert datetime.datetime.fromisoformat(now.replace('Z','+00:00')) < datetime.datetime.fromisoformat(e['premiereAt'].replace('Z','+00:00'))
+          e["publishedAt"]=now
+          old["updatedAt"]=now
+          old["episodes"].append(e)
+          dest.write_text(json.dumps(old,ensure_ascii=False,indent=2)+"\n")
+          PYTHON
+          git add media/talk/2027-01-01-quotidiano.mp4 media/talk/episodes.json
+          test "$(git diff --cached --name-only | sort | tr '\n' ' ')" = "media/talk/2027-01-01-quotidiano.mp4 media/talk/episodes.json "
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "JH TALK SHOW: puntata originale del 1 gennaio 2027"
+          git push origin HEAD:refs/heads/main
