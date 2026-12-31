@@ -19,14 +19,19 @@ function romeStamp(t){
  return {date:x.year+"-"+x.month+"-"+x.day,minutes:+x.hour*60 + +x.minute + +x.second/60+(t%1000)/60000};
 }
 function atOrBefore(t,date,start){const p=romeStamp(t);return !!p&&(p.date<date||p.date===date&&p.minutes<=start)}
-// Recupero editoriale una tantum, solo per la puntata #3 del 30/12.
-// Il manifesto conserva la prima TV originale: il recupero non è una conferma.
+// Il recupero conserva la prima TV storica; non sblocca archivio né repliche.
+// Per le puntate successive al 30/12, deve essere programmato dopo la
+// finestra originale e prima dello slot di recupero, nello stesso giorno.
 function recoveryStamp(ep){
- if(!Object.prototype.hasOwnProperty.call(ep,"recoveryAt"))return null;
- const t=utcStamp(ep.recoveryAt);
- return ep.id==="2026-12-30-quotidiano"&&ep.date==="2026-12-30"&&
-  utcStamp(ep.premiereAt)===Date.parse("2026-12-30T06:30:00Z")&&
-  t===Date.parse("2026-12-30T11:33:00Z")?t:NaN;
+ if(!Object.prototype.hasOwnProperty.call(ep,"recoveryAt"))return Object.prototype.hasOwnProperty.call(ep,"recoveryScheduledAt")?NaN:null;
+ const t=utcStamp(ep.recoveryAt),p=utcStamp(ep.premiereAt);
+ if(ep.id==="2026-12-30-quotidiano"&&ep.date==="2026-12-30")
+  return p===Date.parse("2026-12-30T06:30:00Z")&&t===Date.parse("2026-12-30T11:33:00Z")?t:NaN;
+ const r=romeStamp(t),s=utcStamp(ep.recoveryScheduledAt),orig=romeStamp(p);
+ return ep.date>="2026-12-31"&&ep.id===ep.date+"-quotidiano"&&
+  orig?.date===ep.date&&PREMIERE_SLOTS.has(orig.minutes)&&r?.date===ep.date&&[753,1203].includes(r.minutes)&&
+  !(ep.date==="2026-12-31"&&r.minutes===1203&&ep.duration+15>3420)&&
+  Number.isFinite(s)&&s>=p+ep.duration*1000&&s<t?t:NaN;
 }
 // Il recupero delle 12:33 resta storico: non ha completato la riproduzione.
 function retryStamp(ep){
@@ -38,8 +43,8 @@ function retryStamp(ep){
 // e non retrodata/riscrive le finestre della mattina o delle 12:33.
 function playoutPadding(ep,date,start,channel="jhtv"){
  if(!ep||channel!=="jhtv"||date!==ep.date)return 0;
- const r=retryStamp(ep),p=romeStamp(r);
- return p&&p.date===date&&p.minutes===start?15:0;
+ const r=retryStamp(ep),p=romeStamp(r),q=ep.date>="2026-12-31"?romeStamp(recoveryStamp(ep)):null;
+ return (p&&p.date===date&&p.minutes===start)||(q&&q.date===date&&q.minutes===start)?15:0;
 }
 function completionFloor(ep){
  const p=utcStamp(ep.premiereAt),r=recoveryStamp(ep),retry=retryStamp(ep);
@@ -84,7 +89,7 @@ function validate(m,now=Date.now()){
    const recovery=recoveryStamp(x),retry=retryStamp(x),floor=completionFloor(x);
    if(!Number.isFinite(floor))continue;
    if(x.firstTvCompletedAt!==null&&(!Number.isFinite(c)||c<floor||c>now||c>Date.parse(m.updatedAt)))continue;
-   if(recovery!==null)ep.recoveryAt=new Date(recovery).toISOString();
+   if(recovery!==null){ep.recoveryAt=new Date(recovery).toISOString();if(x.date>="2026-12-31"){const scheduled=utcStamp(x.recoveryScheduledAt);if(scheduled>Date.parse(m.updatedAt)||scheduled>now)continue;ep.recoveryScheduledAt=new Date(scheduled).toISOString();}}
    if(retry!==null)ep.recoveryRetryAt=new Date(retry).toISOString();
    ep.premiereAt=new Date(p).toISOString();ep.firstTvCompletedAt=x.firstTvCompletedAt===null?null:new Date(c).toISOString();
   }
