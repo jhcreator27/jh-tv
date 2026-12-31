@@ -37,14 +37,25 @@ export function eligibleTalk(e,now,assetExists) {
  if(e.withdrawnAt!=null||e.rightsOnDemand===false||e.indexApproved===false)return false;
  const old=LEGACY[e.id];
  if(old&&!('premiereAt' in e)&&!('firstTvCompletedAt' in e)&&!('recoveryAt' in e)&&Object.entries(old).every(([k,v])=>e[k]===v))return true;
- // Same one-off recovery gate as the live/On Demand runtime.
- const recovery='recoveryAt' in e;
- if(recovery&&!(e.id==='2026-12-30-quotidiano'&&e.date==='2026-12-30'&&
-  epoch(e.premiereAt)&&utc(e.premiereAt)===Date.parse('2026-12-30T06:30:00Z')&&
-  epoch(e.recoveryAt)&&utc(e.recoveryAt)===Date.parse('2026-12-30T11:33:00Z')))return false;
+ // Same recovery restrictions as the public runtime; archive requires
+ // actual completion of the latest authorized recovery, not a theoretical end.
+ const recovery='recoveryAt' in e,retry='recoveryRetryAt' in e,scheduled='recoveryScheduledAt' in e;
+ if(!recovery&&scheduled||!recovery&&retry)return false;
+ const rome=t=>{if(!Number.isFinite(t))return null;const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));return{date:p.year+'-'+p.month+'-'+p.day,min:+p.hour*60 + +p.minute + +p.second/60+(t%1000)/60000}};
+ const p=epoch(e.premiereAt)?utc(e.premiereAt):NaN,r=recovery&&epoch(e.recoveryAt)?utc(e.recoveryAt):NaN;
+ if(recovery){
+  if(e.date==='2026-12-30'){
+   if(p!==Date.parse('2026-12-30T06:30:00Z')||r!==Date.parse('2026-12-30T11:33:00Z'))return false;
+   if(retry&&(!epoch(e.recoveryRetryAt)||utc(e.recoveryRetryAt)!==Date.parse('2026-12-30T19:03:00Z')))return false;
+  }else{
+   const orig=rome(p),rr=rome(r),s=epoch(e.recoveryScheduledAt)?utc(e.recoveryScheduledAt):NaN;
+   if(e.date<'2026-12-31'||retry||orig?.date!==e.date||![450,753,1203,1385].includes(orig.min)||rr?.date!==e.date||![753,1203].includes(rr.min)||(e.date==="2026-12-31"&&rr.min===1203&&e.duration+15>3420)||!Number.isFinite(s)||s<p+e.duration*1000||s>=r||s>now)return false;
+  }
+ }
+ const floor=Math.max(p,recovery?r:p,retry?utc(e.recoveryRetryAt):p)+e.duration*1000;
  return e.indexApproved===true&&e.rightsOnDemand===true&&epoch(e.approvedAt)&&
  utc(e.approvedAt)<=now&&epoch(e.premiereAt)&&epoch(e.firstTvCompletedAt)&&
- utc(e.firstTvCompletedAt)>=(recovery?utc(e.recoveryAt):utc(e.premiereAt))+e.duration*1000&&utc(e.firstTvCompletedAt)<=now;
+ utc(e.firstTvCompletedAt)>=floor&&utc(e.firstTvCompletedAt)<=now;
 }
 const series={'@type':'TVSeries','@id':SITE+TALK+'#serie',name:'JH TALK SHOW',url:SITE+TALK,inLanguage:'it',
  description:'Il videopodcast originale JHTV di attualità e approfondimento, condotto da Marco ed Elena, conduttori virtuali.',
