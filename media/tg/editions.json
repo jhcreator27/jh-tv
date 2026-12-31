@@ -27,6 +27,15 @@
       "verifiedAt": "2026-12-31T18:03:43Z",
       "title": "TG Sera · 31 dicembre 2026",
       "includesWeather": true
+    },
+    {
+      "date": "2026-12-31",
+      "slot": "riepilogo",
+      "file": "2026-12-31-riepilogo-190807.mp4",
+      "duration": 157.8,
+      "verifiedAt": "2026-12-31T19:08:07Z",
+      "title": "TG Riepilogo · 31 dicembre 2026",
+      "includesWeather": true
     }
   ]
 }
