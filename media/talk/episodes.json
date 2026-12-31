@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T23:44:49Z",
+  "updatedAt": "2026-12-31T08:00:39.657Z",
   "episodes": [
     {
       "id": "2026-12-28-quotidiano",
@@ -709,7 +709,9 @@
           "t": 1796,
           "title": "Sport, tecnologia e buon anno"
         }
-      ]
+      ],
+      "recoveryAt": "2026-12-31T11:33:00Z",
+      "recoveryScheduledAt": "2026-12-31T08:00:39.657Z"
     }
   ]
 }
