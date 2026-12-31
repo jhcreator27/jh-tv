@@ -55,7 +55,7 @@ with sync_playwright() as p:
   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
   assert not errs,errs
   page.screenshot(path=f"/tmp/jhweather-meteo-{w}.png",full_page=False)
-  page.clock.set_fixed_time(T.astimezone(ZoneInfo("Europe/Rome")).replace(hour=22,minute=2,second=45,microsecond=0))
+  page.clock.set_fixed_time(T.astimezone(ZoneInfo("Europe/Rome")).replace(hour=20,minute=2,second=45,microsecond=0))  # TG Sera: resta anche nelle serate con programmi speciali
   page.goto(base+"/index.html?ch=jhtv&regia=1#top",wait_until="domcontentloaded")
   page.wait_for_function("typeof window.JHWeather!== 'undefined'")
   page.wait_for_function("window.__regia.lib()?.length>15")
