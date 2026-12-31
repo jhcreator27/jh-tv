@@ -739,6 +739,9 @@ def check_pagine(browser, base):
         nz = sorted(f for f in os.listdir(os.path.join(ROOT, "notizie")) if f.endswith(".html"))
         if nz and "data-ascolta" in open(os.path.join(ROOT, "notizie", nz[0]), encoding="utf-8").read():
             pg.goto(B + "/notizie/" + nz[0]); check(f"[{w}] notizia: sezioni, ascolto e condivisione", pg.locator(".nx-nav li").count() > 3 and pg.locator("[data-condividi]:visible").count() == 2 and not largo())
+            pg.evaluate("""() => {let p=document.createElement('p');p.id='qa-lungo-url';p.textContent='https://example.test/'+'documento-ufficiale-'.repeat(12)+'.pdf';document.querySelector('.nx-body').append(p)}""")
+            check(f"[{w}] notizia: URL lungo leggibile senza overflow", not largo())
+            pg.locator("#qa-lungo-url").evaluate("el=>el.remove()")
         check(f"[{w}] pagine dai link senza errori", not errs, errs[:2]); ctx.close()
     srv.shutdown()
 

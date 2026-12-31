@@ -48,18 +48,18 @@ function setTimeout(fn,ms){const t={fn,ms,at:clock+Math.max(0,ms),serial:++seria
 function clearTimeout(t){if(t)t.cancelled=true}
 function setInterval(fn,ms){const tick=()=>{fn();setTimeout(tick,ms)};return setTimeout(tick,ms)}
 const now={textContent:""},slot=()=>{const off=Math.floor(clock/1000);return off>=config.seconds?{key:"following",p:["","Film","","abc","",1203,3600],off:off-config.seconds,rem:60}:
- {key:"notizie",p:["","TG","","","tg:"+config.id,1200,config.seconds],off,rem:(config.seconds-clock/1000)/60}};
+ {key:"notizie",p:["","TG","","","tg:"+config.id,config.start??1200,config.seconds],off,rem:(config.seconds-clock/1000)/60}};
 const killPlayer=()=>{},refreshPal=()=>{},tgDateKey=()=>"2026-12-30",tgRomeDate=()=>({}),tgIs=p=>String(p[4]).startsWith("tg:"),label=()=>{},setMute=m=>{muted=m},esc=s=>s,sndBtn=()=>"";
 const tgSelectMedia=()=>({slot:config.id,file:"2026-12-30-edizione.mp4",duration:config.duration,title:"TG",includesWeather:config.includesWeather!==false});
 const tgLoadManifest=()=>{TG_FETCH=clock},tgCard=()=>{cards.push(clock);screen="card";node=null};
 const newsHourlyPromo=()=>{promos.push(clock);return false};
 const window={JHWeather:{start(){},groups:["Sicilia","Italia","Palermo","Sud"],renderBroadcast(){weathers.push(clock);screen="weather";node=null}}};const JHWeather=window.JHWeather;
 function makeVideo(){const listeners={};let v={duration:config.duration,currentTime:0,readyState:4,ended:false,error:null,muted:true,paused:false,play(){return{catch(){}}},addEventListener(k,f){listeners[k]=f},emit(k){if(k==="ended")this.ended=true;if(k==="error")this.error={code:2};listeners[k]?.()}};nodes.push(v);return v}
-const tv={classList:{remove(){}},querySelector(){return node},contains(n){return n===node},insertAdjacentHTML(){},set innerHTML(x){screen=x;node=x.includes('tg-news-video')?makeVideo():null}};
+const tv={classList:{remove(){}},querySelector(){return node},contains(n){return n===node},insertAdjacentHTML(){},set innerHTML(x){screen=x;node=x.includes('tg-news-video')?makeVideo():null;if(node)node.loop=x.includes(' loop')}};
 const prog=()=>{programs.push(clock);const s=slot();if(tgIs(s.p))tgPlay(s);else{node=null;screen="film";mode="prog";curKey=s.key}};
 function runTo(end,clockVideo){let failsafe=0;const at=t=>{clock=t;if(node&&clockVideo)clockVideo(node,t,nodes.length)};
  while(true){const q=timers.filter(t=>!t.cancelled&&t.at<=end).sort((a,b)=>a.at-b.at||a.serial-b.serial)[0];if(!q)break;
-  if(++failsafe>15000)throw Error("timer loop");q.cancelled=true;at(q.at);q.fn()}at(end)};
+  if(++failsafe>30000)throw Error("timer loop");q.cancelled=true;at(q.at);q.fn()}at(end)};
 `;
 const tgCase=new Function("config",tgmock+tgbody+editorial+`tgPlay(slot());return{runTo,get video(){return node},get screen(){return screen},get clock(){return clock},nodes,cards,weathers,promos,programs,slot,restart:()=>tgPlay(slot())}`);
 const make=(config={})=>tgCase({join:0,seconds:180,id:"sera",duration:162.688,...config});
@@ -85,3 +85,18 @@ for(const config of [{id:"news",channel:"news",seconds:7200},{id:"mattina",chann
 }
 for(const config of [{id:"news",channel:"news",seconds:7200},{id:"sera",seconds:180}]){r=make({...config,duration:120,includesWeather:false});v=r.video;v.emit("loadedmetadata");r.runTo(120000,delayed);assert.equal(r.video,v);r.runTo(123500,delayed);v.emit("ended");if(config.id==="news"){assert.equal(r.screen,"weather");assert.equal(r.promos.length,0,"nessuno spot sopra un TG o meteo") }else{r.runTo(151000);assert.equal(r.screen,"weather")}assert.ok(r.weathers.length>0)}
 console.log("OK TG: fine reale con ritardo/late join, errori e watchdog, eventi obsoleti, margini slot/ciclo, rotazione e meteo");
+
+// Regressione 31 dicembre: il TG delle ore 07:00 deve restare video,
+// anche quando la fascia è esattamente mezz'ora perché segue il Talk.
+for(const seconds of [1800,7200]){
+ const d=171.9; let r=make({start:420,id:"mattina",seconds,duration:d,join:200}),v=r.video;v.emit("loadedmetadata");
+ assert.equal(v.loop,true);assert.ok(Math.abs(v.currentTime-(200%d))<.001);
+ const looping=(x,t)=>{x.currentTime=(t/1000)%d};
+ r.runTo(899000,looping);assert.equal(r.video,v);assert.equal(r.cards.length,0);
+ r.runTo(901000,looping);assert.equal(r.video,v);assert.equal(r.cards.length,0);
+ r.runTo(seconds*1000-100,looping);assert.equal(r.video,v);assert.equal(r.cards.length,0);
+ r.runTo(seconds*1000,looping);assert.equal(r.screen,"film");assert.equal(r.programs.at(-1),seconds*1000);
+}
+r=make({start:420,id:"mattina",seconds:1800,duration:171.9});v=r.video;assert.equal(v.loop,true);v.emit("error");assert.equal(r.screen,"card");r.runTo(900000);assert.equal(r.nodes.length,2);
+r=make({start:484,id:"mattina",seconds:1800,duration:171.9});assert.equal(r.video.loop,false);
+console.log("OK TG Mattina 07:00: replica continua, ingresso a metà ciclo, nessun taglio allo slot seguente, errore recuperabile, altre fasce invariate");

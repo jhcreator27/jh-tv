@@ -2712,32 +2712,33 @@ function newsHourlyPromo(live,valid,update){
 function tgPlay(s){
  killPlayer();clearTimeout(TG_TIMER);HOLD=null;mode="tg";curKey=s.key;tv.classList.remove("yt","hasbrk","idle");
  if(window.JHWeather)JHWeather.start();
- const id=String(s.p[4]).slice(3),rolling=id==="news"||(id==="mattina"&&s.p[6]>1800),cycle=rolling?900:s.p[6];let failed="";
+ const id=String(s.p[4]).slice(3),loopMorning=CH==="jhtv"&&id==="mattina"&&s.p[5]===420,rolling=id==="news"||loopMorning||(id==="mattina"&&s.p[6]>1800),cycle=rolling?900:s.p[6];let failed="";
  const valid=()=>playing&&mode==="tg"&&curKey===s.key&&slot().key===s.key;
  const update=()=>{
   if(!valid())return;
   const live=slot(),off=Math.max(0,live.off),pos=rolling?off%cycle:off,block=Math.floor(off/cycle);
   // Slot e scadenza fissi, solo il contenuto giornalistico viene aggiornato.
   const media=tgSelectMedia(id),d=media?Math.min(media.duration,cycle):0;
-  if(media&&media.file!==failed&&pos<d-.25){
-   tv.innerHTML=`<video class="tg-news-video" src="./media/tg/${esc(media.file)}" playsinline autoplay preload="auto"${muted?" muted":""}></video><span class="tg-news-bug">JH NEWS</span>${sndBtn()}`;
+  const mediaPos=loopMorning&&d>0?off%d:pos;
+  if(media&&media.file!==failed&&(loopMorning||mediaPos<d-.25)){
+   tv.innerHTML=`<video class="tg-news-video" src="./media/tg/${esc(media.file)}" playsinline autoplay preload="auto"${loopMorning?" loop":""}${muted?" muted":""}></video><span class="tg-news-bug">JH NEWS</span>${sndBtn()}`;
    label(live);if(media.slot==="straordinaria")now.textContent="● EDIZIONE STRAORDINARIA · "+media.title;else if(media.slot!==id&&id!=="news")now.textContent="● IN ONDA · "+media.title+" · replica";const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
    let done=false;const active=()=>!done&&valid()&&tv.contains(v);
    const next=()=>{if(!active())return;done=true;clearTimeout(TG_TIMER);failed=rolling&&Math.floor(slot().off/cycle)!==block?"":media.file;update()};
-   v.addEventListener("loadedmetadata",()=>{if(active()&&(!rolling||Math.floor(slot().off/cycle)===block))try{v.currentTime=Math.max(0,Math.min(v.duration-.2,pos))}catch(e){}},{once:true});
+   v.addEventListener("loadedmetadata",()=>{if(active()&&(!rolling||loopMorning||Math.floor(slot().off/cycle)===block))try{v.currentTime=Math.max(0,Math.min(v.duration-.2,mediaPos))}catch(e){}},{once:true});
    v.addEventListener("error",next,{once:true});v.addEventListener("ended",next,{once:true});
    // La durata in manifesto indica quando controllare il video, non quando
    // tagliarlo: caricamento e buffering possono ritardare la fine reale.
    // Restiamo tassativamente nello slot/ciclo prenotato. Se il media non
    // avanza per 5s oltre il controllo nominale, tornano schede/meteo/spot.
-   const left=()=>{const n=slot();return Math.max(0,Math.min((block+1)*cycle-n.off,n.p[6]-n.off,n.rem*60))};
+   const left=()=>{const n=slot();return Math.max(0,Math.min(loopMorning?Infinity:(block+1)*cycle-n.off,n.p[6]-n.off,n.rem*60))};
    let last=null,advancedAt=0;
    const check=()=>{if(!active())return;const remaining=left();if(v.ended||v.error||remaining<=0)return next();
-    const t=v.currentTime,at=Date.now();if(last===null||t>last+.05){last=t;advancedAt=at}
+    const t=v.currentTime,at=Date.now();if(last===null||t>last+.05||(loopMorning&&t<last-.05)){last=t;advancedAt=at}
     if(at-advancedAt>=5000)return next();
     TG_TIMER=setTimeout(check,Math.min(500,remaining*1000));
    };
-   clearTimeout(TG_TIMER);TG_TIMER=setTimeout(check,Math.min(Math.max(300,(d-pos)*1000),left()*1000));
+   clearTimeout(TG_TIMER);TG_TIMER=setTimeout(check,Math.min(Math.max(300,(d-mediaPos)*1000),left()*1000));
    v.play().catch(()=>{if(!active())return;if(!v.muted){setMute(true);v.muted=true;v.play().catch(next)}else next()});return;
   }
   const elapsed=Math.max(0,pos-d),n=Math.floor(elapsed/20)+block*7;
