@@ -1,4 +1,14 @@
 {
   "version": 1,
-  "editions": []
+  "editions": [
+    {
+      "date": "2026-12-31",
+      "slot": "mattina",
+      "file": "2026-12-31-mattina-060257.mp4",
+      "duration": 171.9,
+      "verifiedAt": "2026-12-31T05:02:57Z",
+      "title": "TG Mattina · 31 dicembre 2026",
+      "includesWeather": true
+    }
+  ]
 }
