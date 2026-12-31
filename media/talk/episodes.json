@@ -601,7 +601,7 @@
       "verifiedAt": "2026-12-30T23:42:15Z",
       "publishedAt": "2026-12-30T23:44:49Z",
       "premiereAt": "2026-12-31T06:30:00Z",
-      "firstTvCompletedAt": null,
+      "firstTvCompletedAt": "2026-12-31T12:07:03.973Z",
       "sources": [
         {
           "title": "Comune Palermo, accessi Capodanno",
@@ -711,7 +711,10 @@
         }
       ],
       "recoveryAt": "2026-12-31T11:33:00Z",
-      "recoveryScheduledAt": "2026-12-31T08:00:39.657Z"
+      "recoveryScheduledAt": "2026-12-31T08:00:39.657Z",
+      "rightsOnDemand": true,
+      "indexApproved": true,
+      "approvedAt": "2026-12-31T07:59:59Z"
     }
   ]
 }
