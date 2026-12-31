@@ -18,6 +18,15 @@
       "verifiedAt": "2026-12-31T10:39:22Z",
       "title": "TG Giorno · 31 dicembre 2026",
       "includesWeather": true
+    },
+    {
+      "date": "2026-12-31",
+      "slot": "sera",
+      "file": "2026-12-31-sera-180401.mp4",
+      "duration": 135.28,
+      "verifiedAt": "2026-12-31T18:03:43Z",
+      "title": "TG Sera · 31 dicembre 2026",
+      "includesWeather": true
     }
   ]
 }
