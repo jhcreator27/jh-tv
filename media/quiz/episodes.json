@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T09:03:48.363Z",
+  "updatedAt": "2026-12-31T18:55:28.069Z",
   "episodes": [
     {
       "id": "qz_20261229",
@@ -30,10 +30,10 @@
       "premiereAt": "2026-12-31T18:40:00Z",
       "availableAt": "2026-12-31T18:55:29Z",
       "cutoffAt": "2027-01-01T16:00:00Z",
-      "firstTvCompletedAt": null,
+      "firstTvCompletedAt": "2026-12-31T18:55:15.579Z",
       "rightsLinear": true,
       "rightsOnDemand": true,
-      "indexApproved": false
+      "indexApproved": true
     }
   ]
 }
