@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T14:00:16Z",
+  "updatedAt": "2026-12-31T09:03:48.363Z",
   "episodes": [
     {
       "id": "qz_20261229",
@@ -14,6 +14,26 @@
       "verifiedAt": "2026-12-29T14:00:16Z",
       "availableAt": "2026-12-29T20:00:00Z",
       "cutoffAt": "2026-12-30T16:00:00Z"
+    },
+    {
+      "id": "qz_20261231",
+      "date": "2026-12-31",
+      "title": "Puntata 02 · 18 domande",
+      "duration": 914,
+      "mediaDurationMs": 913237,
+      "status": "published",
+      "url": "media/quiz/2026-12-31.mp4",
+      "poster": "media/quiz/2026-12-31.jpg",
+      "publishedAt": "2026-12-31T09:03:48.363Z",
+      "verifiedAt": "2026-12-31T09:03:48.363Z",
+      "approvedAt": "2026-12-31T09:03:48.363Z",
+      "premiereAt": "2026-12-31T18:40:00Z",
+      "availableAt": "2026-12-31T18:55:29Z",
+      "cutoffAt": "2027-01-01T16:00:00Z",
+      "firstTvCompletedAt": null,
+      "rightsLinear": true,
+      "rightsOnDemand": true,
+      "indexApproved": false
     }
   ]
 }
