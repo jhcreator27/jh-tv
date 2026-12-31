@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T10:43:24Z",
+  "updatedAt": "2026-12-31T23:17:05.521Z",
   "episodes": [
     {
       "id": "sotto-la-stessa-stella-2026-12-31",
@@ -13,8 +13,8 @@
       "url": "media/formats/sotto-la-stessa-stella/sotto-la-stessa-stella-2026-12-31.mp4",
       "premiereAt": "2026-12-31T20:00:00Z",
       "rotationAt": "2027-01-03T20:00:00Z",
-      "firstTvCompletedAt": null,
-      "availableAt": null,
+      "firstTvCompletedAt": "2026-12-31T20:27:54.951Z",
+      "availableAt": "2026-12-31T20:27:54.951Z",
       "rightsLinear": true,
       "rightsOnDemand": true,
       "approvedAt": "2026-12-30T09:57:50Z",
