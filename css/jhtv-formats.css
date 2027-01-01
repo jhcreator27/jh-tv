@@ -16,7 +16,7 @@
 .fpvisual-text,.fp-hero-visual>div{padding:14px;display:grid;gap:5px;width:100%;min-width:0}
 .fpvisual-text small,.fp-hero-visual small{letter-spacing:.065em;color:var(--format-hue);font:800 13px/1.3 Inter,sans-serif}
 .fpvisual-text strong{font:800 clamp(16px,2.3vw,21px)/1.12 Sora,Inter,sans-serif;overflow-wrap:anywhere;text-wrap:balance;color:#fff}
-.fpvisual.fp-la-sfida,.fp-hero-visual.fp-la-sfida{--format-hue:#eab64d;background-color:#15113b}
+.fpvisual.fp-la-sfida,.fp-hero-visual.fp-la-sfida{--format-hue:#54C8ED;background-color:#07182B}
 .fpvisual.fp-jh-wrestling-show,.fp-hero-visual.fp-jh-wrestling-show{--format-hue:#f36453}
 .fpvisual.fp-batticuore-rosanero,.fp-hero-visual.fp-batticuore-rosanero{--format-hue:#ff9ac4}
 .fpvisual.fp-terra-di-promesse,.fp-hero-visual.fp-terra-di-promesse{--format-hue:#c7ae70}
@@ -87,3 +87,6 @@
 
 /* Nuova identità solamente nella vetrina del format, non nei temi di JH TV o degli altri Originals. */
 .fpvisual.fp-jh-talk-show,.fp-hero-visual.fp-jh-talk-show{--format-hue:#FE7701;background-color:#061430}.fpcard[data-format-card="jh-talk-show"]{background:#0d2347;border-color:#243963}.fpcard[data-format-card="jh-talk-show"]:hover,.fpcard[data-format-card="jh-talk-show"]:focus-visible{border-color:#FE7701}.fpcard[data-format-card="jh-talk-show"] .fpcard-info>b{color:#FE7701}.fp-page[data-format="jh-talk-show"]{--fp-bg:#061430;--fp-panel:#0d2347;--fp-ink:#FEFAF2;--fp-muted:#c2ccdd;--fp-accent:#FE7701;--fp-border:#243963}.fp-page[data-format="jh-talk-show"] .fp-play{background:#FE7701!important;color:#061430!important;border-color:#FE7701!important}
+
+/* Identità La Sfida 2027: esclusiva del format e dei controlli quiz. */
+.fpcard[data-format-card="la-sfida"]{background:#0b2442;border-color:#27647c}.fpcard[data-format-card="la-sfida"]:hover,.fpcard[data-format-card="la-sfida"]:focus-visible{border-color:#54C8ED}.fpcard[data-format-card="la-sfida"] .fpcard-info>b{color:#54C8ED}.fp-page[data-format="la-sfida"]{--fp-bg:#07182B;--fp-panel:#0b2442;--fp-ink:#f6faff;--fp-muted:#c6dce9;--fp-accent:#F4BC35;--fp-border:#27647c}.fp-page[data-format="la-sfida"] .fp-play{background:#F4BC35!important;color:#07182B!important;border-color:#F4BC35!important}.fp-page[data-format="la-sfida"] .fp-hero-copy .fp-kicker:after{content:"";display:inline-block;width:74px;height:68px;background:url("../media/quiz/mark-2027.svg") center/contain no-repeat;flex:none;margin-left:auto}.studio-interactive[data-quiz-brand="sfida-2027"]{background:#07182B;border-color:#F4BC35;color:#f6faff}.studio-interactive[data-quiz-brand="sfida-2027"] button{min-height:44px;background:#0b2442;color:#f6faff;border-color:#54C8ED}.studio-interactive[data-quiz-brand="sfida-2027"] .studio-choices button[aria-pressed=true]{background:#F4BC35;color:#07182B}.studio-interactive[data-quiz-brand="sfida-2027"] :focus-visible{outline:2px solid #F4BC35;outline-offset:2px}

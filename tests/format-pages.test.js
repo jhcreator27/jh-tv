@@ -51,3 +51,5 @@ assert.equal(out.fpEpisodes(fTalk,now)[0].poster,"media/talk/studio.jpg","le vec
 context.JHTalk.available=()=>[{...talk,date:"2027-01-02",visualIdentity:"talk-2027"}];
 assert.equal(out.fpEpisodes(fTalk,Date.parse("2027-01-03T00:00:00Z"))[0].poster,"media/talk/studio-2027.webp");
 console.log("OK copertina format Talk separata da episodi storici");
+
+const fQuiz=out.fpGet("format/la-sfida");assert.equal(fQuiz.image,"media/quiz/studio-2027.webp");assert.equal(out.fpEpisodes(fQuiz,now)[0].poster,quiz.poster);assert.equal(out.fpEpisodes(fQuiz,now)[0].id,quiz.id);console.log("PASS La Sfida: nuovo hero, manifesto e poster storici invariati");

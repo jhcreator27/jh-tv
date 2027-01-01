@@ -4,7 +4,7 @@
    vuoto finché una puntata approvata, verificata e pubblicata non è disponibile. */
 const FP_PROJECTS=[
  {slug:"jh-talk-show",name:"JH TALK SHOW",category:"Attualità e approfondimento",desc:"Le idee prendono voce. Marco ed Elena approfondiscono l’attualità, con le fonti della redazione.",kind:"talk",image:"media/talk/studio-2027.webp"},
- {slug:"la-sfida",name:"LA SFIDA",category:"Quiz e intrattenimento",desc:"Mettiti alla prova con domande di cultura generale e partecipa nei commenti della puntata.",kind:"quiz"},
+ {slug:"la-sfida",name:"LA SFIDA",category:"Quiz e intrattenimento",desc:"Accendi la mente. Vinci la sfida. Mettiti alla prova con il quiz interattivo di JHTV e partecipa da casa.",kind:"quiz",image:"media/quiz/studio-2027.webp"},
  {slug:"jh-wrestling-show",name:"JH WRESTLING SHOW",category:"Sport e dibattito",desc:"Approfondimenti sul wrestling internazionale e italiano, risultati e confronto tra opinioni.",kind:"native"},
  {slug:"batticuore-rosanero",name:"Batticuore Rosanero",category:"Sport",desc:"Il format dedicato al Palermo Calcio, alle partite e alla passione rosanero.",kind:"native"},
  {slug:"terra-di-promesse",name:"Terra di promesse",category:"Serie originale",desc:"Una nuova serie originale ambientata in Sicilia.",kind:"native"},

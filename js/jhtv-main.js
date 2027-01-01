@@ -43,6 +43,7 @@ const JHQuiz=(()=>{
       (done!==null&&(!Number.isFinite(done)||done<pre+actual||done>av||done>t||done>now)))continue;
     Object.assign(ep,{premiereAt:pre,approvedAt:apr,firstTvCompletedAt:done,mediaDurationMs:actual,rightsLinear:true,rightsOnDemand:e.rightsOnDemand===true,indexApproved:e.indexApproved===true});
    }
+   if(e.date>="2027-01-02"&&e.visualIdentity==="sfida-2027")ep.visualIdentity="sfida-2027";
    seen.add(e.id);a.push(ep)}
   return {updatedAt:t,episodes:a.sort((x,y)=>y.date.localeCompare(x.date))}};
  async function load(){if(pending)return;pending=true;try{const opts={cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(10000)};
@@ -1667,7 +1668,7 @@ setInterval(()=>{const S=STUDI.find(x=>x.id===curPage);if(S)renderStudio(S)},600
    vuoto finché una puntata approvata, verificata e pubblicata non è disponibile. */
 const FP_PROJECTS=[
  {slug:"jh-talk-show",name:"JH TALK SHOW",category:"Attualità e approfondimento",desc:"Le idee prendono voce. Marco ed Elena approfondiscono l’attualità, con le fonti della redazione.",kind:"talk",image:"media/talk/studio-2027.webp"},
- {slug:"la-sfida",name:"LA SFIDA",category:"Quiz e intrattenimento",desc:"Mettiti alla prova con domande di cultura generale e partecipa nei commenti della puntata.",kind:"quiz"},
+ {slug:"la-sfida",name:"LA SFIDA",category:"Quiz e intrattenimento",desc:"Accendi la mente. Vinci la sfida. Mettiti alla prova con il quiz interattivo di JHTV e partecipa da casa.",kind:"quiz",image:"media/quiz/studio-2027.webp"},
  {slug:"jh-wrestling-show",name:"JH WRESTLING SHOW",category:"Sport e dibattito",desc:"Approfondimenti sul wrestling internazionale e italiano, risultati e confronto tra opinioni.",kind:"native"},
  {slug:"batticuore-rosanero",name:"Batticuore Rosanero",category:"Sport",desc:"Il format dedicato al Palermo Calcio, alle partite e alla passione rosanero.",kind:"native"},
  {slug:"terra-di-promesse",name:"Terra di promesse",category:"Serie originale",desc:"Una nuova serie originale ambientata in Sicilia.",kind:"native"},
@@ -2850,7 +2851,7 @@ function talkPlay(s){
  if(!ep||!ep.url){fail();return}
  const rest=()=>{if(!valid())return;const n=slot();tv.innerHTML=`<div class="talk-tv-error talk-tv-padding" role="status"><strong>JH TV</strong><h2>A seguire</h2><p>${esc(n.next?.[1]||"Riprende la programmazione")}</p></div>${sndBtn()}`;label(n)};
  const warmed=special?sp2026TakeNext(id):null;
- tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" ${warmed?"":`src="${esc(ep.url)}"`} playsinline autoplay preload="metadata"${muted?" muted":""}></video>${!special&&!format&&!quiz&&ep.visualIdentity==="talk-2027"?"":`<span class="talk-tv-bug">${special?"JH <b>SPECIALE 2026</b>":format?"JH <b>ORIGINALS</b>":quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>`}${sndBtn()}`;
+ tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" ${warmed?"":`src="${esc(ep.url)}"`} playsinline autoplay preload="metadata"${muted?" muted":""}></video>${!special&&!format&&((!quiz&&ep.visualIdentity==="talk-2027")||(quiz&&ep.visualIdentity==="sfida-2027"))?"":`<span class="talk-tv-bug">${special?"JH <b>SPECIALE 2026</b>":format?"JH <b>ORIGINALS</b>":quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>`}${sndBtn()}`;
  label(s);let v=tv.querySelector("video");if(warmed){warmed.className=v.className;warmed.dataset.talkId=id;warmed.playsInline=true;warmed.autoplay=true;v.replaceWith(warmed);v=warmed}
  v.muted=muted;v.volume=(VOL||100)/100;const active=()=>valid()&&tv.contains(v);
  const metadata=()=>{if(!active())return;const off=slot().mediaOff,expected=special?ep.durationMs/1000:quiz&&ep.mediaDurationMs?ep.mediaDurationMs/1000:ep.duration;if(!Number.isFinite(v.duration)||Math.abs(v.duration-expected)>(special?0.4:quiz&&ep.mediaDurationMs?1.5:3)){fail();return}
