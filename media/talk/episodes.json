@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T07:17:06.080Z",
+  "updatedAt": "2027-01-01T12:20:00.959Z",
   "episodes": [
     {
       "id": "2026-12-28-quotidiano",
@@ -727,7 +727,7 @@
       "verifiedAt": "2026-12-31T23:44:34Z",
       "publishedAt": "2026-12-31T23:48:16Z",
       "premiereAt": "2027-01-01T06:30:00Z",
-      "firstTvCompletedAt": null,
+      "firstTvCompletedAt": "2027-01-01T12:19:23.976Z",
       "rightsLinear": true,
       "sources": [
         {
@@ -854,7 +854,10 @@
         }
       ],
       "recoveryAt": "2027-01-01T11:33:00Z",
-      "recoveryScheduledAt": "2027-01-01T07:17:06.080Z"
+      "recoveryScheduledAt": "2027-01-01T07:17:06.080Z",
+      "rightsOnDemand": true,
+      "indexApproved": true,
+      "approvedAt": "2027-01-01T12:20:00.959Z"
     }
   ]
 }
