@@ -195,6 +195,8 @@ with sync_playwright() as p:
   page.wait_for_function("window.jhStudioLiveContext()?.id === 'jhnews'")
   page.wait_for_function("!document.querySelector('#studio-interactive .studio-news-feed').hidden && !document.querySelector('#studio-interactive').hidden",timeout=5000)
   assert_news_layout(page,w<=760)
+  assert page.evaluate("BUG===NEWS_BUG && BUG.endsWith('jh-news-2027-hd.svg')")
+  page.wait_for_function("!!document.querySelector('#tv img[src*=jh-news-2027-hd]')?.naturalWidth")
   page.wait_for_selector('#studio-interactive input[placeholder="Scrivi un commento"]',timeout=5000)
   page.locator('#studio-interactive input[placeholder="Il tuo nickname"]').fill("Alice")
   page.locator('#studio-interactive input[placeholder="Scrivi un commento"]').fill("Bel programma")
@@ -243,6 +245,8 @@ with sync_playwright() as p:
   page.wait_for_function("window.jhStudioLiveContext()?.id === 'jhnews'")
   page.wait_for_function("window.__newsState().feed === 1",timeout=5000)
   assert_news_layout(page,True)
+  assert page.evaluate("BUG===NEWS_BUG && BUG.endsWith('jh-news-2027-hd.svg')")
+  page.wait_for_function("!!document.querySelector('#tv img[src*=jh-news-2027-hd]')?.naturalWidth")
   if guest:
    assert page.locator("#studio-interactive .studio-news-field").first.is_hidden()
    assert page.locator("#studio-interactive button",has_text="Accedi").is_visible()
@@ -257,6 +261,7 @@ with sync_playwright() as p:
    assert page.evaluate("getComputedStyle(document.querySelector('#tv')).position === 'absolute'"),"News landscape must leave channel controls reachable"
   zap_click(page,"azione")
   page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000)
+  assert page.evaluate("BUG!==NEWS_BUG && !document.querySelector('#tv img[src*=jh-news-2027-hd]')")
   if h<=520 and w>760:
    # The other channel intentionally retains its existing landscape player
    # (immersive mode); its supported numeric remote shortcut returns to News.
@@ -266,9 +271,11 @@ with sync_playwright() as p:
    zap_click(page,"news")
   page.wait_for_selector("#studio-interactive[data-news-panel]")
   toggle=page.locator("#studio-interactive .studio-news-mobile-toggle")
+  assert page.evaluate("BUG===NEWS_BUG")
   assert toggle.get_attribute("aria-expanded")=="false"
   zap_click(page,"avventura")
   page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000)
+  assert page.evaluate("BUG!==NEWS_BUG && !document.querySelector('#tv img[src*=jh-news-2027-hd]')")
   assert page.evaluate("!document.querySelector('.screen').classList.contains('studio-news-open') && !document.querySelector('.screen').classList.contains('studio-news-active')")
   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
   ctx.close();print(f"OK JH NEWS {w}x{h}: compact disclosure, keyboard/touch, 20 comments, zap expanded and collapsed; guest={guest}")

@@ -38,7 +38,7 @@ function tgNewsArticles(){
 function tgImage(a){try{const u=new URL(String(a?.image||""),location.href);return u.origin===location.origin&&u.pathname.includes("/img/news/")?u.href:""}catch(e){return ""}}
 function tgCard(s,index){
  const L=tgNewsArticles(),a=L.length?L[index%L.length]:null,img=tgImage(a);
- tv.innerHTML=`<section class="tg-news-card${img?" tg-has-image":""}" aria-label="JH NEWS"><header><b>JH <em>NEWS</em></b><span>${esc(s.p[1])}</span><time>${tgClock(tgRomeDate().getHours()*60+tgRomeDate().getMinutes())}</time></header><main>${img?`<img alt="Grafica editoriale JH NEWS" src="${esc(img)}">`:""}<div><small>${esc(a?.rub||"REDAZIONE")}</small><h2>${esc(a?.title||"Notizie in aggiornamento")}</h2><p>${esc(String(a?.sum||a?.body||"La redazione sta verificando le prossime notizie.").slice(0,380))}</p></div></main><footer>${esc(a?.src?"Fonte: "+a.src:"JH NEWS · Aggiornamento in corso")}<span>${a?"Notizie verificate · servizio grafico":"Nessun servizio video disponibile"}</span></footer></section>${sndBtn()}`;
+ tv.innerHTML=`<section class="tg-news-card${img?" tg-has-image":""}" aria-label="JH NEWS"><header>${CH==="news"?`<img class="news-card-logo" src="${NEWS_BUG}" alt="JH NEWS">`:`<b>JH <em>NEWS</em></b>`}<span>${esc(s.p[1])}</span><time>${tgClock(tgRomeDate().getHours()*60+tgRomeDate().getMinutes())}</time></header><main>${img?`<img alt="Grafica editoriale JH NEWS" src="${esc(img)}">`:""}<div><small>${esc(a?.rub||"REDAZIONE")}</small><h2>${esc(a?.title||"Notizie in aggiornamento")}</h2><p>${esc(String(a?.sum||a?.body||"La redazione sta verificando le prossime notizie.").slice(0,380))}</p></div></main><footer>${esc(a?.src?"Fonte: "+a.src:"JH NEWS · Aggiornamento in corso")}<span>${a?"Notizie verificate · servizio grafico":"Nessun servizio video disponibile"}</span></footer></section>${sndBtn()}`;
  label(s);
 }
 let NEWS_HOURLY_SEEN="";
@@ -73,7 +73,7 @@ function tgPlay(s){
   const media=tgSelectMedia(id),d=media?Math.min(media.duration,cycle):0;
   const mediaPos=loopMorning&&d>0?off%d:pos;
   if(media&&media.file!==failed&&(loopMorning||mediaPos<d-.25)){
-   tv.innerHTML=`<video class="tg-news-video" src="./media/tg/${esc(media.file)}" playsinline autoplay preload="auto"${loopMorning?" loop":""}${muted?" muted":""}></video><span class="tg-news-bug">JH NEWS</span>${sndBtn()}`;
+   tv.innerHTML=`<video class="tg-news-video" src="./media/tg/${esc(media.file)}" playsinline autoplay preload="auto"${loopMorning?" loop":""}${muted?" muted":""}></video><span class="tg-news-bug">${CH==="news"?`<img src="${NEWS_BUG}" alt="JH NEWS">`:`JH NEWS`}</span>${sndBtn()}`;
    label(live);if(media.slot==="straordinaria")now.textContent="● EDIZIONE STRAORDINARIA · "+media.title;else if(media.slot!==id&&id!=="news")now.textContent="● IN ONDA · "+media.title+" · replica";const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
    let done=false;const active=()=>!done&&valid()&&tv.contains(v);
    const next=()=>{if(!active())return;done=true;clearTimeout(TG_TIMER);failed=rolling&&Math.floor(slot().off/cycle)!==block?"":media.file;update()};

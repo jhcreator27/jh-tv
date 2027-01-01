@@ -99,3 +99,8 @@
  html.ch-news:not(.pfs) body[data-page="top"].watching:not(:has(:fullscreen)){overflow-y:auto}
  html.ch-news:not(.pfs) body[data-page="top"].watching #tv:not(:fullscreen){position:absolute!important;inset:0!important;width:auto!important;height:auto!important;z-index:auto}
 }
+
+html.ch-news .tg-news-card header .news-card-logo{width:clamp(42px,8cqw,76px);height:auto;max-height:62px;object-fit:contain;display:block}
+html.ch-news .tg-news-bug:has(img){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}html.ch-news .tg-news-bug img{display:block;width:clamp(42px,9cqw,82px);height:auto;object-fit:contain}
+
+html.ch-news .tg-news-card{background:#171717}html.ch-news .tg-news-card header{border-color:#FFCF00}html.ch-news .tg-news-card em,html.ch-news .tg-news-card small{color:#FFCF00}
