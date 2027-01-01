@@ -2495,3 +2495,5 @@ html.ch-news .tvbug img[src*="jh-news-2027"],html.ch-news .bug[src*="jh-news-202
 html.ch-news .oa2 .oachl img[src*="jh-news-2027"]{height:36px}html.ch-news .oa2 .oachl:has(img[src*="jh-news-2027"]) b{display:none}
 html.ch-news .arthd img[src*="jh-news-2027"]{height:clamp(34px,6cqh,60px);width:auto;filter:none;opacity:1}
 .pdch button[data-pch="news"].on,.pdch button[data-pch="news"] em,.pdchi[data-zapto="news"] em,.phchip.c-news b,.phcp.c-news,.c-news .chpb i,.sqb.c-news,.g2 .pdch button[data-pch=news] em,.pdchi[data-zapto="news"] .pdpb i{background:#FFCF00;color:#171717}.oc.c-news{--cc:#FFCF00}.c-news .chth.noimg{background:linear-gradient(135deg,#FFCF00,#171717)}html.ch-news .art{--ac:#FFCF00;background:#171717}html.light.ch-news .art{background:#fff}
+
+html.ch-news .tvbug img[src*="jh-news-2027-tvbug"],html.ch-news .bug[src*="jh-news-2027-tvbug"],html.ch-news .jhb img[src*="jh-news-2027-tvbug"]{filter:none!important;content:normal!important;opacity:.88!important;object-fit:contain}

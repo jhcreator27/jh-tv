@@ -248,6 +248,7 @@ with sync_playwright() as p:
   if guest:
    assert page.locator("#studio-interactive .studio-news-field").first.is_hidden()
    assert page.locator("#studio-interactive button",has_text="Accedi").is_visible()
+   assert page.evaluate("getComputedStyle(document.querySelector('#studio-interactive button.bt.g')).color === 'rgb(23, 23, 23)' && getComputedStyle(document.querySelector('#studio-interactive button.bt.g')).backgroundColor === 'rgb(255, 255, 255)'")
   page.evaluate("window.__newsEmit(20)")
   feed=page.locator("#studio-interactive .studio-news-feed")
   page.wait_for_function("document.querySelectorAll('#studio-interactive .studio-news-feed li').length===20")

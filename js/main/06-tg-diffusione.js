@@ -73,7 +73,7 @@ function tgPlay(s){
   const media=tgSelectMedia(id),d=media?Math.min(media.duration,cycle):0;
   const mediaPos=loopMorning&&d>0?off%d:pos;
   if(media&&media.file!==failed&&(loopMorning||mediaPos<d-.25)){
-   tv.innerHTML=`<video class="tg-news-video" src="./media/tg/${esc(media.file)}" playsinline autoplay preload="auto"${loopMorning?" loop":""}${muted?" muted":""}></video><span class="tg-news-bug">${CH==="news"?`<img src="${NEWS_BUG}" alt="JH NEWS">`:`JH NEWS`}</span>${sndBtn()}`;
+   tv.innerHTML=`<video class="tg-news-video" src="./media/tg/${esc(media.file)}" playsinline autoplay preload="auto"${loopMorning?" loop":""}${muted?" muted":""}></video><span class="tg-news-bug">${CH==="news"?`<img src="${NEWS_TV_BUG}" alt="JH NEWS">`:`JH NEWS`}</span>${sndBtn()}`;
    label(live);if(media.slot==="straordinaria")now.textContent="● EDIZIONE STRAORDINARIA · "+media.title;else if(media.slot!==id&&id!=="news")now.textContent="● IN ONDA · "+media.title+" · replica";const v=tv.querySelector("video");v.muted=muted;v.volume=(VOL||100)/100;
    let done=false;const active=()=>!done&&valid()&&tv.contains(v);
    const next=()=>{if(!active())return;done=true;clearTimeout(TG_TIMER);failed=rolling&&Math.floor(slot().off/cycle)!==block?"":media.file;update()};
