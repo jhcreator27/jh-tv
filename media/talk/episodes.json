@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T23:48:16Z",
+  "updatedAt": "2027-01-01T07:17:06.080Z",
   "episodes": [
     {
       "id": "2026-12-28-quotidiano",
@@ -852,7 +852,9 @@
           "t": 2548,
           "title": "Il nostro taccuino del 2027"
         }
-      ]
+      ],
+      "recoveryAt": "2027-01-01T11:33:00Z",
+      "recoveryScheduledAt": "2027-01-01T07:17:06.080Z"
     }
   ]
 }
