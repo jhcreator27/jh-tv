@@ -3,7 +3,7 @@
    già disponibili nell'On Demand. Gli altri format hanno un archivio separato,
    vuoto finché una puntata approvata, verificata e pubblicata non è disponibile. */
 const FP_PROJECTS=[
- {slug:"jh-talk-show",name:"JH TALK SHOW",category:"Attualità e approfondimento",desc:"Dibattiti e analisi sull’attualità, con le fonti della redazione.",kind:"talk",image:"media/talk/studio.jpg"},
+ {slug:"jh-talk-show",name:"JH TALK SHOW",category:"Attualità e approfondimento",desc:"Le idee prendono voce. Marco ed Elena approfondiscono l’attualità, con le fonti della redazione.",kind:"talk",image:"media/talk/studio-2027.webp"},
  {slug:"la-sfida",name:"LA SFIDA",category:"Quiz e intrattenimento",desc:"Mettiti alla prova con domande di cultura generale e partecipa nei commenti della puntata.",kind:"quiz"},
  {slug:"jh-wrestling-show",name:"JH WRESTLING SHOW",category:"Sport e dibattito",desc:"Approfondimenti sul wrestling internazionale e italiano, risultati e confronto tra opinioni.",kind:"native"},
  {slug:"batticuore-rosanero",name:"Batticuore Rosanero",category:"Sport",desc:"Il format dedicato al Palermo Calcio, alle partite e alla passione rosanero.",kind:"native"},
@@ -114,7 +114,7 @@ function fpCineWindows(d,ch){
 }
 function fpEpisodes(f,now=Date.now()){
  if(!f)return[];
- if(f.kind==="talk")return(typeof JHTalk!=="undefined"&&typeof JHTalk.available==="function"?JHTalk.available(now):[]).map(e=>({...e,poster:f.image,kind:"native"}));
+ if(f.kind==="talk")return(typeof JHTalk!=="undefined"&&typeof JHTalk.available==="function"?JHTalk.available(now):[]).map(e=>({...e,poster:e.visualIdentity==="talk-2027"?f.image:"media/talk/studio.jpg",kind:"native"}));
  if(f.kind==="quiz")return JHQuiz.available(now).filter(e=>odFind(e.id)).map(e=>({...e,kind:"catalog",vid:e.id,description:now<e.cutoffAt?"Rispondi nei commenti entro "+new Date(e.cutoffAt).toLocaleString("it-IT",{timeZone:"Europe/Rome"})+".":"Termine di partecipazione concluso. Puoi rivedere la puntata."}));
  if(f.kind==="native")return FP_DATA.filter(e=>e.format===f.slug&&fpCanArchive(e,now)).map(e=>({...e,kind:"native"}));
  /* Si conserva il medesimo ID video della Libreria: nessuna seconda copia.

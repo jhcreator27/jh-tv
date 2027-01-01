@@ -44,3 +44,10 @@ assert.equal(later.some(x=>x.e.id===e.id),true);
 assert.equal(out.fpEpisodeHref(after.find(x=>x.e.id===quiz.id).e,out.fpGet("format/la-sfida")),"#guarda/"+quiz.id);
 assert.equal(out.fpEpisodeHref(after.find(x=>x.e.id===talk.id).e,out.fpGet("format/jh-talk-show")),"#format/jh-talk-show/"+talk.id);
 console.log("OK format Originals: 15 pagine, Talk pubblicato, quiz embargo, Libreria diritti/attivi, manifest approvazione e disponibilità, URL stretti");
+
+const fTalk=out.fpGet("format/jh-talk-show");
+assert.equal(fTalk.image,"media/talk/studio-2027.webp");
+assert.equal(out.fpEpisodes(fTalk,now)[0].poster,"media/talk/studio.jpg","le vecchie puntate conservano il poster storico");
+context.JHTalk.available=()=>[{...talk,date:"2027-01-02",visualIdentity:"talk-2027"}];
+assert.equal(out.fpEpisodes(fTalk,Date.parse("2027-01-03T00:00:00Z"))[0].poster,"media/talk/studio-2027.webp");
+console.log("OK copertina format Talk separata da episodi storici");

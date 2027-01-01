@@ -82,6 +82,8 @@ function validate(m,now=Date.now()){
   // Capitoli facoltativi: secondi crescenti dentro la durata. Se uno è sbagliato si scarta solo quello.
   let last=-1;const chapters=(Array.isArray(x.chapters)?x.chapters:[]).slice(0,80).filter(c=>c&&Number.isInteger(c.t)&&c.t>last&&c.t<x.duration&&clean(c.title,120)&&((last=c.t),true)).map(c=>({t:c.t,title:clean(c.title,120)}));
   const ep={id:x.id,date:x.date,title:clean(x.title,140),description:clean(x.description,1200),duration:x.duration,url:videoURL(x.url),publishedAt:new Date(published).toISOString(),verifiedAt:new Date(verified).toISOString(),sources,chapters};
+  // Segnalazione editoriale facoltativa: solo una nuova puntata realmente montata con il nuovo marchio.
+  if(x.date>="2027-01-02"&&x.visualIdentity==="talk-2027")ep.visualIdentity="talk-2027";
   if(gated(x)){
    const p=utcStamp(x.premiereAt),r=romeStamp(p),c=utcStamp(x.firstTvCompletedAt);
    if(!r||r.date!==x.date||!PREMIERE_SLOTS.has(r.minutes)||published>p||published>now)continue;

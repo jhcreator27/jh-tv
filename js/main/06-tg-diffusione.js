@@ -163,7 +163,7 @@ function talkPlay(s){
  if(!ep||!ep.url){fail();return}
  const rest=()=>{if(!valid())return;const n=slot();tv.innerHTML=`<div class="talk-tv-error talk-tv-padding" role="status"><strong>JH TV</strong><h2>A seguire</h2><p>${esc(n.next?.[1]||"Riprende la programmazione")}</p></div>${sndBtn()}`;label(n)};
  const warmed=special?sp2026TakeNext(id):null;
- tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" ${warmed?"":`src="${esc(ep.url)}"`} playsinline autoplay preload="metadata"${muted?" muted":""}></video><span class="talk-tv-bug">${special?"JH <b>SPECIALE 2026</b>":format?"JH <b>ORIGINALS</b>":quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>${sndBtn()}`;
+ tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" ${warmed?"":`src="${esc(ep.url)}"`} playsinline autoplay preload="metadata"${muted?" muted":""}></video>${!special&&!format&&!quiz&&ep.visualIdentity==="talk-2027"?"":`<span class="talk-tv-bug">${special?"JH <b>SPECIALE 2026</b>":format?"JH <b>ORIGINALS</b>":quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>`}${sndBtn()}`;
  label(s);let v=tv.querySelector("video");if(warmed){warmed.className=v.className;warmed.dataset.talkId=id;warmed.playsInline=true;warmed.autoplay=true;v.replaceWith(warmed);v=warmed}
  v.muted=muted;v.volume=(VOL||100)/100;const active=()=>valid()&&tv.contains(v);
  const metadata=()=>{if(!active())return;const off=slot().mediaOff,expected=special?ep.durationMs/1000:quiz&&ep.mediaDurationMs?ep.mediaDurationMs/1000:ep.duration;if(!Number.isFinite(v.duration)||Math.abs(v.duration-expected)>(special?0.4:quiz&&ep.mediaDurationMs?1.5:3)){fail();return}
