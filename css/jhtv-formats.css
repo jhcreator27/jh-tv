@@ -84,3 +84,6 @@
 .fp-quiz-cta{margin:16px 0;padding:16px;border:1px solid #ff9145;border-radius:12px;background:#1a1b22;color:#fff7f1}
 .fp-quiz-cta p{margin:0 0 10px;line-height:1.5}
 @media(max-width:760px){.fp-episode-shelf .fpcard{flex-basis:min(68vw,220px)}}
+
+/* Nuova identità solamente nella vetrina del format, non nei temi di JH TV o degli altri Originals. */
+.fpvisual.fp-jh-talk-show,.fp-hero-visual.fp-jh-talk-show{--format-hue:#FE7701;background-color:#061430}.fpcard[data-format-card="jh-talk-show"]{background:#0d2347;border-color:#243963}.fpcard[data-format-card="jh-talk-show"]:hover,.fpcard[data-format-card="jh-talk-show"]:focus-visible{border-color:#FE7701}.fpcard[data-format-card="jh-talk-show"] .fpcard-info>b{color:#FE7701}.fp-page[data-format="jh-talk-show"]{--fp-bg:#061430;--fp-panel:#0d2347;--fp-ink:#FEFAF2;--fp-muted:#c2ccdd;--fp-accent:#FE7701;--fp-border:#243963}.fp-page[data-format="jh-talk-show"] .fp-play{background:#FE7701!important;color:#061430!important;border-color:#FE7701!important}

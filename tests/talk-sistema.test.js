@@ -75,3 +75,15 @@ ctx.ep["2026-12-28"]=raw("2026-12-28",1800,"2026-12-28T20:05:00Z");
 assert.deepEqual(starts(ctx.build(date,"jhtv"),ctx.isTalk),[[1385,1800,0]]);
 assert.deepEqual(starts(ctx.build(date,"news"),ctx.isTalk),[]);
 console.log("OK JH TALK: quattro finestre, 21:00 News, durata esatta, mattino continuo, coda 00:05, ripresa film, nessuna replica errata, manifesto/diritti URL, altri canali invariati");
+
+// La nuova identità è opzionale e confinata alle nuove edizioni realmente montate.
+const brandDay="2027-01-02",brandAt=brandDay+"T00:00:00Z",brandNow=Date.parse(brandDay+"T01:00:00Z");
+const bEp={...raw(brandDay,2784,brandAt),premiereAt:brandDay+"T06:30:00Z",firstTvCompletedAt:null};
+const brand=fields=>ctx.validate({version:1,updatedAt:brandAt,episodes:[{...bEp,...fields}]},brandNow).episodes[0];
+assert.equal(brand({visualIdentity:"talk-2027"}).visualIdentity,"talk-2027");
+assert.equal(brand({visualIdentity:"https://example.test/"}).visualIdentity,undefined);
+assert.equal(brand({}).visualIdentity,undefined);
+assert.equal(ctx.validate(manifest([{...baseEp,visualIdentity:"talk-2027"}]),now).episodes[0].visualIdentity,undefined);
+assert.equal(ctx.window.JHTalk.canAir(brand({visualIdentity:"talk-2027"}),brandDay,450,"jhtv"),true);
+assert.equal(ctx.window.JHTalk.canOnDemand(brand({visualIdentity:"talk-2027"}),Date.parse(brandDay+"T20:00:00Z")),false);
+console.log("OK identità Talk 2027: versionata, storico preservato, gate invariato");

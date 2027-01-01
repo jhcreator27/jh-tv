@@ -1666,7 +1666,7 @@ setInterval(()=>{const S=STUDI.find(x=>x.id===curPage);if(S)renderStudio(S)},600
    già disponibili nell'On Demand. Gli altri format hanno un archivio separato,
    vuoto finché una puntata approvata, verificata e pubblicata non è disponibile. */
 const FP_PROJECTS=[
- {slug:"jh-talk-show",name:"JH TALK SHOW",category:"Attualità e approfondimento",desc:"Dibattiti e analisi sull’attualità, con le fonti della redazione.",kind:"talk",image:"media/talk/studio.jpg"},
+ {slug:"jh-talk-show",name:"JH TALK SHOW",category:"Attualità e approfondimento",desc:"Le idee prendono voce. Marco ed Elena approfondiscono l’attualità, con le fonti della redazione.",kind:"talk",image:"media/talk/studio-2027.webp"},
  {slug:"la-sfida",name:"LA SFIDA",category:"Quiz e intrattenimento",desc:"Mettiti alla prova con domande di cultura generale e partecipa nei commenti della puntata.",kind:"quiz"},
  {slug:"jh-wrestling-show",name:"JH WRESTLING SHOW",category:"Sport e dibattito",desc:"Approfondimenti sul wrestling internazionale e italiano, risultati e confronto tra opinioni.",kind:"native"},
  {slug:"batticuore-rosanero",name:"Batticuore Rosanero",category:"Sport",desc:"Il format dedicato al Palermo Calcio, alle partite e alla passione rosanero.",kind:"native"},
@@ -1777,7 +1777,7 @@ function fpCineWindows(d,ch){
 }
 function fpEpisodes(f,now=Date.now()){
  if(!f)return[];
- if(f.kind==="talk")return(typeof JHTalk!=="undefined"&&typeof JHTalk.available==="function"?JHTalk.available(now):[]).map(e=>({...e,poster:f.image,kind:"native"}));
+ if(f.kind==="talk")return(typeof JHTalk!=="undefined"&&typeof JHTalk.available==="function"?JHTalk.available(now):[]).map(e=>({...e,poster:e.visualIdentity==="talk-2027"?f.image:"media/talk/studio.jpg",kind:"native"}));
  if(f.kind==="quiz")return JHQuiz.available(now).filter(e=>odFind(e.id)).map(e=>({...e,kind:"catalog",vid:e.id,description:now<e.cutoffAt?"Rispondi nei commenti entro "+new Date(e.cutoffAt).toLocaleString("it-IT",{timeZone:"Europe/Rome"})+".":"Termine di partecipazione concluso. Puoi rivedere la puntata."}));
  if(f.kind==="native")return FP_DATA.filter(e=>e.format===f.slug&&fpCanArchive(e,now)).map(e=>({...e,kind:"native"}));
  /* Si conserva il medesimo ID video della Libreria: nessuna seconda copia.
@@ -2850,7 +2850,7 @@ function talkPlay(s){
  if(!ep||!ep.url){fail();return}
  const rest=()=>{if(!valid())return;const n=slot();tv.innerHTML=`<div class="talk-tv-error talk-tv-padding" role="status"><strong>JH TV</strong><h2>A seguire</h2><p>${esc(n.next?.[1]||"Riprende la programmazione")}</p></div>${sndBtn()}`;label(n)};
  const warmed=special?sp2026TakeNext(id):null;
- tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" ${warmed?"":`src="${esc(ep.url)}"`} playsinline autoplay preload="metadata"${muted?" muted":""}></video><span class="talk-tv-bug">${special?"JH <b>SPECIALE 2026</b>":format?"JH <b>ORIGINALS</b>":quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>${sndBtn()}`;
+ tv.innerHTML=`<video class="tg-news-video talk-tv-video" data-talk-id="${esc(id)}" ${warmed?"":`src="${esc(ep.url)}"`} playsinline autoplay preload="metadata"${muted?" muted":""}></video>${!special&&!format&&!quiz&&ep.visualIdentity==="talk-2027"?"":`<span class="talk-tv-bug">${special?"JH <b>SPECIALE 2026</b>":format?"JH <b>ORIGINALS</b>":quiz?"<b>LA SFIDA</b>":"JH <b>TALK SHOW</b>"}</span>`}${sndBtn()}`;
  label(s);let v=tv.querySelector("video");if(warmed){warmed.className=v.className;warmed.dataset.talkId=id;warmed.playsInline=true;warmed.autoplay=true;v.replaceWith(warmed);v=warmed}
  v.muted=muted;v.volume=(VOL||100)/100;const active=()=>valid()&&tv.contains(v);
  const metadata=()=>{if(!active())return;const off=slot().mediaOff,expected=special?ep.durationMs/1000:quiz&&ep.mediaDurationMs?ep.mediaDurationMs/1000:ep.duration;if(!Number.isFinite(v.duration)||Math.abs(v.duration-expected)>(special?0.4:quiz&&ep.mediaDurationMs?1.5:3)){fail();return}

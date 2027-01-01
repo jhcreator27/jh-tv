@@ -21,7 +21,7 @@ const puntate=()=>typeof JHTalk.available==="function"?JHTalk.available():[];
 function scegli(e,t){
  if(ep&&ep.id!==e.id)salva();
  const cambia=!ep||ep.id!==e.id;ep=e;const p=punto(e);da=t!=null?Math.min(t,e.duration-5):p.t;
- if(cambia){v.pause();v.removeAttribute("src");v.load();v.controls=false;err.hidden=true;capOra=-1;$("tk-big").hidden=false}
+ if(cambia){v.pause();v.removeAttribute("src");v.poster=e.visualIdentity==="talk-2027"?"media/talk/studio-2027.webp":"media/talk/studio.jpg";v.load();v.controls=false;err.hidden=true;capOra=-1;$("tk-big").hidden=false}
  box.hidden=false;$("tk-title").textContent=e.title;$("tk-meta").textContent=giorno(e.date)+" · "+minuti(e)+(p.vista?" · già vista":"");$("tk-desc").textContent=e.description;box.querySelector(".tk-desc").hidden=!e.description;
  $("tk-bigt").textContent=da?"Riprendi da "+mmss(da):"Guarda la puntata";
  const C=e.chapters;$("tk-cap").hidden=!C.length;box.classList.toggle("nocap",!C.length);
