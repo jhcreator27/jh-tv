@@ -18,6 +18,15 @@
       "verifiedAt": "2027-01-01T11:38:29.804834+01:00",
       "title": "TG Giorno · 1 gennaio 2027",
       "includesWeather": true
+    },
+    {
+      "date": "2027-01-01",
+      "slot": "sera",
+      "file": "2027-01-01-sera-190938.mp4",
+      "duration": 145.25,
+      "verifiedAt": "2027-01-01T19:09:38.704751+01:00",
+      "title": "TG Sera · 1 gennaio 2027",
+      "includesWeather": true
     }
   ]
 }
