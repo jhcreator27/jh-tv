@@ -29,6 +29,8 @@ python3 tests/talk-recovery-browser.py
 python3 tests/talk-recovery-general-browser.py
 node tests/format-pages.test.js
 node tests/presepe-premiere.test.js
+node tests/cinefumetto-premiere.test.js
+python3 tests/cinefumetto-browser.py
 node tests/speciale2026.test.js
 node tests/speciale2026-bootstrap.test.mjs
 node tests/quiz-sistema.test.js

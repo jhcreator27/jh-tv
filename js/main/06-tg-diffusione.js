@@ -135,7 +135,7 @@ function sp2026WarmNext(p,rem){
 function sp2026TakeNext(id){if(SP2026_NEXT?.id!==id){sp2026ClearNext();return null}const v=SP2026_NEXT.video;SP2026_NEXT=null;return v.error?null:v}
 function talkPlay(s){
  const marker=String(s.p[4]),id=marker.slice(marker.indexOf(":")+1),quiz=quizIs(s.p),format=formatIs(s.p),special=typeof special2026Is==="function"&&special2026Is(s.p),ep=special?sp2026ById(id):format?fpById(id):quiz?JHQuiz.byId(id):typeof JHTalk!=="undefined"?JHTalk.byId(id):null;
- const brand=special?"JH TV · SPECIALE 2026":format?"JH ORIGINALS":quiz?"LA SFIDA":"JH TALK SHOW",archive=special?"./#jhtv":format?"./#format/sotto-la-stessa-stella":quiz?"./#ondemand":"./talk.html";
+ const brand=special?"JH TV · SPECIALE 2026":format?"JH ORIGINALS":quiz?"LA SFIDA":"JH TALK SHOW",archive=special?"./#jhtv":format?"./#format/"+esc(ep?.format||"sotto-la-stessa-stella"):quiz?"./#ondemand":"./talk.html";
  const existing=tv.querySelector("video[data-talk-id]");
  const padding=special?ep?.padding||0:format&&ep?Math.max(0,s.p[6]-ep.duration):quiz&&ep?JHQuiz.playoutPadding(ep,ep.date,s.p[5],CH):!quiz&&ep&&typeof JHTalk!=="undefined"&&typeof JHTalk.playoutPadding==="function"?JHTalk.playoutPadding(ep,ep.date,s.p[5],CH):0;
  const warmAfter=format&&padding>0&&typeof special2026Is==="function"&&special2026Is(s.next);

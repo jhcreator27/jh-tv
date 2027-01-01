@@ -8,7 +8,7 @@ const l0={vid:"abcdefghijk",title:"Captain Sicilia: episodio",dir:"Proprio",on:t
 const lib=[l0,{...l0,vid:"PROMOTEST01",title:"Captain Sicilia: promo ufficiale"},{...l0,vid:"lmnopqrstuv",dir:"Da verificare"},{...l0,vid:"xyz01234567",pub:"31/12/2026"},{...l0,vid:"890ABCDEFGH",dir:"Proprio solo TV"},{...l0,vid:"aAbBcCdDeEe",on:false},{...l0,vid:"BbBcCdDeEef",cr:"Terzi"}];
 const context={document:{getElementById:()=>null},ORIGINALS:OR,LIB:lib,BLOCKVID:new Set(),JHTalk:{available:t=>[talk,talkFuture].filter(e=>Date.parse(e.publishedAt)<=t)},JHQuiz:{available:t=>t>=quiz.availableAt?[quiz]:[]},odFind:id=>lib.find(i=>i.vid===id)||id===quiz.id&&quiz,ogPub:it=>{const [d,m,y]=(it.pub||"").split("/").map(Number);return d?Date.UTC(y,m-1,d):0},officialOwn:it=>it.cr==="JH STUDIOS"&&it.tipo==="originals",ogO:()=>OR[1],odNoOD:v=>/solo TV/i.test(v),ogShort:it=>it.title,stSub:()=>"",ogImg:v=>v,Date,console};
 const out=vm.runInNewContext(fs.readFileSync(file,"utf8")+"\n({fpDefs,fpGet,fpHref,fpAsset,fpValidate,fpEpisodes,fpAllEpisodes,fpEpisodeHref,fpDeepId,setData:x=>{FP_DATA=x}})",context);
-assert.equal(out.fpDefs().length,14);
+assert.equal(out.fpDefs().length,15);
 assert.equal(out.fpGet("format/sicilia-storia").name,"Sicilia, una storia da riscoprire");
 assert.equal(out.fpGet("format/../../private"),null);
 assert.equal(out.fpGet("format/jh-review-harry-potter").name,"JH REVIEW – Harry Potter");
@@ -43,4 +43,4 @@ const later=out.fpAllEpisodes(Date.parse("2026-12-30T08:00:00Z"));
 assert.equal(later.some(x=>x.e.id===e.id),true);
 assert.equal(out.fpEpisodeHref(after.find(x=>x.e.id===quiz.id).e,out.fpGet("format/la-sfida")),"#guarda/"+quiz.id);
 assert.equal(out.fpEpisodeHref(after.find(x=>x.e.id===talk.id).e,out.fpGet("format/jh-talk-show")),"#format/jh-talk-show/"+talk.id);
-console.log("OK format Originals: 14 pagine, Talk pubblicato, quiz embargo, Libreria diritti/attivi, manifest approvazione e disponibilità, URL stretti");
+console.log("OK format Originals: 15 pagine, Talk pubblicato, quiz embargo, Libreria diritti/attivi, manifest approvazione e disponibilità, URL stretti");
