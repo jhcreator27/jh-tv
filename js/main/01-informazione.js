@@ -185,7 +185,7 @@ function quizPreserale(d,talks){
  return{kind:"quiz",id:e.id,start,min,title:"LA SFIDA · "+e.title,episode:e,offset:0};
 }
 function quizEntry(w){const e=w.episode;return[tgClock(w.start),w.title,"LA SFIDA · Puntata "+e.date,e.id,"quiz:"+e.id,w.start,Math.round(w.min*60),0,0]}
-function formatEntry(w){const e=w.episode;return[tgClock(w.start),w.title,"JH ORIGINALS · Documentario","","fmt:"+e.id,w.start,Math.round(w.min*60),0,0]}
+function formatEntry(w){const e=w.episode;return[tgClock(w.start),w.title,e.format==="cinefumetto-news"?"JH ORIGINALS · Cinefumetto News":"JH ORIGINALS · Documentario","","fmt:"+e.id,w.start,Math.round(w.min*60),0,0]}
 function editorialWindowsFor(d){
  if(tgDateKey(d)===SP2026_DAY&&SP2026_EDITORIAL)return SP2026_EDITORIAL.map(w=>({...w}));
  const regular=tgWindowsFor(d),talks=[],previous=talkPrevious(d),ep=talkEpisode(d);
@@ -205,6 +205,13 @@ function editorialWindowsFor(d){
    !regular.some(w=>[420,750,1200,1380].includes(w.start)&&w.start<fw.start+fw.min&&w.start+w.min>fw.start))talks.push(fw);
  }
  const q=tgDateKey(d)>=QUIZ_PRESERALE_FROM?quizPreserale(d,talks):quizAfterTalk(d,talks);if(q)talks.push(q);
+ for(const cw of typeof fpCineWindows==="function"?fpCineWindows(d,"jhtv"):[]){
+  const live=typeof DIRS!=="undefined"&&typeof dirDay==="function"?DIRS.filter(x=>dirOn(x,"jhtv")&&dirDay(x.g,d)):[];
+  if(!talks.some(w=>w.start<cw.start+cw.min&&w.start+w.min>cw.start)&&
+   !live.some(w=>w.t<cw.start+cw.min&&w.t+w.dur/60>cw.start)&&
+   !regular.some(w=>[420,750,1200,1380].includes(w.start)&&w.start<cw.start+cw.min&&w.start+w.min>cw.start))talks.push(cw);
+ }
+
  // The special is authorized only if the documentary genuinely occupies 21:00,
  // the approved chapter master fits, and no existing quiz/external live is cut.
  const actualFw=talks.find(w=>w===fw),sp=sp2026Windows(d,actualFw),spStart=SP2026_START/60;
@@ -281,10 +288,14 @@ function tgInsertWindows(base,windows=TG_WINDOWS,preserveLive=false){
  return rest.concat(live).sort((a,b)=>a[5]-b[5]);
 }
 function tgNewsSchedule(d=tgRomeDate()){
- const normal=()=>Array.from({length:96},(_,i)=>tgEntry("news",i*15,15,"JH NEWS · Notizie 24 ore su 24")),e=talkEpisode(d);
- if(tgDateKey(d)<"2026-12-28"||!talkCanStart(e,d,1260,"news"))return normal();
- const end=1260+e.duration/60,rows=normal().flatMap(p=>{const a=p[5],b=a+p[6]/60;if(a>=end||b<=1260)return[p];if(b>end)return[tgEntry("news",end,b-end,"JH NEWS · Notizie 24 ore su 24")];return[]});
- return rows.concat([talkEntry(talkWindow(e,1260))]).sort((a,b)=>a[5]-b[5]);
+ const normal=()=>Array.from({length:96},(_,i)=>tgEntry("news",i*15,15,"JH NEWS · Notizie 24 ore su 24")),e=talkEpisode(d),windows=[];
+ if(tgDateKey(d)>="2026-12-28"&&talkCanStart(e,d,1260,"news"))windows.push(talkWindow(e,1260));
+ for(const cw of typeof fpCineWindows==="function"?fpCineWindows(d,"news"):[]){
+  if(!windows.some(w=>w.start<cw.start+cw.min&&w.start+w.min>cw.start))windows.push(cw);
+ }
+ if(!windows.length)return normal();
+ const rows=normal().flatMap(p=>{let parts=[[p[5],p[5]+p[6]/60]];for(const w of windows)parts=parts.flatMap(([a,b])=>b<=w.start||a>=w.start+w.min?[[a,b]]:[[a,Math.min(b,w.start)],[Math.max(a,w.start+w.min),b]].filter(([x,y])=>y>x));return parts.map(([a,b])=>tgEntry("news",a,b-a,"JH NEWS · Notizie 24 ore su 24"))});
+ return rows.concat(windows.map(w=>w.kind==="format"?formatEntry(w):talkEntry(w))).sort((a,b)=>a[5]-b[5]);
 }
 /* Solo per mostrarlo: i pezzi di uno stesso programma tornano un titolo solo, dall'inizio alla fine vera. Le repliche del TG non fanno riga:
    il campo 9 del programma dice a che ora lo interrompono. I quattro TG principali e il talk restano. Il player usa sempre i pezzi. */

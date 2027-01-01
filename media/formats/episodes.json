@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T23:17:05.521Z",
+  "updatedAt": "2027-01-01T13:44:08.888Z",
   "episodes": [
     {
       "id": "sotto-la-stessa-stella-2026-12-31",
@@ -20,6 +20,29 @@
       "approvedAt": "2026-12-30T09:57:50Z",
       "verifiedAt": "2026-12-30T10:43:24Z",
       "publishedAt": "2026-12-30T10:43:24Z"
+    },
+    {
+      "id": "cinefumetto-news-avengers-doomsday-2027-01-01",
+      "format": "cinefumetto-news",
+      "date": "2027-01-01",
+      "title": "Avengers: Doomsday – E se Kang fosse rimasto?",
+      "description": "Video-saggio originale sulle scelte narrative della Saga del Multiverso, dalla Fase 4 fino a una diversa ascesa di Doctor Doom. Contiene spoiler sul finale di Avengers: Doomsday. Riscrittura non ufficiale, non il film Marvel. Fotografie d’archivio con licenze Creative Commons e crediti; voce narrante italiana.",
+      "duration": 1500,
+      "status": "published",
+      "url": "media/formats/cinefumetto-news/cinefumetto-news-avengers-doomsday-2027-01-01.mp4",
+      "poster": "media/formats/cinefumetto-news/cinefumetto-news-avengers-doomsday-2027-01-01.jpg",
+      "credits": "media/formats/cinefumetto-news/cinefumetto-news-avengers-doomsday-2027-01-01.txt",
+      "approvedAt": "2027-01-01T13:44:08.888Z",
+      "verifiedAt": "2027-01-01T13:44:08.888Z",
+      "publishedAt": "2027-01-01T13:44:08.888Z",
+      "premiereAt": "2027-01-02T20:15:00Z",
+      "rotationAt": "2027-01-03T16:00:00Z",
+      "rotationChannel": "news",
+      "firstTvCompletedAt": null,
+      "availableAt": null,
+      "rightsLinear": true,
+      "rightsOnDemand": false,
+      "sha256": "79cc4e4222eb45723426cf67675c8dea05cb882d9b059e2ca635fb7808791b36"
     }
   ]
 }
