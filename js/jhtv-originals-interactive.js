@@ -79,13 +79,24 @@ export async function comment(q,nickname,text,city,consent){
 }
 function mount(root,archive){
  if(!root)return;
- let q=null,g=null,w=null,user=null,token=0,stops=[],busy=false,activeKey="",lastVote="",overlayAt=0,overlayQuestion="",votes=[],selected=null,chosen=new Map(),newsComments=[],feedKey="";
+ let q=null,g=null,w=null,user=null,token=0,stops=[],busy=false,activeKey="",lastVote="",overlayAt=0,overlayQuestion="",votes=[],selected=null,chosen=new Map(),newsComments=[],feedKey="",newsFeedReady=false;
  const box=F.h("div"),title=F.h("b"),note=F.h("p",{role:"status"}),auth=F.h("div"),nick=F.h("input",{maxlength:"30",placeholder:"Il tuo nickname","aria-label":"Nickname"}),choices=F.h("div",{class:"studio-choices",role:"group","aria-label":"Risposte"}),text=F.h("input",{maxlength:"240",placeholder:"Scrivi un commento","aria-label":"Commento"}),city=F.h("input",{maxlength:"30",placeholder:"Città o regione (facoltativa)","aria-label":"Località",hidden:true}),consent=F.h("input",{type:"checkbox","aria-label":"Mostra la mia località"}),consentLabel=F.h("label",{class:"studio-consent"},consent," Mostra la mia città/regione (facoltativo)"),send=F.h("button",{type:"button",text:"Invia alla redazione"});
  consent.addEventListener("change",()=>{city.hidden=!consent.checked;if(!consent.checked)city.value=""});
  const feed=F.h("ol",{class:"studio-news-feed","aria-label":"Commenti approvati JH News"});feed.hidden=true;root.replaceChildren(title,note,auth,nick,choices,box,feed);box.replaceChildren(text,consentLabel,city,send);
  // Only continuous JH News gets a compact, non-modal disclosure. Desktop keeps
  // the original inline form. Reset on exit; never retain an expanded sticky screen.
  const newsBody=F.h("div",{class:"studio-news-mobile-body",id:archive?"studio-news-mobile-body-archive":"studio-news-mobile-body"});
+ const newsIntro=F.h("p",{class:"studio-news-intro",text:"Partecipa alla diretta JH News. I messaggi selezionati dalla redazione possono comparire in onda."});
+ const newsNickLabel=F.h("label",{class:"studio-news-field"},F.h("span",{text:"Nickname"}));
+ const newsTextLabel=F.h("label",{class:"studio-news-field"},F.h("span",{text:"Il tuo messaggio"}));
+ const newsCounter=F.h("small",{class:"studio-news-counter","aria-label":"Caratteri del commento",text:"0 / 240"});
+ const newsPrivacy=F.h("small",{class:"studio-news-privacy",text:"La città è facoltativa. Non inserire dati personali, link o numeri."});
+ const newsFeedHeader=F.h("div",{class:"studio-news-feed-heading"},F.h("b",{text:"Commenti approvati"}));
+ const newsFeedCount=F.h("small",{class:"studio-news-feed-count",text:""});
+ newsFeedHeader.append(newsFeedCount);
+ const newsEmpty=F.h("p",{class:"studio-news-empty",text:"Caricamento dei commenti…"});
+ const newsCounterRefresh=()=>{newsCounter.textContent=text.value.length+" / 240"};
+ text.addEventListener("input",newsCounterRefresh);
  const newsToggle=F.h("button",{type:"button",class:"studio-news-mobile-toggle","aria-controls":newsBody.id,"aria-expanded":"false",text:"Apri commenti JH News"});
  let newsExpanded=false;
  const newsMedia=!archive&&window.matchMedia?.("(max-width:760px), (min-width:761px) and (max-width:1050px) and (orientation:portrait), (max-width:1050px) and (max-height:520px) and (orientation:landscape)");
@@ -110,11 +121,15 @@ function mount(root,archive){
   root.parentElement?.classList.toggle("studio-news-active",news);
   if(news){
    root.setAttribute("data-news-panel","");
-   newsBody.replaceChildren(note,auth,nick,choices,box,feed);
+   newsNickLabel.append(nick);newsTextLabel.append(text,newsCounter);
+   box.setAttribute("class","studio-news-compose");
+   box.replaceChildren(newsTextLabel,consentLabel,city,newsPrivacy,send);
+   newsBody.replaceChildren(newsIntro,note,auth,newsNickLabel,choices,box,newsFeedHeader,newsEmpty,feed);
    root.replaceChildren(title,newsToggle,newsBody);
    setNewsExpanded(false);
   }else{
    setNewsExpanded(false);root.removeAttribute("data-news-panel");root.removeAttribute("data-news-expanded");
+   box.removeAttribute("class");box.replaceChildren(text,consentLabel,city,send);
    root.replaceChildren(title,note,auth,nick,choices,box,feed);
   }
   placeNewsPanel();
@@ -123,7 +138,7 @@ function mount(root,archive){
 
  function notice(t){note.textContent=t}
  function stop(){
-  ++token;for(const f of stops)try{f()}catch{}stops=[];q=g=w=user=null;busy=false;activeKey=lastVote=overlayQuestion="";votes=[];selected=null;chosen=new Map();newsComments=[];feedKey="";feed.hidden=true;feed.replaceChildren();root.hidden=true;newsPresentation(false);if(!archive)hideOverlay();choices.replaceChildren();box.hidden=true;nick.value=text.value=city.value="";consent.checked=false;city.hidden=true;auth.replaceChildren();
+  ++token;for(const f of stops)try{f()}catch{}stops=[];q=g=w=user=null;busy=false;activeKey=lastVote=overlayQuestion="";votes=[];selected=null;chosen=new Map();newsComments=[];feedKey="";newsFeedReady=false;feed.hidden=true;feed.replaceChildren();root.hidden=true;newsPresentation(false);if(!archive)hideOverlay();choices.replaceChildren();box.hidden=true;nick.value=text.value=city.value="";newsCounterRefresh();consent.checked=false;city.hidden=true;auth.replaceChildren();
  }
  function draw(){
   if(!q)return;const open=gateOk(g,q),a=current(archive),point=q.kind==="quiz"?questionAt(w,a?.videoTime):null;
@@ -135,6 +150,12 @@ function mount(root,archive){
   const fresh=feed.hidden?[]:newsComments.filter(x=>Date.now()-ts(x.at)<86400000);
   const fk=fresh.map(x=>x.id).join(",");
   if(fk!==feedKey){feedKey=fk;feed.replaceChildren(...fresh.map(x=>F.h("li",{},F.h("b",{text:x.nickname}),x.city?F.h("small",{text:" · "+x.city}):null,F.h("p",{text:x.text}))));}
+  if(isNews(q)){
+   newsFeedHeader.hidden=!open;newsEmpty.hidden=!open||(newsFeedReady&&fresh.length>0);
+   newsFeedCount.textContent=newsFeedReady?fresh.length+" visibili":"";
+   newsEmpty.textContent=newsFeedReady?"Nessun commento approvato nelle ultime 24 ore.":"In attesa dei commenti approvati…";
+   newsNickLabel.hidden=!open||!user;
+  }
   title.textContent=q.kind==="quiz"?(point?"LA SFIDA · Domanda "+point.n+" / 18":"LA SFIDA · Attendi la domanda"):"Commenti · "+q.title;
   const key=[point?.n,open,!!user,busy,point?chosen.has(point.n):false].join(":");
   if(key!==activeKey){
@@ -144,7 +165,7 @@ function mount(root,archive){
     if(busy)return;busy=true;draw();const t=token;try{await vote(q,point,letter,nick.value.trim());if(t===token){chosen.set(point.n,letter);notice("Risposta "+letter+" registrata.")}}catch(e){if(t===token)notice(e.message||"Risposta non confermata.")}finally{if(t===token){busy=false;draw()}}
    }}));
   }
-  send.disabled=busy;
+  send.disabled=busy;if(isNews(q))send.textContent=busy?"Invio in corso…":"Invia alla redazione";
   if(!archive){
    if(!open||!g.overlayEnabled){hideOverlay();return}
    if(q.kind==="quiz"){
@@ -156,7 +177,7 @@ function mount(root,archive){
    }else hideOverlay();
   }
  }
- send.addEventListener("click",async()=>{if(!q||busy)return;busy=true;draw();const t=token;try{await comment(q,nick.value.trim(),text.value.trim(),consent.checked?city.value.trim():"",consent.checked);if(t===token){text.value="";notice("Commento ricevuto. La redazione decide se mostrarlo in onda.")}}catch(e){if(t===token)notice(e.message||"Commento non confermato.")}finally{if(t===token){busy=false;draw()}}});
+ send.addEventListener("click",async()=>{if(!q||busy)return;busy=true;draw();const t=token;try{await comment(q,nick.value.trim(),text.value.trim(),consent.checked?city.value.trim():"",consent.checked);if(t===token){text.value="";newsCounterRefresh();notice("Commento ricevuto. La redazione decide se mostrarlo in onda.")}}catch(e){if(t===token)notice(e.message||"Commento non confermato.")}finally{if(t===token){busy=false;draw()}}});
  async function start(next){
   stop();q=next;if(isNews(q))newsPresentation(true);root.hidden=q.kind==="studio"&&!isNews(q);title.textContent=next.kind==="quiz"?"LA SFIDA · Interazione":"Commenti in diretta";notice("Interazione in verifica…");const t=token;
   try{
@@ -176,22 +197,22 @@ function mount(root,archive){
    const c=q.kind==="quiz"?"quizLive":"studioLive";
    stops.push(fs.onSnapshot(fs.doc(db,c,q.id),{includeMetadataChanges:true},snap=>{
     if(t!==token)return;
-    if(snap.metadata.fromCache||snap.metadata.hasPendingWrites||!snap.exists()){feedStop?.();feedStop=null;newsComments=[];feedKey="";feed.replaceChildren();g=null;notice("Interazione non attiva.");draw();return}
+    if(snap.metadata.fromCache||snap.metadata.hasPendingWrites||!snap.exists()){feedStop?.();feedStop=null;newsComments=[];feedKey="";newsFeedReady=false;feed.replaceChildren();g=null;notice("Interazione non attiva.");draw();return}
     const data=snap.data();g=data;notice(gateOk(g,q)?(q.kind==="studio"?"I commenti vengono mostrati soltanto dopo moderazione.":"Scegli quando appare la domanda; nessuna soluzione in diretta."):"Interazione non attiva.");
     if(!archive&&q.kind==="quiz"&&!childStop)childStop=fs.onSnapshot(fs.query(fs.collection(db,c,q.id,"votes"),fs.orderBy("at","asc"),fs.limitToLast(30)),{includeMetadataChanges:true},s=>{
      if(t!==token)return;votes=s.metadata.fromCache?[]:s.docs.filter(x=>!x.metadata.hasPendingWrites).map(x=>({id:x.id,...x.data()})).filter(x=>nickOk(x.nickname)&&/^[ABCD]$/.test(x.letter));draw();
     },()=>{votes=[];hideOverlay()});
     if(isNews(q)){
-     if(!gateOk(g,q)){feedStop?.();feedStop=null;newsComments=[];feedKey="";feed.replaceChildren()}
+     if(!gateOk(g,q)){feedStop?.();feedStop=null;newsComments=[];feedKey="";newsFeedReady=false;feed.replaceChildren()}
      else if(!feedStop)feedStop=fs.onSnapshot(fs.query(fs.collection(db,c,q.id,"approved"),fs.orderBy("at","desc"),fs.limit(20)),{includeMetadataChanges:true},s=>{
       if(t!==token||!gateOk(g,q))return;
-      newsComments=s.metadata.fromCache?[]:s.docs.filter(x=>!x.metadata.hasPendingWrites).map(x=>({id:x.id,...x.data()})).filter(x=>ts(x.session)===q.startAt&&Date.now()-ts(x.at)<86400000&&nickOk(x.nickname)&&textOk(x.text));
+      newsFeedReady=!s.metadata.fromCache;newsComments=s.metadata.fromCache?[]:s.docs.filter(x=>!x.metadata.hasPendingWrites).map(x=>({id:x.id,...x.data()})).filter(x=>ts(x.session)===q.startAt&&Date.now()-ts(x.at)<86400000&&nickOk(x.nickname)&&textOk(x.text));
       draw();
-     },()=>{newsComments=[];feedKey="";feed.replaceChildren()});
+     },()=>{newsComments=[];feedKey="";newsFeedReady=false;feed.replaceChildren();draw()});
     }
     if(!archive&&q.kind==="studio"){childStop?.();childStop=null;selected=null;if(g.overlayEnabled&&g.selected&&(!isNews(q)||(gateOk(g,q)&&Date.now()-ts(g.selectedAt)<9000)))childStop=fs.onSnapshot(fs.doc(db,c,q.id,"approved",g.selected),{includeMetadataChanges:true},s=>{if(t!==token)return;selected=!s.metadata.fromCache&&s.exists()&&!s.metadata.hasPendingWrites?{id:s.id,...s.data()}:null;draw()},()=>{selected=null;hideOverlay()});}
     draw();
-   },()=>{feedStop?.();feedStop=null;newsComments=[];feedKey="";feed.replaceChildren();g=null;notice("Interazione non disponibile.");draw()}));
+   },()=>{feedStop?.();feedStop=null;newsComments=[];feedKey="";newsFeedReady=false;feed.replaceChildren();g=null;notice("Interazione non disponibile.");draw()}));
   }catch(e){if(t===token)notice("Interazione non disponibile.")}
  }
  function tick(){const next=current(archive);if(!approvedContext(next)){if(q)stop();return}if(!same(q,next)){start(next);return}draw()}

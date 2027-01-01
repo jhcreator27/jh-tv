@@ -62,3 +62,40 @@
 @media (max-width:760px) and (max-height:520px){
   html.ch-news body[data-page="top"] .herov2 .screen{position:relative;top:auto;z-index:auto}
 }
+
+/* JH News — editorial-grade interaction, non-modal, scoped to the News channel. */
+#studio-interactive[data-news-panel]:not([hidden]){--news-gold:#f1cf68;--news-border:#605436;--news-muted:#c7c9cd;background:linear-gradient(145deg,#17191e,#0d1016);color:#f7f7f9;border-color:var(--news-border);border-radius:14px;padding:.7rem .8rem;gap:.55rem;box-sizing:border-box;min-width:0}
+#studio-interactive[data-news-panel]>b{color:var(--news-gold);font-size:1.04rem;letter-spacing:.015em}
+#studio-interactive[data-news-panel] .studio-news-mobile-body{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;min-width:0}
+#studio-interactive[data-news-panel] .studio-news-intro{font-size:.84rem;line-height:1.4;color:#e2e4e9}
+#studio-interactive[data-news-panel] [role="status"]{font-size:.78rem;line-height:1.35;padding:.4rem .55rem;border-left:3px solid var(--news-gold);background:#24221b;border-radius:4px;color:#ffe7a7;overflow-wrap:anywhere}
+#studio-interactive[data-news-panel] .studio-news-field{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;color:#dddfe3;font-size:.8rem;font-weight:650;min-width:0}
+#studio-interactive[data-news-panel] .studio-news-field[hidden],#studio-interactive[data-news-panel] .studio-news-compose[hidden],#studio-interactive[data-news-panel] .studio-news-feed-heading[hidden],#studio-interactive[data-news-panel] .studio-news-empty[hidden],#studio-interactive[data-news-panel] input[hidden]{display:none!important}
+#studio-interactive[data-news-panel] input:not([type="checkbox"]){background:#11151b;border-color:#575b64;border-radius:8px;min-height:44px;padding:.6rem .65rem}
+#studio-interactive[data-news-panel] .studio-news-compose{display:grid;gap:.55rem;min-width:0}
+#studio-interactive[data-news-panel] .studio-news-counter{justify-self:end;color:var(--news-muted);font-size:.74rem;font-variant-numeric:tabular-nums;font-weight:400}
+#studio-interactive[data-news-panel] .studio-news-privacy{font-size:.73rem;line-height:1.35;color:var(--news-muted)}
+#studio-interactive[data-news-panel] .studio-consent{color:#e1e3e7;font-size:.79rem;min-height:44px;gap:.55rem}
+#studio-interactive[data-news-panel] .studio-consent input{accent-color:var(--news-gold);width:18px;height:18px;flex:none}
+#studio-interactive[data-news-panel] .studio-news-compose button{background:var(--news-gold);border-color:var(--news-gold);color:#16130c;font-weight:750;min-height:44px;width:100%;border-radius:9px}
+#studio-interactive[data-news-panel] .studio-news-compose button:disabled{opacity:.65}
+#studio-interactive[data-news-panel] .studio-news-feed-heading{display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding-top:.45rem;border-top:1px solid #ffffff20;color:var(--news-gold);font-size:.82rem}
+#studio-interactive[data-news-panel] .studio-news-feed-count{color:var(--news-muted);font-size:.72rem;text-align:right}
+#studio-interactive[data-news-panel] .studio-news-empty{color:var(--news-muted);font-size:.79rem;line-height:1.35}
+#studio-interactive[data-news-panel] .studio-news-feed{margin:0;gap:.35rem}
+#studio-interactive[data-news-panel] .studio-news-feed li{background:#1b2028;border-color:var(--news-gold);border-radius:7px;line-height:1.35}
+#studio-interactive[data-news-panel] :focus-visible{outline:2px solid var(--news-gold)}
+@media (max-width:760px), (min-width:761px) and (max-width:1050px) and (orientation:portrait), (max-width:1050px) and (max-height:520px) and (orientation:landscape){
+ #studio-interactive[data-news-panel]:not([hidden]){padding:.35rem .5rem;gap:.35rem}
+ #studio-interactive[data-news-panel] .studio-news-mobile-toggle{background:#15181e;border-color:#776540;color:var(--news-gold);border-radius:9px;min-height:44px;box-shadow:none}
+ #studio-interactive[data-news-panel][data-news-expanded="true"] .studio-news-mobile-body{gap:.5rem;border-top:1px solid #ffffff20;padding:.45rem .1rem .15rem}
+ #studio-interactive[data-news-panel] .studio-news-feed{max-height:9rem;max-height:min(9rem,25dvh)}
+}
+
+/* In short landscape the automatic immersive video normally becomes a fixed
+   100dvh layer. News comments and channel controls need actual document
+   scrolling. Leave explicit fullscreen and the other channels untouched. */
+@media (max-width:960px) and (orientation:landscape) and (max-height:520px){
+ html.ch-news:not(.pfs) body[data-page="top"].watching:not(:has(:fullscreen)){overflow-y:auto}
+ html.ch-news:not(.pfs) body[data-page="top"].watching #tv:not(:fullscreen){position:absolute!important;inset:0!important;width:auto!important;height:auto!important;z-index:auto}
+}

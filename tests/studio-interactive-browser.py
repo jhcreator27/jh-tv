@@ -198,9 +198,13 @@ with sync_playwright() as p:
   page.wait_for_selector('#studio-interactive input[placeholder="Scrivi un commento"]',timeout=5000)
   page.locator('#studio-interactive input[placeholder="Il tuo nickname"]').fill("Alice")
   page.locator('#studio-interactive input[placeholder="Scrivi un commento"]').fill("Bel programma")
+  assert page.locator("#studio-interactive .studio-news-counter").inner_text()=="13 / 240"
+  assert page.locator("#studio-interactive .studio-news-empty").is_visible()
+  assert page.locator("#studio-interactive .studio-news-privacy").is_visible()
   page.locator("#studio-interactive button",has_text="Invia alla redazione").click()
   page.wait_for_function("window.__studioWrites.some(x=>x.startsWith('studioLive/jhnews/studioSubmissions/'))")
   assert page.locator("#studio-interactive .studio-news-feed").inner_text()==""
+  assert page.locator("#studio-interactive .studio-news-counter").inner_text()=="0 / 240"
   page.wait_for_function("window.__newsState().feed === 1",timeout=5000)
   page.evaluate("window.__newsEmit()")
   try:
@@ -209,6 +213,8 @@ with sync_playwright() as p:
    print("NEWS_FIXTURE_DIAGNOSTIC",page.evaluate("""()=>({context:window.jhStudioLiveContext?.(),state:window.__newsState(),note:document.querySelector('#studio-interactive').innerText,feed:document.querySelector('#studio-interactive .studio-news-feed').outerHTML,now:Date.now()})"""))
    raise
   assert "non approvato" not in page.locator("#studio-interactive .studio-news-feed").inner_text()
+  assert page.locator("#studio-interactive .studio-news-feed-count").inner_text()=="1 visibili"
+  assert page.locator("#studio-interactive .studio-news-empty").is_hidden()
   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
   page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T07:01:00+01:00"))
   assert page.evaluate("window.jhStudioLiveContext()?.id === 'jhnews'")
@@ -223,7 +229,7 @@ with sync_playwright() as p:
   ctx.close();print(f"OK studio interactive {w}px: scelte sotto video, overlay confermato, tre lettere reali, nessuna pausa e rimozione alla fine del gioco; JH NEWS invio moderato, giorno nuovo, revoca e uscita canale")
  # Direct, normal JH News URL (not the internal Regia mode), compact phones.
  # Guest and signed-in UI both use the same user-facing controls.
- for w,h,guest in [(320,568,False),(430,932,True)]:
+ for w,h,guest in [(320,568,False),(430,932,True),(844,390,False)]:
   ctx=b.new_context(viewport={"width":w,"height":h},timezone_id="Europe/Rome",service_workers="block")
   ctx.add_init_script(F)
   if guest:ctx.add_init_script("window.__studioGuest=true")
@@ -237,6 +243,9 @@ with sync_playwright() as p:
   page.wait_for_function("window.jhStudioLiveContext()?.id === 'jhnews'")
   page.wait_for_function("window.__newsState().feed === 1",timeout=5000)
   assert_news_layout(page,True)
+  if guest:
+   assert page.locator("#studio-interactive .studio-news-field").first.is_hidden()
+   assert page.locator("#studio-interactive button",has_text="Accedi").is_visible()
   page.evaluate("window.__newsEmit(20)")
   feed=page.locator("#studio-interactive .studio-news-feed")
   page.wait_for_function("document.querySelectorAll('#studio-interactive .studio-news-feed li').length===20")
@@ -244,9 +253,17 @@ with sync_playwright() as p:
   assert page.evaluate("document.querySelector('#studio-interactive .studio-news-feed').scrollHeight>document.querySelector('#studio-interactive .studio-news-feed').clientHeight")
   # Expanded: actual touch/click channel switching succeeds. Re-entering resets
   # comments to a compact state; switch out again without ever opening them.
+  if h<=520 and w>760:
+   assert page.evaluate("getComputedStyle(document.querySelector('#tv')).position === 'absolute'"),"News landscape must leave channel controls reachable"
   zap_click(page,"azione")
   page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000)
-  zap_click(page,"news")
+  if h<=520 and w>760:
+   # The other channel intentionally retains its existing landscape player
+   # (immersive mode); its supported numeric remote shortcut returns to News.
+   page.keyboard.press("3")
+   page.wait_for_function("document.documentElement.classList.contains('ch-news')")
+  else:
+   zap_click(page,"news")
   page.wait_for_selector("#studio-interactive[data-news-panel]")
   toggle=page.locator("#studio-interactive .studio-news-mobile-toggle")
   assert toggle.get_attribute("aria-expanded")=="false"
