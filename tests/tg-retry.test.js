@@ -44,6 +44,7 @@ const tgmock=`
 let clock=config.join*1000,serial=0,mode="prog",playing=true,CH=config.channel||"jhtv",curKey="",HOLD=null,TG_TIMER=null,TG_FETCH=0,muted=true,VOL=100;
 const timers=[],nodes=[],cards=[],weathers=[],promos=[],programs=[];let node=null,screen="";
 const Date={now:()=>clock};
+const NEWS_BUG="img/canali/jh-news-2027-hd.svg";
 function setTimeout(fn,ms){const t={fn,ms,at:clock+Math.max(0,ms),serial:++serial};timers.push(t);return t}
 function clearTimeout(t){if(t)t.cancelled=true}
 function setInterval(fn,ms){const tick=()=>{fn();setTimeout(tick,ms)};return setTimeout(tick,ms)}
@@ -81,7 +82,7 @@ r=make();v=r.video;r.restart();const replacement=r.video;v.emit("ended");assert.
 for(const seconds of [180,300]){r=make({seconds,duration:seconds-2,id:seconds===300?"riepilogo":"sera"});v=r.video;v.emit("loadedmetadata");r.runTo((seconds*1000)-100,delayed);assert.equal(r.video,v);r.runTo(seconds*1000,delayed);assert.equal(r.screen,"film");assert.equal(r.programs.at(-1),seconds*1000);v.emit("ended");r.runTo(seconds*1000+1000);assert.equal(r.screen,"film")}
 // Rotazioni JH NEWS h24 e Mattina rolling 7-9: ripresa dal minuto giusto ogni 900s, meteo invariato.
 for(const config of [{id:"news",channel:"news",seconds:7200},{id:"mattina",channel:"jhtv",seconds:7200}]){
- r=make({...config,join:910});v=r.video;v.emit("loadedmetadata");assert.equal(v.currentTime,10,"offset interno al ciclo di quindici minuti");v.emit("error");assert.equal(r.screen,"card");r.runTo(1799999);assert.equal(r.nodes.length,1);r.runTo(1801000);assert.equal(r.nodes.length,2,"nuovo ciclo: reset del fallback");r.video.emit("loadedmetadata");assert.equal(r.video.currentTime,0);v.emit("ended");assert.equal(r.video,r.nodes[1],"evento vecchio non interrompe la nuova edizione");
+ r=make({...config,join:910});assert.equal(r.screen.includes("jh-news-2027-hd.svg"),config.channel==="news","marchio video esclusivo News");v=r.video;v.emit("loadedmetadata");assert.equal(v.currentTime,10,"offset interno al ciclo di quindici minuti");v.emit("error");assert.equal(r.screen,"card");r.runTo(1799999);assert.equal(r.nodes.length,1);r.runTo(1801000);assert.equal(r.nodes.length,2,"nuovo ciclo: reset del fallback");r.video.emit("loadedmetadata");assert.equal(r.video.currentTime,0);v.emit("ended");assert.equal(r.video,r.nodes[1],"evento vecchio non interrompe la nuova edizione");
 }
 for(const config of [{id:"news",channel:"news",seconds:7200},{id:"sera",seconds:180}]){r=make({...config,duration:120,includesWeather:false});v=r.video;v.emit("loadedmetadata");r.runTo(120000,delayed);assert.equal(r.video,v);r.runTo(123500,delayed);v.emit("ended");if(config.id==="news"){assert.equal(r.screen,"weather");assert.equal(r.promos.length,0,"nessuno spot sopra un TG o meteo") }else{r.runTo(151000);assert.equal(r.screen,"weather")}assert.ok(r.weathers.length>0)}
 console.log("OK TG: fine reale con ritardo/late join, errori e watchdog, eventi obsoleti, margini slot/ciclo, rotazione e meteo");
