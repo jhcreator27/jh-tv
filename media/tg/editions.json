@@ -1,4 +1,14 @@
 {
   "version": 1,
-  "editions": []
+  "editions": [
+    {
+      "date": "2027-01-01",
+      "slot": "mattina",
+      "file": "2027-01-01-mattina-060706.mp4",
+      "duration": 122.708,
+      "verifiedAt": "2027-01-01T06:07:06.295580+01:00",
+      "title": "TG Mattina · 1 gennaio 2027",
+      "includesWeather": true
+    }
+  ]
 }
