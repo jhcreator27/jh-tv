@@ -235,10 +235,16 @@ def check_palinsesto(browser, base):
     nw = pg.evaluate("[...document.querySelectorAll('#egrid .echc')].filter(e=>e.dataset.gnw==='news').length+':'+document.querySelectorAll('#jhtv .eb[data-dch=news]').length")
     check("Guida TV: JH NEWS è un blocco solo, non 96 caselle, e il nome del canale si tocca", nw == "1:1", nw)
     # Un film interrotto dal TG è una riga sola; i brevi in fila si raccolgono; la ricerca dà un titolo con i suoi orari; tutti i promemoria in un file
-    pg.locator("#gview [data-gv=list]").click(); pg.locator("#days [data-day='1']").click(); pg.locator("[data-pch=jhtv]").click(); pg.wait_for_timeout(300)
-    rip = pg.evaluate("(()=>{const A=[...document.querySelectorAll('#sl li[data-ch]')],T=x=>x.querySelector('.gli b').textContent,R=A.filter(x=>x.textContent.includes('Ripresa ·'));return R.filter(r=>A.some(x=>!R.includes(x)&&T(x)===T(r))).length})()")
+    pg.locator("#gview [data-gv=list]").click(); pg.locator("[data-pch=jhtv]").click()
+    # Il giorno successivo può essere uno speciale o non avere film interrotti;
+    # verifica comunque almeno un vero film con pausa nella settimana della guida.
+    rip = pausa = 0
+    for k in range(1, 7):
+        pg.locator(f"#days [data-day='{k}']").click(); pg.wait_for_timeout(300)
+        rip += pg.evaluate("(()=>{const A=[...document.querySelectorAll('#sl li[data-ch]')],T=x=>x.querySelector('.gli b').textContent,R=A.filter(x=>x.textContent.includes('Ripresa ·'));return R.filter(r=>A.some(x=>!R.includes(x)&&T(x)===T(r))).length})()")
+        pausa += pg.locator("#sl .gli small", has_text="pausa TG alle").count()
+        if pausa: break
     # resta «Ripresa» solo il film cominciato la sera prima, che oggi non ha un'altra riga
-    pausa = pg.locator("#sl .gli small", has_text="pausa TG alle").count()
     check("Guida TV: nessuna riga «Ripresa», il film interrotto dal TG è uno solo", rip == 0 and pausa >= 1, f"{rip} riprese, {pausa} pause")
     pg.locator("#gview [data-gv=grid]").click(); br = pg.locator("#egrid [data-brevi]"); nb = 0
     for k in range(1, 7):  # non tutti i giorni del catalogo di prova hanno brevi in fila
@@ -636,7 +642,14 @@ export async function fb() { return { db: {}, fs: { collection: () => ({}), wher
     check("Archivio: filtro per sezione, e la rubrica Harry Potter è Spettacolo", T() == ["Vecchia notizia scaduta"], T())
     pg.locator(".nx-chips a", has_text="Tutte").click(); pg.wait_for_timeout(300); pg.locator(".nx-arf input").type("tusa sagra"); pg.evaluate("dispatchEvent(new Event('storage'))"); pg.wait_for_timeout(200)
     check("Archivio: la ricerca trova parole in ogni punto senza perdere il cursore", T() == ["Sagra di novembre"] and pg.evaluate("document.activeElement.type") == "search", T())
-    pg.locator(".nx-arst button").click(); pg.locator(".nx-calbox summary").click(); pg.locator(".nx-calh button").first.click(); pg.locator(".nx-calg button").first.click()
+    pg.locator(".nx-arst button").click(); pg.locator(".nx-calbox summary").click()
+    # La fixture è del 5 novembre 2026: il mese corrente cambia a ogni esecuzione.
+    # Raggiungi il mese esplicito, non semplicemente il primo mese precedente.
+    for _ in range(12):
+        if "novembre 2026" in pg.locator(".nx-calh b").inner_text().lower(): break
+        pg.locator(".nx-calh button[aria-label='Mese precedente']").click()
+    check("Archivio: calendario raggiunge novembre 2026", "novembre 2026" in pg.locator(".nx-calh b").inner_text().lower())
+    pg.locator(".nx-calg button", has_text=re.compile(r"^5$")).click()
     check("Archivio: dal calendario si sceglie un giorno di un altro mese", T() == ["Sagra di novembre"] and "1 notizia" in pg.locator(".nx-arst").inner_text(), T())
     check("Archivio: niente scorrimento laterale", pg.evaluate("document.documentElement.scrollWidth") <= 390)
     pg.locator(".nx-arst button").click(); pg.locator(".nx-riga h3 a", has_text="Vecchia notizia").click(); pg.wait_for_timeout(400)

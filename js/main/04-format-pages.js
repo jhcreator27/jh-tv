@@ -9,6 +9,7 @@ const FP_PROJECTS=[
  {slug:"batticuore-rosanero",name:"Batticuore Rosanero",category:"Sport",desc:"Il format dedicato al Palermo Calcio, alle partite e alla passione rosanero.",kind:"native"},
  {slug:"terra-di-promesse",name:"Terra di promesse",category:"Serie originale",desc:"Una nuova serie originale ambientata in Sicilia.",kind:"native"},
  {slug:"atlante-delle-maree",name:"L’Atlante delle Maree",category:"Serie originale",desc:"Una serie fantasy originale di JH STUDIOS.",kind:"native"},
+ {slug:"cinefumetto-news",name:"CINEFUMETTO NEWS",category:"Cinema e cultura pop",desc:"Video-saggi originali, analisi di cinema, serie TV, fumetti e universi narrativi.",kind:"native"},
  {slug:"jh-review-harry-potter",name:"JH REVIEW – Harry Potter",category:"Cinema e serie TV",desc:"Recensioni, analisi e approfondimenti dedicati al mondo di Harry Potter.",kind:"native"},
  {slug:"sotto-la-stessa-stella",name:"Sotto la stessa stella",category:"Documentario originale",desc:"Un viaggio nelle tradizioni del presepe siciliano.",kind:"native"},
  {slug:"sicilia-storia",name:"Sicilia, una storia da riscoprire",category:"Storia e cultura",desc:"Un format originale dedicato alla storia e alla cultura della Sicilia.",kind:"native"}
@@ -52,6 +53,16 @@ function fpValidate(m,now=Date.now()){
    else if(!Number.isFinite(done)||done<premiere+x.duration*1000||done>now||done>stamp||
     (x.availableAt!==null&&(!Number.isFinite(av)||av<done||x.rightsOnDemand!==true)))continue;
    Object.assign(e,{premiereAt:premiere,firstTvCompletedAt:x.firstTvCompletedAt===null?null:done,rotationAt:rotation,rightsOnDemand:x.rightsOnDemand===true});
+  }else if(f.slug==="cinefumetto-news"){
+   const premiere=fpUtc(x.premiereAt),done=fpUtc(x.firstTvCompletedAt),rotation=fpUtc(x.rotationAt);
+   const credit=fpAsset(x.credits,f.slug,x.id,"txt");
+   if(!credit||!poster||x.rightsLinear!==true||x.rotationChannel!=="news"||
+    !Number.isFinite(premiere)||!Number.isFinite(rotation)||p>premiere||p>now||p>stamp||
+    rotation<=premiere+x.duration*1000||!/^[a-f0-9]{64}$/.test(x.sha256||""))continue;
+   if(x.firstTvCompletedAt===null){if(x.availableAt!==null||x.rightsOnDemand!==false)continue}
+   else if(!Number.isFinite(done)||done<premiere+x.duration*1000||done>now||done>stamp||
+    (x.availableAt!==null&&(!Number.isFinite(av)||av<done||x.rightsOnDemand!==true)))continue;
+   Object.assign(e,{premiereAt:premiere,firstTvCompletedAt:x.firstTvCompletedAt===null?null:done,rotationAt:rotation,rotationChannel:x.rotationChannel,rightsOnDemand:x.rightsOnDemand===true,sources:[{title:"Fonti e crediti fotografici",url:credit}]});
   }else if(!Number.isFinite(av)||p>av||"premiereAt" in x||"firstTvCompletedAt" in x||"rotationAt" in x)continue;
   seen.add(x.id);eps.push(e);
  }
@@ -78,7 +89,7 @@ async function fpLoad(){
 function fpById(id){return FP_DATA.find(e=>e.id===id)||null}
 function fpCanArchive(e,now){
  return e.publishedAt<=now&&e.availableAt<=now&&
-  (e.id!==FP_PRESEPE||(e.rightsOnDemand&&e.firstTvCompletedAt!==null&&e.firstTvCompletedAt<=now));
+  (!Number.isFinite(e.premiereAt)||(e.rightsOnDemand&&e.firstTvCompletedAt!==null&&e.firstTvCompletedAt<=now));
 }
 function fpLinearWindow(d){
  const day=tgDateKey(d),e=fpById(FP_PRESEPE);
@@ -87,6 +98,19 @@ function fpLinearWindow(d){
  const replay=day==="2027-01-03"&&e.rotationAt===FP_ROTATION&&e.firstTvCompletedAt!==null&&e.firstTvCompletedAt<=e.rotationAt;
  if(!first&&!replay)return null;
  return{kind:"format",id:e.id,start:1260,min:e.duration/60,title:(replay?"Replica · ":"Prima TV · ")+e.title,episode:e,offset:0};
+}
+/* Cinefumetto News: prima TV generalista; replica editoriale sul canale News
+   soltanto dopo un completamento verificato. Il manifesto non apre l'archivio
+   per il solo decorso dell'orario. */
+function fpCineWindows(d,ch){
+ const day=tgDateKey(d);
+ return FP_DATA.filter(e=>e.format==="cinefumetto-news").flatMap(e=>{
+  const first=ch==="jhtv",at=first?e.premiereAt:e.rotationAt;
+  if(!first&&(ch!==e.rotationChannel||e.firstTvCompletedAt===null||e.firstTvCompletedAt>at))return[];
+  const stamp=tgRomeDate(new Date(at)),start=stamp.getHours()*60+stamp.getMinutes()+stamp.getSeconds()/60;
+  if(tgDateKey(stamp)!==day||start+e.duration/60>1440)return[];
+  return[{kind:"format",id:e.id,start,min:e.duration/60,title:(first?"Prima TV · ":"Replica · ")+e.title,episode:e,offset:0}];
+ }).sort((a,b)=>a.start-b.start);
 }
 function fpEpisodes(f,now=Date.now()){
  if(!f)return[];
@@ -109,6 +133,10 @@ function fpStatus(f,eps){
    return planned?"Prima TV · 31 dicembre, 21:00":"Prima TV da confermare";
   }
   return doc.firstTvCompletedAt===null?"Prima TV da verificare":"Archivio non disponibile";
+ }
+ if(f.slug==="cinefumetto-news"){
+  const next=FP_DATA.find(e=>e.format===f.slug);
+  if(next){if(Date.now()<next.premiereAt)return "Prima TV · "+new Intl.DateTimeFormat("it-IT",{timeZone:"Europe/Rome",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}).format(new Date(next.premiereAt));return next.firstTvCompletedAt===null?"Prima TV da verificare":"Archivio in aggiornamento"}
  }
  return f.kind==="library"?"Promo ufficiale":f.kind==="talk"||f.kind==="quiz"?"Archivio in aggiornamento":"In preparazione"
 }
@@ -182,7 +210,7 @@ function fpRenderPage(f){
  document.getElementById("fp-talk-link").hidden=f.kind!=="talk";fpFollowPaint(f);
  const box=document.getElementById("fp-episodes"),title=document.getElementById("fp-episodes-heading");
  title.textContent=eps.length?"Puntate pubblicate":"Archivio delle puntate";
- const empty=f.slug==="sotto-la-stessa-stella"?"Il documentario sarà disponibile qui soltanto dopo la prima TV verificata e con i diritti On Demand confermati.":f.kind==="native"?"Questo format è in preparazione. Le puntate compariranno qui soltanto quando saranno pubblicate.":f.kind==="quiz"?"Le puntate compariranno qui dopo l’orario di disponibilità. Non vengono mostrate le domande o le risposte prima della pubblicazione.":f.kind==="talk"?"Nessuna puntata disponibile al momento. L’archivio si aggiorna automaticamente.":"Non sono disponibili puntate complete. Puoi già guardare il promo ufficiale.";
+ const empty=f.slug==="cinefumetto-news"?"Il video-saggio comparirà qui dopo la prima TV verificata e con i diritti On Demand confermati.":f.slug==="sotto-la-stessa-stella"?"Il documentario sarà disponibile qui soltanto dopo la prima TV verificata e con i diritti On Demand confermati.":f.kind==="native"?"Questo format è in preparazione. Le puntate compariranno qui soltanto quando saranno pubblicate.":f.kind==="quiz"?"Le puntate compariranno qui dopo l’orario di disponibilità. Non vengono mostrate le domande o le risposte prima della pubblicazione.":f.kind==="talk"?"Nessuna puntata disponibile al momento. L’archivio si aggiorna automaticamente.":"Non sono disponibili puntate complete. Puoi già guardare il promo ufficiale.";
  const html=eps.length?eps.map(e=>fpEpisodeMarkup(e,f)).join(""):'<div class="fp-empty"><strong>Nessuna puntata disponibile</strong><p>'+esc(empty)+'</p></div>';
  if(box.dataset.html!==html){box.dataset.html=html;box.innerHTML=html}
  /* Se il manifest ritira una puntata, si chiude anche quella eventualmente in riproduzione. */

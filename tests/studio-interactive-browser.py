@@ -253,9 +253,17 @@ with sync_playwright() as p:
   assert page.evaluate("document.querySelector('#studio-interactive .studio-news-feed').scrollHeight>document.querySelector('#studio-interactive .studio-news-feed').clientHeight")
   # Expanded: actual touch/click channel switching succeeds. Re-entering resets
   # comments to a compact state; switch out again without ever opening them.
+  if h<=520 and w>760:
+   assert page.evaluate("getComputedStyle(document.querySelector('#tv')).position === 'absolute'"),"News landscape must leave channel controls reachable"
   zap_click(page,"azione")
   page.wait_for_selector("#studio-interactive",state="hidden",timeout=3000)
-  zap_click(page,"news")
+  if h<=520 and w>760:
+   # The other channel intentionally retains its existing landscape player
+   # (immersive mode); its supported numeric remote shortcut returns to News.
+   page.keyboard.press("3")
+   page.wait_for_function("document.documentElement.classList.contains('ch-news')")
+  else:
+   zap_click(page,"news")
   page.wait_for_selector("#studio-interactive[data-news-panel]")
   toggle=page.locator("#studio-interactive .studio-news-mobile-toggle")
   assert toggle.get_attribute("aria-expanded")=="false"

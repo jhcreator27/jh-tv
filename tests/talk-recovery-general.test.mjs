@@ -6,7 +6,8 @@ const date='2026-12-31',raw=JSON.parse(fs.readFileSync(new URL('../media/talk/ep
 const ctx=vm.createContext({Date,Intl,Math,Number,Array,Object,Set,console,URL,window:{},AbortSignal,document:{addEventListener(){}}});
 vm.runInContext(fs.readFileSync(new URL('../js/jhtv-talk.js',import.meta.url),'utf8'),ctx);
 const gate=ctx.window.JHTalk,now=Date.parse(date+'T09:00:00Z'),v=(e,t=now,up=t)=>gate.validate({version:1,updatedAt:new Date(up).toISOString(),episodes:[e]},t).episodes;
-let ep={...raw,recoveryAt:date+'T11:33:00Z',recoveryScheduledAt:date+'T08:30:00Z'};
+// Test the pending state independently of the real episode's later successful broadcast.
+let ep={...raw,firstTvCompletedAt:null,rightsOnDemand:false,indexApproved:false,recoveryAt:date+'T11:33:00Z',recoveryScheduledAt:date+'T08:30:00Z'};
 assert.equal(ep.firstTvCompletedAt,null);const validated=v(ep)[0];assert(validated);assert.equal(validated.premiereAt,date+'T06:30:00.000Z');assert.equal(validated.recoveryAt,date+'T11:33:00.000Z');assert.equal(validated.recoveryScheduledAt,date+'T08:30:00.000Z');
 for(const start of [450,753])assert(gate.canAir(validated,date,start,'jhtv'));
 for(const [start,ch] of [[1203,'jhtv'],[1385,'jhtv'],[1260,'news'],[753,'news'],[753,'azione']])assert(!gate.canAir(validated,date,start,ch));
