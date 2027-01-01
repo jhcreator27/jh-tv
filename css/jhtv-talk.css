@@ -104,3 +104,8 @@ html.ch-news .tg-news-card header .news-card-logo{width:clamp(42px,8cqw,76px);he
 html.ch-news .tg-news-bug:has(img){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}html.ch-news .tg-news-bug img{display:block;width:clamp(42px,9cqw,82px);height:auto;object-fit:contain}
 
 html.ch-news .tg-news-card{background:#171717}html.ch-news .tg-news-card header{border-color:#FFCF00}html.ch-news .tg-news-card em,html.ch-news .tg-news-card small{color:#FFCF00}
+
+/* Nuovo TV bug esclusivo News; non cambia il sottobrand TG né il marchio di rete in testata. */
+html.ch-news .tg-news-bug:has(img[src*="jh-news-2027-tvbug"]){top:4%;right:3%;left:auto;opacity:.88;pointer-events:none}
+html.ch-news .studio-news-mobile-body button.bt.g{background:#fff!important;color:#171717!important;border:1px solid #fff!important}
+html.ch-news .studio-news-mobile-body button.bt.g span{color:#171717!important}
