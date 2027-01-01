@@ -9,6 +9,15 @@
       "verifiedAt": "2027-01-01T06:07:06.295580+01:00",
       "title": "TG Mattina · 1 gennaio 2027",
       "includesWeather": true
+    },
+    {
+      "date": "2027-01-01",
+      "slot": "giorno",
+      "file": "2027-01-01-giorno-113829.mp4",
+      "duration": 112.667,
+      "verifiedAt": "2027-01-01T11:38:29.804834+01:00",
+      "title": "TG Giorno · 1 gennaio 2027",
+      "includesWeather": true
     }
   ]
 }
