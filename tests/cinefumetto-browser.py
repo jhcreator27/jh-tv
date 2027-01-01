@@ -44,8 +44,18 @@ with sync_playwright() as p:
   assert not pg.evaluate(f"window.__regia.build(new Date(2027,0,3,12),'news').some(p=>p[4]==='fmt:{ID}')")
   done=True
   pg.clock.set_fixed_time(datetime.fromisoformat("2027-01-03T16:00:00+01:00"))
-  pg.goto(base+"/index.html?regia=1#format/cinefumetto-news",wait_until="domcontentloaded")
-  pg.wait_for_selector(f'[data-fpnative="{ID}"]')
+  # Same URL plus hash can be treated as same-document navigation; reload to
+  # force a fresh manifest request after the fixture's verified completion.
+  with pg.expect_response(lambda response: "media/formats/episodes.json" in response.url and response.url.startswith(base)) as resp:
+   pg.reload(wait_until="domcontentloaded")
+  response=resp.value
+  actual_manifest=response.json()
+  assert next(e for e in actual_manifest["episodes"] if e["id"]==ID)["rightsOnDemand"] is True
+  try:
+   pg.wait_for_selector(f'[data-fpnative="{ID}"]')
+  except Exception:
+   print("CINE_DIAGNOSTIC",pg.evaluate("""()=>({now:new Date(Date.now()).toISOString(),hash:location.hash,status:document.querySelector('#fp-status')?.textContent,episodes:document.querySelector('#fp-episodes')?.innerText,plan:window.__regia?.build(new Date(2027,0,3,12),'news')?.filter(p=>String(p[4]).startsWith('fmt:'))})"""),flush=True)
+   raise
   assert pg.evaluate(f"window.__regia.build(new Date(2027,0,3,12),'news').some(p=>p[4]==='fmt:{ID}'&&p[5]===1020&&p[6]===1500)")
   pg.locator(f'[data-fpnative="{ID}"]').click()
   pg.wait_for_function("document.querySelector('#fpvideo').readyState>=2",timeout=12000)
