@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T18:55:28.069Z",
+  "updatedAt": "2027-01-01T16:01:54.926Z",
   "episodes": [
     {
       "id": "qz_20261229",
@@ -34,6 +34,26 @@
       "rightsLinear": true,
       "rightsOnDemand": true,
       "indexApproved": true
+    },
+    {
+      "id": "qz_20270101",
+      "date": "2027-01-01",
+      "title": "Puntata 03 · 18 domande",
+      "duration": 1063,
+      "mediaDurationMs": 1062125,
+      "status": "published",
+      "url": "media/quiz/2027-01-01.mp4",
+      "poster": "media/quiz/2027-01-01.jpg",
+      "publishedAt": "2027-01-01T16:01:54.926Z",
+      "verifiedAt": "2027-01-01T16:01:54.926Z",
+      "approvedAt": "2027-01-01T16:01:54.926Z",
+      "premiereAt": "2027-01-01T18:40:00Z",
+      "availableAt": "2027-01-01T18:57:58Z",
+      "cutoffAt": "2027-01-02T16:00:00Z",
+      "firstTvCompletedAt": null,
+      "rightsLinear": true,
+      "rightsOnDemand": true,
+      "indexApproved": false
     }
   ]
 }
