@@ -138,7 +138,7 @@ function mount(root,archive){
 
  function notice(t){note.textContent=t}
  function stop(){
-  ++token;for(const f of stops)try{f()}catch{}stops=[];q=g=w=user=null;busy=false;activeKey=lastVote=overlayQuestion="";votes=[];selected=null;chosen=new Map();newsComments=[];feedKey="";newsFeedReady=false;feed.hidden=true;feed.replaceChildren();root.hidden=true;newsPresentation(false);if(!archive)hideOverlay();choices.replaceChildren();box.hidden=true;nick.value=text.value=city.value="";newsCounterRefresh();consent.checked=false;city.hidden=true;auth.replaceChildren();
+  ++token;for(const f of stops)try{f()}catch{}stops=[];q=g=w=user=null;busy=false;activeKey=lastVote=overlayQuestion="";votes=[];selected=null;chosen=new Map();newsComments=[];feedKey="";newsFeedReady=false;feed.hidden=true;feed.replaceChildren();root.hidden=true;root.removeAttribute("data-quiz-brand");newsPresentation(false);if(!archive)hideOverlay();choices.replaceChildren();box.hidden=true;nick.value=text.value=city.value="";newsCounterRefresh();consent.checked=false;city.hidden=true;auth.replaceChildren();
  }
  function draw(){
   if(!q)return;const open=gateOk(g,q),a=current(archive),point=q.kind==="quiz"?questionAt(w,a?.videoTime):null;
@@ -179,7 +179,7 @@ function mount(root,archive){
  }
  send.addEventListener("click",async()=>{if(!q||busy)return;busy=true;draw();const t=token;try{await comment(q,nick.value.trim(),text.value.trim(),consent.checked?city.value.trim():"",consent.checked);if(t===token){text.value="";newsCounterRefresh();notice("Commento ricevuto. La redazione decide se mostrarlo in onda.")}}catch(e){if(t===token)notice(e.message||"Commento non confermato.")}finally{if(t===token){busy=false;draw()}}});
  async function start(next){
-  stop();q=next;if(isNews(q))newsPresentation(true);root.hidden=q.kind==="studio"&&!isNews(q);title.textContent=next.kind==="quiz"?"LA SFIDA · Interazione":"Commenti in diretta";notice("Interazione in verifica…");const t=token;
+  stop();q=next;if(q.kind==="quiz")root.setAttribute("data-quiz-brand","sfida-2027");if(isNews(q))newsPresentation(true);root.hidden=q.kind==="studio"&&!isNews(q);title.textContent=next.kind==="quiz"?"LA SFIDA · Interazione":"Commenti in diretta";notice("Interazione in verifica…");const t=token;
   try{
    if(q.kind==="quiz"){w=await windowsFor(q);if(t!==token)return;if(!w){notice("Interazione non disponibile: domande non verificate.");return}}
    const m=await backend();if(t!==token)return;const {fs,db,au,auth:account}=m;

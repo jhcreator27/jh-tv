@@ -29,6 +29,7 @@ const JHQuiz=(()=>{
       (done!==null&&(!Number.isFinite(done)||done<pre+actual||done>av||done>t||done>now)))continue;
     Object.assign(ep,{premiereAt:pre,approvedAt:apr,firstTvCompletedAt:done,mediaDurationMs:actual,rightsLinear:true,rightsOnDemand:e.rightsOnDemand===true,indexApproved:e.indexApproved===true});
    }
+   if(e.date>="2027-01-02"&&e.visualIdentity==="sfida-2027")ep.visualIdentity="sfida-2027";
    seen.add(e.id);a.push(ep)}
   return {updatedAt:t,episodes:a.sort((x,y)=>y.date.localeCompare(x.date))}};
  async function load(){if(pending)return;pending=true;try{const opts={cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(10000)};
