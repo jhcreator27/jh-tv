@@ -16,9 +16,19 @@ try:
    page.goto(f"http://localhost:{s.PORT}/index.html?ch=crime#jhtv",wait_until="domcontentloaded")
    page.wait_for_function("document.querySelectorAll('#gnow .gn').length===7",timeout=12000)
    s.check(f"[{w}] settimo canale JH Crime", "JH Crime" in page.title() and page.locator('#jhtv .epgh h2').inner_text().find("JH Crime")>=0)
-   page.locator("#jhtv").get_by_text("Griglia",exact=True).click();page.wait_for_timeout(400)
-   s.check(f"[{w}] settima riga",page.locator("#erow7 .eb").count()>3)
-   s.check(f"[{w}] solo titoli autorizzati","Inchiesta autorizzata" in page.locator("#erow7").text_content() and "Inchiesta non verificata" not in page.locator("#erow7").text_content())
+   # La griglia riordina il canale selezionato al primo posto e raggruppa i programmi brevi.
+   # L’elenco mostra invece i titoli effettivi; sui telefoni è la vista obbligatoria.
+   if w>600:
+    grid=page.locator('#gview [data-gv="grid"]')
+    if grid.is_visible():
+     grid.click();page.wait_for_timeout(400)
+     s.check(f"[{w}] sette righe e canale 7",page.locator("#egrid .erow").count()==7 and "7" in page.get_by_role("button",name="Guarda JH Crime in diretta").inner_text())
+   listing=page.locator('#gview [data-gv="list"]')
+   if listing.is_visible():listing.click()
+   page.wait_for_selector("#sl",state="visible",timeout=12000)
+   s.check(f"[{w}] elenco sul canale 7",page.get_by_role("tab",name="7 JH Crime").get_attribute("aria-selected")=="true" and page.locator("#sl li").count()>3)
+   content=page.locator("#sl").inner_text()
+   s.check(f"[{w}] solo titoli autorizzati","Inchiesta autorizzata" in content and "Inchiesta non verificata" not in content and "Replica" in content and "Programmazione in avvio" in content)
    page.goto(f"http://localhost:{s.PORT}/index.html?ch=crime#top",wait_until="domcontentloaded")
    page.wait_for_timeout(1500)
    if page.locator("#tv [data-go]").count():page.locator("#tv [data-go]").first.click()
