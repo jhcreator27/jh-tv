@@ -983,28 +983,48 @@ function specialItems(d,ch){return isXmasSpecial(d,ch)?xmasSpecialItems(d):isFai
    generiche e nessuna autorizzazione presunta. Palinsesto iniziale esplicito. */
 const CRIME_SLATE="slate:crime";
 const crimeRightsOk=d=>/^(produzione propria|proprio|autorizzazione (scritta|verificata)|licenza (verificata|autorizzata per jhtv))$/i.test(String(d||"").trim());
+// Allowlist editorial of official YouTube embeds, not retransmission licences.
+const CRIME_EMBEDS=Object.freeze({
+ "lfFjJf_4jW8":[3106,"Best Documentary","doc"],
+ "KFZrOQ0jH5g":[1904,"Nova Lectio","doc"],
+ "ncCFgzu4U40":[4042,"il Punto Economico","doc"],
+ "GmTKDWLpC1g":[2120,"il Punto Economico","doc"],
+ "gOVWCyx_L2M":[3397,"Best Documentary","doc"],
+ "Rtd7TeT2U0Q":[2255,"Nova Lectio","doc"],
+ "hNd5lbsF6C8":[6639,"Cinema FilmIsNow","film"],
+ "uIl5rnNYh6A":[5781,"Cinema FilmIsNow","film"],
+ "IqPg6o1B2AE":[5634,"Film&Clips","film"],
+ "3Yp5lEeW8f0":[5773,"Cinema FilmIsNow","film"],
+ "XfWjBWCTcvY":[5206,"Film&Clips","film"],
+ "xVFEHSFl6po":[7202,"Cinema FilmIsNow","film"],
+ "eCoUuMwxZUc":[6224,"Moviedome IT","film"]
+});
+const crimeEmbedOk=v=>Object.prototype.hasOwnProperty.call(CRIME_EMBEDS,v);
 function crimePlan(d,lib){
- const pool=(lib||[]).filter(it=>it.on&&it.vid&&it.src!=="creator"&&crimeRightsOk(it.dir)&&
-   (it.cats||[]).includes("Crime")&&Number.isInteger(it.dur)&&it.dur>0&&it.dur<=86400&&!/natale|pasqua/i.test(it.tipo||""));
+ const pool=(lib||[]).filter(it=>it.on&&it.vid&&it.src!=="creator"&&
+   (crimeRightsOk(it.dir)||String(it.dir||"").trim().toLowerCase()==="da verificare"&&crimeEmbedOk(it.vid))&&
+   (it.cats||[]).includes("Crime")&&Number.isInteger(it.dur)&&it.dur>0&&it.dur<=86400&&!/natale|pasqua/i.test(it.tipo||""))
+ .filter(it=>{const pub=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return !pub||new Date(+pub[3],+pub[2]-1,+pub[1],0)<=d})
+ .map(it=>{const e=CRIME_EMBEDS[it.vid];return {...it,dur:crimeEmbedOk(it.vid)?e[0]:it.dur,kind:crimeEmbedOk(it.vid)?e[2]:"doc",embed:crimeEmbedOk(it.vid),night:it.tipo==="adulti"||crimeEmbedOk(it.vid)&&e[2]==="film"}});
  const day=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);
- let t=0,k=((day%Math.max(1,pool.length))+pool.length)%Math.max(1,pool.length);const out=[],END=86400;
+ let t=0,k=((day*3%Math.max(1,pool.length))+pool.length)%Math.max(1,pool.length),last="";const out=[],END=86400,counts=new Map();
  const row=(sec,title,sub,vid,list,dur)=>out.push([hhmm(Math.floor(sec/60)),title,sub,vid,list,sec/60,dur,0,0]);
- const slate=(end)=>{if(end>t){row(t,"JH Crime · Programmazione in avvio","Inchieste e documentari · nuovi titoli in preparazione","","slate:crime",end-t);t=end}};
+ const slate=(end)=>{if(end>t){row(t,pool.length<3?"JH Crime · Programmazione in avvio":"JH Crime · Intervallo","Inchieste, documentari e film · prossimo programma","","slate:crime",end-t);t=end}};
  while(t<END){
-  if(t%3600===0&&t+HOURLY_SPOT_SEC<=END){
-   const a=hourlyAsset(t/60);row(t,a.title,"JH ORIGINALS · Spot promozionale","",a.list,a.sec);t+=a.sec;
-  }
-  let pick=null;
+  const options=[];
   for(let n=0;n<pool.length;n++){const it=pool[(k+n)%pool.length];
-   if(it.tipo==="adulti"&&!(t<420*60&&t+it.dur<=420*60||t>=ADULT_FROM*60&&t+it.dur<=END))continue;
+   if(it.night&&!(t<420*60&&t+it.dur<=420*60||t>=(it.vid==="IqPg6o1B2AE"?1410:ADULT_FROM)*60&&t+it.dur<=END))continue;
    if(it.dur>END-t)continue;
-   const pub=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(pub&&new Date(+pub[3],+pub[2]-1,+pub[1],0)>d)continue;
-   pick=it;k=(k+n+1)%pool.length;break;
+   if(pool.some(x=>x.kind==="film")&&t<ADULT_FROM*60&&t>=420*60&&t+it.dur>ADULT_FROM*60)continue;
+   options.push({it,n,count:counts.get(it.vid)||0});
   }
-  if(!pick){slate(Math.min(END,(Math.floor(t/900)+1)*900));continue}
-  row(t,pick.title,((pool.length<3)?"Replica · palinsesto in avvio · ":"")+(pick.sub||"JH TV"),pick.vid,"",pick.dur);t+=pick.dur;
-  const wait=pool.length<3?Math.ceil(t/900)*900:Math.ceil((t+60)/60)*60;
-  slate(Math.min(END,wait===t?t+60:wait));
+  const dark=t<420*60||t>=ADULT_FROM*60;
+  options.sort((a,b)=>(dark?((b.it.kind==="film")-(a.it.kind==="film")):0)||a.count-b.count||((a.it.kind===last)-(b.it.kind===last))||a.n-b.n);
+  if(!options.length){slate(Math.min(END,(Math.floor(t/900)+1)*900));continue}
+  const {it:pick,n,count}=options[0];k=(k+n+1)%pool.length;counts.set(pick.vid,count+1);last=pick.kind;
+  row(t,pick.title,((pool.length<3)?"Replica · palinsesto in avvio · ":count?"Replica · ":"")+(pick.embed?"YouTube · "+CRIME_EMBEDS[pick.vid][1]:pick.sub||"JH TV"),pick.vid,"",pick.dur);t+=pick.dur;
+  const wait=pool.length<3?Math.ceil(t/900)*900:Math.ceil(t/60)*60;
+  slate(Math.min(END,wait===t&&pool.length<3?t+60:wait));
  }
  return out;
 }
@@ -2670,13 +2690,23 @@ function psPromo(T,after){killPlayer();mode="intro";tv.classList.remove("yt","ha
  tv.innerHTML=psHTML(T)+`<button class="skip" data-skip="1">Salta ›</button>${sndBtn()}`;tv.querySelector(".idbar i").style.animationDuration=ms+"ms";updNow();
  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(tm);psCur=null;after()};const tm=setTimeout(go,ms);skipFn=go}
 function start(){playing=true;wake(true);if(CH==="crime"){intro=true;prog();return}if(editorialPause(slot().p)||String(slot().p[4]||"").startsWith("clip:hourly-")){intro=true;prog();return}if(isEditorialSpecial(new Date(),CH)){intro=true;prog();return}if(!intro){intro=true;const s0=slot();(isEvent(s0.p)&&s0.off<300?f=>evCount10(s0.p,()=>chain([["sigla_evento_speciale.mp4","Salta sigla ›"]],f)):f=>chain([[sigla(),"Salta sigla ›"]],f))(()=>ident(prog,true))}else prog()}
+// Only the native YouTube iframe. No shield, custom control layer or JH bug.
+async function crimeEmbedPlay(s){
+ killPlayer();mode="prog";curKey=s.key;HOLD=null;tv.classList.add("yt","crime-embed");tv.classList.remove("hasbrk");label(s);
+ tv.innerHTML='<div id="ytp"></div>';const epoch=++playerEpoch;
+ const active=()=>playing&&CH==="crime"&&mode==="prog"&&curKey===s.key&&playerEpoch===epoch;
+ const unavailable=()=>{if(!active())return;killPlayer();mode="filler";tv.classList.remove("yt","crime-embed");tv.innerHTML='<div class="idn crm" role="status"><div class="idmain"><div class="idtxt"><h2>Programma non disponibile nel player incorporato</h2><p><a href="https://www.youtube.com/watch?v='+encodeURIComponent(s.p[3])+'" target="_blank" rel="noopener noreferrer">Apri il video sul canale YouTube originale</a></p><p>Il palinsesto prosegue al prossimo programma.</p></div></div></div>';updNow()};
+ try{await ytApi();if(!active())return;player=new YT.Player("ytp",{host:"https://www.youtube.com",videoId:s.p[3],width:"100%",height:"100%",playerVars:{autoplay:1,playsinline:1,controls:1,fs:1,start:Math.max(0,Math.floor(s.mediaOff||0)),mute:muted?1:0,hl:"it"},events:{onReady:e=>{if(!active())return;try{if(muted)e.target.mute();e.target.playVideo()}catch(err){}},onStateChange:e=>{if(e.data===0&&active()){if(slot().key!==s.key)transition();else crimeSlate(s)}},onError:unavailable}})}catch(e){unavailable()}
+}
 let SP2026_WAIT_TIMER=0;
 async function prog(){
  if(typeof sp2026Waiting==="function"&&sp2026Waiting(CH)){
   clearTimeout(SP2026_WAIT_TIMER);if(mode!=="sp-wait"){killPlayer();mode="sp-wait";tv.classList.remove("yt","hasbrk");tv.innerHTML='<div class="talk-tv-error" role="status"><strong>JH TV</strong><h2>Aggiornamento palinsesto</h2><p>Attendi la conferma della programmazione.</p></div>'}
   SP2026_WAIT_TIMER=setTimeout(()=>{if(playing&&mode==="sp-wait")prog()},250);return;
  }
- clearTimeout(SP2026_WAIT_TIMER);const s0=slot();if(nativeOriginalIs(s0.p)&&!s0.gap){talkPlay(s0);return}if(tgIs(s0.p)&&!s0.gap){tgPlay(s0);return}if(isPromo(s0.p)&&!s0.gap){promoPlay(s0);return}const s=s0;if(s.p[4]===CRIME_SLATE){crimeSlate(s);return}if(s.p[4]===XMAS_SLATE||s.p[4]===FAITH_SLATE||s.p[4]===HOLIDAY_SLATE){xmasSlate(s);return}curKey=s.key;try{const d0=new Date();d0.setHours(0,0,0,0);HOLD=s.p&&s.p[6]&&!s.p[7]?{key:s.key,end:d0.getTime()+s.p[5]*60000+s.p[6]*1000}:null}catch(e){HOLD=null}if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
+ clearTimeout(SP2026_WAIT_TIMER);const s0=slot();
+ tv.classList.remove("crime-embed");if(CH==="crime"&&crimeEmbedOk(s0.p[3])&&!s0.gap){crimeEmbedPlay(s0);return}
+ if(nativeOriginalIs(s0.p)&&!s0.gap){talkPlay(s0);return}if(tgIs(s0.p)&&!s0.gap){tgPlay(s0);return}if(isPromo(s0.p)&&!s0.gap){promoPlay(s0);return}const s=s0;if(s.p[4]===CRIME_SLATE){crimeSlate(s);return}if(s.p[4]===XMAS_SLATE||s.p[4]===FAITH_SLATE||s.p[4]===HOLIDAY_SLATE){xmasSlate(s);return}curKey=s.key;try{const d0=new Date();d0.setHours(0,0,0,0);HOLD=s.p&&s.p[6]&&!s.p[7]?{key:s.key,end:d0.getTime()+s.p[5]*60000+s.p[6]*1000}:null}catch(e){HOLD=null}if(s.gap){mode="prog";filler();return}if(String(s.p[4]||"").startsWith("art:")){artPlay(s);return}mode="prog";tv.classList.add("yt");label(s);
  tv.innerHTML=`<div id="ytp"><div class="svload" role="status"><div><div class="svdots" aria-hidden="true"><i></i><i></i><i></i></div><small>PROGRAMMA IN CARICAMENTO</small><b>${esc(String(s.p[1]||"").replace(/^(🎄|✝)\s*/,""))}</b></div></div></div><div class="shield" data-shield="1"></div><div class="tstrip" aria-hidden="true"><span class="tnum">${CHNUM[CH]}</span><span class="tsl"><i></i>IN DIRETTA</span><span class="tclk">${hhmm(new Date().getHours()*60+new Date().getMinutes())}</span><span class="tfas">${esc(fasciaName())}</span><span class="tfsnow"><small>ORA</small><b></b></span><span class="tfsnext"><small>A SEGUIRE</small><b></b></span><span class="tfsslp" hidden>🌙</span>${vmOf(s.p[3])?'<span class="vm" title="Programma per un pubblico adulto">VM 14</span>':""}</div><div class="tvbug${chCls()}" aria-hidden="true"><img src="${CH==="news"?NEWS_TV_BUG:BUG}" alt="">${CH!=="news"&&CHBADGE[CH]?`<em>${CHBADGE[CH]}</em>`:""}</div><img class="bug" src="${CH==="news"?NEWS_TV_BUG:BUG}" alt="">${CH==="azione"?'<span class="chbug">AZIONE</span>':CH==="avventura"?'<span class="chbug av">AVVENTURA</span>':""}
  <div class="pctl"><div class="ptl${s.p[3]&&!s.p[7]?"":" nos"}" data-tl="1" role="slider" aria-label="Avanzamento del programma" tabindex="-1"><span class="t0">${hhmm(Math.floor(((s.p[5]%1440)+1440)%1440))}</span><div class="tr"><i class="lv" style="width:${s.pct||0}%"></i><i class="ph" style="width:${s.pct||0}%"></i><b class="kn" style="left:${s.pct||0}%"></b></div><span class="t1">${esc(s.nextAt)}</span></div><button class="pbtn main" data-pp="1" aria-label="Pausa">❚❚</button><button class="lbadge" data-live="1" aria-label="Torna in diretta">● LIVE</button>${s.p[3]&&!s.p[7]?'<button class="pill" data-rs="1" aria-label="Guarda dall\'inizio"><span>↺</span><em>Dall\'inizio</em></button><button class="pbtn sk" data-sk="-30" aria-label="Indietro 30 secondi">−30</button><button class="pbtn sk" data-sk="30" aria-label="Avanti 30 secondi">+30</button>':""}
  <div class="ptxt"><b>${esc(s.p[1])}</b><small>${esc(s.p[2]||"JH TV")}</small></div><div class="pnext"><small>A SEGUIRE · ${esc(s.upAt)}</small><b>${esc(s.up[1])}</b></div>
@@ -2949,6 +2979,9 @@ function lastchPaint(){const b=document.getElementById("lastch");if(!b)return;co
 document.getElementById("lastch").addEventListener("click",e=>{const c=e.currentTarget.dataset.ch;if(c)chSwitch(c,true)});
 function chSwitch(c,play){if(!CHS[c])return;tvUser=true;if(c===CH){if(play&&!playing)start();return}
  try{localStorage.setItem("jh_lastch",CH)}catch(e){}
+ // Crime embeds have their own ad-free document; do not carry auto-ads across its boundary.
+ if(c==="crime"||CH==="crime"){const u=new URL(location.href);if(c==="jhtv")u.searchParams.delete("ch");else u.searchParams.set("ch",c);if(play||playing)u.searchParams.set("play","1");else u.searchParams.delete("play");u.hash=(play||playing)?"top":location.hash||"jhtv";location.assign(u.href);return}
+
  CH=c;BUG=CH==="news"?NEWS_BUG:BASE_BUG;lastchPaint();CH2=CH==="jhtv"?"azione":"jhtv";CHNEXT=CHORD[(CHORD.indexOf(CH)+1)%CHORD.length];
  const H=document.documentElement;CHORD.forEach(x=>H.classList.remove("ch-"+x));H.classList.add("ch-"+CH);
  document.querySelectorAll(".chsw a,.dch a").forEach(a=>{const on=a.dataset.ch===CH;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -3848,9 +3881,9 @@ setInterval(()=>{if(mode==="prog")liveCheck()},5000);
 function goLive(){if(!player)return;const s=slot();try{if(s.p[3]&&s.p[7]){const d=player.getDuration();if(d)player.seekTo(d,true)}else if(s.p[3]&&s.key===curKey)player.seekTo(s.mediaOff,true);player.playVideo()}catch(e){}setTimeout(liveCheck,800)}
 tv.addEventListener("pointermove",()=>{if(mode==="prog")showUI()});
 tv.addEventListener("input",e=>{if(e.target.matches("[data-vol]")){const v=+e.target.value;e.target.style.setProperty("--v",v+"%");if(v>0){VOL=v;try{localStorage.setItem("jh_vol",String(v))}catch(err){}}}if(e.target.matches("[data-vol]")&&player){const v=+e.target.value;try{player.setVolume(v);if(v>0&&muted)setMute(false);if(v===0)setMute(true)}catch(err){}}});
-function crimeSlate(s){killPlayer();mode="filler";curKey=s.key;HOLD=null;tv.classList.remove("yt","hasbrk");
- tv.innerHTML=`<div class="idn crm" role="status"><div class="idtop"><img src="${BUG}" alt="JH TV"><span class="jhbch crm">CRIME</span><span class="idlab">PROGRAMMAZIONE IN AVVIO</span></div><div class="idsweep" aria-hidden="true"></div><div class="idmain"><div class="idtxt"><h2>JH Crime</h2><p>Inchieste, documentari e storie di giustizia.</p><p>Nuovi titoli in preparazione. A seguire alle ${esc(s.nextAt)}.</p></div></div></div>${mini}${sndBtn()}`;
- now.textContent="JH Crime · Programmazione in avvio";updNow()}
+function crimeSlate(s){killPlayer();mode="filler";curKey=s.key;HOLD=null;tv.classList.remove("yt","hasbrk","crime-embed"); const opening=String(s.p[1]).includes("in avvio");
+ tv.innerHTML=`<div class="idn crm" role="status"><div class="idtop"><img src="${BUG}" alt="JH TV"><span class="jhbch crm">CRIME</span><span class="idlab">${opening?"PROGRAMMAZIONE IN AVVIO":"INTERVALLO"}</span></div><div class="idsweep" aria-hidden="true"></div><div class="idmain"><div class="idtxt"><h2>JH Crime</h2><p>Inchieste, documentari e storie di giustizia.</p><p>${opening?"Nuovi titoli in preparazione. ":""}A seguire alle ${esc(s.nextAt)}.</p></div></div></div>${mini}${sndBtn()}`;
+ now.textContent=opening?"JH Crime · Programmazione in avvio":"JH Crime · Intervallo";updNow()}
 function xmasSlate(s){const d=new Date(),faith=isFaithSpecial(d,CH),holiday=holidaySpecial(d,CH),title=holiday?specialName(d,CH):faith?"Speciale Film cristiani":"Buon Natale da JH TV",dates=holiday==="famiglia"?"31 DICEMBRE E 1 GENNAIO":holiday==="magia"?"6 GENNAIO":faith?"24 E 27 DICEMBRE":"25 E 26 DICEMBRE";killPlayer();mode="filler";curKey=s.key;tv.classList.remove("yt","hasbrk");
  tv.innerHTML=`<div class="idn" role="status"><div class="idtop"><img src="${BUG}" alt="JH TV"><span class="idlab">${dates}</span></div><div class="idsweep" aria-hidden="true"></div><div class="idmain"><div class="idtxt"><h2>${title}</h2><p>${faith||holiday?"Intervallo":"Intervallo natalizio"}</p></div></div></div>${mini}`;
  now.textContent=holiday?title:faith?"Speciale Film cristiani":"🎄 Natale su JH TV";updNow()}

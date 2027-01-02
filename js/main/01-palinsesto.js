@@ -577,28 +577,48 @@ function specialItems(d,ch){return isXmasSpecial(d,ch)?xmasSpecialItems(d):isFai
    generiche e nessuna autorizzazione presunta. Palinsesto iniziale esplicito. */
 const CRIME_SLATE="slate:crime";
 const crimeRightsOk=d=>/^(produzione propria|proprio|autorizzazione (scritta|verificata)|licenza (verificata|autorizzata per jhtv))$/i.test(String(d||"").trim());
+// Allowlist editorial of official YouTube embeds, not retransmission licences.
+const CRIME_EMBEDS=Object.freeze({
+ "lfFjJf_4jW8":[3106,"Best Documentary","doc"],
+ "KFZrOQ0jH5g":[1904,"Nova Lectio","doc"],
+ "ncCFgzu4U40":[4042,"il Punto Economico","doc"],
+ "GmTKDWLpC1g":[2120,"il Punto Economico","doc"],
+ "gOVWCyx_L2M":[3397,"Best Documentary","doc"],
+ "Rtd7TeT2U0Q":[2255,"Nova Lectio","doc"],
+ "hNd5lbsF6C8":[6639,"Cinema FilmIsNow","film"],
+ "uIl5rnNYh6A":[5781,"Cinema FilmIsNow","film"],
+ "IqPg6o1B2AE":[5634,"Film&Clips","film"],
+ "3Yp5lEeW8f0":[5773,"Cinema FilmIsNow","film"],
+ "XfWjBWCTcvY":[5206,"Film&Clips","film"],
+ "xVFEHSFl6po":[7202,"Cinema FilmIsNow","film"],
+ "eCoUuMwxZUc":[6224,"Moviedome IT","film"]
+});
+const crimeEmbedOk=v=>Object.prototype.hasOwnProperty.call(CRIME_EMBEDS,v);
 function crimePlan(d,lib){
- const pool=(lib||[]).filter(it=>it.on&&it.vid&&it.src!=="creator"&&crimeRightsOk(it.dir)&&
-   (it.cats||[]).includes("Crime")&&Number.isInteger(it.dur)&&it.dur>0&&it.dur<=86400&&!/natale|pasqua/i.test(it.tipo||""));
+ const pool=(lib||[]).filter(it=>it.on&&it.vid&&it.src!=="creator"&&
+   (crimeRightsOk(it.dir)||String(it.dir||"").trim().toLowerCase()==="da verificare"&&crimeEmbedOk(it.vid))&&
+   (it.cats||[]).includes("Crime")&&Number.isInteger(it.dur)&&it.dur>0&&it.dur<=86400&&!/natale|pasqua/i.test(it.tipo||""))
+ .filter(it=>{const pub=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return !pub||new Date(+pub[3],+pub[2]-1,+pub[1],0)<=d})
+ .map(it=>{const e=CRIME_EMBEDS[it.vid];return {...it,dur:crimeEmbedOk(it.vid)?e[0]:it.dur,kind:crimeEmbedOk(it.vid)?e[2]:"doc",embed:crimeEmbedOk(it.vid),night:it.tipo==="adulti"||crimeEmbedOk(it.vid)&&e[2]==="film"}});
  const day=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);
- let t=0,k=((day%Math.max(1,pool.length))+pool.length)%Math.max(1,pool.length);const out=[],END=86400;
+ let t=0,k=((day*3%Math.max(1,pool.length))+pool.length)%Math.max(1,pool.length),last="";const out=[],END=86400,counts=new Map();
  const row=(sec,title,sub,vid,list,dur)=>out.push([hhmm(Math.floor(sec/60)),title,sub,vid,list,sec/60,dur,0,0]);
- const slate=(end)=>{if(end>t){row(t,"JH Crime · Programmazione in avvio","Inchieste e documentari · nuovi titoli in preparazione","","slate:crime",end-t);t=end}};
+ const slate=(end)=>{if(end>t){row(t,pool.length<3?"JH Crime · Programmazione in avvio":"JH Crime · Intervallo","Inchieste, documentari e film · prossimo programma","","slate:crime",end-t);t=end}};
  while(t<END){
-  if(t%3600===0&&t+HOURLY_SPOT_SEC<=END){
-   const a=hourlyAsset(t/60);row(t,a.title,"JH ORIGINALS · Spot promozionale","",a.list,a.sec);t+=a.sec;
-  }
-  let pick=null;
+  const options=[];
   for(let n=0;n<pool.length;n++){const it=pool[(k+n)%pool.length];
-   if(it.tipo==="adulti"&&!(t<420*60&&t+it.dur<=420*60||t>=ADULT_FROM*60&&t+it.dur<=END))continue;
+   if(it.night&&!(t<420*60&&t+it.dur<=420*60||t>=(it.vid==="IqPg6o1B2AE"?1410:ADULT_FROM)*60&&t+it.dur<=END))continue;
    if(it.dur>END-t)continue;
-   const pub=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(pub&&new Date(+pub[3],+pub[2]-1,+pub[1],0)>d)continue;
-   pick=it;k=(k+n+1)%pool.length;break;
+   if(pool.some(x=>x.kind==="film")&&t<ADULT_FROM*60&&t>=420*60&&t+it.dur>ADULT_FROM*60)continue;
+   options.push({it,n,count:counts.get(it.vid)||0});
   }
-  if(!pick){slate(Math.min(END,(Math.floor(t/900)+1)*900));continue}
-  row(t,pick.title,((pool.length<3)?"Replica · palinsesto in avvio · ":"")+(pick.sub||"JH TV"),pick.vid,"",pick.dur);t+=pick.dur;
-  const wait=pool.length<3?Math.ceil(t/900)*900:Math.ceil((t+60)/60)*60;
-  slate(Math.min(END,wait===t?t+60:wait));
+  const dark=t<420*60||t>=ADULT_FROM*60;
+  options.sort((a,b)=>(dark?((b.it.kind==="film")-(a.it.kind==="film")):0)||a.count-b.count||((a.it.kind===last)-(b.it.kind===last))||a.n-b.n);
+  if(!options.length){slate(Math.min(END,(Math.floor(t/900)+1)*900));continue}
+  const {it:pick,n,count}=options[0];k=(k+n+1)%pool.length;counts.set(pick.vid,count+1);last=pick.kind;
+  row(t,pick.title,((pool.length<3)?"Replica · palinsesto in avvio · ":count?"Replica · ":"")+(pick.embed?"YouTube · "+CRIME_EMBEDS[pick.vid][1]:pick.sub||"JH TV"),pick.vid,"",pick.dur);t+=pick.dur;
+  const wait=pool.length<3?Math.ceil(t/900)*900:Math.ceil(t/60)*60;
+  slate(Math.min(END,wait===t&&pool.length<3?t+60:wait));
  }
  return out;
 }

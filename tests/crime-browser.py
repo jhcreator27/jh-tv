@@ -1,7 +1,7 @@
 """Esercita il settimo canale senza rete e senza video di terzi."""
 import smoke as s
 import subprocess, sys, time, os
-from datetime import datetime
+from datetime import datetime, timedelta
 from playwright.sync_api import sync_playwright
 C=s.CSV.rstrip()+"\nInchiesta autorizzata,JH TV,https://youtu.be/CRIMEOWN001,0:04:34,Film,Normale,SI,,Crime,Produzione propria,,JH STUDIOS,20/12/2026,,,\nInchiesta non verificata,Test,https://youtu.be/CRIMEBAD001,0:09:00,Film,Normale,SI,,Crime,Da verificare,,Test,20/12/2026,,,\n"
 server=subprocess.Popen([sys.executable,"-m","http.server",str(s.PORT)],cwd=s.ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -36,6 +36,27 @@ try:
    s.check(f"[{w}] schermata attesa senza YouTube", "programmazione in avvio" in page.locator("#tv .idn").inner_text().lower() and not page.locator("#ytp").count())
    page.keyboard.press("6");page.wait_for_timeout(800)
    s.check(f"[{w}] zapping: ritorno a Commedia", "ch=commedia" in page.url and "ch-commedia" in page.evaluate("document.documentElement.className"))
+   s.check(f"[{w}] senza errori JS",not errs, errs[:5])
+   c.close()
+  # Esterni: player nativo e documento senza pubblicità, anche entrando da un altro canale.
+  E=C+"Documentario Nova Lectio,Documentario da Nova Lectio,https://youtu.be/KFZrOQ0jH5g,0:31:44,Documentari e report,Normale,SI,,Crime,Da verificare,,,,,,\n"
+  for w,h in [(1280,900),(390,844)]:
+   c=s.make_ctx(b,w,h,E); page=c.new_page(); errs=[]
+   page.on("pageerror",lambda e: errs.append(str(e)))
+   page.clock.set_fixed_time(datetime.fromisoformat("2027-01-02T10:08:00+01:00"))
+   page.goto(f"http://localhost:{s.PORT}/index.html?ch=crime&regia=1#jhtv",wait_until="domcontentloaded")
+   page.wait_for_function("window.__regia.lib()?.some(x=>x.vid==='KFZrOQ0jH5g')")
+   s.check(f"[{w}] nessuno script AdSense nel documento Crime",page.locator("script[src*='adsbygoogle']").count()==0)
+   plan=page.evaluate("window.__regia.build(new Date(2027,0,2,12),'crime')")
+   ext=next(x for x in plan if x[3]=="KFZrOQ0jH5g")
+   page.clock.set_fixed_time(datetime.fromisoformat("2027-01-02T00:00:00+01:00")+timedelta(seconds=ext[5]*60+3))
+   page.evaluate("""() => {window.YT={Player:function(id,config){window.crimeTestConfig=config;return {destroy(){},getPlayerState(){return 1},getDuration(){return 1904},getCurrentTime(){return 3}}}}; }""")
+   page.goto(f"http://localhost:{s.PORT}/index.html?ch=crime#top",wait_until="domcontentloaded")
+   page.evaluate("""() => {window.YT={Player:function(id,config){window.crimeTestConfig=config;return {destroy(){},getPlayerState(){return 1},getDuration(){return 1904},getCurrentTime(){return 3}}}}; }""")
+   page.wait_for_timeout(1500)
+   if page.locator("#tv [data-go]").count():page.locator("#tv [data-go]").first.click()
+   page.wait_for_selector("#tv.crime-embed",timeout=12000)
+   s.check(f"[{w}] embed nativo senza sovrapposizioni",page.locator("#tv .shield, #tv .pctl, #tv .tvbug").count()==0 and page.locator("script[src*='adsbygoogle']").count()==0)
    s.check(f"[{w}] senza errori JS",not errs, errs[:5])
    c.close()
   b.close()
