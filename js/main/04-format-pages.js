@@ -56,13 +56,18 @@ function fpValidate(m,now=Date.now()){
   }else if(f.slug==="cinefumetto-news"){
    const premiere=fpUtc(x.premiereAt),done=fpUtc(x.firstTvCompletedAt),rotation=fpUtc(x.rotationAt);
    const credit=fpAsset(x.credits,f.slug,x.id,"txt");
+   const hasRecovery=x.recoveryAt!==undefined,recovery=hasRecovery?fpUtc(x.recoveryAt):null;
+   // A recovery is a distinct, later window. Keep the original premiere in
+   // the manifest; archive and thematic replay remain gated by the recovery.
+   const recoveryPad=hasRecovery?8:0,completionStart=hasRecovery?recovery:premiere;
    if(!credit||!poster||x.rightsLinear!==true||x.rotationChannel!=="news"||
     !Number.isFinite(premiere)||!Number.isFinite(rotation)||p>premiere||p>now||p>stamp||
-    rotation<=premiere+x.duration*1000||!/^[a-f0-9]{64}$/.test(x.sha256||""))continue;
+    (hasRecovery&&(!Number.isFinite(recovery)||recovery<=premiere+x.duration*1000))||
+    rotation<=completionStart+(x.duration+recoveryPad)*1000||!/^[a-f0-9]{64}$/.test(x.sha256||""))continue;
    if(x.firstTvCompletedAt===null){if(x.availableAt!==null||x.rightsOnDemand!==false)continue}
-   else if(!Number.isFinite(done)||done<premiere+x.duration*1000||done>now||done>stamp||
+   else if(!Number.isFinite(done)||done<completionStart+x.duration*1000||done>now||done>stamp||
     (x.availableAt!==null&&(!Number.isFinite(av)||av<done||x.rightsOnDemand!==true)))continue;
-   Object.assign(e,{premiereAt:premiere,firstTvCompletedAt:x.firstTvCompletedAt===null?null:done,rotationAt:rotation,rotationChannel:x.rotationChannel,rightsOnDemand:x.rightsOnDemand===true,sources:[{title:"Fonti e crediti fotografici",url:credit}]});
+   Object.assign(e,{premiereAt:premiere,recoveryAt:recovery,recoveryPad,firstTvCompletedAt:x.firstTvCompletedAt===null?null:done,rotationAt:rotation,rotationChannel:x.rotationChannel,rightsOnDemand:x.rightsOnDemand===true,sources:[{title:"Fonti e crediti fotografici",url:credit}]});
   }else if(!Number.isFinite(av)||p>av||"premiereAt" in x||"firstTvCompletedAt" in x||"rotationAt" in x)continue;
   seen.add(x.id);eps.push(e);
  }
@@ -105,11 +110,14 @@ function fpLinearWindow(d){
 function fpCineWindows(d,ch){
  const day=tgDateKey(d);
  return FP_DATA.filter(e=>e.format==="cinefumetto-news").flatMap(e=>{
-  const first=ch==="jhtv",at=first?e.premiereAt:e.rotationAt;
-  if(!first&&(ch!==e.rotationChannel||e.firstTvCompletedAt===null||e.firstTvCompletedAt>at))return[];
-  const stamp=tgRomeDate(new Date(at)),start=stamp.getHours()*60+stamp.getMinutes()+stamp.getSeconds()/60;
-  if(tgDateKey(stamp)!==day||start+e.duration/60>1440)return[];
-  return[{kind:"format",id:e.id,start,min:e.duration/60,title:(first?"Prima TV · ":"Replica · ")+e.title,episode:e,offset:0}];
+  const main=ch==="jhtv";
+  const windows=main?[{at:e.premiereAt,pad:0,label:"Prima TV · "},...(Number.isFinite(e.recoveryAt)?[{at:e.recoveryAt,pad:e.recoveryPad,label:"Recupero · "}]:[])]:[{at:e.rotationAt,pad:e.recoveryPad||0,label:"Replica · "}];
+  if(!main&&(ch!==e.rotationChannel||e.firstTvCompletedAt===null||e.firstTvCompletedAt>e.rotationAt))return[];
+  return windows.flatMap(({at,pad,label})=>{
+   const stamp=tgRomeDate(new Date(at)),start=stamp.getHours()*60+stamp.getMinutes()+stamp.getSeconds()/60,min=(e.duration+pad)/60;
+   if(tgDateKey(stamp)!==day||start+min>1440)return[];
+   return[{kind:"format",id:e.id,start,min,title:label+e.title,episode:e,offset:0}];
+  });
  }).sort((a,b)=>a.start-b.start);
 }
 function fpEpisodes(f,now=Date.now()){
