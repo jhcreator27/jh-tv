@@ -94,7 +94,7 @@ with sync_playwright() as p:
   assert page.locator("#sl [data-tg-pause=upcoming]").count()>0
   assert page.locator("#erow .eb").count()<60 and "replica" not in page.locator("#erow").inner_text().lower()
   page.clock.set_fixed_time(datetime.fromisoformat(ora(stop[5]+1)));page.reload(wait_until="domcontentloaded");page.wait_for_function("window.__regia.auto()&&window.JHTalk.byId('2026-12-29-test')");page.wait_for_selector("[data-oa=salta]")
-  assert "riprende alle "+dopo[0] in page.locator(".oatg").inner_text() and page.locator(".oatg p").is_visible()
+  assert "riprende alle "+dopo[0] in page.locator(".oatg").inner_text() and page.locator(".oatg > p").is_visible() and page.locator(".oatg .jh-tg-head").is_visible()
   assert page.locator("#onair [data-tg-pause=paused]").count()==1
   assert page.locator("#onair .jh-tg-steps [aria-current=step]").count()==1
   assert int(page.locator("[data-oa=salta]").get_attribute("data-off"))==dopo[8]
