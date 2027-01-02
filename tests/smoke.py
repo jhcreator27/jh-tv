@@ -291,7 +291,7 @@ def check_palinsesto(browser, base):
     # la sera, finito il talk show, JH NEWS resta col TG fino a mezzanotte: la sua riga non deve sparire
     c2 = make_ctx(browser); p2 = c2.new_page(); p2.clock.install(time=datetime.fromisoformat("2026-12-28T21:45:00+01:00"))
     p2.goto(base + "/index.html#top", wait_until="commit"); p2.wait_for_timeout(3500); p2.locator("#chSeg [data-chw=dopo]").evaluate("e=>e.click()"); p2.wait_for_timeout(300)
-    check("Diretta: «dopo» la sera tiene JH NEWS «In onda ora»", p2.locator("#chRows .chr").count() == 6 and "In onda ora" in p2.locator("#chRows .chr[data-ch=news] .chrm").inner_text()); c2.close()
+    check("Diretta: «dopo» la sera tiene JH NEWS «In onda ora»", p2.locator("#chRows .chr").count() == 7 and "In onda ora" in p2.locator("#chRows .chr[data-ch=news] .chrm").inner_text()); c2.close()
     if pg.locator("#chRows [data-chrem]").count():
         pg.locator("#chRows [data-chrem]").first.click(); pg.wait_for_timeout(200)
         check("Diretta: la campanella salva il promemoria", pg.locator("#chRows [data-chrem]").first.get_attribute("aria-pressed") == "true" and len(pg.evaluate("JSON.parse(localStorage.jh_rems)")) == 1)
@@ -1498,7 +1498,7 @@ def check_conversion(browser, base):
         check(f"[{w}] proponi: proposta inviata con tutti i dati", len(l) == 1 and l[0][0] == "programma" and l[0][1]["link"] == "https://youtu.be/zyxwvutsrqp" and "Formato: Docuserie" in l[0][1]["msg"] and "ok, 25 min" in l[0][1]["msg"] and pg.evaluate("localStorage.jh_prop_draft") is None and "in valutazione" in pg.text_content("#pminel") and not errs, l or errs)
         pg.close()
         pg, errs = open_page(ctx, base, "chisiamo")
-        check(f"[{w}] chi siamo: tutti e sei i canali", pg.locator("#chisiamo [data-cnow]").count() == 6)
+        check(f"[{w}] chi siamo: tutti e sette i canali", pg.locator("#chisiamo [data-cnow]").count() == 7)
         pg.close()
         if w > 500:
             pg, errs = open_page(ctx, base, "proponi")
