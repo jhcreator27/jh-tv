@@ -20,10 +20,10 @@ let RAW=null;
 // ================= PALINSESTO AUTOMATICO A ROTAZIONE (scheda "Libreria") =================
 let AUTO=false,AUTO_NEXT=false,LIB=null,AUTO_CACHE={},LIBSIG="",ONLYAUTH=false;
 /* ===== Canali: JH TV (generalista) e JH Azione (tematico) ===== */
-const CHS={jhtv:{name:"JH TV",sub:"la televisione di JH STUDIOS",url:"./"},azione:{name:"JH Azione",sub:"il canale d'azione di JH TV",url:"./?ch=azione"},news:{name:"JH NEWS",sub:"l'informazione di JH STUDIOS",url:"./?ch=news"},avventura:{name:"JH Avventura",sub:"il canale dell'avventura di JH TV",url:"./?ch=avventura"},animazione:{name:"JH Animazione",sub:"il canale dell'animazione di JH TV",url:"./?ch=animazione"},commedia:{name:"JH Commedia",sub:"il canale della commedia di JH TV",url:"./?ch=commedia"}};
-const CHNUM={jhtv:1,azione:2,news:3,avventura:4,animazione:5,commedia:6},CHORD=["jhtv","azione","news","avventura","animazione","commedia"];
-const CHBADGE={jhtv:"",azione:"AZIONE",news:"NEWS",avventura:"AVVENTURA",animazione:"ANIMAZIONE",commedia:"COMMEDIA"};
-const chCls=c=>{c=c||CH;return c==="azione"?" az":c==="news"?" nw":c==="avventura"?" av":c==="animazione"?" an":c==="commedia"?" cm":""};
+const CHS={jhtv:{name:"JH TV",sub:"la televisione di JH STUDIOS",url:"./"},azione:{name:"JH Azione",sub:"il canale d'azione di JH TV",url:"./?ch=azione"},news:{name:"JH NEWS",sub:"l'informazione di JH STUDIOS",url:"./?ch=news"},avventura:{name:"JH Avventura",sub:"il canale dell'avventura di JH TV",url:"./?ch=avventura"},animazione:{name:"JH Animazione",sub:"il canale dell'animazione di JH TV",url:"./?ch=animazione"},commedia:{name:"JH Commedia",sub:"il canale della commedia di JH TV",url:"./?ch=commedia"},crime:{name:"JH Crime",sub:"inchieste, documentari e film crime",url:"./?ch=crime"}};
+const CHNUM={jhtv:1,azione:2,news:3,avventura:4,animazione:5,commedia:6,crime:7},CHORD=["jhtv","azione","news","avventura","animazione","commedia","crime"];
+const CHBADGE={jhtv:"",azione:"AZIONE",news:"NEWS",avventura:"AVVENTURA",animazione:"ANIMAZIONE",commedia:"COMMEDIA",crime:"CRIME"};
+const chCls=c=>{c=c||CH;return c==="azione"?" az":c==="news"?" nw":c==="avventura"?" av":c==="animazione"?" an":c==="commedia"?" cm":c==="crime"?" crm":""};
 let CH=(()=>{try{const c=new URLSearchParams(location.search).get("ch");return CHORD.includes(c)?c:"jhtv"}catch(e){return"jhtv"}})(),CH2=CH==="jhtv"?"azione":"jhtv",CHNEXT=CHORD[(CHORD.indexOf(CH)+1)%CHORD.length];
 const BASE_BUG=CH==="azione"?"img/canali/jh-azione.webp":"logo-bug.png"; const NEWS_BUG="img/canali/jh-news-2027-hd.svg"; const NEWS_TV_BUG="img/canali/jh-news-2027-tvbug.png"; let BUG=CH==="news"?NEWS_BUG:BASE_BUG; // logo di rete in onda: JH Azione ha il suo, il sito resta JH TV
 /* ===== Categorie dei contenuti (colonna I della Libreria, una o più separate da virgola) ===== */
@@ -89,7 +89,7 @@ const HOURLY_SPOTS=[
  {src:"media/spot/wrestling.mp4",sec:15,title:"Spot · JH WRESTLING SHOW",list:"clip:hourly-wrestling"},
  {src:"media/spot/batticuore.mp4",sec:15,title:"Spot · BATTICUORE ROSANERO",list:"clip:hourly-batticuore"}
 ];
-const isFilmTheme=c=>["azione","avventura","animazione","commedia"].includes(c);
+const isFilmTheme=c=>["azione","avventura","animazione","commedia","crime"].includes(c);
 const hourlyAsset=(minute)=>HOURLY_SPOTS[((Math.floor(minute/60)%3)+3)%3];
 const hourlyEntry=t=>{const a=hourlyAsset(t);return{t,title:a.title,sub:"JH ORIGINALS · Spot promozionale",vid:"",list:a.list,dur:a.sec,promo:1}};
 function themedSegments(start,seconds,skip=new Set()){
@@ -573,7 +573,36 @@ function holidaySpecialItems(d,kind){
 }
 /* giornata speciale di JH TV, se c'è: la guarda anche JH Commedia per non dare lo stesso film insieme */
 function specialItems(d,ch){return isXmasSpecial(d,ch)?xmasSpecialItems(d):isFaithSpecial(d,ch)?faithSpecialItems(d):holidaySpecial(d,ch)?holidaySpecialItems(d,holidaySpecial(d,ch)):null}
-function buildTodayBase(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);
+/* JH Crime: la Libreria resta l'unica fonte; nessun fallback a playlist
+   generiche e nessuna autorizzazione presunta. Palinsesto iniziale esplicito. */
+const CRIME_SLATE="slate:crime";
+const crimeRightsOk=d=>/^(produzione propria|proprio|autorizzazione (scritta|verificata)|licenza (verificata|autorizzata per jhtv))$/i.test(String(d||"").trim());
+function crimePlan(d,lib){
+ const pool=(lib||[]).filter(it=>it.on&&it.vid&&it.src!=="creator"&&crimeRightsOk(it.dir)&&
+   (it.cats||[]).includes("Crime")&&Number.isInteger(it.dur)&&it.dur>0&&it.dur<=86400&&!/natale|pasqua/i.test(it.tipo||""));
+ const day=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);
+ let t=0,k=((day%Math.max(1,pool.length))+pool.length)%Math.max(1,pool.length);const out=[],END=86400;
+ const row=(sec,title,sub,vid,list,dur)=>out.push([hhmm(Math.floor(sec/60)),title,sub,vid,list,sec/60,dur,0,0]);
+ const slate=(end)=>{if(end>t){row(t,"JH Crime · Programmazione in avvio","Inchieste e documentari · nuovi titoli in preparazione","","slate:crime",end-t);t=end}};
+ while(t<END){
+  if(t%3600===0&&t+HOURLY_SPOT_SEC<=END){
+   const a=hourlyAsset(t/60);row(t,a.title,"JH ORIGINALS · Spot promozionale","",a.list,a.sec);t+=a.sec;
+  }
+  let pick=null;
+  for(let n=0;n<pool.length;n++){const it=pool[(k+n)%pool.length];
+   if(it.tipo==="adulti"&&!(t<420*60&&t+it.dur<=420*60||t>=ADULT_FROM*60&&t+it.dur<=END))continue;
+   if(it.dur>END-t)continue;
+   const pub=String(it.pub||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(pub&&new Date(+pub[3],+pub[2]-1,+pub[1],0)>d)continue;
+   pick=it;k=(k+n+1)%pool.length;break;
+  }
+  if(!pick){slate(Math.min(END,(Math.floor(t/900)+1)*900));continue}
+  row(t,pick.title,((pool.length<3)?"Replica · palinsesto in avvio · ":"")+(pick.sub||"JH TV"),pick.vid,"",pick.dur);t+=pick.dur;
+  const wait=pool.length<3?Math.ceil(t/900)*900:Math.ceil((t+60)/60)*60;
+  slate(Math.min(END,wait===t?t+60:wait));
+ }
+ return out;
+}
+function buildTodayBase(dd,ch){ch=ch||CH;const d=dd?new Date(dd):new Date(),y=new Date(d);y.setDate(d.getDate()-1);if(ch==="crime")return crimePlan(d,LIB);
  const sp=specialItems(d,ch);if(sp)return sp.map(x=>[hhmm(Math.floor(x.t)),x.title,x.sub,x.vid,x.list,x.t,x.dur,0]);
  const yi=itemsFor(y,ch);const carry=yi.filter((x,k)=>x.t>=1440||x.t*60+x.dur>(ch==='jhtv'?86400:86400-900)||k===yi.length-1).map(x=>Object.assign({},x,{t:x.t-1440}));
  const today=itemsFor(d,ch).filter(x=>x.t<1440);let all=carry.filter(x=>ch!=="jhtv"||!jhCinemaDay(d)||x.t<0||!x.vid||!LIB?.some(it=>it.vid===x.vid&&!jhCinemaAllowed(it,d))).concat(today).sort((p,q)=>p.t-q.t);
@@ -600,7 +629,7 @@ function crLives(){return(CRV.live||[]).map(x=>{const d=new Date(x.start);return
 async function loadDirette(){try{const r=await fetch("https://docs.google.com/spreadsheets/d/"+REGIA+"/gviz/tq?tqx=out:csv&sheet=Dirette&headers=1&t="+Date.now());if(!r.ok)return;const t=await r.text();if(/^\s*</.test(t))return;
  const L=jhByName(parseCSV(t),JH_COLS.dirette,"Dirette").slice(1).map(r=>({on:/^s[iì]/i.test(String(r[0]||"").trim()),g:String(r[1]||"").trim().toLowerCase(),t:toMin(r[2]),dur:toSec(r[3])||3600,title:String(r[4]||"").trim(),sub:String(r[5]||"").trim(),vid:vidId(r[6]),ch:String(r[7]||"").trim().toLowerCase(),od:!/^no$/i.test(String(r[8]||"").trim())})).filter(x=>x.on&&x.vid&&x.t!=null&&x.title);
  const sig=JSON.stringify(L);if(sig===DIRSIG)return;DIRSIG=sig;DIRS=L;try{if(LIB)odxRefresh()}catch(e){}try{refreshPal();renderPal()}catch(e){}}catch(e){}}
-function dirOn(x,ch){const c=x.ch;if(!c||/tutt/.test(c))return true;if(ch==="azione")return/azion/.test(c);if(ch==="news")return/news/.test(c);if(ch==="avventura")return/avventur/.test(c);if(ch==="animazione")return/animaz/.test(c);if(ch==="commedia")return/commedi/.test(c);return!/azion|news|avventur|animaz|commedi/.test(c)}
+function dirOn(x,ch){const c=x.ch;if(!c||/tutt/.test(c))return true;if(ch==="azione")return/azion/.test(c);if(ch==="news")return/news/.test(c);if(ch==="avventura")return/avventur/.test(c);if(ch==="animazione")return/animaz/.test(c);if(ch==="commedia")return/commedi/.test(c);if(ch==="crime")return/crime/.test(c);return!/azion|news|avventur|animaz|commedi|crime/.test(c)}
 function dirDay(g,d){if(!g||g==="oggi"){const n=new Date();return d.getDate()===n.getDate()&&d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}
  const m=g.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return+m[1]===d.getDate()&&+m[2]===d.getMonth()+1&&+m[3]===d.getFullYear();return dayMatch(g,d)}
 function mergeLive(all,d,ch,preserve=false){const DIRS2=DIRS.concat(crLives());if(!DIRS2.length)return all;const y=new Date(d);y.setDate(d.getDate()-1);const L=[];
@@ -698,7 +727,7 @@ function renderPal(){const sl=document.getElementById("sl");const d0=new Date();
  {const g=document.getElementById("gfb");g.textContent="Generi"+(GSEL.size?" · "+GSEL.size:"");g.classList.toggle("on",!!GSEL.size)}
  document.querySelectorAll("[data-pch]").forEach(b=>{const on=b.dataset.pch===lch;b.setAttribute("aria-selected",on);b.classList.toggle("on",on);const c=b.parentElement;if(on&&b.offsetParent&&c.dataset.v!==lch){c.dataset.v=lch;c.scrollLeft+=b.getBoundingClientRect().left-c.getBoundingClientRect().left-60}});
  const S=R.filter(r=>!GSEL.size||gMatch(r.p));
- {const dn=d0.getDay(),th=all?"Tutti i canali":lch==="jhtv"?(specialName(d0,lch)||(jhCinemaDay(d0)?(dn===0?"Domenica · Fede e cinema":"Cinema · Generi a rotazione"):dn===0?"Domenica: fede, ragazzi al mattino e il film della sera":(THEMES[dn]||["Sabato nerd e fantasy"])[0])):{azione:"Film d'azione a rotazione",news:"Informazione 24 ore su 24",avventura:"Film d'avventura a rotazione",animazione:"Film d'animazione a rotazione",commedia:"Commedie a rotazione"}[lch];
+ {const dn=d0.getDay(),th=all?"Tutti i canali":lch==="jhtv"?(specialName(d0,lch)||(jhCinemaDay(d0)?(dn===0?"Domenica · Fede e cinema":"Cinema · Generi a rotazione"):dn===0?"Domenica: fede, ragazzi al mattino e il film della sera":(THEMES[dn]||["Sabato nerd e fantasy"])[0])):{azione:"Film d'azione a rotazione",news:"Informazione 24 ore su 24",avventura:"Film d'avventura a rotazione",animazione:"Film d'animazione a rotazione",commedia:"Commedie a rotazione",crime:"Documentari e inchieste · palinsesto in avvio"}[lch];
   const nF=S.filter(r=>!tgIs(r.p)&&r.p[6]>=3600).length;document.getElementById("pdsum").innerHTML=`<b>${esc(th)}</b> <span>${S.length} ${S.length===1?"programma":"programmi"}${nF?" · "+nF+" film":""}</span>`}
  const dayStart=new Date(d0);dayStart.setHours(0,0,0,0);
  let h="",lastF="";S.forEach(r=>{const p=r.p,c=r.st,fk=p[5]<0?"n0":epgFas(p[5]);

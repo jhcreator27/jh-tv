@@ -13,6 +13,8 @@ node tests/smart-tv-auto.test.js
 node tests/seo-brand.test.js
 python3 tests/smoke.py
 node tests/palinsesto.test.js
+node tests/crime-sistema.test.js
+python3 tests/crime-browser.py
 node tests/cinema-rotazione.test.js
 node tests/rosanero.test.js
 node tests/tg-sistema.test.js

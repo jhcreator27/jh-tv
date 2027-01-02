@@ -216,7 +216,7 @@ export function catalogo() {
   return CAT ||= (async () => { const R = await import("./jhnews-regia.js" + V), r = await fetch("https://docs.google.com/spreadsheets/d/1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc/gviz/tq?tqx=out:csv&sheet=Libreria&headers=1"); if (!r.ok) throw 0;
     return R.parseCSV(await r.text()).slice(1).map((x) => ({ id: ytId(x[2]), t: String(x[0] || "").replace(/^🎄\s*/, "").trim(), s: String(x[1] || "").trim(), dir: x[9] || "", on: /^s[iì]/i.test(String(x[6] || "").trim()), adulti: /adult/i.test(x[5] || ""), pub: x[12] || "" })).filter((x) => x.id && x.t && x.on && !x.adulti && !/non autorizzat|bloccat|solo\s*(in\s*)?(tv|diretta)/i.test(x.dir)); })().catch(() => { CAT = null; return []; });
 }
-export const CANALI = [["jhtv", "JH TV", "./#top"], ["azione", "JH Azione", "./?ch=azione#top"], ["news", "JH NEWS", "./?ch=news#top"], ["avventura", "JH Avventura", "./?ch=avventura#top"], ["animazione", "JH Animazione", "./?ch=animazione#top"], ["commedia", "JH Commedia", "./?ch=commedia#top"]];
+export const CANALI = [["jhtv", "JH TV", "./#top"], ["azione", "JH Azione", "./?ch=azione#top"], ["news", "JH NEWS", "./?ch=news#top"], ["avventura", "JH Avventura", "./?ch=avventura#top"], ["animazione", "JH Animazione", "./?ch=animazione#top"], ["commedia", "JH Commedia", "./?ch=commedia#top"], ["crime", "JH Crime", "./?ch=crime#top"]];
 export const refLink = (r) => r.k === "film" ? "./#guarda/" + r.id : r.k === "news" ? "./notizie/" + r.id + ".html" : (CANALI.find((x) => x[0] === r.id) || CANALI[0])[2];
 
 /* ---------- errori detti con parole normali ---------- */
