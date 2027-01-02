@@ -544,7 +544,9 @@ html.ch-commedia .tv.yt .tfas, .jhb.cm .jhbt em:first-child, .tv.yt .tvbug.cm em
    In mini-player e fullscreen non inserire elementi JH nel riquadro del video. */
 html.ch-crime .tv.crime-embed:not(.mini):not(.isfs) .crime-player-mark{z-index:4;max-height:var(--top);pointer-events:none}
 html.ch-crime .tv.crime-embed:is(.mini,.isfs) .crime-player-mark{display:none!important}
-html.light.ch-crime .tv.crime-embed .crime-player-mark em{color:#176081;opacity:.85}
+/* La cornice della Diretta è scura anche quando la pagina usa il tema chiaro. */
+html.ch-crime body[data-page="top"] .tv.crime-embed .crime-player-mark img{content:url(../logo-bug.png);filter:brightness(0) invert(1);opacity:.85}
+html.ch-crime body[data-page="top"] .tv.crime-embed .crime-player-mark em{color:#8FD8F4;opacity:.95}
 /* ===== JH Crime (canale 7): azzurro, sempre con testo scuro ===== */
 html.ch-crime { --chc: #53BDE7; --or: #53BDE7; --on-or: #0b0b0b; } html.ch-crime body { background: radial-gradient(1100px 520px at 70% -12%, rgba(83,189,231,.2), transparent 62%), #07070a; } html.light.ch-crime body { background: #fff; }
 html.ch-crime :is(.chsw a.on, .jhbar button.on, .rk.ok, .dch a.on, .pdeck button.on, .tv.yt .tnum, .kick), .pdch button[data-pch="crime"].on { background: #53BDE7 !important; border-color: #53BDE7 !important; color: #0b0b0b !important; }
