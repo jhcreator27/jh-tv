@@ -32,7 +32,7 @@ const xmasDayKey=d=>isEditorialSpecial(d,"jhtv")?dkey(d):"";
 let xmasBoundary=xmasDayKey(new Date());
 setInterval(()=>{const special=xmasDayKey(new Date());if(special!==xmasBoundary){xmasBoundary=special;if(CH==="jhtv")refreshPal()}
  if(!playing||(mode!=="prog"&&mode!=="filler"))return;const s=slot();if(!isPromo(s.p)||s.gap||s.key===curKey||promoDone===s.key)return;if(typeof holdOn==="function"&&holdOn()&&!String(s.p[4]||"").startsWith("clip:hourly-"))return;transition()},1000);
-function transition(){const s=slot();if(String(s.p[4]||"").startsWith("clip:hourly-")){prog();return}if(editorialPause(s.p)||tgOffset(s.p)>0){prog();return}if(isEditorialSpecial(new Date(),CH)){brkPending=false;prog();return}
+function transition(){const s=slot();if(CH==="crime"){brkPending=false;prog();return}if(String(s.p[4]||"").startsWith("clip:hourly-")){prog();return}if(editorialPause(s.p)||tgOffset(s.p)>0){prog();return}if(isEditorialSpecial(new Date(),CH)){brkPending=false;prog();return}
  if(!brkPending&&!s.gap&&!isSpot(s.p)){const sq=svcSeq();if(sq){svcChain(sq,transition);return}}
  if(brkPending){brkPending=false;if(BRK&&BRK.ty.video)chain([["breaking_news_apertura.mp4","Salta ›"]],()=>brkCard(prog));else brkCard(prog);return}
  if(isPromo(s.p)){promoPlay(s);return}

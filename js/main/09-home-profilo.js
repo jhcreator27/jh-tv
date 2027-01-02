@@ -355,6 +355,7 @@ setTimeout(chiUpdate,2500);setInterval(chiUpdate,60000);
   const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Azione"}
  if(CH==="avventura"){document.title="JH Avventura · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Avventura <span>· il canale dell\'avventura di JH TV</span>';
   const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Avventura"}
+ if(CH==="crime"){document.title="JH Crime · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML="JH Crime <span>· inchieste, documentari e film crime</span>";const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Crime"}
  if(CH==="commedia"){document.title="JH Commedia · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Commedia <span>· il canale della commedia di JH TV</span>';const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Commedia"}
  if(CH==="animazione"){document.title="JH Animazione · JH TV";const b=document.querySelector(".brandline");if(b)b.innerHTML='JH Animazione <span>· il canale dell\'animazione di JH TV</span>';const h=document.querySelector("#jhtv .epgh h2");if(h)h.textContent="Il palinsesto di JH Animazione"}
  const keep=()=>{const q=CH==="azione"?"?ch=azione":"";document.querySelectorAll('a[href^="./?app=1"]').forEach(a=>{})};keep()})();

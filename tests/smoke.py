@@ -199,14 +199,14 @@ def check_palinsesto(browser, base):
     pg, errs = open_page(ctx, base, "jhtv")
     pg.wait_for_function("window.__pal && window.__pal.n() > 50", timeout=20000)
     bad = pg.evaluate("""() => { const P = window.__pal, out = [];
-      for (const ch of ["jhtv", "azione", "news", "avventura", "animazione", "commedia"]) for (let k = 0; k < 7; k++) {
+      for (const ch of ["jhtv", "azione", "news", "avventura", "animazione", "commedia", "crime"]) for (let k = 0; k < 7; k++) {
         const d = new Date(); d.setDate(d.getDate() + k); d.setHours(12, 0, 0, 0);
         const L = P.buildToday(d, ch);
         for (let j = 0; j + 1 < L.length; j++) { const a = L[j], b = L[j + 1], end = a[5] + (a[6] || 0) / 60;
           if (!P.isSpot(a) && a[6] && end > b[5] + 1) out.push(ch + " " + k + ": " + a[1] + " si sovrappone a " + b[1]);
           if (ch !== "jhtv" && a[6] && a[5] >= 360 && b[5] - end > 10) out.push(ch + " " + k + ": buco dopo " + a[1]); } }
       return out }""")
-    check("palinsesto: nessuna sovrapposizione e nessun buco in 7 giorni su 6 canali", not bad, "; ".join(bad[:3]))
+    check("palinsesto: nessuna sovrapposizione e nessun buco in 7 giorni su 7 canali", not bad, "; ".join(bad[:3]))
     pg.wait_for_timeout(500)
     az = pg.locator("#gnow .gn.az .gnt b").first
     check("Guida TV: JH Azione mostra il programma vero appena arriva il catalogo", az.count() > 0 and az.inner_text().strip() != "JH Azione")
@@ -216,7 +216,7 @@ def check_palinsesto(browser, base):
     tardi = pg.evaluate("new Date().getHours()") >= 21  # a fine serata restano pochi programmi
     chs = pg.evaluate("[...new Set([...document.querySelectorAll('#sl li[data-ch]')].map(x=>x.dataset.ch))].length")
     ore = pg.evaluate("[...document.querySelectorAll('#sl li[data-ch]:not(.past) time')].map(x=>x.textContent)")
-    check("Guida TV: «Tutti» unisce i 6 canali", chs == 6 and (len(ore) > 10 or (tardi and len(ore) >= 1)), f"{chs} canali, {len(ore)} programmi")
+    check("Guida TV: «Tutti» unisce i 7 canali", chs == 7 and (len(ore) > 10 or (tardi and len(ore) >= 1)), f"{chs} canali, {len(ore)} programmi")
     pg.locator("#days [data-day='1']").click(); pg.wait_for_timeout(400)
     ore = pg.evaluate("[...document.querySelectorAll('#sl li[data-ch] time')].map(x=>x.textContent)").copy()
     k = next((j for j, x in enumerate(ore) if x < "12:00"), 0); oggi = ore[k:]  # prima ci sono i programmi iniziati la sera precedente
@@ -279,19 +279,19 @@ def check_palinsesto(browser, base):
     check("La tua serata: salva i promemoria col cambio canale, senza sovrapposizioni", len(rems) == n and acc, str(rems))
     check("La tua serata: dopo il salvataggio il pulsante lo dice", "salvata" in pg.locator("#seD [data-se=ok]").inner_text())
     pg.keyboard.press("Escape"); pg.evaluate("localStorage.removeItem('jh_rems')")
-    # Menu «Canali» della Diretta: i sei canali con programma in onda, fino a quando e cosa c'è dopo
+    # Menu «Canali» della Diretta: i sette canali con programma in onda, fino a quando e cosa c'è dopo
     pg.goto(base + "/index.html#top", wait_until="commit"); pg.wait_for_timeout(1500)
     pg.locator("#dkzap").click(); pg.wait_for_timeout(500)
     rows = pg.locator("#pdpanel .pdchi[data-zapto]")
-    check("Diretta: il menu Canali mostra i 6 canali con «Fino alle» e «Poi»", rows.count() == 6 and pg.locator("#pdpanel .pdchi small", has_text="Poi").count() >= 3 and pg.locator("#pdpanel .pdhint").is_visible())
+    check("Diretta: il menu Canali mostra i 7 canali con «Fino alle» e «Poi»", rows.count() == 7 and pg.locator("#pdpanel .pdchi small", has_text="Poi").count() >= 3 and pg.locator("#pdpanel .pdhint").is_visible())
     # Diretta: Ora / Dopo / Stasera, promemoria, preferito in cima, mini televisore solo se lo hai toccato
     for w in ("dopo", "sera"):
         pg.locator(f"#chSeg [data-chw={w}]").click(); pg.wait_for_timeout(300)
-        check(f"Diretta: «{w}» mostra un programma per ognuno dei 6 canali", pg.locator("#chRows .chr").count() == 6 and (sum(":" in t or "In onda ora" in t for t in pg.locator("#chRows .chrm").all_inner_texts()) >= 3 or (tardi and w == "sera")))
+        check(f"Diretta: «{w}» mostra un programma per ognuno dei 7 canali", pg.locator("#chRows .chr").count() == 7 and (sum(":" in t or "In onda ora" in t for t in pg.locator("#chRows .chrm").all_inner_texts()) >= 3 or (tardi and w == "sera")))
     # la sera, finito il talk show, JH NEWS resta col TG fino a mezzanotte: la sua riga non deve sparire
     c2 = make_ctx(browser); p2 = c2.new_page(); p2.clock.install(time=datetime.fromisoformat("2026-12-28T21:45:00+01:00"))
     p2.goto(base + "/index.html#top", wait_until="commit"); p2.wait_for_timeout(3500); p2.locator("#chSeg [data-chw=dopo]").evaluate("e=>e.click()"); p2.wait_for_timeout(300)
-    check("Diretta: «dopo» la sera tiene JH NEWS «In onda ora»", p2.locator("#chRows .chr").count() == 6 and "In onda ora" in p2.locator("#chRows .chr[data-ch=news] .chrm").inner_text()); c2.close()
+    check("Diretta: «dopo» la sera tiene JH NEWS «In onda ora»", p2.locator("#chRows .chr").count() == 7 and "In onda ora" in p2.locator("#chRows .chr[data-ch=news] .chrm").inner_text()); c2.close()
     if pg.locator("#chRows [data-chrem]").count():
         pg.locator("#chRows [data-chrem]").first.click(); pg.wait_for_timeout(200)
         check("Diretta: la campanella salva il promemoria", pg.locator("#chRows [data-chrem]").first.get_attribute("aria-pressed") == "true" and len(pg.evaluate("JSON.parse(localStorage.jh_rems)")) == 1)
@@ -1102,7 +1102,7 @@ def check_home(browser, base):
     real = open(os.path.join(ROOT, "tests/fixtures/libreria-reale.csv"), encoding="utf-8").read()
     for w, h in ((1280, 900), (390, 844)):
         ctx = make_ctx(browser, w, h, real); ctx.route("**/gviz/tq?*sheet=Impostazioni*", lambda r: r.fulfill(status=200, body="Impostazione,Valore\nPalinsesto automatico,SÌ", content_type="text/csv", headers={"Access-Control-Allow-Origin": "*"})); pg, errs = open_page(ctx, base, "home"); pg.wait_for_selector(".phn", timeout=10000); pg.wait_for_selector("#ph-stasera"); pg.wait_for_timeout(600)
-        check(f"[{w}] Home: sei canali con titolo e orario di fine", pg.locator(".phn").count() == 6 and all("alle" in t or (i == 2 and t == "Sempre in onda") for i, t in enumerate(pg.locator(".phnt small").all_inner_texts())) and pg.evaluate("document.documentElement.scrollWidth") <= w, pg.locator(".phnt small").all_inner_texts())
+        check(f"[{w}] Home: sette canali con titolo e orario di fine", pg.locator(".phn").count() == 7 and all("alle" in t or (i == 2 and t == "Sempre in onda") for i, t in enumerate(pg.locator(".phnt small").all_inner_texts())) and pg.evaluate("document.documentElement.scrollWidth") <= w, pg.locator(".phnt small").all_inner_texts())
         b = pg.locator(".phnx").nth(1); b.focus(); b.click(); pg.wait_for_timeout(300); b = pg.locator(".phnx").nth(1)
         check(f"[{w}] Home: promemoria dai canali, il cursore resta sul pulsante", b.get_attribute("aria-pressed") == "true" and b.evaluate("e => e === document.activeElement") and pg.evaluate("JSON.parse(localStorage.jh_rems).length") == 1)
         sera = pg.locator("#ph-stasera")
@@ -1498,7 +1498,7 @@ def check_conversion(browser, base):
         check(f"[{w}] proponi: proposta inviata con tutti i dati", len(l) == 1 and l[0][0] == "programma" and l[0][1]["link"] == "https://youtu.be/zyxwvutsrqp" and "Formato: Docuserie" in l[0][1]["msg"] and "ok, 25 min" in l[0][1]["msg"] and pg.evaluate("localStorage.jh_prop_draft") is None and "in valutazione" in pg.text_content("#pminel") and not errs, l or errs)
         pg.close()
         pg, errs = open_page(ctx, base, "chisiamo")
-        check(f"[{w}] chi siamo: tutti e sei i canali", pg.locator("#chisiamo [data-cnow]").count() == 6)
+        check(f"[{w}] chi siamo: tutti e sette i canali", pg.locator("#chisiamo [data-cnow]").count() == 7)
         pg.close()
         if w > 500:
             pg, errs = open_page(ctx, base, "proponi")

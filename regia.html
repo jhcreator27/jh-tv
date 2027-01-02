@@ -306,7 +306,7 @@ h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.015em}h2::before{display:no
     <h2>Collegamenti rapidi</h2>
     <div class="links">
       <a class="lk" href="./" target="_blank"><span><b>JH TV</b><small>Il sito in diretta</small></span></a>
-      <a class="lk" href="./?ch=azione" target="_blank"><span><b>JH Azione</b><small>Il secondo canale</small></span></a><a class="lk" href="./?ch=avventura" target="_blank"><span><b>JH Avventura</b><small>Il quarto canale</small></span></a><a class="lk" href="./?ch=animazione" target="_blank"><span><b>JH Animazione</b><small>Il quinto canale</small></span></a><a class="lk" href="./?ch=commedia" target="_blank"><span><b>JH Commedia</b><small>Il sesto canale</small></span></a>
+      <a class="lk" href="./?ch=azione" target="_blank"><span><b>JH Azione</b><small>Il secondo canale</small></span></a><a class="lk" href="./?ch=avventura" target="_blank"><span><b>JH Avventura</b><small>Il quarto canale</small></span></a><a class="lk" href="./?ch=animazione" target="_blank"><span><b>JH Animazione</b><small>Il quinto canale</small></span></a><a class="lk" href="./?ch=commedia" target="_blank"><span><b>JH Commedia</b><small>Il sesto canale</small></span></a><a class="lk" href="./?ch=crime" target="_blank"><span><b>JH Crime</b><small>Settimo canale, avvio controllato</small></span></a>
       <a class="lk" data-gid="5" target="_blank"><span><b>Libreria</b><small>Programmi, durate, fasce, diritti</small></span></a>
       <a class="lk" data-gid="0" target="_blank"><span><b>Palinsesto</b><small>Serate speciali con data</small></span></a>
       <a class="lk" data-gid="2" target="_blank"><span><b>Breaking News</b><small>Notizia in sovrimpressione sul sito</small></span></a>
@@ -355,7 +355,7 @@ h2{font-size:clamp(21px,2.2vw,27px);letter-spacing:-.015em}h2::before{display:no
 </dialog>
 <iframe id="eng" src="index.html?regia=1" title="Motore del palinsesto" tabindex="-1" aria-hidden="true"></iframe>
 <div id="yt"></div><div class="toast" id="toast"></div>
-<script src="js/jhtv-colonne.js?v=903f4829e0"></script>
+<script src="js/jhtv-colonne.js?v=6a3828ccaf"></script>
 <script>
 {
 const SHEET="1k0RfKEsp_eAr22Et5erWKmaRquF-YmmuaOEw4fY2IEc";
@@ -382,7 +382,7 @@ document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.cl
 if(location.hash){const b=document.querySelector('.tabs [data-p="'+location.hash.slice(1)+'"]');b&&b.click()}
 
 /* ===== collegamento al motore del palinsesto (stesso codice del sito) ===== */
-let R=null,ROWS=[];window.regiaRows=()=>ROWS;/* il modulo «Aggiungi» legge la Libreria da qui */const CHL=["jhtv","azione","news","avventura","animazione","commedia"];const CHN={jhtv:"JH TV",azione:"JH Azione",news:"JH NEWS",avventura:"JH Avventura",animazione:"JH Animazione",commedia:"JH Commedia"};const CHT={jhtv:["","JH TV","./"],azione:["az","AZIONE","./?ch=azione"],news:["nw","NEWS","./?ch=news"],avventura:["av","AVVENTURA","./?ch=avventura"],animazione:["an","ANIMAZIONE","./?ch=animazione"],commedia:["cm","COMMEDIA","./?ch=commedia"]};
+let R=null,ROWS=[];window.regiaRows=()=>ROWS;/* il modulo «Aggiungi» legge la Libreria da qui */const CHL=["jhtv","azione","news","avventura","animazione","commedia","crime"];const CHN={jhtv:"JH TV",azione:"JH Azione",news:"JH NEWS",avventura:"JH Avventura",animazione:"JH Animazione",commedia:"JH Commedia",crime:"JH Crime"};const CHT={jhtv:["","JH TV","./"],azione:["az","AZIONE","./?ch=azione"],news:["nw","NEWS","./?ch=news"],avventura:["av","AVVENTURA","./?ch=avventura"],animazione:["an","ANIMAZIONE","./?ch=animazione"],commedia:["cm","COMMEDIA","./?ch=commedia"],crime:["crm","CRIME","./?ch=crime"]};
 function ends(L){return L.map((p,j)=>{const nx=j+1<L.length?L[j+1][5]:null;let e=p[6]?p[5]+p[6]/60:(nx!=null?nx:p[5]+90);if(nx!=null)e=Math.min(e,nx);if(nx==null&&!p[6])e=Math.max(e,1440);return e})}
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()+n.getSeconds()/60};
 function libByVid(){const m={};(R.lib()||[]).forEach(it=>{if(it.vid)m[it.vid]=it});return m}
@@ -1041,7 +1041,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input,select,textar
  });
 })();
 </script>
-<script src="js/jhtv-firebase-config.js?v=903f4829e0"></script>
-<script type="module" src="js/jhtv-originals-regia.js?v=903f4829e0"></script>
+<script src="js/jhtv-firebase-config.js?v=6a3828ccaf"></script>
+<script type="module" src="js/jhtv-originals-regia.js?v=6a3828ccaf"></script>
 </body>
 </html>
