@@ -70,10 +70,10 @@
       "premiereAt": "2027-01-02T18:40:00Z",
       "availableAt": "2027-01-02T18:56:38Z",
       "cutoffAt": "2027-01-03T16:00:00Z",
-      "firstTvCompletedAt": null,
+      "firstTvCompletedAt": "2027-01-02T18:56:23.295Z",
       "rightsLinear": true,
       "rightsOnDemand": true,
-      "indexApproved": false,
+      "indexApproved": true,
       "visualIdentity": "sfida-2027"
     }
   ]
