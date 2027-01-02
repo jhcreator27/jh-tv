@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T12:21:49.953Z",
+  "updatedAt": "2027-01-02T00:03:34Z",
   "episodes": [
     {
       "id": "2026-12-28-quotidiano",
@@ -858,6 +858,145 @@
       "rightsOnDemand": true,
       "indexApproved": true,
       "approvedAt": "2027-01-01T12:20:00.959Z"
+    },
+    {
+      "id": "2027-01-02-quotidiano",
+      "date": "2027-01-02",
+      "title": "Dalle promesse ai fatti",
+      "description": "Sesta puntata di JH TALK SHOW. Marco ed Elena discutono i servizi sociali di Palermo, i giovani dei Dammusi e la cultura, la Super ZES, la rete sanitaria, la legge di bilancio, Cuba e il dialogo internazionale, tecnologia e Barbera. Approfondimento originale registrato nelle prime ore del 2 gennaio 2027, con conduzione virtuale assistita da IA e notizie verificate. Nuova identità blu notte e arancione.",
+      "duration": 2706,
+      "status": "published",
+      "url": "./media/talk/2027-01-02-quotidiano.mp4",
+      "verifiedAt": "2027-01-02T00:02:11.003Z",
+      "publishedAt": "2027-01-02T00:03:34Z",
+      "premiereAt": "2027-01-02T06:30:00Z",
+      "firstTvCompletedAt": null,
+      "rightsLinear": true,
+      "visualIdentity": "talk-2027",
+      "sources": [
+        {
+          "title": "Comune Palermo: nuovi funzionari servizi sociali",
+          "url": "https://www.comune.palermo.it/novita/comune-di-palermo-sei-nuovi-funzionari-tre-stabilizzazioni-e-tre-assunzioni-per-i-servizi-sociali/"
+        },
+        {
+          "title": "Comune Palermo: Spazio Giovani",
+          "url": "https://www.comune.palermo.it/novita/spazio-giovani-in-comune-da-domani-via-alle-iscrizioni/"
+        },
+        {
+          "title": "Teatro Massimo: programma",
+          "url": "https://www.teatromassimo.it/area-stampa/due-concerti-per-festeggiare-il-nuovo-anno-al-teatro-massimo-di-palermo/"
+        },
+        {
+          "title": "Teatro Massimo: stagione 2026–27",
+          "url": "https://www.teatromassimo.it/la-stagione-2026-27/"
+        },
+        {
+          "title": "Regione Sicilia: Super ZES 2025",
+          "url": "https://www.regione.sicilia.it/la-regione-informa/super-zes-credito-d-imposta-al-100-209-milioni-alle-imprese-schifani-promessa-mantenuta"
+        },
+        {
+          "title": "Regione Sicilia: rifinanziamento",
+          "url": "https://www.regione.sicilia.it/la-regione-informa/libera-alle-norme-super-zes-schifani-dagnino-consolidiamo-competitivita"
+        },
+        {
+          "title": "ANSA: cardiochirurgia pediatrica",
+          "url": "https://www.ansa.it/sicilia/notizie/2026/12/31/cardiochirurgia-pediatrica-taormina-in-rete-regionale-dal-2027-con-civico-palermo_4e7eb2c4-70be-417f-a048-b80ee550385b.html"
+        },
+        {
+          "title": "ASP Palermo: vaccinazioni",
+          "url": "https://www.asppalermo.org/servizio/vaccinazioni/"
+        },
+        {
+          "title": "Gazzetta Ufficiale: legge n. 242",
+          "url": "https://www.gazzettaufficiale.it/eli/id/2026/12/30/26G00262/sg"
+        },
+        {
+          "title": "ONU: dibattito Consiglio sicurezza",
+          "url": "https://dppa.un.org/en/node/138153"
+        },
+        {
+          "title": "ONU: dichiarazione Segretario generale",
+          "url": "https://www.un.org/en/us-military-attack-cuba-violates-international-law-says-un-chief"
+        },
+        {
+          "title": "ONU: cancellazione plenaria 5 gennaio",
+          "url": "https://www.un.org/pga/81/documents/letters/letter-cancellation-plenary-meeting-31-december-2026/"
+        },
+        {
+          "title": "ONU: Catherine Pollard",
+          "url": "https://www.un.org/en/desa-en/un-general-assembly-appoints-catherine-pollard-caretaker-secretary-general"
+        },
+        {
+          "title": "Vatican News: Angelus 1 gennaio",
+          "url": "https://www.vaticannews.va/it/papa/news/2027-01/papa-leonexiv-angelus-1-gennaio-maria-pace-dono-dio-storia-si.html"
+        },
+        {
+          "title": "California OAG: ordinanza 30 dicembre",
+          "url": "https://oag.ca.gov/system/files/attachments/press-docs/order-denying-motions-preliminary-injunction-signed-judge-edward-j-davila-12302026.pdf"
+        },
+        {
+          "title": "California: AB 1709",
+          "url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB1709"
+        },
+        {
+          "title": "Comune Palermo: firma convenzione Barbera",
+          "url": "https://www.comune.palermo.it/novita/firma-convenzione-barbera-dichiarazione-consiglieri-comunali-bonanno-e-raja/"
+        },
+        {
+          "title": "Palermo FC: Palermo-Empoli",
+          "url": "https://www.palermofc.com/it/news/palermo-empoli-info-biglietti-2"
+        },
+        {
+          "title": "Palermo FC: calendario",
+          "url": "https://www.palermofc.com/it/news/serie-bkt-26-27-date-e-orari-fino-alla-23a-giornata"
+        },
+        {
+          "title": "Protezione Civile: bollettino nazionale",
+          "url": "https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/"
+        }
+      ],
+      "chapters": [
+        {
+          "t": 0,
+          "title": "Dalle promesse ai fatti"
+        },
+        {
+          "t": 225,
+          "title": "Palermo: servizi sociali"
+        },
+        {
+          "t": 534,
+          "title": "Giovani e cultura: dopo le feste"
+        },
+        {
+          "t": 832,
+          "title": "Sicilia: investimenti e certezza delle regole"
+        },
+        {
+          "t": 1128,
+          "title": "Sanità: continuità tra territori"
+        },
+        {
+          "t": 1353,
+          "title": "Italia: una legge si legge prima di giudicarla"
+        },
+        {
+          "t": 1575,
+          "title": "Cuba e Stati Uniti: fatti, diplomazia, persone"
+        },
+        {
+          "t": 1957,
+          "title": "Mondo: diplomazia e parole di pace"
+        },
+        {
+          "t": 2181,
+          "title": "Tecnologia: chi decide cosa vediamo?"
+        },
+        {
+          "t": 2410,
+          "title": "Il Barbera, lo sport e il valore del tempo"
+        }
+      ]
     }
   ]
 }
