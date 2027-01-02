@@ -68,3 +68,16 @@ assert.equal(ctx.clock(753+15/60),"12:33:15");
 const broken=sample.map(q=>q.slice());broken.find(q=>q[3]==="abc"&&q[8]>0)[8]+=1;
 assert.equal(ctx.pause("jhtv",broken,film).length,0,"non promettere una ripresa se l'offset non coincide");
 console.log("OK UI pausa TG: tempi reali, posizione esatta, stato prima/durante/dopo, canali separati e offset non valido");
+// La scheda Diretta non promette On Demand se il film non è nel catalogo.
+const oaSource=fs.readFileSync("js/main/10-in-onda-telecomando.js","utf8");
+const oaHelper=oaSource.slice(oaSource.indexOf("function oaPausa(st)"),oaSource.indexOf("/* Ora sugli altri canali"));
+vm.runInContext('let CH="jhtv",PAL=[],odEnabled=false;const odFind=()=>odEnabled?{dur:14400}:null;'+oaHelper+'\nthis.oaTest=(R,C,O,st)=>{PAL=R;CH=C;odEnabled=O;return oaPausa(st)};',ctx);
+const NativeDate=Date;ctx.Date=class extends NativeDate{constructor(...a){super(...(a.length?a:["2026-12-27T12:31:00+01:00"]))}};
+const liveTG={cur:sample.find(ctx.tg),soon:false};
+assert.ok(ctx.oaTest(sample,"jhtv",false,liveTG).includes("riprende alle 12:33"));
+assert.ok(!ctx.oaTest(sample,"jhtv",false,liveTG).includes('data-oa="salta"'));
+assert.ok(ctx.oaTest(sample,"jhtv",true,liveTG).includes('data-off="3000"'));
+assert.equal(ctx.oaTest(sample,"crime",true,liveTG),"");
+assert.equal(ctx.oaTest([liveTG.cur],"jhtv",true,liveTG),"");
+ctx.Date=NativeDate;
+console.log("OK UI pausa TG in Diretta: CTA assente senza On Demand, posizione esatta con On Demand, nessun badge spurio");

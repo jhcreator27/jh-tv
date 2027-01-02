@@ -1,5 +1,5 @@
 // JH TV – service worker
-const V = "jhtv-78a9939fd9";
+const V = "jhtv-2de6fbbe9d";
 const SHELL = ["./offline.html", "./logo-bug.png", "./icon.png"];
 // Notizie già aperte: si rileggono anche senza rete. Resta tra una versione del sito e l'altra.
 const LETTI = "jhtv-letti", MAX_LETTI = 20;
