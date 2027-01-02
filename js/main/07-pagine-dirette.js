@@ -33,6 +33,9 @@ function lastchPaint(){const b=document.getElementById("lastch");if(!b)return;co
 document.getElementById("lastch").addEventListener("click",e=>{const c=e.currentTarget.dataset.ch;if(c)chSwitch(c,true)});
 function chSwitch(c,play){if(!CHS[c])return;tvUser=true;if(c===CH){if(play&&!playing)start();return}
  try{localStorage.setItem("jh_lastch",CH)}catch(e){}
+ // Crime embeds have their own ad-free document; do not carry auto-ads across its boundary.
+ if(c==="crime"||CH==="crime"){const u=new URL(location.href);if(c==="jhtv")u.searchParams.delete("ch");else u.searchParams.set("ch",c);if(play||playing)u.searchParams.set("play","1");else u.searchParams.delete("play");u.hash=(play||playing)?"top":location.hash||"jhtv";location.assign(u.href);return}
+
  CH=c;BUG=CH==="news"?NEWS_BUG:BASE_BUG;lastchPaint();CH2=CH==="jhtv"?"azione":"jhtv";CHNEXT=CHORD[(CHORD.indexOf(CH)+1)%CHORD.length];
  const H=document.documentElement;CHORD.forEach(x=>H.classList.remove("ch-"+x));H.classList.add("ch-"+CH);
  document.querySelectorAll(".chsw a,.dch a").forEach(a=>{const on=a.dataset.ch===CH;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
