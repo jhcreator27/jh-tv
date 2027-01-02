@@ -88,9 +88,18 @@ with sync_playwright() as p:
   ora=lambda m:f"2026-12-29T{int(m)//60:02d}:{int(m)%60:02d}:30+01:00"
   page.clock.set_fixed_time(datetime.fromisoformat(ora(sera[5]+4)));page.reload(wait_until="domcontentloaded");page.wait_for_function("window.__regia.auto()&&window.JHTalk.byId('2026-12-29-test')");page.wait_for_selector(".oatg")
   assert titolo in page.locator("#oaT").inner_text() and "c'è il TG" in page.locator(".oatg").inner_text() and "replica" not in page.locator("#oaUp").inner_text()
+  assert page.locator("#onair [data-tg-pause=upcoming]").count()==1
+  assert "Ripresa" in page.locator("#onair .jh-tg-steps").inner_text()
+  assert page.locator("#onair [data-oa=salta]").count()==0
+  assert page.locator("#sl [data-tg-pause=upcoming]").count()>0
   assert page.locator("#erow .eb").count()<60 and "replica" not in page.locator("#erow").inner_text().lower()
   page.clock.set_fixed_time(datetime.fromisoformat(ora(stop[5]+1)));page.reload(wait_until="domcontentloaded");page.wait_for_function("window.__regia.auto()&&window.JHTalk.byId('2026-12-29-test')");page.wait_for_selector("[data-oa=salta]")
   assert "riprende alle "+dopo[0] in page.locator(".oatg").inner_text() and page.locator(".oatg p").is_visible()
+  assert page.locator("#onair [data-tg-pause=paused]").count()==1
+  assert page.locator("#onair .jh-tg-steps [aria-current=step]").count()==1
+  assert int(page.locator("[data-oa=salta]").get_attribute("data-off"))==dopo[8]
+  assert "Stesso punto" in page.locator("#onair .jh-tg-steps").inner_text()
+  assert page.locator("#onair .jh-tg-pausa").bounding_box()["width"]<=w
   page.locator("[data-oa=salta]").click();page.wait_for_function("location.hash.startsWith('#guarda/')")
   assert page.evaluate("v=>JSON.parse(localStorage.getItem('jh_od'))[v].t",sera[3])>=dopo[8]-1
   assert page.evaluate("document.documentElement.scrollWidth")<=w and not errs,errs
