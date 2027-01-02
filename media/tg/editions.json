@@ -35,6 +35,15 @@
       "verifiedAt": "2027-01-02T19:12:32.910808+01:00",
       "title": "TG Sera · 2 gennaio 2027",
       "includesWeather": true
+    },
+    {
+      "date": "2027-01-02",
+      "slot": "riepilogo",
+      "file": "2027-01-02-riepilogo-220356.mp4",
+      "duration": 157.056,
+      "verifiedAt": "2027-01-02T22:03:56.427947+01:00",
+      "title": "TG Riepilogo · 2 gennaio 2027",
+      "includesWeather": true
     }
   ]
 }
