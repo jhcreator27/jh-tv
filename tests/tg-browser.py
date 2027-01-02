@@ -100,7 +100,16 @@ with sync_playwright() as p:
   assert int(page.locator("[data-oa=salta]").get_attribute("data-off"))==dopo[8]
   assert "Stesso punto" in page.locator("#onair .jh-tg-steps").inner_text()
   assert page.locator("#onair .jh-tg-pausa").bounding_box()["width"]<=w
-  page.locator("[data-oa=salta]").click();page.wait_for_function("location.hash.startsWith('#guarda/')")
+  resume=page.locator("[data-oa=salta]")
+  if w<760:
+   # Un vero focus e scroll verticale, nessun click forzato: il bersaglio
+   # deve essere libero tra il player fissato e la navigazione inferiore.
+   resume.focus()
+   resume.evaluate("e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})")
+   page.wait_for_function("""()=>{const e=document.querySelector('[data-oa=salta]'),r=e?.getBoundingClientRect();return !!r&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}""",timeout=5000)
+   assert resume.evaluate("e=>e===document.activeElement")
+  resume.click();page.wait_for_function("location.hash.startsWith('#guarda/')")
+
   assert page.evaluate("v=>JSON.parse(localStorage.getItem('jh_od'))[v].t",sera[3])>=dopo[8]-1
   assert page.evaluate("document.documentElement.scrollWidth")<=w and not errs,errs
   # Il quiz pubblicato è un terzo caso esplicito, non un dato dinamico nascosto.

@@ -812,3 +812,11 @@ body[data-page="top"] #onair .oatg, body[data-page="top"] #onair .oatg p, body[d
 .jh-tg-mini{display:flex;flex-wrap:wrap;gap:3px 8px;line-height:1.4;font-size:12px;color:#ffbe8e;font-weight:600;white-space:normal;min-width:0}
 .jh-tg-mini[data-tg-pause="paused"]>span:first-child{color:#fff;background:#9c4a0f;border-radius:5px;padding:1px 5px}
 @media (max-width:480px){.jh-tg-pausa{padding:9px}.jh-tg-steps>span{padding:7px 4px}.jh-tg-mini{display:grid;gap:1px}.jh-tg-mini[data-tg-pause="paused"]>span:first-child{justify-self:start}}
+/* Il comando di ripresa resta prima del dettaglio su smartphone, nella zona
+   realmente toccabile tra il player fissato in alto e la navigazione in basso. */
+@media (max-width:760px){
+ #onair.oa2 .oatg:not(p){display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ #onair.oa2 .oatg>p{order:0;flex:0 0 auto}
+ #onair.oa2 .oatg>button[data-oa="salta"]{order:1;align-self:stretch;scroll-margin-block-start:min(52vh,calc(56.25vw + 160px));scroll-margin-block-end:calc(94px + env(safe-area-inset-bottom))}
+ #onair.oa2 .oatg>.jh-tg-pausa{order:2;margin:0}
+}
