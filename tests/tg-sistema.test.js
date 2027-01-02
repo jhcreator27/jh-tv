@@ -48,3 +48,36 @@ assert.equal(ctx.choose("mattina",Date.parse("2026-12-28T11:30:00+01:00")).slot,
 assert.equal(ctx.choose("sera",Date.parse("2026-12-28T20:30:00+01:00")).slot,"giorno");
 assert.equal(ctx.choose("overnight",Date.parse("2026-12-29T00:00:00+01:00")),null);
 console.log("OK scelta edizioni e nessun video di ieri");
+// Presentazione UX: gli orari e gli offset vengono dai segmenti reali, non dal tempo stimato.
+const ui=fs.readFileSync("js/main/01-palinsesto.js","utf8");
+const helper=ui.slice(ui.indexOf("const tgPauseFilm="),ui.indexOf("function catsOf"));
+vm.runInContext('const hhmm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(Math.floor(m%60)).padStart(2,"0");const oaClean=x=>x;const esc=x=>x;'+helper+"\nthis.pause=tgPauseInfo;this.pick=tgPausePick;this.timeline=tgPauseTimeline;this.clock=tgPauseClock;",ctx);
+const sample=ctx.insert([p("Film",700,4*3600)],ctx.legacy.filter(w=>w.id==="giorno")),film=sample.find(x=>x[3]==="abc");
+const pauses=ctx.pause("jhtv",sample,film);assert.equal(pauses.length,1);
+const [a]=pauses;assert.equal(a.tgAt,750);assert.equal(a.resumeAt,753);assert.equal(a.off,3000);
+assert.equal(ctx.pick(pauses,749),a);assert.equal(ctx.pick(pauses,751),a);assert.equal(ctx.pick(pauses,753),null);
+assert.ok(ctx.timeline(a,749,sample,true).includes("TG 12:30 · Ripresa alle 12:33 dallo stesso punto"));
+assert.ok(ctx.timeline(a,751,sample).includes("TG in onda · film in pausa"));
+assert.ok(ctx.timeline(a,751,sample).includes('aria-current="step"'));
+assert.ok(ctx.timeline(a,751,sample).includes("50:00"));
+assert.equal(ctx.pause("crime",sample,film).length,0);
+assert.equal(ctx.pause("news",sample,film).length,0);
+assert.equal(ctx.pause("jhtv",[film],film).length,0);
+assert.equal(ctx.timeline(null,751,sample),"");
+assert.equal(ctx.clock(753+15/60),"12:33:15");
+const broken=sample.map(q=>q.slice());broken.find(q=>q[3]==="abc"&&q[8]>0)[8]+=1;
+assert.equal(ctx.pause("jhtv",broken,film).length,0,"non promettere una ripresa se l'offset non coincide");
+console.log("OK UI pausa TG: tempi reali, posizione esatta, stato prima/durante/dopo, canali separati e offset non valido");
+// La scheda Diretta non promette On Demand se il film non è nel catalogo.
+const oaSource=fs.readFileSync("js/main/10-in-onda-telecomando.js","utf8");
+const oaHelper=oaSource.slice(oaSource.indexOf("function oaPausa(st)"),oaSource.indexOf("/* Ora sugli altri canali"));
+vm.runInContext('let CH="jhtv",PAL=[],odEnabled=false;const odFind=()=>odEnabled?{dur:14400}:null;'+oaHelper+'\nthis.oaTest=(R,C,O,st)=>{PAL=R;CH=C;odEnabled=O;return oaPausa(st)};',ctx);
+const NativeDate=Date;ctx.Date=class extends NativeDate{constructor(...a){super(...(a.length?a:["2026-12-27T12:31:00+01:00"]))}};
+const liveTG={cur:sample.find(ctx.tg),soon:false};
+assert.ok(ctx.oaTest(sample,"jhtv",false,liveTG).includes("riprende alle 12:33"));
+assert.ok(!ctx.oaTest(sample,"jhtv",false,liveTG).includes('data-oa="salta"'));
+assert.ok(ctx.oaTest(sample,"jhtv",true,liveTG).includes('data-off="3000"'));
+assert.equal(ctx.oaTest(sample,"crime",true,liveTG),"");
+assert.equal(ctx.oaTest([liveTG.cur],"jhtv",true,liveTG),"");
+ctx.Date=NativeDate;
+console.log("OK UI pausa TG in Diretta: CTA assente senza On Demand, posizione esatta con On Demand, nessun badge spurio");

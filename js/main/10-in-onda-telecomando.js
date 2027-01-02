@@ -29,7 +29,7 @@ function oaTint(v){const el=document.getElementById("onair");const set=c=>{if(c)
 function oaDetails(p,it,od){const rows=[["Trama",it.plot],["Cast",it.cast],["Genere",it.gen],["Anno",oaYear(p,it)],["Durata",oaDur(p[6]||it.dur)],["Rassegna",oaRas(p)],["Canale originale",oaCreator(p,it)],["Pubblicato",it.pub]].filter(r=>r[1]);
  return`<dl>${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl>${it.tipo==="adulti"?'<p class="oavm">Contenuto consigliato a un pubblico dai 14 anni in su.</p>':""}${od?`<a class="oalink" href="#guarda/${esc(p[3])}">Apri la pagina del programma ${oaSvg("chev")}</a>`:""}`}
 function oaRender(force){try{if(!PAL||!PAL.length)return;const box=document.getElementById("oaBody");if(!box)return;const st=oaState(),p=st.cur;if(!p)return;
- const it=oaItem(p[3]),od=!!(p[3]&&typeof odFind==="function"&&odFind(p[3]));const key=[CH,p.join("|"),st.soon,st.w&&st.w.tg||"",LIBSIG.length,(ODX||[]).length].join("#");
+ const it=oaItem(p[3]),od=!!(p[3]&&typeof odFind==="function"&&odFind(p[3]));const key=[CH,p.join("|"),st.soon,st.w&&st.w.tg||"",oaPausa(st),LIBSIG.length,(ODX||[]).length].join("#");
  if(key!==OA.k||force){if(key.split("#")[1]!==String(OA.k).split("#")[1])OA.det=false;OA.k=key;
   const t=oaClean(p[1]),v=p[3],live=!!p[7],rep=/^Replica · /.test(p[1]);const lab=st.soon?"TRA POCO":live?"IN DIRETTA":rep?"REPLICA":"ORA IN ONDA";
   const yr=oaYear(p,it),dur=oaDur(p[6]||it.dur),cr=oaCreator(p,it);const fav=v&&myList().includes(v);
@@ -67,9 +67,19 @@ function oaTick(){try{const st=oaState(),s=st.s,p=st.cur,w=st.w;const P=document
  document.getElementById("oaR").textContent=st.soon?"inizia "+oaCd(oaAt(p,true)-Date.now()):((w?w.rem:s.rem)>=1?"ancora "+oaDur((w?w.rem:s.rem)*60):"sta finendo");
  const cd=document.getElementById("oaCd");if(cd){const ms=+cd.dataset.at-Date.now();cd.textContent=ms>0?"Inizia "+oaCd(ms):"Sta iniziando";cd.classList.toggle("hot",ms<600000)}}catch(e){}}
 /* Il TG interrompe un film? Si dice quando, quando riprende, e chi vuole lo continua subito senza pausa dall'On Demand */
-function oaPausa(st){const r=st.rip,q=st.ripAt;
- if(r&&q){const od=odFind(r[3]);return`<div class="oatg"><p><b>${esc(oaClean(r[1]))}</b> riprende alle ${hhmm(oaMin(q[5]))}, da dove si era fermato.</p>${od?`<button type="button" data-oa="salta" data-v="${esc(r[3])}" data-off="${tgOffset(q)}">Continua il film adesso</button>`:""}</div>`}
- return st.w&&st.w.tg?`<p class="oatg">Alle ${hhmm(oaMin(st.w.tg))} c'è il TG per pochi minuti, poi riprende da dove era.</p>`:""}
+function oaPausa(st){
+ if(CH!=="jhtv"||st.soon)return "";
+ const m=tgPauseNow(),R=PAL;
+ // Usa la stessa lista effettiva del player; durante il TG cerca il film sospeso,
+ // anche quando il notiziario principale ha una propria riga nella Guida TV.
+ let q=null;
+ if(tgPauseFilm(st.cur))q=tgPausePick(tgPauseInfo(CH,R,st.cur),m);
+ if(!q){for(const p of R){if(p[5]>m)break;if(!tgPauseFilm(p))continue;const x=tgPausePick(tgPauseInfo(CH,R,p),m);if(x&&x.stopAt<=m&&m<x.resumeAt){q=x;break}}}
+ if(!q)return "";
+ const paused=q.stopAt<=m&&m<q.resumeAt;
+ const od=paused&&odFind(q.film[3]);
+ return '<div class="oatg"><p>'+(paused?'<b>'+esc(oaClean(q.film[1]))+'</b> riprende alle '+tgPauseClock(q.resumeAt)+', da dove si era fermato.':"Alle "+tgPauseClock(q.tgAt)+" c'è il TG. Il film riprende alle "+tgPauseClock(q.resumeAt)+", dallo stesso punto.")+'</p>'+tgPauseTimeline(q,m,R)+(od?'<button type="button" data-oa="salta" data-v="'+esc(q.film[3])+'" data-off="'+q.off+'">Continua il film adesso</button>':'')+'</div>';
+}
 /* Ora sugli altri canali: tutti e quattro, quello che stai guardando per primo */
 function oaChNow(c){try{const L=epgList(c,0);if(!L.length)return null;const E=epgEnds(L);const n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
  let j=L.findIndex((q,k)=>q[5]<=m&&E[k]>m);let soon=false;if(j<0||isSpot(L[j])){const k=L.findIndex((q,x)=>x>(j<0?-1:j)&&q[5]>=(j<0?m:L[j][5])&&!isSpot(q));if(k<0)return null;j=k;soon=true}
@@ -85,7 +95,7 @@ function oaOthers(){try{if(!LIB||!LIB.length)return;const box=document.getElemen
 document.getElementById("onair").addEventListener("click",e=>{const b=e.target.closest("[data-oa]");if(!b)return;const k=b.dataset.oa;const st=oaState(),p=st.cur;
  if(k==="live"){if(!playing&&typeof start==="function")start();document.getElementById("tvbox").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return}
  if(k==="start"){try{const o=odProg();delete o[p[3]];localStorage.setItem("jh_od",JSON.stringify(o))}catch(e){}location.hash="#guarda/"+p[3];return}
- if(k==="salta"){const t=+b.dataset.off;try{const o=odProg(),d=(odFind(b.dataset.v)||{}).dur||0;o[b.dataset.v]={t,d,at:Date.now()};localStorage.setItem("jh_od",JSON.stringify(o))}catch(e){}location.hash="#guarda/"+b.dataset.v;return}
+ if(k==="salta"){const t=+b.dataset.off;if(!odFind(b.dataset.v)||CH!=="jhtv"||!oaPausa(st).includes('data-off="'+t+'"'))return;try{const o=odProg(),d=(odFind(b.dataset.v)||{}).dur||0;o[b.dataset.v]={t,d,at:Date.now()};localStorage.setItem("jh_od",JSON.stringify(o))}catch(e){}location.hash="#guarda/"+b.dataset.v;return}
  if(k==="fav"){const on=myToggle(p[3]);b.setAttribute("aria-pressed",on);b.querySelector("use").setAttribute("href",on?"#i-check":"#i-plus");return}
  if(k==="det"){OA.det=!OA.det;b.setAttribute("aria-expanded",OA.det);document.getElementById("oaD").hidden=!OA.det;return}
  if(k==="share"){oaShare(p);return}

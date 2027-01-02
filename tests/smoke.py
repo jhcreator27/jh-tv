@@ -242,7 +242,15 @@ def check_palinsesto(browser, base):
     for k in range(1, 7):
         pg.locator(f"#days [data-day='{k}']").click(); pg.wait_for_timeout(300)
         rip += pg.evaluate("(()=>{const A=[...document.querySelectorAll('#sl li[data-ch]')],T=x=>x.querySelector('.gli b').textContent,R=A.filter(x=>x.textContent.includes('Ripresa ·'));return R.filter(r=>A.some(x=>!R.includes(x)&&T(x)===T(r))).length})()")
-        pausa += pg.locator("#sl .gli small", has_text="pausa TG alle").count()
+        badge = pg.locator('#sl li[data-ch="jhtv"] .jh-tg-mini[data-tg-pause="upcoming"]')
+        badges = badge.all_text_contents()
+        pattern = r"Pausa TG programmataTG (\d{2}:\d{2}(?::\d{2})?) · Ripresa alle (\d{2}:\d{2}(?::\d{2})?) dallo stesso punto"
+        # Ogni badge deve mostrare entrambi gli orari, essere visibile e spiegare la ripresa;
+        # il test tg-browser verifica anche l'offset del video sui segmenti reali.
+        matches = [re.fullmatch(pattern, txt.strip()) for txt in badges]
+        if badges:
+            check("Guida TV: badge pausa visibile con orari TG e ripresa effettivi", all(matches) and badge.first.is_visible(), badges)
+        pausa += sum(m is not None for m in matches)
         if pausa: break
     # resta «Ripresa» solo il film cominciato la sera prima, che oggi non ha un'altra riga
     check("Guida TV: nessuna riga «Ripresa», il film interrotto dal TG è uno solo", rip == 0 and pausa >= 1, f"{rip} riprese, {pausa} pause")

@@ -796,3 +796,27 @@ body[data-page="top"] #onair .oatg, body[data-page="top"] #onair .oatg p, body[d
 }
 /* la scheda del programma è scura come la pagina, anche con il tema chiaro */
 .epgd { color-scheme: dark; } #epgd .epgact .ea:not(.main) { background: #1f1f27 !important; border-color: #3a3a46 !important; color: #f4f1ed !important; } #epgd .epgact .ea.bell.on { border-color: var(--jh2, #ff813b) !important; color: var(--jh2, #ff9a52) !important; } #epgd .epgwhen b { color: var(--jh2, #ff9a52); }
+
+/* Guida TV · pausa editoriale: non è un overlay del player. */
+.jh-tg-pausa{box-sizing:border-box;min-width:0;width:100%;margin:12px 0;padding:13px;border:1px solid #525151;border-radius:12px;background:#1a1b1e;color:#f6f7fa;font:500 13px/1.35 Inter,sans-serif}
+.jh-tg-pausa .jh-tg-head{display:flex!important;align-items:center;gap:7px;margin:0 0 11px!important;color:#fff!important}
+.jh-tg-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#ff9850}
+.jh-tg-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.jh-tg-steps>span{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px 7px;background:#26272b;border-top:2px solid #777;border-radius:5px}
+.jh-tg-steps>span:nth-child(2){border-color:#ff9850}.jh-tg-steps>span:nth-child(3){border-color:#8ec8a5}
+.jh-tg-steps>span[aria-current="step"]{background:#402b20;border-color:#ff9850}
+.jh-tg-steps small,.jh-tg-steps em{font-size:11px;line-height:1.25;color:#d9d9db;font-style:normal;overflow-wrap:anywhere}
+.jh-tg-steps strong{font-size:clamp(12px,3vw,16px);font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap;letter-spacing:-.3px}
+.jh-tg-pausa>p:last-child{margin:10px 0 0!important;font-size:12px;color:#e3e3e5!important}
+.oa2 .oatg:not(p){width:100%;display:block}.oa2 .oatg>.jh-tg-pausa{margin-top:8px}.oa2 .oatg button{max-width:100%;white-space:normal}
+.jh-tg-mini{display:flex;flex-wrap:wrap;gap:3px 8px;line-height:1.4;font-size:12px;color:#ffbe8e;font-weight:600;white-space:normal;min-width:0}
+.jh-tg-mini[data-tg-pause="paused"]>span:first-child{color:#fff;background:#9c4a0f;border-radius:5px;padding:1px 5px}
+@media (max-width:480px){.jh-tg-pausa{padding:9px}.jh-tg-steps>span{padding:7px 4px}.jh-tg-mini{display:grid;gap:1px}.jh-tg-mini[data-tg-pause="paused"]>span:first-child{justify-self:start}}
+/* Il comando di ripresa resta prima del dettaglio su smartphone, nella zona
+   realmente toccabile tra il player fissato in alto e la navigazione in basso. */
+@media (max-width:760px){
+ #onair.oa2 .oatg:not(p){display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ #onair.oa2 .oatg>p{order:0;flex:0 0 auto}
+ #onair.oa2 .oatg>button[data-oa="salta"]{order:1;align-self:stretch;scroll-margin-block-start:min(52vh,calc(56.25vw + 160px));scroll-margin-block-end:calc(94px + env(safe-area-inset-bottom))}
+ #onair.oa2 .oatg>.jh-tg-pausa{order:2;margin:0}
+}

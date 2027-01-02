@@ -157,12 +157,13 @@ function icsEvent(p,at,lch){const d=new Date(at),e=new Date(at+Math.max(1800,p[6
  return["BEGIN:VEVENT","UID:"+at+"-"+(p[3]||"jh")+"@jhtv","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(e),"SUMMARY:"+clean(p[1])+" su "+CHS[lch].name,"DESCRIPTION:"+clean(p[2])+" - Guarda su "+url,"URL:"+url,"BEGIN:VALARM","TRIGGER:-PT5M","ACTION:DISPLAY","DESCRIPTION:Sta per iniziare su "+CHS[lch].name,"END:VALARM","END:VEVENT"].join("\r\n")}
 /* ===== EPG: scheda programma (Program Details), anteprima (Program Preview), ricerca (Search Program) ===== */
 function epgDay(dd){const d=new Date();d.setDate(d.getDate()+dd);d.setHours(12,0,0,0);return d}
-function epgList(ch,dd){if(dd===0&&ch===CH)return tgMerge(PAL);return tgMerge(buildToday(dd>0?epgDay(dd):null,ch))}
+function epgRawList(ch,dd){if(dd===0&&ch===CH)return PAL;return buildToday(dd>0?epgDay(dd):null,ch)}
+function epgList(ch,dd){return tgMerge(epgRawList(ch,dd))}
 const efasName=t=>{t=((t%1440)+1440)%1440;return t<360?"Notte":t<720?"Mattina":t<1080?"Pomeriggio":t<1200?"Preserale":t<1350?"Prima serata":"Seconda serata"};
 function icsDownload(p,at,ch){icsSave(icsFor(p,at,ch),String(p[1]))}
 function icsSave(txt,nome){const blob=new Blob([txt],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome.replace(/^🎄\s*/,"").replace(/[^\p{L}\p{N} _-]/gu,"").trim().slice(0,50)+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("📅 Apri il file per aggiungerlo al calendario")}
 let epgD=null;
-function epgDetail(ch,dd,j){let L=[];try{L=epgList(ch,dd)}catch(e){}const p=L&&L[j];if(!p||isSpot(p))return;const E=epgEnds(L);const F=epgFilm(L,E,j),end=F.e;const d0=epgDay(dd);d0.setHours(0,0,0,0);
+function epgDetail(ch,dd,j){let L=[];try{L=epgList(ch,dd)}catch(e){}const p=L&&L[j];if(!p||isSpot(p))return;const E=epgEnds(L);const F=epgFilm(L,E,j),end=F.e,tgRaw=ch==="jhtv"?epgRawList(ch,dd):[],tgNow=dd===0?tgPauseNow():-Infinity,pause=tgPausePick(tgPauseInfo(ch,tgRaw,p),tgNow),paused=pause&&tgNow>=pause.stopAt&&tgNow<pause.resumeAt;const d0=epgDay(dd);d0.setHours(0,0,0,0);
  const at=d0.getTime()+p[5]*60000,atE=d0.getTime()+end*60000,now=Date.now();const st=now>=atE?"past":now>=at?"on":"next";const it=odFind(p[3])||(LIB||[]).find(x=>x.vid===p[3])||{};const vid=p[7]?(st==="past"&&odFind(p[3])?p[3]:""):p[3];
  const altri=p[3]&&!p[7]&&!tgIs(p)?esIndex().filter(r=>r.p[3]===p[3]&&r.at>now&&Math.abs(r.at-at)>6e4&&!r.rip).sort((a,b)=>a.at-b.at).slice(0,4):[],back=epgD&&epgD.back;
  epgD={ch,dd,j,p,at,st,vid,dur:p[6]||0,back,min:end-p[5]};const ad=new Date(at);
@@ -171,14 +172,14 @@ function epgDetail(ch,dd,j){let L=[];try{L=epgList(ch,dd)}catch(e){}const p=L&&L
  const left=st==="next"?Math.round((at-now)/60000):0;const leftTxt=st==="next"?(left<60?"tra "+left+" min":left<1440?"tra "+Math.floor(left/60)+" h "+String(left%60).padStart(2,"0")+" min":""):st==="on"?"mancano "+Math.max(1,Math.round((atE-now)/60000))+" min":"";
  const ron=st==="next"&&remHas(p[3]||p[1],at);const canOD=!!(vid&&odFind(vid));
  const tags=[it.gen,efasName(p[5]),p[7]?"Diretta":"",/replica/i.test(p[1]+" "+(p[2]||""))?"Replica":"",(it.tipo==="adulti"||vmOf(p[3]))?"VM 14":""].filter(Boolean);
- const act=[st==="on"?(ch===CH?`<button type="button" class="ea main" data-ewatch="1">▶ Guarda ora</button>`:`<button type="button" class="ea main" data-ezap="${ch}">▶ Vai al ${CHNUM[ch]} · ${esc(CHS[ch].name)}</button>`):"",
+ const act=[st==="on"?(ch===CH?`<button type="button" class="ea main" data-ewatch="1">▶ ${paused?"Guarda la diretta · film in pausa":"Guarda ora"}</button>`:`<button type="button" class="ea main" data-ezap="${ch}">▶ Vai al ${CHNUM[ch]} · ${esc(CHS[ch].name)}</button>`):"",
   canOD?`<button type="button" class="ea${st==="past"?" main":""}" data-eod="${esc(vid)}">↺ ${st==="past"?"Rivedi la replica":"Guarda dall'inizio"}</button>`:"",
   st==="next"?`<button type="button" class="ea bell${ron?" on":""}" data-erem="1" aria-pressed="${ron}">🔔 <span>${ron?"Avviso attivo":"Ricordamelo"}</span></button><button type="button" class="ea" data-eics="1">Aggiungi al calendario</button>`:"",
   `<button type="button" class="ea" data-eshare="1">Condividi</button>`].join("");
  dlg.innerHTML=`<div class="epgdw${chCls(ch)}"><button type="button" class="epgx" data-ex="1" aria-label="Chiudi la scheda">✕</button>
-  <div class="epgdv${vid?"":" nov"}"${vid?` style="background-image:url(https://i.ytimg.com/vi/${esc(vid)}/hqdefault.jpg)"`:""}>${vid?`<button type="button" class="epgpv" data-epv="1" aria-label="Guarda un'anteprima di 40 secondi senza audio"><i aria-hidden="true">▶</i> Anteprima</button>`:`<img src="${BUG}" alt="">`}<span class="epgch">${CHNUM[ch]} · ${esc(CHS[ch].name)}</span>${st==="on"?'<span class="epglive"><i></i>IN ONDA</span>':""}</div>
-  <div class="epgdb"><small class="epgwhen">${dayLab} · ${hhmm(((p[5]%1440)+1440)%1440)}–${hhmm(Math.round(((end%1440)+1440)%1440))}${F.sec?" · "+fmtDur(F.sec):""}${F.pz?" · pausa TG alle "+hhmm(Math.floor(((F.pz[0]%1440)+1440)%1440)):""}${leftTxt?` · <b>${leftTxt}</b>`:""}</small>
-  <h3 id="epgdt">${esc(wkT(p))}</h3>${st==="on"?`<div class="lp" role="progressbar" aria-label="Avanzamento" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct.toFixed(1)}%"></i></div>`:""}
+  <div class="epgdv${vid?"":" nov"}"${vid?` style="background-image:url(https://i.ytimg.com/vi/${esc(vid)}/hqdefault.jpg)"`:""}>${vid?`<button type="button" class="epgpv" data-epv="1" aria-label="Guarda un'anteprima di 40 secondi senza audio"><i aria-hidden="true">▶</i> Anteprima</button>`:`<img src="${BUG}" alt="">`}<span class="epgch">${CHNUM[ch]} · ${esc(CHS[ch].name)}</span>${st==="on"?'<span class="epglive"><i></i>'+(paused?"IN PAUSA":"IN ONDA")+'</span>':""}</div>
+  <div class="epgdb"><small class="epgwhen">${dayLab} · ${hhmm(((p[5]%1440)+1440)%1440)}–${hhmm(Math.round(((end%1440)+1440)%1440))}${F.sec?" · "+fmtDur(F.sec):""}${leftTxt&&!paused?` · <b>${leftTxt}</b>`:""}</small>
+  <h3 id="epgdt">${esc(wkT(p))}</h3>${tgPauseTimeline(pause,tgNow,tgRaw)}${st==="on"&&!paused?`<div class="lp" role="progressbar" aria-label="Avanzamento" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct.toFixed(1)}%"></i></div>`:""}
   <div class="epgtags">${tags.map(t=>`<em>${esc(t)}</em>`).join("")}</div>
   ${p[2]?`<p>${esc(p[2])}</p>`:""}${it.sub&&it.sub!==p[2]?`<p class="epgsrc">${esc(it.sub)}</p>`:""}
   <div class="epgact">${act}</div>
