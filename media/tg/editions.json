@@ -8,6 +8,15 @@
       "duration": 85,
       "verifiedAt": "2027-01-02T04:44:00+01:00",
       "title": "Edizione straordinaria · Iran"
+    },
+    {
+      "date": "2027-01-02",
+      "slot": "mattina",
+      "file": "2027-01-02-mattina-060957.mp4",
+      "duration": 150.917,
+      "verifiedAt": "2027-01-02T06:09:57.214468+01:00",
+      "title": "TG Mattina · 2 gennaio 2027",
+      "includesWeather": true
     }
   ]
 }
