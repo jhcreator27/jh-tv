@@ -38,3 +38,26 @@ for(const ch of ["jhtv","azione","avventura","animazione","commedia"])assert.equ
 ctx.ep["2027-01-02"]={id:"2027-01-02-quotidiano",date:"2027-01-02",title:"Talk",duration:3600,publishedAt:"2027-01-02T05:30:00Z",premiereAt:"2027-01-02T06:30:00Z",firstTvCompletedAt:"2027-01-02T07:30:00Z"};
 ctx.setData(valid({...doc,premiereAt:"2027-01-02T19:45:00Z"}));assert.equal(ctx.build("2027-01-02","jhtv").filter(format).length,0);
 console.log("PASS Cinefumetto News: prima TV 21:15, replica News 17:00 dopo verifica, OD embargo, 24 ore senza sovrapposizioni e TG intatti");
+// Recovery keeps the historical premiere, reserves an 8s technical tail,
+// and cannot unlock replay or archive before the recovery actually ends.
+const recovery="2027-01-03T15:04:00Z", recoveryDone="2027-01-03T15:29:00.500Z";
+const recovered={...doc,recoveryAt:recovery}, recoveryStamp="2027-01-02T20:45:00Z";
+for(const bad of [{recoveryAt:null},{recoveryAt:pre},{recoveryAt:"2027-01-03T15:40:00Z"},{recoveryAt:"2027-01-03T15:04:00+00:00"}])assert.equal(valid({...recovered,...bad},recoveryStamp).length,0);
+ctx.setData(valid(recovered,recoveryStamp));
+assert.equal(ctx.windows("2027-01-02","jhtv")[0].start,1275);
+assert.equal(ctx.windows("2027-01-03","jhtv")[0].start,964);
+assert.equal(ctx.windows("2027-01-03","jhtv")[0].min*60,1508);
+assert.equal(ctx.windows("2027-01-03","news").length,0);
+assert.equal(ctx.archive(Date.parse(rotation)).length,0);
+let recoveredRows=ctx.build("2027-01-03","jhtv"),rwin=recoveredRows.find(format);
+assert(rwin);assert.deepEqual(plain(rwin.slice(4,9)),["fmt:"+id,964,1508,0,0]);noOverlap(recoveredRows);
+assert.deepEqual(principal(recoveredRows),[420,750,1200,1380]);
+assert(recoveredRows.some(p=>String(p[4]).startsWith("tg:")&&p[5]===990),"16:30 TG remains");
+assert.equal(valid({...recovered,firstTvCompletedAt:done,availableAt:done,rightsOnDemand:true},recoveryDone).length,0);
+assert.equal(valid({...recovered,firstTvCompletedAt:"2027-01-03T15:28:59.999Z",availableAt:recoveryDone,rightsOnDemand:true},recoveryDone).length,0);
+const completedRecovery={...recovered,firstTvCompletedAt:recoveryDone,availableAt:recoveryDone,rightsOnDemand:true};
+ctx.setData(valid(completedRecovery,recoveryDone));
+assert.equal(ctx.archive(Date.parse(recoveryDone)-1).length,0);assert.equal(ctx.archive(Date.parse(recoveryDone)).length,1);
+const replayRows=ctx.build("2027-01-03","news");assert.deepEqual(plain(replayRows.find(format).slice(4,9)),["fmt:"+id,1020,1508,0,0]);noOverlap(replayRows);
+assert.equal(replayRows.reduce((total,x)=>total+x[6],0),86400);
+console.log("PASS recupero 16:04 con margine 8s, TG intatti, replica 17:00 e archivio solo dopo ended");

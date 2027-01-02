@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T13:44:08.888Z",
+  "updatedAt": "2027-01-02T20:43:30Z",
   "episodes": [
     {
       "id": "sotto-la-stessa-stella-2026-12-31",
@@ -42,7 +42,8 @@
       "availableAt": null,
       "rightsLinear": true,
       "rightsOnDemand": false,
-      "sha256": "79cc4e4222eb45723426cf67675c8dea05cb882d9b059e2ca635fb7808791b36"
+      "sha256": "79cc4e4222eb45723426cf67675c8dea05cb882d9b059e2ca635fb7808791b36",
+      "recoveryAt": "2027-01-03T15:04:00Z"
     }
   ]
 }

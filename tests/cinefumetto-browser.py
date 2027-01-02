@@ -17,15 +17,25 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or None,args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"])
  for w,h in [(1280,900),(390,844)]:
   ctx=b.new_context(viewport={"width":w,"height":h},timezone_id="Europe/Rome",service_workers="block")
-  done=False
+  phase="premiere"
   def route(r):
    u=r.request.url
    if "media/formats/episodes.json" in u:
     m=json.loads(json.dumps(MAN))
-    if done:
-     m["updatedAt"]="2027-01-02T20:40:01Z"
-     v=next(x for x in m["episodes"] if x["id"]==ID)
-     v.update(firstTvCompletedAt="2027-01-02T20:40:00.500Z",availableAt="2027-01-02T20:40:00.500Z",rightsOnDemand=True)
+    # Since a recovery is published after the original premiere, explicitly
+    # model each historical snapshot rather than serve future updatedAt into
+    # a clock that predates it. This keeps the original embargo test intact.
+    v=next(x for x in m["episodes"] if x["id"]==ID)
+    v.update(firstTvCompletedAt=None,availableAt=None,rightsOnDemand=False)
+    if phase=="premiere":
+     m["updatedAt"]="2027-01-01T13:44:08.888Z"
+     v.pop("recoveryAt",None)
+    else:
+     m["updatedAt"]="2027-01-02T20:43:30Z"
+     v["recoveryAt"]="2027-01-03T15:04:00Z"
+     if phase=="complete":
+      m["updatedAt"]="2027-01-03T15:29:01Z"
+      v.update(firstTvCompletedAt="2027-01-03T15:29:00.500Z",availableAt="2027-01-03T15:29:00.500Z",rightsOnDemand=True)
     return r.fulfill(json=m)
    if "gviz" in u and "sheet=Libreria" in u:return r.fulfill(status=200,body=CSV,headers={"content-type":"text/csv"})
    if "media/tg/editions.json" in u:return r.fulfill(json={"version":1,"updatedAt":"2027-01-01T10:00:00Z","editions":[]})
@@ -42,8 +52,15 @@ with sync_playwright() as p:
   assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
   assert pg.evaluate(f"window.__regia.build(new Date(2027,0,2,12),'jhtv').some(p=>p[4]==='fmt:{ID}'&&p[5]===1275&&p[6]===1500)")
   assert not pg.evaluate(f"window.__regia.build(new Date(2027,0,3,12),'news').some(p=>p[4]==='fmt:{ID}')")
-  done=True
-  pg.clock.set_fixed_time(datetime.fromisoformat("2027-01-03T16:00:00+01:00"))
+  phase="recovery"
+  pg.clock.set_fixed_time(datetime.fromisoformat("2027-01-03T15:55:00+01:00"))
+  pg.reload(wait_until="domcontentloaded")
+  pg.wait_for_function(f"window.__regia?.build(new Date(2027,0,3,12),'jhtv')?.some(p=>p[4]==='fmt:{ID}'&&p[5]===964&&p[6]===1508)")
+  assert pg.locator("#fp-episodes .fp-episode").count()==0
+  assert not pg.evaluate(f"window.__regia.build(new Date(2027,0,3,12),'news').some(p=>p[4]==='fmt:{ID}')")
+  assert pg.evaluate(f"window.__regia.build(new Date(2027,0,2,12),'jhtv').some(p=>p[4]==='fmt:{ID}'&&p[5]===1275&&p[6]===1500)")
+  phase="complete"
+  pg.clock.set_fixed_time(datetime.fromisoformat("2027-01-03T16:40:00+01:00"))
   # Same URL plus hash can be treated as same-document navigation; reload to
   # force a fresh manifest request after the fixture's verified completion.
   with pg.expect_response(lambda response: "media/formats/episodes.json" in response.url and response.url.startswith(base)) as resp:
@@ -56,7 +73,7 @@ with sync_playwright() as p:
   except Exception:
    print("CINE_DIAGNOSTIC",pg.evaluate("""()=>({now:new Date(Date.now()).toISOString(),hash:location.hash,status:document.querySelector('#fp-status')?.textContent,episodes:document.querySelector('#fp-episodes')?.innerText,plan:window.__regia?.build(new Date(2027,0,3,12),'news')?.filter(p=>String(p[4]).startsWith('fmt:'))})"""),flush=True)
    raise
-  assert pg.evaluate(f"window.__regia.build(new Date(2027,0,3,12),'news').some(p=>p[4]==='fmt:{ID}'&&p[5]===1020&&p[6]===1500)")
+  assert pg.evaluate(f"window.__regia.build(new Date(2027,0,3,12),'news').some(p=>p[4]==='fmt:{ID}'&&p[5]===1020&&p[6]===1508)")
   pg.locator(f'[data-fpnative="{ID}"]').click()
   pg.wait_for_function("document.querySelector('#fpvideo').readyState>=2",timeout=12000)
   assert abs(pg.locator("#fpvideo").evaluate("(v)=>v.duration")-1500)<1
