@@ -1,4 +1,13 @@
 {
   "version": 1,
-  "editions": []
+  "editions": [
+    {
+      "date": "2027-01-02",
+      "slot": "straordinaria",
+      "file": "2027-01-02-straordinaria-044900.mp4",
+      "duration": 85,
+      "verifiedAt": "2027-01-02T04:44:00+01:00",
+      "title": "Edizione straordinaria · Iran"
+    }
+  ]
 }
