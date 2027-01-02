@@ -26,6 +26,15 @@
       "verifiedAt": "2027-01-02T11:48:49.173780+01:00",
       "title": "TG Giorno · 2 gennaio 2027",
       "includesWeather": true
+    },
+    {
+      "date": "2027-01-02",
+      "slot": "sera",
+      "file": "2027-01-02-sera-191232.mp4",
+      "duration": 141.125,
+      "verifiedAt": "2027-01-02T19:12:32.910808+01:00",
+      "title": "TG Sera · 2 gennaio 2027",
+      "includesWeather": true
     }
   ]
 }
