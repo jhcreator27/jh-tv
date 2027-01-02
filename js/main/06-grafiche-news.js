@@ -411,7 +411,7 @@ function start(){playing=true;wake(true);if(CH==="crime"){intro=true;prog();retu
 // Only the native YouTube iframe. No shield, custom control layer or JH bug.
 async function crimeEmbedPlay(s){
  killPlayer();mode="prog";curKey=s.key;HOLD=null;tv.classList.add("yt","crime-embed");tv.classList.remove("hasbrk");label(s);
- tv.innerHTML='<div id="ytp"></div>';const epoch=++playerEpoch;
+ tv.innerHTML='<div id="ytp"></div><div class="tvbug crm crime-player-mark" aria-hidden="true"><img src="logo-bug.png" alt=""><em>CRIME</em></div>';const epoch=++playerEpoch;
  const active=()=>playing&&CH==="crime"&&mode==="prog"&&curKey===s.key&&playerEpoch===epoch;
  const unavailable=()=>{if(!active())return;killPlayer();mode="filler";tv.classList.remove("yt","crime-embed");tv.innerHTML='<div class="idn crm" role="status"><div class="idmain"><div class="idtxt"><h2>Programma non disponibile nel player incorporato</h2><p><a href="https://www.youtube.com/watch?v='+encodeURIComponent(s.p[3])+'" target="_blank" rel="noopener noreferrer">Apri il video sul canale YouTube originale</a></p><p>Il palinsesto prosegue al prossimo programma.</p></div></div></div>';updNow()};
  try{await ytApi();if(!active())return;player=new YT.Player("ytp",{host:"https://www.youtube.com",videoId:s.p[3],width:"100%",height:"100%",playerVars:{autoplay:1,playsinline:1,controls:1,fs:1,start:Math.max(0,Math.floor(s.mediaOff||0)),mute:muted?1:0,hl:"it"},events:{onReady:e=>{if(!active())return;try{if(muted)e.target.mute();e.target.playVideo()}catch(err){}},onStateChange:e=>{if(e.data===0&&active()){if(slot().key!==s.key)transition();else crimeSlate(s)}},onError:unavailable}})}catch(e){unavailable()}
