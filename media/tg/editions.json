@@ -17,6 +17,15 @@
       "verifiedAt": "2027-01-02T06:09:57.214468+01:00",
       "title": "TG Mattina · 2 gennaio 2027",
       "includesWeather": true
+    },
+    {
+      "date": "2027-01-02",
+      "slot": "giorno",
+      "file": "2027-01-02-giorno-114849.mp4",
+      "duration": 117.632,
+      "verifiedAt": "2027-01-02T11:48:49.173780+01:00",
+      "title": "TG Giorno · 2 gennaio 2027",
+      "includesWeather": true
     }
   ]
 }
